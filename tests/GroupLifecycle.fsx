@@ -848,8 +848,10 @@ let main() =
                     saveMenu "adding" (add.Owner :?> ToolStripDropDown)
                     add.ShowDropDown()
                     saveMenu "destination" add.DropDown
-                    check (add.DropDownItems.Count=1 && add.DropDownItems.[0].Text.Contains("(2)") &&
-                           add.DropDownItems.[0].Text.Contains("Reports && notes")) "The stack destination lost a title, escaped ampersand or count"
+                    check (add.DropDownItems.Count=1 && not (add.DropDownItems.[0].Text.Contains("(2)")) &&
+                           add.DropDownItems.[0].Text.Contains("Reports && notes")) "The stack destination showed a count or lost its escaped title"
+                    let icons = add.DropDownItems.[0].Image
+                    check (not (isNull icons) && icons.Width=icons.Height) "Same-app stack showed duplicate icons"
                     add.DropDownItems.[0].PerformClick())
                 pumpUntil "Add to stack did not add the third tab" (fun () -> count()=1 && run (fun g -> g.ts.stackMembers(Tab c) |> List.length = 3))
                 run (fun g -> g.tabActivate(Tab c,true))

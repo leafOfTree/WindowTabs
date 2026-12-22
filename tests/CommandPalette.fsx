@@ -514,14 +514,11 @@ let main() =
             let options = choicesOf "move-tab-to-group" bravo
             // Each group by an icon for each of its apps and the title of its window in front, then
             // its other tabs, so groups whose front windows share a title can still be told apart.
-            // The helper windows are all one app: one icon each.
-            for option in options do
-                note (option.windows.Length=1) (sprintf "Move tab to group… shows %s with %d icons for one app" option.label option.windows.Length)
             note ((Strings.TabSearch.windows 1).en="1 window") "One window is counted as \"1 windows\""
             match options |> List.tryFind(fun option -> option.label.Contains "Delta") with
             | Some delta ->
                 let front = delta.windows |> List.tryHead |> Option.map(fun hwnd -> windows |> List.find(fun (_,h) -> h=hwnd) |> fst)
-                note (front.IsSome && delta.label.StartsWith front.Value && delta.label.Contains "Echo")
+                note (delta.windows.Length=2 && front.IsSome && delta.label.StartsWith front.Value && delta.label.Contains "Echo")
                      (sprintf "Move tab to group… names the group of Delta and Echo %A, its front window %A" delta.label front)
                 note (delta.detail=tr (Strings.TabSearch.windows 2)) (sprintf "Move tab to group… counts the group of two as %A" delta.detail)
                 delta.run() |> ignore
@@ -555,7 +552,7 @@ let main() =
             iconsSet.Value <- true)
         pumpUntil "Other programs' icons on the helper windows" (fun () -> iconsSet.Value)
         let mixed = { label=otherApps |> List.map fst |> String.concat " · "; detail=tr (Strings.TabSearch.windows 3); swatch=None
-                      shortcutKey=None; templateTargets=[]; windows=otherApps |> List.map(fst >> hwndOf); run=(fun () -> Done); preview=None; undo=None; concealed=false }
+                      shortcutKey=None; templateTargets=[]; windows=hwndOf "Split one" :: (otherApps |> List.map(fst >> hwndOf)); run=(fun () -> Done); preview=None; undo=None; concealed=false }
         let themeBefore = api.getValue "tabThemeMode"
         for mode in ["light";"dark"] do
             api.setValue("tabThemeMode",box mode)

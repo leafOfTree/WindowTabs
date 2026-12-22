@@ -412,6 +412,24 @@ let checkInlineStacks() =
 /// The group editor's model, its plan and the apply pipeline: the pure parts on handles that
 /// stand for windows, then the pipeline on real hidden windows through the production desktop.
 let main() =
+    let owned = ResizeArray<Img>()
+    try
+        let side = Dpi.scale 16
+        let icon badge =
+            let image = new Bitmap(side,side)
+            image.SetPixel(0,0,Color.Blue)
+            image.SetPixel(1,1,badge)
+            image :> Image
+        let strip = [Color.Red;Color.Red;Color.Green] |> Seq.map icon |> MenuImages.groupStrip owned |> Option.get
+        check (strip.bitmap.Width=side*2+Dpi.scale 3 && strip.bitmap.GetPixel(side+Dpi.scale 3+1,1).ToArgb()=Color.Green.ToArgb())
+              "Stack icons must collapse identical copies and retain distinct badges in order"
+        let many = seq {
+            for i in 1..6 do yield icon (Color.FromArgb(i,0,0))
+            failwith "The menu read past the sixth distinct icon" }
+        let capped = MenuImages.groupStrip owned many |> Option.get
+        check (capped.bitmap.Width=6*side+5*Dpi.scale 3) "The menu truncated distinct icons too early"
+    finally
+        for image in owned do image.bitmap.Dispose()
     check ((Strings.GroupEditor.applied 2 0 1 3).zh="移动了 2 个窗口，新建了 1 个分组，关闭了 3 个窗口")
           "The Chinese save summary did not describe completed changes"
     let summary = Strings.GroupEditor.applied 2 0 1 0
@@ -1336,8 +1354,8 @@ let main() =
                 draft.Press(Keys.Control ||| Keys.Z)
                 check (ticked draft e && (state()).byApp=Some true) "Undo did not restore the group's stacking override"
                 let targets = stack draft a |> submenu Strings.TabMenu.addToStack
-                check (match targets with [CmiRegular r] -> r.text.StartsWith("2 · ") | _ -> false)
-                    "The destination number disagreed with the other stack's position"
+                check (match targets with [CmiRegular r] -> r.text.Contains(" · ") && not (r.text.Contains("(2)") || r.text.StartsWith("2 · ")) | _ -> false)
+                    "The stack destination should show titles without a number or count"
                 let add = stack draft e |> submenu Strings.TabMenu.addToStack |> List.pick(function CmiRegular r -> Some r.click | _ -> None)
                 add()
                 check ((state()).choices.[Tab e]=choice) "Add to stack changed the wrong stack"

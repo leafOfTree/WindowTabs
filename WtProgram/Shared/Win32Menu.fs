@@ -25,14 +25,7 @@ and CmiPopUp = {
     }
 
 module MenuImages =
-    /// One representative per application in tab order, as on a command palette group row.
-    let groupApps windows =
-        windows |> List.distinctBy(fun hwnd ->
-            let key = try AppIdentity.key (OS().windowFromHwnd(hwnd).pid.processPath) with _ -> ""
-            if key="" then string hwnd else key)
-        |> List.truncate 6
-
-    let groupStrip (owned:ResizeArray<Img>) (icons:Image list) =
+    let private composeStrip (owned:ResizeArray<Img>) (icons:Image list) =
         if icons.IsEmpty then None
         else
             let size,gap = Dpi.scale 16,Dpi.scale 3
@@ -41,6 +34,35 @@ module MenuImages =
             use g = Graphics.FromImage(image.bitmap)
             icons |> List.iteri(fun index icon -> g.DrawImage(icon,Rectangle(index*(size+gap),0,size,size)))
             Some image
+
+    /// Compare the rendered pixels, including custom badges. The sequence hands over owned copies.
+    let distinctIcons size (icons:seq<Image>) =
+        use tile = new Bitmap(size,size)
+        let seen = Collections.Generic.HashSet<int[]>(HashIdentity.Structural)
+        let unique = ResizeArray<Image>()
+        try
+            use it = icons.GetEnumerator()
+            while unique.Count<6 && it.MoveNext() do
+                use icon = it.Current
+                do
+                    use g = Graphics.FromImage tile
+                    g.Clear(Color.Transparent)
+                    g.DrawImage(icon,Rectangle(0,0,size,size))
+                let pixels = Array.zeroCreate<int> (size*size)
+                let data = tile.LockBits(Rectangle(0,0,size,size),Imaging.ImageLockMode.ReadOnly,Imaging.PixelFormat.Format32bppArgb)
+                try Runtime.InteropServices.Marshal.Copy(data.Scan0,pixels,0,pixels.Length)
+                finally tile.UnlockBits data
+                if seen.Add pixels then unique.Add(tile.Clone() :?> Image)
+            List.ofSeq unique
+        with _ ->
+            for image in unique do image.Dispose()
+            reraise()
+
+    let groupStrip owned icons =
+        let unique = distinctIcons (Dpi.scale 16) icons
+        try composeStrip owned unique
+        finally
+            for image in unique do image.Dispose()
 
     /// Leave transparent space around the colour so native menus show a clean round dot.
     let colorDot side (color:Color) =

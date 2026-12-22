@@ -347,9 +347,9 @@ module internal StackMenu =
                 click=fun () -> source.edit operation
             }
         let destinations() =
-            source.groups() |> List.indexed |> List.choose(fun (index,members) ->
+            source.groups() |> List.choose(fun members ->
                 let operation = AddToStack(targets,members.Head)
-                if source.canEdit operation then Some(index,members,operation) else None)
+                if source.canEdit operation then Some(members,operation) else None)
         let multiple = targets.Length>1
         let addLabel =
             if whole then tr Strings.TabMenu.mergeStacks
@@ -366,16 +366,11 @@ module internal StackMenu =
                 match destinations() with
                 | [] -> [disabled addLabel]
                 | stacks ->
-                    stacks |> List.map(fun (index,members,operation) ->
+                    stacks |> List.map(fun (members,operation) ->
                         let entries = members |> List.truncate 2
                         let names = entries |> List.map title |> List.filter (String.IsNullOrEmpty >> not) |> String.concat " · "
-                        let label = sprintf "%d · %s (%d)" (index+1) names members.Length
-                        let icons = ResizeArray<Image>()
-                        try
-                            for entry in entries do source.icon entry |> Option.iter icons.Add
-                            item label (MenuImages.groupStrip images (List.ofSeq icons)) operation
-                        finally
-                            for icon in icons do icon.Dispose()))
+                        let strip = members |> Seq.choose source.icon |> MenuImages.groupStrip images
+                        item names strip operation))
         let members = source.groups() |> List.tryFind(List.contains tab) |> Option.defaultValue [tab]
         let sameStack = targets |> List.forall(fun t -> List.contains t members)
         [ yield CmiRegular {

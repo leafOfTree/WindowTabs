@@ -1004,7 +1004,12 @@ type TabSearchForm(tabs:TabSearchEntry list, group:IntPtr list, ?settings:ISetti
                 let paths = option.templateTargets |> List.map(fun item -> item.target) |> String.concat " · "
                 let entry = { TabSearch.create (IntPtr(index+1)) option.label paths option.detail with recency=index }
                 let item = TreeListItem(option.label,Values=[|"";option.detail|],Swatch=option.swatch)
-                match option.windows |> List.choose(fun hwnd -> ImgHelper.knownWindowIcon (OS().windowFromHwnd hwnd)) with
+                let iconOf hwnd =
+                    ThemedContextMenu.destinationIcon hwnd (fun () -> ImgHelper.knownWindowIcon (OS().windowFromHwnd hwnd))
+                let icons =
+                    if option.windows.IsEmpty then []
+                    else option.windows |> Seq.choose iconOf |> MenuImages.distinctIcons (Dpi.scale list.IconSize)
+                match icons with
                 | [] when not option.templateTargets.IsEmpty ->
                     ApplicationNames.setTemplateIcons item (Dpi.scale list.IconSize) option.templateTargets
                 | first::rest ->

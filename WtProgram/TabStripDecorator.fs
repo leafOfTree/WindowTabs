@@ -863,22 +863,20 @@ type TabStripDecorator(group:WindowGroup) as this =
             })
         let moveCaption = tr (if multiple then Strings.TabMenu.moveSelected else Strings.Commands.moveTabToGroup.caption)
         let targets images =
-            Services.program.moveTabTargets selected |> List.map(fun (label,apps,move) ->
-                let icons = ResizeArray<System.Drawing.Image>()
-                try
-                    for app in apps do
+            Services.program.moveTabTargets selected |> List.map(fun (label,windows,move) ->
+                let iconOf hwnd =
+                    ThemedContextMenu.destinationIcon hwnd (fun () ->
                         try
-                            use icon = os.windowFromHwnd(app).copyIcon IconTypeCodes.ICON_SMALL
-                            icons.Add(icon.ToBitmap())
-                        with _ -> ()
-                    let text =
-                        if label.Length>70 then
-                            let cut = if Char.IsHighSurrogate(label.[68]) then 68 else 69
-                            label.Substring(0,cut)+"…"
-                        else label
-                    CmiRegular {text=text;image=MenuImages.groupStrip images (List.ofSeq icons);flags=List2();click=move}
-                finally
-                    for icon in icons do icon.Dispose())
+                            use icon = os.windowFromHwnd(hwnd).copyIcon IconTypeCodes.ICON_SMALL
+                            Some(icon.ToBitmap() :> System.Drawing.Image)
+                        with _ -> None)
+                let text =
+                    if label.Length>70 then
+                        let cut = if Char.IsHighSurrogate(label.[68]) then 68 else 69
+                        label.Substring(0,cut)+"…"
+                    else label
+                let image = windows |> Seq.choose iconOf |> MenuImages.groupStrip images
+                CmiRegular {text=text;image=image;flags=List2();click=move})
         let moveMenu = CmiDeferred(moveCaption,fun sources ->
             match targets sources with
             | [] -> [CmiRegular {text=tr Strings.TabSearch.noGroups;image=None;flags=grayed true;click=ignore}]
