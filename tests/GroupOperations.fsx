@@ -179,9 +179,13 @@ let checkWebsitePicker (host:Form) =
         check ((WebsiteIcons.imageAddress input).IsNone) ("Unsafe website address: "+input)
     let ip (value:string) = System.Net.IPAddress.Parse value
     for address in ["10.1.2.3";"192.168.1.1";"172.16.1.2";"198.18.0.1";"fd00::1"] do
-        let remote = WebsiteIcons.endpoint (Uri(site,"a.png?q=42")) [|ip address|]
-        check (remote.IsSome && remote.Value.PathAndQuery="/a.png?q=42" && ip remote.Value.IdnHost=ip address)
-              "HTTPS intranet address or image query lost"
+        let image = Uri(site,"a.png?q=42")
+        check (WebsiteIcons.endpoint image [|ip address|] = Some image)
+              "Icon lookup replaced the hostname or lost the image query"
+    let multi = Uri("https://example.com:8443/a.png?q=42")
+    check (WebsiteIcons.endpoint multi [|ip "fd00::1";ip "10.0.0.1"|] = Some multi)
+          "Icon lookup pinned one DNS answer or changed the port"
+    check ((WebsiteIcons.endpoint site [||]).IsNone) "Empty DNS answer accepted"
     for address in ["127.0.0.1";"127.1.2.3";"::1";"::ffff:127.0.0.1"] do
         check ((WebsiteIcons.endpoint site [|ip "10.0.0.1";ip address|]).IsNone) "Mixed DNS answers allowed loopback"
     let png color =

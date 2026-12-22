@@ -33,14 +33,11 @@ module WebsiteIcons =
                 not (host.Equals("localhost",StringComparison.OrdinalIgnoreCase) ||
                      host.EndsWith(".localhost",StringComparison.OrdinalIgnoreCase)))
 
-    /// Connect to the address we checked. The original Host keeps SNI and certificate
-    /// validation tied to the website even if its DNS records subsequently change.
+    /// Screen local DNS answers but keep the host for proxy routing and address fallback.
+    /// The HTTP stack or proxy may resolve it again when connecting.
     let endpoint (uri:Uri) (addresses:IPAddress[]) =
         if not(web uri) || addresses.Length=0 || not(Array.forall usableAddress addresses) then None
-        else
-            let target = UriBuilder(uri)
-            target.Host <- addresses.[0].ToString()
-            Some target.Uri
+        else Some uri
 
     let imageAddress (input:string) =
         let text = if isNull input then "" else input.Trim()
@@ -180,7 +177,6 @@ module WebsiteIcons =
             token.ThrowIfCancellationRequested()
             let remote = endpoint url addresses |> Option.defaultWith(fun () -> raise BlockedAddress)
             use message = new HttpRequestMessage(HttpMethod.Get,remote)
-            message.Headers.Host <- url.Authority
             message.Headers.ConnectionClose <- Nullable true
             use! response = client.SendAsync(message,HttpCompletionOption.ResponseHeadersRead,token) |> Async.AwaitTask
             let code = int response.StatusCode
