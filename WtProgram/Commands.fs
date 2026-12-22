@@ -246,9 +246,13 @@ module Commands =
         groupOf hwnd |> Option.exists(function :? GroupInfo as info -> info.group.hasSplitView | _ -> false)
     /// A tab among others: a group of one has no next tab, nothing to sort or move along. A window
     /// hidden or destroyed no longer counts, though the group keeps it until discovery lets it go.
-    let private hasOtherTabs hwnd =
-        groupOf hwnd |> Option.exists(fun g ->
-            g.windows.list |> List.filter(fun other -> WinUserApi.IsWindow other && WinUserApi.IsWindowVisible other) |> List.length>1)
+    let private severalWindows (group:IGroup) =
+        group.windows.list |> List.filter(fun other -> WinUserApi.IsWindow other && WinUserApi.IsWindowVisible other) |> List.length>1
+    let private hasOtherTabs hwnd = groupOf hwnd |> Option.exists severalWindows
+    let private hasOtherVisibleTabs hwnd =
+        groupOf hwnd |> Option.exists(function
+            | :? GroupInfo as info when info.hasOnlyFoldedStack -> false
+            | group -> severalWindows group)
     let private always (_:IntPtr) = true
     let private onGroup (action:IGroup -> unit) hwnd = groupOf hwnd |> Option.iter action
     let private finished action = fun hwnd -> action hwnd; Done
@@ -325,7 +329,8 @@ module Commands =
               key "icons", Strings.TabMenu.showIconsOnly, UseGlobalIcons, (fun s -> s.inheritIcons)
               key "width", Strings.Settings.tabColumnWidth.caption, UseGlobalWidth, (fun s -> s.inheritWidth)
               key "taskbar", Strings.TabMenu.combineTaskbarIcons, UseGlobalTaskbar, (fun s -> s.inheritTaskbar)
-              "group-border-inherit", Strings.TabMenu.groupBorder, UseGlobalBorder, (fun s -> s.followsGlobalBorder) ]
+              "group-border-inherit", Strings.TabMenu.groupBorder, UseGlobalBorder, (fun s -> s.followsGlobalBorder)
+              key "stacking", Strings.TabMenu.stackByApp, UseGlobalStacking, (fun s -> s.stackByApp.IsNone) ]
         // Changing the taskbar can rebuild the group, so apply it last.
         let all = individual |> List.map (fun (_,_,command,_) -> command) |> List.sortBy (function UseGlobalTaskbar -> 1 | _ -> 0)
         [ for id,label,command,inherits in individual do yield id,label,[command],inherits
@@ -350,6 +355,7 @@ module Commands =
             | UseGlobalAlignment -> setting "tab-alignment"
             | UseGlobalAutoHide -> setting "auto-hide-tabs"
             | UseGlobalIcons -> toggle "showIconsOnly"
+            | UseGlobalStacking -> setting "tab-stacking"
             | UseGlobalWidth -> Some(Strings.TabMenu.borderPixels (Services.settings.getValue "tabColumnWidth" :?> int))
             | UseGlobalTaskbar -> toggle "combineIconsInTaskbar"
             | UseGlobalBorder -> toggle "showGroupBorders"
@@ -622,6 +628,62 @@ module Commands =
             // One window of each app; windows whose app is unknown each stand for themselves.
             let apps = MenuImages.groupApps ordered
             group,{ choice label (tr (Strings.TabSearch.windows windows.Length)) ignore with windows=apps })
+    /// A menu keeps its selection and destination even if the active tab changes while it is up.
+    let moveTabChoices windows =
+        match List.tryHead windows |> Option.bind groupOf with
+        | Some source ->
+            Services.desktop.groups.list
+            |> List.filter(fun target -> not (obj.ReferenceEquals(target,source)) && target.windows.count>0 && live target)
+            |> groupRows
+            |> List.map(fun (target,choice) ->
+                { choice with
+                    run=fun () ->
+                        match target,source with
+                        | (:? GroupInfo as target),(:? GroupInfo as source) when live target && live source ->
+                            let remaining = (source :> IGroup).windows.list |> set
+                            for hwnd in windows do
+                                if remaining.Contains hwnd then
+                                    target.group.isManual <- true
+                                    target.addAfterDetaching(source,hwnd)
+                        | _ -> ()
+                        Done })
+        | None -> []
+
+    let private stackByAppCommand =
+        let mode() = Services.settings.getValue "tabStacking" :?> string
+        let toggle (g:IGroup) =
+            g.run ToggleStackByApp
+            match g with
+            | :? GroupInfo as info ->
+                info.shownChoices <- info.shownChoices |> Option.map(fun s ->
+                    {s with stackByApp=StackState.nextByApp (mode()) s.stackByApp s.hasDissolvedTabs
+                            hasDissolvedTabs=false})
+            | _ -> ()
+            readAgain g
+        { plain "group-stack-by-app" Strings.Commands.stackByApp GroupCommands hasGroup (onGroup toggle) with
+            state=fun hwnd ->
+                if not (hasGroup hwnd) then None else
+                shownChoices hwnd |> Option.map(fun s ->
+                    not s.hasDissolvedTabs && Option.defaultWith (fun () -> mode()<>"Off") s.stackByApp)
+                |> Option.defaultWith(fun () -> mode()<>"Off") |> Some }
+
+    let private stackStyle hwnd =
+        groupOf hwnd |> Option.bind(function :? GroupInfo as info -> info.stackStyle hwnd | _ -> None)
+    let private stackDisplayCommand =
+        let styles = SettingsCatalog.stackStyles
+        let current hwnd =
+            styles |> List.tryPick(fun (text,style) -> if stackStyle hwnd=Some style then Some(tr text) else None)
+            |> Option.defaultValue ""
+        let options hwnd =
+            match stackStyle hwnd with
+            | None -> []
+            | Some selected ->
+                styles |> List.map(fun (text,style) ->
+                    choice (tr text) (if style=selected then "✓" else "") (fun () ->
+                        onGroup (fun g -> g.run(SetStackStyle(hwnd,style))) hwnd))
+        { choosing "stack-display" Strings.Commands.stackDisplay TabCommands (stackStyle >> Option.isSome) options with
+            current=current; choiceLabels=List.map fst styles }
+
     /// The saved workspaces as last written, each with how many windows it holds.
     let private workspaces() =
         let model = WorkspaceModel()
@@ -680,8 +742,8 @@ module Commands =
           keyed restoreKey (choice (tr restore) "" (fun () -> apply None)) ]
 
     let all : Command list = [
-        fromCatalog "next-tab" TabCommands hasOtherTabs (onGroup(fun g -> g.switchWindow(true,false)))
-        fromCatalog "previous-tab" TabCommands hasOtherTabs (onGroup(fun g -> g.switchWindow(false,false)))
+        fromCatalog "next-tab" TabCommands hasOtherVisibleTabs (onGroup(fun g -> g.switchWindow(true,false)))
+        fromCatalog "previous-tab" TabCommands hasOtherVisibleTabs (onGroup(fun g -> g.switchWindow(false,false)))
         for number in 1..9 do
             let available hwnd = groupOf hwnd |> Option.exists(fun group -> group.windows.count>=number)
             plain $"switch-to-tab-{number}" (Strings.Commands.switchToTab number) TabCommands available
@@ -703,6 +765,7 @@ module Commands =
         // The tab menu's commands for the tab in front.
         plain "rename-tab" Strings.Commands.renameTab TabCommands hasGroup (onTab(fun g hwnd -> g.run(RenameTab hwnd)))
         plain "reset-tab-name" Strings.Commands.resetTabName TabCommands hasGroup (onTab(fun g hwnd -> g.run(ResetTabName hwnd)))
+        stackDisplayCommand
         plain "pin-tab" Strings.Commands.pinTab TabCommands hasGroup (onTab(fun g hwnd -> g.run(SetTabPinned(hwnd,not (PinnedTabs.contains hwnd)))))
         // As the tab menu's Color: the palette, a colour of one's own, remembering the colour for
         // the app, and none. The last three are actions of their own too, to be found by name.
@@ -762,8 +825,8 @@ module Commands =
         plain "remember-tab-color" Strings.Commands.rememberTabColor TabCommands canRememberTabColor rememberTabColor
         plain "remember-group-color" Strings.Commands.rememberGroupColor TabCommands canRememberGroupColor rememberGroupColor
         plain "clear-tab-color" Strings.Commands.clearTabColor TabCommands hasGroup clearTabColor
-        plain "move-tab-left" Strings.Commands.moveTabLeft TabCommands hasOtherTabs (onTab(fun g hwnd -> g.run(MoveTab(hwnd,-1))))
-        plain "move-tab-right" Strings.Commands.moveTabRight TabCommands hasOtherTabs (onTab(fun g hwnd -> g.run(MoveTab(hwnd,1))))
+        plain "move-tab-left" Strings.Commands.moveTabLeft TabCommands hasOtherVisibleTabs (onTab(fun g hwnd -> g.run(MoveTab(hwnd,-1))))
+        plain "move-tab-right" Strings.Commands.moveTabRight TabCommands hasOtherVisibleTabs (onTab(fun g hwnd -> g.run(MoveTab(hwnd,1))))
         { plain "new-group" { caption=Strings.GroupEditor.newGroup; description=Strings.Commands.newGroupDescription; keywords=Strings.Commands.addExisting.keywords } GroupCommands always (fun owner ->
               let entries = Services.program.windowCandidates None
               let prompt = tr Strings.GroupEditor.newGroup
@@ -787,8 +850,8 @@ module Commands =
               Services.tryGet<IWindowClosePicker>() |> Option.iter(fun picker -> picker.show(owner,Services.program.windowCandidates None))) with scope=Everywhere }
         plain "add-existing-window" Strings.Commands.addExisting GroupCommands hasGroup (onGroup(fun g -> g.run AddExistingWindow))
         plain "sort-tabs" Strings.Commands.sortTabs TabCommands hasOtherTabs (onGroup(fun g -> g.run SortTabs))
-        plain "close-other-tabs" Strings.Commands.closeOtherTabs TabCommands hasOtherTabs (onTab(fun g hwnd -> g.run(CloseOtherTabs hwnd)))
-        plain "close-tabs-after" Strings.Commands.closeTabsAfter TabCommands hasOtherTabs (onTab(fun g hwnd -> g.run(CloseTabsAfter hwnd)))
+        plain "close-other-tabs" Strings.Commands.closeOtherTabs TabCommands hasOtherVisibleTabs (onTab(fun g hwnd -> g.run(CloseOtherTabs hwnd)))
+        plain "close-tabs-after" Strings.Commands.closeTabsAfter TabCommands hasOtherVisibleTabs (onTab(fun g hwnd -> g.run(CloseTabsAfter hwnd)))
         plain "close-app-tabs" Strings.Commands.closeAppTabs TabCommands hasGroup (onTab(fun g hwnd -> g.run(CloseAppTabs hwnd)))
         plain "close-all-tabs" Strings.Commands.closeAllTabs TabCommands hasGroup (onGroup(fun g -> g.run CloseAllTabs))
         plain "detach-tab" Strings.Commands.detachTab TabCommands hasOtherTabs
@@ -817,21 +880,7 @@ module Commands =
         // it away: asked only with a tab in front, it could not be opened from a window without
         // tabs, nor closed by its key while it was in front itself.
         { fromCatalog "edit-groups" GroupCommands always (fun hwnd -> Services.program.editGroups hwnd) with scope=Everywhere }
-        choosing "move-tab-to-group" Strings.Commands.moveTabToGroup TabCommands hasGroup (fun hwnd ->
-            match groupOf hwnd with
-            | Some source ->
-                Services.desktop.groups.list
-                |> List.filter(fun target -> not (obj.ReferenceEquals(target,source)) && target.windows.count>0 && live target)
-                |> groupRows
-                |> List.map(fun (target,choice) ->
-                    { choice with run=fun () ->
-                                    match target,source with
-                                    | (:? GroupInfo as target),(:? GroupInfo as source) when live target && live source ->
-                                        target.group.isManual <- true
-                                        target.addAfterDetaching(source,hwnd)
-                                    | _ -> ()
-                                    Done })
-            | None -> [])
+        choosing "move-tab-to-group" Strings.Commands.moveTabToGroup TabCommands hasGroup (fun hwnd -> moveTabChoices [hwnd])
         // The tab menu's commands for the group, and for the app of the window in front.
         // A switch, as the setting it overrides is, showing the group's own choice. Until the group
         // has been read: the layout kept on the window, or else the setting the group follows.
@@ -850,6 +899,7 @@ module Commands =
                         | Some shown,_ -> Some shown.iconOnly
                         | None,Some layout when not layout.inheritIcons -> Some layout.iconOnly
                         | None,_ -> Some(Services.settings.getValue("showIconsOnly") :?> bool) }
+        stackByAppCommand
         { choosing "group-defaults" Strings.Commands.groupDefaults GroupCommands hasGroup resetGroupChoices with
             choiceLabels=List.map (fun (_,label,_,_) -> label) groupDefaults }
         { plain "group-column-width" Strings.Commands.groupColumnWidth GroupCommands hasGroup ignore with

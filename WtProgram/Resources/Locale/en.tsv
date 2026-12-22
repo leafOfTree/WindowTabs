@@ -217,6 +217,18 @@ TabMenu.renameTab	Rename
 TabMenu.restoreTabName	Reset name
 TabMenu.pinTab	Pin
 TabMenu.unpinTab	Unpin
+TabMenu.stack	Stack
+TabMenu.stackDisplay	Stack display
+TabMenu.selectedTabs	{0} tabs selected
+TabMenu.moveSelected	Move selected tabs to group…
+TabMenu.stackByApp	Stack by app
+TabMenu.stackSelected	Stack selected tabs
+TabMenu.addToStack	Add tab to stack
+TabMenu.removeFromStack	Remove tab from stack
+TabMenu.addSelectedToStack	Add selected tabs to stack
+TabMenu.removeSelectedFromStack	Remove selected tabs from stack
+TabMenu.mergeStacks	Merge into another stack
+TabMenu.unstack	Dissolve this stack
 TabMenu.sortTabs	Sort by app and title
 TabMenu.combineTaskbarIcons	Combine taskbar icons
 TabMenu.combineBlockedPermissions	Icons not combined. Check that WindowTabs and every app in the group are running with the same permissions.
@@ -337,6 +349,10 @@ Settings.unifiedBackground.caption	Background color
 Settings.unifiedBackground.keywords	unified tab bar theme title bar background color
 Settings.standardBar	Standard
 Settings.unifiedBar	Full width
+Settings.tabStacking	Stack tabs by app
+Settings.tabStacking.description	Click the button with the count and arrow to see this app’s tabs in the group.
+Settings.stackDropdown	Dropdown list
+Settings.stackAccordion	Accordion
 Settings.tabBarMode.caption	Tab bar mode
 Settings.tabBarMode.description	Full width makes the top tab bar span the entire window.
 Settings.tabBarMode.keywords	full width joined header title bar
@@ -589,6 +605,7 @@ Appearance.dark	Dark
 Appearance.explorerPreview	File Explorer theme preview
 Appearance.tabColors	Tab colors
 Appearance.show	Show
+Appearance.tabBar	Tab bar
 Appearance.colorPreset	Color preset
 Appearance.custom	Custom
 Appearance.switcherMagic	Magic cards
@@ -724,6 +741,7 @@ Commands.moveTabToGroup.description	Choose a group to move the active tab to. Se
 Commands.moveTabToGroup.keywords	join
 Commands.restoreAllGroupDefaults	Reset all
 Commands.groupNote	Change only this group. To change the default for new groups, use Settings.
+Commands.stackDisplay.description	Choose how this stack opens without changing other stacks.
 Commands.iconsOnly.description	Hide tab titles in this group. Run again to show them.
 Commands.iconsOnly.keywords	titles compact
 Commands.groupTopmost.caption	Pin window or group on top
@@ -790,6 +808,9 @@ GroupEditor.noNewWindow	The app did not open a new window. It may only support o
 GroupEditor.temporaryTab	Temporary tab. App rules stay unchanged.
 GroupEditor.undo	Undo (Ctrl+Z)
 GroupEditor.redo	Redo (Ctrl+Y)
+GroupEditor.moveLeft	Move left (Alt+←)
+GroupEditor.moveRight	Move right (Alt+→)
+GroupEditor.multiSelect	Select multiple
 GroupEditor.groupByApp	Group by app
 GroupEditor.previews	Show previews
 GroupEditor.previewSetting.caption	Window previews in the group editor
@@ -1210,7 +1231,7 @@ MouseGestures.editCustomCommand	Edit custom command
 MouseGestures.customCommandsEmpty	No custom commands yet.
 AppRules.differentPermissions	Different permissions
 AppRules.permissionGuide	You can still group apps marked “Different permissions”. To combine taskbar icons, run WindowTabs and all apps in the group at the same permission level. Use standard permissions when possible.
-AppRules.permissionHint	Different permissions. You can group tabs, but switching windows may be limited. To combine taskbar icons, run WindowTabs and all apps in the group at the same permission level.
+AppRules.permissionHint	When permissions differ, Windows may handle shortcuts such as Alt+Tab. To combine taskbar icons, run WindowTabs and all apps in the group with the same permissions.
 AppRules.deleteRule	Delete
 AppRules.groupingRules	Groups across apps
 AppRules.applications	Applications

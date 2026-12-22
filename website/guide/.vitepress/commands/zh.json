@@ -3,14 +3,14 @@
         "id":  "next-tab",
         "category":  "TabCommands",
         "name":  "切换到下一个标签",
-        "description":  "显示当前组中下一个标签的窗口。",
+        "description":  "切换到当前标签组中的下一个标签。",
         "keywords":  "热键"
     },
     {
         "id":  "previous-tab",
         "category":  "TabCommands",
         "name":  "切换到上一个标签",
-        "description":  "显示当前组中上一个标签的窗口。",
+        "description":  "切换到当前标签组中的上一个标签。",
         "keywords":  "热键"
     },
     {
@@ -101,7 +101,7 @@
         "id":  "switch-groups",
         "category":  "TabCommands",
         "name":  "切换分组",
-        "description":  "按分组名、标题或应用名查找并切换分组。",
+        "description":  "按组名、窗口标题或应用名查找并切换窗口组。",
         "keywords":  "查找 分组 组 标签"
     },
     {
@@ -138,6 +138,13 @@
         "name":  "重置标签名称",
         "description":  "移除自定义名称，让标签重新显示窗口标题。",
         "keywords":  "标签"
+    },
+    {
+        "id":  "stack-display",
+        "category":  "TabCommands",
+        "name":  "堆叠显示方式",
+        "description":  "只调整当前堆叠的展开方式，其他堆叠保持不变。",
+        "keywords":  "堆叠"
     },
     {
         "id":  "pin-tab",
@@ -234,7 +241,7 @@
         "id":  "add-existing-window",
         "category":  "GroupCommands",
         "name":  "添加已有窗口",
-        "description":  "选择一个或多个已打开的窗口，加入当前分组。",
+        "description":  "选择一个或多个已打开的窗口，加入当前标签组。",
         "keywords":  "合并窗口 加入分组"
     },
     {
@@ -313,6 +320,76 @@
         "name":  "仅显示图标（此分组）",
         "description":  "隐藏当前分组的标签标题，只显示图标。再次执行可恢复标题。",
         "keywords":  "标题 紧凑"
+    },
+    {
+        "id":  "group-stack-by-app",
+        "category":  "GroupCommands",
+        "name":  "按应用堆叠",
+        "description":  "更改仅对当前分组生效。要调整新分组的默认值，请打开“设置”。",
+        "keywords":  "按应用堆叠标签"
+    },
+    {
+        "id":  "group-defaults",
+        "category":  "GroupCommands",
+        "name":  "使用全局设置（此分组）…",
+        "description":  "更改仅对当前分组生效。要调整新分组的默认值，请打开“设置”。",
+        "keywords":  "使用全局设置"
+    },
+    {
+        "id":  "group-column-width",
+        "category":  "GroupCommands",
+        "name":  "侧边标签栏宽度（此分组）…",
+        "description":  "",
+        "keywords":  "垂直 侧栏 宽度 大小"
+    },
+    {
+        "id":  "group-border-visible",
+        "category":  "GroupCommands",
+        "name":  "显示此分组的边框",
+        "description":  "单独控制此分组的边框，不受全局开关影响。",
+        "keywords":  "轮廓 描边 粗细 宽度 圆角"
+    },
+    {
+        "id":  "group-border-active-only",
+        "category":  "GroupCommands",
+        "name":  "仅在此分组激活时显示边框",
+        "description":  "其他窗口激活时隐藏此分组的边框。",
+        "keywords":  "焦点 非活动 未激活 轮廓"
+    },
+    {
+        "id":  "group-border-tabs",
+        "category":  "GroupCommands",
+        "name":  "此分组的边框包含标签栏",
+        "description":  "让此分组的边框沿可见的标签栏延伸。",
+        "keywords":  "包围 包含 标签栏 轮廓"
+    },
+    {
+        "id":  "group-border-width",
+        "category":  "GroupCommands",
+        "name":  "分组边框粗细",
+        "description":  "分组至少有两个窗口时显示边框。置顶时使用独立的边框。",
+        "keywords":  "轮廓 描边 粗细 宽度 圆角"
+    },
+    {
+        "id":  "group-border-radius",
+        "category":  "GroupCommands",
+        "name":  "分组边框圆角半径",
+        "description":  "为此分组的边框设置圆角或直角。",
+        "keywords":  "弧度 轮廓 形状 圆角"
+    },
+    {
+        "id":  "group-border-opacity",
+        "category":  "GroupCommands",
+        "name":  "分组边框不透明度",
+        "description":  "设置此分组边框的不透明度。分组未激活时边框会变暗。",
+        "keywords":  "透明度 轮廓"
+    },
+    {
+        "id":  "group-border-color",
+        "category":  "GroupCommands",
+        "name":  "分组边框颜色",
+        "description":  "选择边框颜色，或沿用此分组已保存的标签颜色。",
+        "keywords":  "轮廓 描边 强调色"
     },
     {
         "id":  "group-tab-position",
@@ -394,7 +471,7 @@
     {
         "id":  "group-auto-hide",
         "category":  "GroupCommands",
-        "name":  "自动隐藏标签（此分组）…",
+        "name":  "自动隐藏标签栏（此分组）…",
         "description":  "更改仅对当前分组生效。要调整新分组的默认值，请打开“设置”。",
         "keywords":  "收起"
     },
@@ -611,8 +688,8 @@
     {
         "id":  "swap-tab-colors",
         "category":  "SettingsCommands",
-        "name":  "互换选中和未选中标签的颜色",
-        "description":  "互换选中和未选中标签的背景色。",
+        "name":  "交换活动标签与非活动标签的颜色",
+        "description":  "交换活动标签与非活动标签的背景色。",
         "keywords":  "颜色 着色"
     },
     {

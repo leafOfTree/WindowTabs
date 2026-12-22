@@ -16,6 +16,18 @@ Ziehe einen Tab an die gewünschte Stelle in der Leiste. Klicke mit gedrückter 
 
 <GuideDiagram kind="reorder" caption="Ziehe C vor B. Die Reihenfolge lautet jetzt A, C, B." />
 
+## Tabs in einer Gruppe stapeln {#stacks}
+
+Klicken Sie mit der rechten Maustaste auf einen Tab und aktivieren Sie **Stapel → Nach App stapeln**. Fenster derselben App bilden in dieser Gruppe einen Stapel. Entfernen Sie das Häkchen, um die Automatik auszuschalten. Für mehrere Apps wählen Sie mit `Ctrl` mindestens zwei Tabs aus, klicken mit der rechten Maustaste auf einen davon und wählen **Stapel → Ausgewählte Tabs stapeln**.
+
+Ein Klick auf die Schaltfläche mit Zahl und Pfeil links im Tab öffnet oder schließt den Stapel. Wählen Sie im Menü **Stapel** für diesen Stapel **Dropdownliste** oder **Akkordeon**. Das Akkordeon öffnet sich nach rechts, bei einer seitlichen Leiste nach unten. Mit `+` öffnen Sie einen neuen Tab im selben Stapel.
+
+<GuideDiagram kind="stack" caption="Die Zahl bleibt bei 3, der Pfeil wechselt die Richtung. Eine Linie verbindet die aufgeklappten Tabs A, B und C." />
+
+Beim Wechseln mit dem Mausrad zählt ein zugeklappter Stapel als ein Tab. Klappen Sie ihn auf der Leiste auf, um die Tabs der Reihe nach durchzugehen. Mit `Ctrl + Mausrad` verschieben Sie den ganzen zugeklappten Stapel oder nur den aktiven Tab innerhalb des aufgeklappten Stapels.
+
+Ziehen Sie die Schaltfläche, um den ganzen Stapel zu verschieben. Ziehen Sie einen Tab heraus oder wählen Sie **Tab aus Stapel entfernen**. **Diesen Stapel auflösen** trennt alle Tabs dieses Stapels. Die Fenster bleiben geöffnet.
+
 ## Tab anheften {#pin}
 
 Wähle im Kontextmenü **Tab anheften**. Der Tab steht nun am Anfang der Gruppe und bleibt beim gemeinsamen Schließen mehrerer Tabs geöffnet.

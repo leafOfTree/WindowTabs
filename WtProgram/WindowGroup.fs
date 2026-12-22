@@ -126,16 +126,17 @@ module TabNavigation =
 
     /// Foreground events are asynchronous. Prefer current OS focus when it is in
     /// this group; a background group can still navigate from its last top tab.
+    let currentTab (order:IntPtr list) foreground previousTop =
+        if List.contains foreground order then Some foreground else previousTop
+
     let targetIndex (order:IntPtr list) foreground previousTop next =
-        let current = if List.contains foreground order then Some foreground else previousTop
-        current
+        currentTab order foreground previousTop
         |> Option.bind(fun hwnd -> order |> List.tryFindIndex ((=) hwnd))
         |> Option.map(fun index -> (index + (if next then 1 else order.Length-1)) % order.Length)
 
     /// The tab a number of steps along from the current one, wrapping as switching does.
     let stepTarget (order:IntPtr list) current previousTop steps next =
-        let current = if List.contains current order then Some current else previousTop
-        current
+        currentTab order current previousTop
         |> Option.bind(fun hwnd -> order |> List.tryFindIndex ((=) hwnd))
         |> Option.map(fun index ->
             let count = order.Length
@@ -166,13 +167,6 @@ module TabNavigation =
     /// Each tab a step passes stays in front this long, a couple of frames, so it is drawn and
     /// the tabs are seen to move through it instead of jumping.
     let scrollStepInterval = 40
-
-    /// Where Ctrl + scroll carries the current tab: one place along, never past either end.
-    let moveTarget (order:IntPtr list) foreground previousTop right =
-        let current = if List.contains foreground order then Some foreground else previousTop
-        current
-        |> Option.bind(fun hwnd -> order |> List.tryFindIndex ((=) hwnd) |> Option.map(fun index -> hwnd,index + (if right then 1 else -1)))
-        |> Option.filter(fun (_,index) -> index>=0 && index<order.Length)
 
 module StripOwner =
     /// Whether a window may own the tab strip, which then rises with it: one whose input the strip
@@ -404,7 +398,7 @@ module DragOutPlacement =
                   alignment=(if strip.showInside then layout.insideAlignment else layout.normalAlignment)
                   centerShift=(if insideTop then float(appearance.tabIndentFlipped-appearance.tabIndentNormal)/2.0 else 0.0)
                   position=layout.position; reserveAddButton=always; showAddButton=false; buttonScreen=room
-                  hover=None; captured=None; slide=None; held=None; visibleSpan=None; blocked=[]; rowSlide=None
+                  hover=None; captured=None; slide=None; held=None; expandedRow=None; columnReveal=None; visibleSpan=None; blocked=[]; rowSlide=None
                   windowRight=None; scrollOffset=0; scrollExpansion=0.0f; transparent=false }
             let tab = row.tabBounds drag.tab
             let rect = Rect(bounds.location.add(tab.Location.Pt),tab.Size.Sz)
@@ -423,14 +417,42 @@ module GroupRestartState =
         let hide = match number hwnd "Hide" with 1 -> Some "Never" | 2 -> Some "Maximized" | 3 -> Some "Always" | _ -> None
         Some(rank-1,number hwnd "Active"=1,hide)
     let topmost hwnd = number hwnd "Topmost"=1
-    let save hwnd rank active hide topmost =
+    let stackByApp hwnd = match number hwnd "StackByApp" with 1 -> Some false | 2 -> Some true | _ -> None
+    let save hwnd rank active hide topmost byApp =
+        put hwnd "StackByApp" (match byApp with Some false -> 1 | Some true -> 2 | None -> 0)
         put hwnd "Topmost" (if topmost then 1 else 0)
         put hwnd "Order" (rank+1)
         put hwnd "Active" (if active then 1 else 0)
         put hwnd "Hide" (match hide with Some "Never" -> 1 | Some "Maximized" -> 2 | Some "Always" -> 3 | _ -> 0)
-    let clear hwnd = for key in ["Order";"Active";"Hide";"Topmost"] do WinUserApi.RemoveProp(hwnd,prefix+key) |> ignore
+    let clear hwnd = for key in ["Order";"Active";"Hide";"Topmost";"StackByApp"] do WinUserApi.RemoveProp(hwnd,prefix+key) |> ignore
     let taskbar hwnd = match number hwnd "Taskbar" with 1 -> Some false | 2 -> Some true | _ -> None
     let saveTaskbar hwnd choice = put hwnd "Taskbar" (match choice with Some false -> 1 | Some true -> 2 | None -> 0)
+
+/// A manual stack belongs to the open windows in this group, through a restart or a taskbar rebuild.
+module private WindowTabStack =
+    let private key = "WindowTabs.TabStack.v1"
+    let private styleKey = "WindowTabs.TabStackStyle.v1"
+    let style hwnd =
+        match WinUserApi.GetProp(hwnd,styleKey).ToInt64() with
+        | 1L -> StackDropdown
+        | 2L -> StackAccordion
+        | _ -> FollowStackSetting
+    let read hwnd =
+        match WinUserApi.GetProp(hwnd,key).ToInt64() with
+        | -1L -> Some DissolvedTab
+        | 1L -> Some SeparateTab
+        | n when n>1L && n<=int64 Int32.MaxValue -> Some(InStack(int n - 1))
+        | _ -> None
+    let save hwnd choice style =
+        match style with
+        | FollowStackSetting -> WinUserApi.RemoveProp(hwnd,styleKey) |> ignore
+        | StackDropdown -> WinUserApi.SetProp(hwnd,styleKey,IntPtr(1)) |> ignore
+        | StackAccordion -> WinUserApi.SetProp(hwnd,styleKey,IntPtr(2)) |> ignore
+        match choice with
+        | Some(InStack id) -> WinUserApi.SetProp(hwnd,key,IntPtr(id+1)) |> ignore
+        | Some DissolvedTab -> WinUserApi.SetProp(hwnd,key,IntPtr(-1)) |> ignore
+        | Some SeparateTab -> WinUserApi.SetProp(hwnd,key,IntPtr(1)) |> ignore
+        | None -> WinUserApi.RemoveProp(hwnd,key) |> ignore
 
 module WindowGroupToken =
     let private key = "WindowTabs.Group.v1"
@@ -938,6 +960,7 @@ type GroupBehavior = { topmost:bool; autoHide:string option }
 type GroupMenuChoices = {
     alwaysOnTop: bool
     border: GroupBorderStyle option
+    stackByApp: bool option
     iconOnly: bool option
     transparentMode: bool
     keepWindowSizes: bool
@@ -1249,6 +1272,8 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
     let pendingMinimizeStates = Collections.Generic.Dictionary<IntPtr,bool * int64>()
     let requestedMinimizeStates = Collections.Generic.Dictionary<IntPtr,bool>()
     let minimizeStateTimer = new System.Windows.Forms.Timer(Interval=16)
+    // Several restores can finish before the first delayed order check runs.
+    let restoreOrderTimers = ResizeArray<System.Windows.Forms.Timer>()
     let mutable reconcileMinimizeState = false
     let mutable reconcilePlacementState = false
     /// The tab the group was last minimized from, which comes back first.
@@ -1379,8 +1404,10 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
         timer.Tick.Add(fun _ ->
             timer.Stop()
             timer.Dispose()
-            this.restoreOrderIfIdle(order))
+            try this.restoreOrderIfIdle(order)
+            finally restoreOrderTimers.Remove(timer) |> ignore)
         timer.Start()
+        restoreOrderTimers.Add(timer)
 
     /// Native snap events arrive for every follower. Wait for them to go quiet before fixing
     /// their transient Z-order, so a subsequent arrow-key snap is never interrupted.
@@ -1547,6 +1574,9 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
             this.updateStripVisibility()
 
         this.ts.layoutChanged.Add(this.saveTabLayout)
+        this.ts.stackChoiceChanged.Add(fun (Tab hwnd,choice,style) ->
+            if this.windows.contains hwnd && WindowGroupToken.read hwnd=Some this.groupToken then
+                WindowTabStack.save hwnd choice style)
         Services.registerLocal(this)
 
         plugins.iter <| fun p -> p.init()
@@ -2309,6 +2339,7 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
         border = borderOverride
         transparentMode = transparentModeChosen
         keepWindowSizes = keepWindowSizesChosen
+        stackByApp = this.ts.stackByAppChoice
         iconOnly = this.ts.iconChoice
         dock = this.ts.dockChoice
         columnWidth = this.ts.widthChoice
@@ -2323,6 +2354,7 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
         this.ts.restoreDock choices.dock
         this.ts.restoreWidth choices.columnWidth
         this.ts.restoreIcons choices.iconOnly
+        this.ts.restoreStackByApp choices.stackByApp
         choices.alignments |> List.iter this.ts.setAlignment
         choices.autoHideMode |> Option.iter(fun mode -> this.bb.write("autoHideMode", mode))
 
@@ -3077,16 +3109,20 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
             | SetTabIcon(hwnd,path) -> if this.windows.contains hwnd then this.setTabIcon(hwnd,path)
             | SetTabColor(hwnd,color) -> if this.windows.contains hwnd then this.setTabColor(hwnd,color)
             | SetTabPinned(hwnd,pinned) -> if this.windows.contains hwnd then this.setTabPinned(hwnd,pinned)
+            | SetStackStyle(hwnd,style) -> if this.windows.contains hwnd then this.ts.setStackStyle(Tab hwnd,style)
+            | ToggleStackByApp -> this.ts.toggleStackByApp()
+            | UseGlobalStacking -> this.ts.restoreStackByApp None
+            | MoveTab(hwnd,places) when this.ts.hasStacks ->
+                this.ts.stackMoveOrder(Tab hwnd,places)
+                |> Option.iter(fun order -> this.ts.withUpdate(fun () -> this.run(SetTabOrder order)))
             | MoveTab(hwnd,places) ->
-                let order = this.lorder.list
-                match List.tryFindIndex ((=) hwnd) order with
-                | Some index ->
-                    // Within its own part: the pinned tabs, or the ones after them.
-                    let pinned = order |> List.filter PinnedTabs.contains |> List.length
-                    let low,high = if PinnedTabs.contains hwnd then 0,pinned-1 else pinned,order.Length-1
-                    let target = max low (min high (index+places))
-                    if target<>index then this.ts.moveTab(Tab(hwnd),target)
-                | None -> ()
+                StripOrder.moveIndex PinnedTabs.contains this.lorder.list hwnd places
+                |> Option.iter(fun target -> this.ts.moveTab(Tab hwnd,target))
+            | PlaceNewTabAfter(hwnd,anchor) ->
+                // Only an explicit New tab inherits a manual stack. Passive app placement just sets the order.
+                this.ts.withUpdate(fun () ->
+                    this.run(PlaceTabAfter(hwnd,anchor))
+                    this.ts.editStack(AddToStack([Tab hwnd],Tab anchor)) |> ignore)
             | PlaceTabAfter(hwnd,anchor) ->
                 let order = this.lorder.list
                 match List.tryFindIndex ((=) hwnd) order,List.tryFindIndex ((=) anchor) order with
@@ -3415,14 +3451,27 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
 
     member this.isPlacementIdle = FollowerPlacement.queue.isIdle(placementOwner) && not reconcileMinimizeState && not reconcilePlacementState && not splitPending && not emptyReveal
                      
-    member this.setTabIcon(hwnd,path) =
-        Services.program.setTabIcon(hwnd,path)
-        tabIconCache.remove hwnd
-        this.setTabInfo(hwnd)
+    member this.setTabIcon(hwnd,path) = this.setTabIcons([hwnd],path)
 
-    member this.setTabColor(hwnd,color) =
-        Services.program.setTabColorOverride(hwnd,color)
-        this.refreshTabColor(hwnd)
+    member this.setTabIcons(windows,path) =
+        let current = List.filter this.windows.contains windows
+        if not current.IsEmpty then
+            Services.program.setTabIcons(current,path)
+            this.ts.withUpdate(fun () ->
+                for hwnd in current do
+                    tabIconCache.remove hwnd
+                    this.setTabInfo(hwnd))
+
+    member this.setTabColor(hwnd,color) = this.setTabColors [hwnd,color]
+
+    /// A live colour preview can touch many windows on every pointer move. Save once and paint once.
+    member this.setTabColors changes =
+        let current = changes |> List.filter(fun (hwnd,_) -> this.windows.contains hwnd)
+        if not current.IsEmpty then
+            Services.program.setTabColorOverrides current
+            match current with
+            | [hwnd,_] -> this.refreshTabColor hwnd
+            | _ -> this.ts.withUpdate this.refreshTabColors
 
     member this.refreshTabName hwnd =
         if this.windows.contains hwnd then this.setTabInfo(hwnd)
@@ -3432,11 +3481,14 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
         this.setTabInfo(hwnd)
 
     /// Pinned, the tab goes after the other pinned ones; unpinned, first after them.
-    member this.setTabPinned(hwnd,pinned) =
-        if PinnedTabs.contains hwnd<>pinned then
+    member this.setTabPinned(hwnd,pinned) = this.setTabsPinned([hwnd],pinned)
+
+    member this.setTabsPinned(windows,pinned) =
+        let changed = windows |> List.filter(fun hwnd -> this.windows.contains hwnd && PinnedTabs.contains hwnd<>pinned)
+        for hwnd in changed do
             PinnedTabs.set hwnd pinned
             this.setTabInfo(hwnd)
-            this.keepPinnedFirst()
+        if not changed.IsEmpty then this.keepPinnedFirst()
 
     member private this.keepPinnedFirst() =
         PinnedTabs.ordered PinnedTabs.contains this.lorder.list |> List.iteri(fun index hwnd ->
@@ -3813,7 +3865,9 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
        if not isDestroyed.value && this.windows.contains(hwnd).not then
             if withDelay then System.Threading.Thread.Sleep(250)
             let restart = if this.restoringAfterRestart then GroupRestartState.read hwnd else None
-            if this.windows.isEmpty && restart.IsSome && GroupRestartState.topmost hwnd then topmostChosen <- true
+            if this.windows.isEmpty && restart.IsSome then
+                if GroupRestartState.topmost hwnd then topmostChosen <- true
+                this.ts.restoreStackByApp (GroupRestartState.stackByApp hwnd)
             GroupRestartState.clear hwnd
             let window = this.os.windowFromHwnd(hwnd)
             if this.windows.isEmpty && not hasSavedTabLayout then
@@ -3826,6 +3880,11 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
             elif GroupTopmost.marked hwnd then GroupTopmost.release window
             FollowerPlacement.queue.claim(placementOwner,hwnd)
             this.setWindows(this.windows.add hwnd)
+            let choice,style = WindowTabStack.read hwnd,WindowTabStack.style hwnd
+            if choice.IsSome || style<>FollowStackSetting then
+                if restart.IsSome || WindowGroupToken.read hwnd=Some this.groupToken then
+                    this.ts.restoreStack(Tab hwnd,choice,style)
+                else WindowTabStack.save hwnd None FollowStackSetting
             WindowGroupToken.save hwnd this.groupToken
             WindowGroupToken.saveMadeByHand hwnd isMadeByHand
             if prevTop.value.IsNone then
@@ -4052,15 +4111,26 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
         nextTab.iter <| fun(Tab(hwnd)) ->
             this.activate(hwnd,force,true,shortcut=true)
 
-    member this.switchWindow(next,force) = 
-        if this.windowCount > 1 then
+    /// A folded stack contributes only its displayed member. Number keys still use the full order.
+    member internal this.navigationOrder = this.ts.visibleTabs |> List.map(fun (Tab hwnd) -> hwnd)
+
+    /// Resolve focus before looking for a neighbour. Even the last window in the
+    /// saved order can represent the first folded stack on the strip.
+    member this.moveCurrentTab(right) =
+        let before = this.lorder.list
+        TabNavigation.currentTab before this.os.foreground.hwnd zorderCell.value.tryHead
+        |> Option.iter(fun hwnd -> this.run(MoveTab(hwnd,if right then 1 else -1)))
+        this.lorder.list<>before
+
+    member this.switchWindow(next,force) =
+        let order = this.navigationOrder
+        if order.Length > 1 then
             // A second shortcut can arrive before the foreground WinEvent from
             // the previous activation. Navigate from the actual foreground HWND
             // instead of repeating/skipping a tab from the delayed snapshot.
             let foreground = this.os.foreground.hwnd
-            let order = this.ts.lorder.list |> List.map(fun(Tab(hwnd)) -> hwnd)
             TabNavigation.targetIndex order foreground zorderCell.value.tryHead next
-            |> Option.iter(fun index -> this.activateIndex(index, force))
+            |> Option.iter(fun index -> this.activate(order.[index],force,true,shortcut=true))
 
     /// Back to the tab that was in front before this one; from there, the same key returns.
     /// The tab taken as active, and the one before it, as the tests see them.
@@ -4108,7 +4178,7 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
         if isDestroyed.value.not then
             let active = if this.isEmpty then IntPtr.Zero else this.topWindow
             let hide = Option.ofObj(this.bb.read<string>("autoHideMode",null))
-            this.lorder.list |> List.iteri(fun rank hwnd -> GroupRestartState.save hwnd rank (hwnd=active) hide topmostChosen)
+            this.lorder.list |> List.iteri(fun rank hwnd -> GroupRestartState.save hwnd rank (hwnd=active) hide topmostChosen this.ts.stackByAppChoice)
             isDestroyed.set(true)
             stopNativeCaption()
             this.clearGroupFrame()
@@ -4148,6 +4218,8 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
             this.windows.items.iter(fun hwnd -> FollowerPlacement.queue.release(placementOwner,hwnd))
             lock locationGate (fun () -> pendingLocations.Clear())
             minimizeStateTimer.Dispose()
+            for timer in restoreOrderTimers do timer.Dispose()
+            restoreOrderTimers.Clear()
             pendingMinimizeStates.Clear()
             requestedMinimizeStates.Clear()
             hookCleanup.value.values.iter(fun hook -> hook.Dispose())

@@ -217,6 +217,18 @@ TabMenu.renameTab	Renommer
 TabMenu.restoreTabName	Rétablir le nom
 TabMenu.pinTab	Épingler
 TabMenu.unpinTab	Désépingler
+TabMenu.stack	Pile
+TabMenu.stackDisplay	Affichage de la pile
+TabMenu.selectedTabs	Onglets sélectionnés ({0})
+TabMenu.moveSelected	Déplacer les onglets sélectionnés vers un groupe…
+TabMenu.stackByApp	Empiler par application
+TabMenu.stackSelected	Empiler les onglets sélectionnés
+TabMenu.addToStack	Ajouter l’onglet à une pile
+TabMenu.removeFromStack	Retirer l’onglet de la pile
+TabMenu.addSelectedToStack	Ajouter les onglets sélectionnés à une pile
+TabMenu.removeSelectedFromStack	Retirer les onglets sélectionnés de la pile
+TabMenu.mergeStacks	Fusionner avec une autre pile
+TabMenu.unstack	Dissocier cette pile
 TabMenu.sortTabs	Trier par application et par titre
 TabMenu.combineTaskbarIcons	Regrouper les icônes dans la barre des tâches
 TabMenu.combineBlockedPermissions	Icônes non regroupées. Vérifiez que WindowTabs et toutes les applications du groupe s’exécutent avec les mêmes droits.
@@ -337,6 +349,10 @@ Settings.unifiedBackground.caption	Couleur de fond
 Settings.unifiedBackground.keywords	onglets thème barre de titre fond couleur
 Settings.standardBar	Standard
 Settings.unifiedBar	Pleine largeur
+Settings.tabStacking	Empiler les onglets par application
+Settings.tabStacking.description	Cliquez sur le bouton avec le nombre et la flèche à gauche de l’onglet pour voir les onglets de cette application dans le groupe.
+Settings.stackDropdown	Liste déroulante
+Settings.stackAccordion	Accordéon
 Settings.tabBarMode.caption	Mode de la barre d’onglets
 Settings.tabBarMode.description	En mode « Pleine largeur », la barre d’onglets du haut s’étend jusqu’aux deux bords de la fenêtre.
 Settings.tabBarMode.keywords	pleine largeur standard haut barre de titre bords
@@ -589,6 +605,7 @@ Appearance.dark	Sombre
 Appearance.explorerPreview	Aperçu du thème de l’Explorateur de fichiers
 Appearance.tabColors	Couleurs des onglets
 Appearance.show	Afficher
+Appearance.tabBar	Barre d’onglets
 Appearance.colorPreset	Préréglage de couleurs
 Appearance.custom	Personnalisé
 Appearance.switcherMagic	Cartes magiques
@@ -724,6 +741,7 @@ Commands.moveTabToGroup.description	Choisissez le groupe de destination de l’o
 Commands.moveTabToGroup.keywords	joindre fusionner
 Commands.restoreAllGroupDefaults	Tout réinitialiser
 Commands.groupNote	Cette modification ne s’applique qu’à ce groupe. Pour modifier la valeur par défaut des nouveaux groupes, ouvrez les paramètres.
+Commands.stackDisplay.description	Choisissez comment ouvrir cette pile sans modifier les autres.
 Commands.iconsOnly.description	Masque les titres des onglets de ce groupe. Relancez la commande pour les réafficher.
 Commands.iconsOnly.keywords	titres compact
 Commands.groupTopmost.caption	Garder la fenêtre ou le groupe au premier plan
@@ -790,6 +808,9 @@ GroupEditor.noNewWindow	L’application n’a pas ouvert de nouvelle fenêtre. E
 GroupEditor.temporaryTab	Onglet temporaire. Les règles de l’application restent inchangées.
 GroupEditor.undo	Annuler (Ctrl+Z)
 GroupEditor.redo	Rétablir (Ctrl+Y)
+GroupEditor.moveLeft	Déplacer à gauche (Alt+←)
+GroupEditor.moveRight	Déplacer à droite (Alt+→)
+GroupEditor.multiSelect	Sélection multiple
 GroupEditor.groupByApp	Grouper par application
 GroupEditor.previews	Afficher les aperçus
 GroupEditor.previewSetting.caption	Aperçus des fenêtres dans l’éditeur de groupes
@@ -1210,7 +1231,7 @@ MouseGestures.editCustomCommand	Modifier une commande personnalisée
 MouseGestures.customCommandsEmpty	Aucune commande personnalisée pour le moment.
 AppRules.differentPermissions	Droits différents
 AppRules.permissionGuide	Vous pouvez regrouper les applications marquées « Droits différents ». Pour combiner les icônes de la barre des tâches, lancez WindowTabs et les applications du groupe avec les mêmes droits. Privilégiez les droits standard.
-AppRules.permissionHint	Droits différents. Le regroupement reste possible, mais le changement de fenêtre peut être limité. Pour combiner les icônes de la barre des tâches, lancez WindowTabs et les applications du groupe avec les mêmes droits.
+AppRules.permissionHint	Si les droits diffèrent, Windows peut prendre en charge les raccourcis comme Alt+Tab. Pour combiner les icônes de la barre des tâches, lancez WindowTabs et toutes les applications du groupe avec les mêmes droits.
 AppRules.deleteRule	Supprimer
 AppRules.groupingRules	Groupes multi-applications
 AppRules.applications	Applications
@@ -1320,7 +1341,7 @@ Diagnostics.releasesHint	Voir les versions ↗
 Diagnostics.openCrashLog	Journal des plantages
 Diagnostics.resourcesTitle	Ressources
 Diagnostics.resourcesHelp	Consultez la consommation de mémoire et de processeur de WindowTabs.
-Diagnostics.chartsHelp	Activez l’enregistrement pour suivre l’évolution de la consommation de ressources.
+Diagnostics.chartsHelp	Activez l’enregistrement pour suivre les tendances. Le désactiver efface l’historique.
 Diagnostics.charts	Évolution de l’utilisation
 Diagnostics.advanced	Diagnostic avancé
 Diagnostics.minutePeak	Pic par minute
@@ -1330,16 +1351,16 @@ Diagnostics.chartsSystemObjects	Objets système
 Diagnostics.chartsWindowEvents	Événements de fenêtre
 Diagnostics.chartsGroupsTabs	Groupes et onglets
 Diagnostics.pointForMeaning	Répartition estimée. Survolez un élément pour en savoir plus.
-Diagnostics.privateMemoryMeaning	Mémoire réservée à WindowTabs, y compris les pages transférées sur disque.
-Diagnostics.dotNetObjectsMeaning	Mémoire utilisée par les objets .NET, hors aperçus des onglets.
-Diagnostics.heapFreeMeaning	Espace réservé aux nouveaux objets dans le tas .NET.
-Diagnostics.tabPicturesMeaning	Dernière capture de chaque fenêtre masquée, utilisée pour l’aperçu de l’onglet.
+Diagnostics.privateMemoryMeaning	Mémoire réservée à WindowTabs, parfois hors RAM. Ne l’ajoutez pas à la RAM utilisée.
+Diagnostics.dotNetObjectsMeaning	Mémoire des données du programme (fenêtres, groupes…), hors aperçus des onglets.
+Diagnostics.heapFreeMeaning	Espace que l’application peut réutiliser. Il reste comptabilisé dans la mémoire utilisée.
+Diagnostics.tabPicturesMeaning	Mémoire estimée des images de fenêtres conservées pour les aperçus des onglets.
 Diagnostics.compiledCodeMeaning	Code compilé par .NET pour ce processeur pendant l’exécution de WindowTabs.
 Diagnostics.libraryDataMeaning	Données modifiables des bibliothèques Windows et .NET chargées par WindowTabs.
 Diagnostics.threadStacksMeaning	Mémoire utilisée par chaque thread pour les appels de fonctions et les variables locales.
 Diagnostics.otherMemoryMeaning	Mémoire qui n’a pas pu être classée dans les catégories ci-dessus.
 Diagnostics.cpuMeaning	Part moyenne de la capacité totale du processeur utilisée par WindowTabs entre deux relevés.
-Diagnostics.physicalMemoryMeaning	Mémoire vive utilisée par WindowTabs, hors mémoire partagée si le système la distingue.
+Diagnostics.physicalMemoryMeaning	Mémoire vive actuellement utilisée par WindowTabs. La barre en estime la répartition.
 Diagnostics.threadsMeaning	Chaque groupe a son propre thread. WindowTabs en utilise d’autres pour les tâches annexes.
 Diagnostics.handlesMeaning	Handles ouverts sur des objets système tels que des fichiers, processus et événements.
 Diagnostics.gdiObjectsMeaning	Ressources graphiques telles que les images bitmap, les polices et les pinceaux.
@@ -1348,15 +1369,15 @@ Diagnostics.eventHooksMeaning	Nombre total de hooks pour les événements de fen
 Diagnostics.desktopHooksMeaning	Hooks qui suivent les changements de fenêtre et autres événements de toutes les applications.
 Diagnostics.groupsMeaning	Groupes avec barre d’onglets, y compris ceux d’une seule fenêtre.
 Diagnostics.tabsMeaning	Nombre total de fenêtres dans l’ensemble des groupes.
-Diagnostics.dotNetObjects	Objets .NET
-Diagnostics.heapFree	Espace libre du tas
-Diagnostics.compiledCode	Code compilé
+Diagnostics.dotNetObjects	Données du programme
+Diagnostics.heapFree	Espace réutilisable
+Diagnostics.compiledCode	Code du programme
 Diagnostics.libraryData	Données des bibliothèques
-Diagnostics.threadStacks	Piles des threads
+Diagnostics.threadStacks	Espace de travail des threads
 Diagnostics.otherMemory	Autres
 Diagnostics.collecting	Mesure en cours…
-Diagnostics.cpu	CPU
-Diagnostics.privateMemory	Mémoire privée
+Diagnostics.cpu	Utilisation du processeur
+Diagnostics.privateMemory	Mémoire allouée
 Diagnostics.physicalMemory	Mémoire
 Diagnostics.managedHeap	Tas .NET
 Diagnostics.tabPictures	Aperçus des onglets

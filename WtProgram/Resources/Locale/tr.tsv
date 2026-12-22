@@ -217,6 +217,18 @@ TabMenu.renameTab	Yeniden adlandır
 TabMenu.restoreTabName	Adı sıfırla
 TabMenu.pinTab	Sabitle
 TabMenu.unpinTab	Sabitlemeyi kaldır
+TabMenu.stack	Yığın
+TabMenu.stackDisplay	Yığın görünümü
+TabMenu.selectedTabs	Seçili sekmeler ({0})
+TabMenu.moveSelected	Seçili sekmeleri gruba taşı…
+TabMenu.stackByApp	Uygulamaya göre yığınla
+TabMenu.stackSelected	Seçili sekmeleri yığınla
+TabMenu.addToStack	Sekmeyi yığına ekle
+TabMenu.removeFromStack	Sekmeyi yığından çıkar
+TabMenu.addSelectedToStack	Seçili sekmeleri yığına ekle
+TabMenu.removeSelectedFromStack	Seçili sekmeleri yığından çıkar
+TabMenu.mergeStacks	Başka bir yığınla birleştir
+TabMenu.unstack	Bu yığını dağıt
 TabMenu.sortTabs	Uygulamaya ve başlığa göre sırala
 TabMenu.combineTaskbarIcons	Görev çubuğu simgelerini birleştir
 TabMenu.combineBlockedPermissions	Simgeler birleştirilmedi. WindowTabs ve gruptaki tüm uygulamaların aynı yetkilerle çalıştığını kontrol edin.
@@ -337,6 +349,10 @@ Settings.unifiedBackground.caption	Arka plan rengi
 Settings.unifiedBackground.keywords	sekme çubuğu tema başlık çubuğu arka plan renk
 Settings.standardBar	Standart
 Settings.unifiedBar	Tam genişlik
+Settings.tabStacking	Sekmeleri uygulamaya göre yığınla
+Settings.tabStacking.description	Gruptaki aynı uygulamaya ait sekmeleri görmek için sekmenin solundaki sayı ve ok bulunan düğmeye tıklayın.
+Settings.stackDropdown	Açılır liste
+Settings.stackAccordion	Akordeon
 Settings.tabBarMode.caption	Sekme çubuğu modu
 Settings.tabBarMode.description	Tam genişlik modunda üstteki sekme çubuğu pencerenin iki kenarına kadar uzanır.
 Settings.tabBarMode.keywords	tam genişlik standart üst başlık çubuğu kenarlar
@@ -589,6 +605,7 @@ Appearance.dark	Koyu
 Appearance.explorerPreview	Dosya Gezgini tema önizlemesi
 Appearance.tabColors	Sekme renkleri
 Appearance.show	Göster
+Appearance.tabBar	Sekme çubuğu
 Appearance.colorPreset	Renk önayarı
 Appearance.custom	Özel
 Appearance.switcherMagic	Sihirli kartlar
@@ -724,6 +741,7 @@ Commands.moveTabToGroup.description	Etkin sekmenin taşınacağı grubu seçin. 
 Commands.moveTabToGroup.keywords	ekle birleştir
 Commands.restoreAllGroupDefaults	Tümünü sıfırla
 Commands.groupNote	Değişiklik yalnızca bu grup için geçerlidir. Yeni grupların varsayılan değerini değiştirmek için Ayarlar’ı açın.
+Commands.stackDisplay.description	Diğer yığınları değiştirmeden bu yığının nasıl açılacağını seçin.
 Commands.iconsOnly.description	Bu gruptaki sekme başlıklarını gizler. Başlıkları göstermek için komutu yeniden çalıştırın.
 Commands.iconsOnly.keywords	başlıklar sıkışık
 Commands.groupTopmost.caption	Pencereyi veya grubu her zaman üstte tut
@@ -790,6 +808,9 @@ GroupEditor.noNewWindow	Uygulama yeni bir pencere açmadı. Yalnızca tek bir pe
 GroupEditor.temporaryTab	Geçici sekme. Uygulama kuralları değişmez.
 GroupEditor.undo	Geri al (Ctrl+Z)
 GroupEditor.redo	Yinele (Ctrl+Y)
+GroupEditor.moveLeft	Sola taşı (Alt+←)
+GroupEditor.moveRight	Sağa taşı (Alt+→)
+GroupEditor.multiSelect	Çoklu seçim
 GroupEditor.groupByApp	Uygulamaya göre grupla
 GroupEditor.previews	Önizlemeleri göster
 GroupEditor.previewSetting.caption	Grup düzenleyicisinde pencere önizlemeleri
@@ -1210,7 +1231,7 @@ MouseGestures.editCustomCommand	Özel komutu düzenle
 MouseGestures.customCommandsEmpty	Henüz özel komut eklenmedi.
 AppRules.differentPermissions	Farklı izinler
 AppRules.permissionGuide	“Farklı izinler” işaretli uygulamaları da gruplandırabilirsiniz. Görev çubuğu simgelerini birleştirmek için WindowTabs ve gruptaki tüm uygulamaları aynı izinlerle çalıştırın. Mümkünse standart izinleri kullanın.
-AppRules.permissionHint	İzinler farklı. Sekmeler gruplanabilir ancak pencere geçişleri sınırlı olabilir. Görev çubuğu simgelerini birleştirmek için WindowTabs ve gruptaki tüm uygulamaları aynı izinlerle çalıştırın.
+AppRules.permissionHint	İzinler farklıysa Alt+Tab gibi kısayolları Windows işleyebilir. Görev çubuğu simgelerini birleştirmek için WindowTabs ve gruptaki tüm uygulamaları aynı izinlerle çalıştırın.
 AppRules.deleteRule	Sil
 AppRules.groupingRules	Uygulamalar arası gruplar
 AppRules.applications	Uygulamalar
@@ -1320,7 +1341,7 @@ Diagnostics.releasesHint	Sürümleri görüntüle ↗
 Diagnostics.openCrashLog	Çökme günlüğü
 Diagnostics.resourcesTitle	Kaynaklar
 Diagnostics.resourcesHelp	WindowTabs uygulamasının işlemci ve bellek kullanımını görün.
-Diagnostics.chartsHelp	Kullanımın zamanla nasıl değiştiğini görmek için kaydı açın.
+Diagnostics.chartsHelp	Kullanım eğilimlerini görmek için kaydı açın. Kaydı kapattığınızda geçmiş silinir.
 Diagnostics.charts	Kullanım eğilimleri
 Diagnostics.advanced	Gelişmiş tanılama
 Diagnostics.minutePeak	Dakikalık en yüksek değer
@@ -1330,16 +1351,16 @@ Diagnostics.chartsSystemObjects	Sistem nesneleri
 Diagnostics.chartsWindowEvents	Pencere olayları
 Diagnostics.chartsGroupsTabs	Gruplar ve sekmeler
 Diagnostics.pointForMeaning	Bellek dağılımı tahminidir. Ayrıntılar için öğenin üzerine gelin.
-Diagnostics.privateMemoryMeaning	Diske aktarılan sayfalar da dahil olmak üzere WindowTabs’e ayrılan özel bellek.
-Diagnostics.dotNetObjectsMeaning	Sekme önizlemeleri dışında .NET nesnelerinin kullandığı bellek.
-Diagnostics.heapFreeMeaning	.NET yığınında yeni nesneler için ayrılan alan.
-Diagnostics.tabPicturesMeaning	Sekme önizlemelerinde kullanılan, arkada kalan her pencerenin son görüntüsü.
+Diagnostics.privateMemoryMeaning	WindowTabs’a özel bellek. Bir kısmı RAM dışında olabilir. RAM kullanımına eklemeyin.
+Diagnostics.dotNetObjectsMeaning	Sekme önizlemeleri hariç, pencereler ve gruplar gibi program verileri için kullanılan bellek.
+Diagnostics.heapFreeMeaning	Uygulamanın yeniden kullanabileceği alan. Geçerli bellek kullanımına dahildir.
+Diagnostics.tabPicturesMeaning	Sekme önizlemeleri için kaydedilen pencere görüntülerinin kullandığı tahmini bellek.
 Diagnostics.compiledCodeMeaning	WindowTabs çalışırken .NET’in bu işlemci için derlediği kod.
 Diagnostics.libraryDataMeaning	WindowTabs’in yüklediği Windows ve .NET kitaplıklarındaki yazılabilir veriler.
 Diagnostics.threadStacksMeaning	Her iş parçacığının işlev çağrıları ve yerel değişkenler için kullandığı bellek.
 Diagnostics.otherMemoryMeaning	Yukarıdaki kategorilere atanamayan bellek.
 Diagnostics.cpuMeaning	Ölçüm süresince WindowTabs’in kullandığı toplam işlemci kapasitesinin ortalama yüzdesi.
-Diagnostics.physicalMemoryMeaning	WindowTabs’in şu anda kullandığı RAM. Ayrı ölçülebiliyorsa paylaşılan bellek hariç tutulur.
+Diagnostics.physicalMemoryMeaning	WindowTabs tarafından şu anda kullanılan RAM. Çubuk, kullanımın tahmini dağılımını gösterir.
 Diagnostics.threadsMeaning	Her grubun kendi iş parçacığı vardır. WindowTabs diğer işler için ek iş parçacıkları kullanır.
 Diagnostics.handlesMeaning	Dosya, işlem ve olay gibi sistem nesneleri için açık olan tanıtıcılar.
 Diagnostics.gdiObjectsMeaning	Bit eşlem, yazı tipi ve fırça gibi çizim kaynakları.
@@ -1348,15 +1369,15 @@ Diagnostics.eventHooksMeaning	Genel kancalar dahil olmak üzere pencere olaylar�
 Diagnostics.desktopHooksMeaning	Masaüstündeki tüm uygulamalarda pencere geçişi gibi olayları izleyen kancalar.
 Diagnostics.groupsMeaning	Tek pencereli gruplar da dahil olmak üzere tüm pencere grupları.
 Diagnostics.tabsMeaning	Tüm gruplardaki toplam pencere sayısı.
-Diagnostics.dotNetObjects	.NET nesneleri
-Diagnostics.heapFree	Yığındaki boş alan
-Diagnostics.compiledCode	Derlenmiş kod
+Diagnostics.dotNetObjects	Program verileri
+Diagnostics.heapFree	Yeniden kullanılabilir alan
+Diagnostics.compiledCode	Program kodu
 Diagnostics.libraryData	Kitaplık verileri
-Diagnostics.threadStacks	İş parçacığı yığınları
+Diagnostics.threadStacks	İş parçacığı çalışma alanı
 Diagnostics.otherMemory	Diğer
 Diagnostics.collecting	Ölçülüyor…
-Diagnostics.cpu	CPU
-Diagnostics.privateMemory	Özel bellek
+Diagnostics.cpu	CPU kullanımı
+Diagnostics.privateMemory	Ayrılan bellek
 Diagnostics.physicalMemory	Bellek
 Diagnostics.managedHeap	.NET yığını
 Diagnostics.tabPictures	Sekme önizlemeleri

@@ -140,6 +140,13 @@
         "keywords":  "pestaña"
     },
     {
+        "id":  "stack-display",
+        "category":  "TabCommands",
+        "name":  "Vista de la pila",
+        "description":  "Elige cómo se abre esta pila sin cambiar las demás.",
+        "keywords":  "Pila"
+    },
+    {
         "id":  "pin-tab",
         "category":  "TabCommands",
         "name":  "Fijar pestaña",
@@ -313,6 +320,76 @@
         "name":  "Mostrar solo iconos (este grupo)",
         "description":  "Oculta los títulos de las pestañas de este grupo. Repite el comando para volver a mostrarlos.",
         "keywords":  "títulos compacto"
+    },
+    {
+        "id":  "group-stack-by-app",
+        "category":  "GroupCommands",
+        "name":  "Apilar por aplicación",
+        "description":  "Solo se aplica a este grupo. El valor predeterminado en Configuración se aplica a los grupos nuevos.",
+        "keywords":  "Apilar pestañas por aplicación"
+    },
+    {
+        "id":  "group-defaults",
+        "category":  "GroupCommands",
+        "name":  "Usar la configuración global (este grupo)…",
+        "description":  "Solo se aplica a este grupo. El valor predeterminado en Configuración se aplica a los grupos nuevos.",
+        "keywords":  "Usar la configuración global"
+    },
+    {
+        "id":  "group-column-width",
+        "category":  "GroupCommands",
+        "name":  "Anchura de las pestañas verticales (este grupo)…",
+        "description":  "",
+        "keywords":  "vertical barra lateral anchura ancho tamaño"
+    },
+    {
+        "id":  "group-border-visible",
+        "category":  "GroupCommands",
+        "name":  "Mostrar el borde de este grupo",
+        "description":  "Controla el borde de este grupo al margen del ajuste global.",
+        "keywords":  "contorno marco grosor redondeo"
+    },
+    {
+        "id":  "group-border-active-only",
+        "category":  "GroupCommands",
+        "name":  "Mostrar el borde solo si este grupo está activo",
+        "description":  "Oculta el borde de este grupo al activar otra ventana.",
+        "keywords":  "foco inactivo contorno"
+    },
+    {
+        "id":  "group-border-tabs",
+        "category":  "GroupCommands",
+        "name":  "Incluir las pestañas en el borde de este grupo",
+        "description":  "Rodea también la barra de pestañas visible de este grupo.",
+        "keywords":  "rodear marco pestañas"
+    },
+    {
+        "id":  "group-border-width",
+        "category":  "GroupCommands",
+        "name":  "Grosor del borde del grupo",
+        "description":  "Muestra el borde a partir de dos ventanas. Los grupos fijados conservan su propio contorno.",
+        "keywords":  "contorno marco grosor redondeo"
+    },
+    {
+        "id":  "group-border-radius",
+        "category":  "GroupCommands",
+        "name":  "Radio de las esquinas del borde del grupo",
+        "description":  "Redondea las esquinas del borde de este grupo o déjalas rectas.",
+        "keywords":  "curva marco forma redondeo"
+    },
+    {
+        "id":  "group-border-opacity",
+        "category":  "GroupCommands",
+        "name":  "Opacidad del borde del grupo",
+        "description":  "Ajusta la opacidad del borde de este grupo. Los bordes inactivos se atenúan.",
+        "keywords":  "transparencia contorno"
+    },
+    {
+        "id":  "group-border-color",
+        "category":  "GroupCommands",
+        "name":  "Color del borde del grupo",
+        "description":  "Elige un color de borde o usa el color de pestaña guardado para este grupo.",
+        "keywords":  "marco contorno acento"
     },
     {
         "id":  "group-tab-position",

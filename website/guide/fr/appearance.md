@@ -22,6 +22,8 @@ Dans le menu d’un onglet, cochez **Afficher uniquement les icônes**. Décoche
 
 Pour choisir le style, ouvrez **Paramètres → Apparence**.
 
+L’empilement automatique est désactivé par défaut. Dans les paramètres, utilisez **Apparence → Barre d’onglets → Empiler les onglets par application** pour choisir comment [empiler les onglets](./tabs.md#stacks).
+
 Faites un clic droit sur un onglet et choisissez une couleur dans **Couleur de l’onglet**. Pour la réutiliser, cochez **Mémoriser la couleur de l’onglet pour cette application**. L’option **Mémoriser la couleur de l’onglet pour ce groupe** est disponible pour les groupes créés manuellement ou à l’aide d’une règle qui réunit des fenêtres de plusieurs applications.
 
 <GuideDiagram kind="colors" caption="Selon le style, la couleur remplit l’onglet ou apparaît sous forme de bande." />

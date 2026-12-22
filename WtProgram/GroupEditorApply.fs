@@ -38,7 +38,7 @@ module GroupEditorApply =
             |> Option.defaultValue rest.Length
         List.insertAt slot hwnd rest
 
-    let private apply (arrival:GroupDraft option) draggedOut (temporary:Set<IntPtr>) (plan:DesktopPlan) (finished:GroupEditorOutcome -> unit) =
+    let private apply (arrival:GroupDraft option) draggedOut afterDrop (temporary:Set<IntPtr>) (plan:DesktopPlan) (finished:GroupEditorOutcome -> unit) =
         let main = InvokerService.invoker
         let program = Services.program
         let groups = liveGroups()
@@ -90,12 +90,15 @@ module GroupEditorApply =
                                 if split.IsSome || step.parkedLayouts.IsSome || layout=GroupLayout.Single then
                                     target.group.execute(ReplaceLayout split,?parkedLayouts=step.parkedLayouts))
                             // SetTabOrder keeps panes together, so it needs the layout being saved.
-                            if step.reorder then
-                                let order =
-                                    match arrival,joining with
-                                    | Some _,[hwnd] -> insertArrival hwnd step.tabs target.group.lorder.list
-                                    | _ -> step.tabs
-                                target.group.run(SetTabOrder order)
+                            target.group.ts.withUpdate(fun () ->
+                                if step.reorder then
+                                    let order =
+                                        match arrival,joining with
+                                        | Some _,[hwnd] -> insertArrival hwnd step.tabs target.group.lorder.list
+                                        | _ -> step.tabs
+                                    target.group.run(SetTabOrder order)
+                                step.stackChange |> Option.iter target.group.ts.applyStackEdits
+                                afterDrop target.group.ts)
                         main.asyncInvoke settle)
                 let waiting = ref 0
                 let arrived hwnd added =
@@ -116,11 +119,15 @@ module GroupEditorApply =
                 if waiting.Value=0 then apply()
         settle()
 
-    let runWithTemporaryTabs temporary plan finished = apply None false temporary plan finished
+    let runWithTemporaryTabs temporary plan finished = apply None false ignore temporary plan finished
     let attachArrival prior temporary step finished =
-        apply (Some prior) false temporary {groups=[step];detached=[];closing=[];releaseManual=Map.empty} finished
+        apply (Some prior) false ignore temporary {groups=[step];detached=[];closing=[];releaseManual=Map.empty} finished
     let run plan finished = runWithTemporaryTabs Set.empty plan finished
 
     /// A batch torn off to the desktop must not activate the source's successor on removal.
-    let drop (step:GroupPlan) finished =
-        apply None step.group.IsNone Set.empty {groups=[step]; detached=[]; closing=[]; releaseManual=Map.empty} finished
+    let drop (step:GroupPlan) stacks separate finished =
+        let afterDrop (strip:TabStrip) =
+            // An explicitly extracted member must not disappear into an automatic destination stack.
+            if separate then strip.editStack(RemoveFromStack(List.map Tab step.joining)) |> ignore
+            elif not (List.isEmpty stacks) then strip.acceptStacks stacks
+        apply None step.group.IsNone afterDrop Set.empty {groups=[step]; detached=[]; closing=[]; releaseManual=Map.empty} finished

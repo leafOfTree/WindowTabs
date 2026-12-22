@@ -140,6 +140,13 @@
         "keywords":  "علامة تبويب"
     },
     {
+        "id":  "stack-display",
+        "category":  "TabCommands",
+        "name":  "عرض المكدس",
+        "description":  "اختر طريقة فتح هذا المكدس دون تغيير المكدسات الأخرى.",
+        "keywords":  "تكديس"
+    },
+    {
         "id":  "pin-tab",
         "category":  "TabCommands",
         "name":  "تثبيت علامة التبويب",
@@ -313,6 +320,76 @@
         "name":  "إظهار الأيقونات فقط لهذه المجموعة",
         "description":  "يخفي عناوين علامات التبويب في هذه المجموعة. نفّذ الأمر مرة أخرى لإظهارها.",
         "keywords":  "عناوين مضغوط"
+    },
+    {
+        "id":  "group-stack-by-app",
+        "category":  "GroupCommands",
+        "name":  "تكديس حسب التطبيق",
+        "description":  "ينطبق التغيير على هذه المجموعة فقط. لتغيير القيمة الافتراضية للمجموعات الجديدة، افتح الإعدادات.",
+        "keywords":  "تكديس علامات التبويب حسب التطبيق"
+    },
+    {
+        "id":  "group-defaults",
+        "category":  "GroupCommands",
+        "name":  "استخدام الإعدادات العامة لهذه المجموعة…",
+        "description":  "ينطبق التغيير على هذه المجموعة فقط. لتغيير القيمة الافتراضية للمجموعات الجديدة، افتح الإعدادات.",
+        "keywords":  "استخدام الإعدادات العامة"
+    },
+    {
+        "id":  "group-column-width",
+        "category":  "GroupCommands",
+        "name":  "عرض علامات التبويب الرأسية لهذه المجموعة…",
+        "description":  "",
+        "keywords":  "رأسي شريط جانبي عرض حجم"
+    },
+    {
+        "id":  "group-border-visible",
+        "category":  "GroupCommands",
+        "name":  "إظهار إطار هذه المجموعة",
+        "description":  "تحكّم في إطار هذه المجموعة بشكل مستقل عن الإعداد العام.",
+        "keywords":  "حدود إطار سماكة استدارة"
+    },
+    {
+        "id":  "group-border-active-only",
+        "category":  "GroupCommands",
+        "name":  "إظهار الإطار فقط عندما تكون هذه المجموعة نشطة",
+        "description":  "أخفِ إطار هذه المجموعة عندما تكون نافذة أخرى نشطة.",
+        "keywords":  "تركيز غير نشط حدود"
+    },
+    {
+        "id":  "group-border-tabs",
+        "category":  "GroupCommands",
+        "name":  "تضمين علامات التبويب في إطار هذه المجموعة",
+        "description":  "أحط شريط علامات التبويب الظاهر لهذه المجموعة بالإطار.",
+        "keywords":  "إحاطة حدود شريط تبويب"
+    },
+    {
+        "id":  "group-border-width",
+        "category":  "GroupCommands",
+        "name":  "سماكة إطار المجموعة",
+        "description":  "أظهر الإطار عندما تضم المجموعة نافذتين على الأقل. للمجموعات المثبتة إطار خاص بها.",
+        "keywords":  "حدود إطار سماكة استدارة"
+    },
+    {
+        "id":  "group-border-radius",
+        "category":  "GroupCommands",
+        "name":  "نصف قطر زوايا إطار المجموعة",
+        "description":  "اجعل زوايا إطار هذه المجموعة مستديرة أو قائمة.",
+        "keywords":  "منحنى حدود شكل استدارة"
+    },
+    {
+        "id":  "group-border-opacity",
+        "category":  "GroupCommands",
+        "name":  "تعتيم إطار المجموعة",
+        "description":  "اضبط تعتيم إطار هذه المجموعة. تظهر الإطارات غير النشطة بلون باهت.",
+        "keywords":  "شفافية حدود"
+    },
+    {
+        "id":  "group-border-color",
+        "category":  "GroupCommands",
+        "name":  "لون إطار المجموعة",
+        "description":  "اختر لونًا للإطار أو استخدم لون علامات التبويب المحفوظ لهذه المجموعة.",
+        "keywords":  "حدود إطار تمييز"
     },
     {
         "id":  "group-tab-position",

@@ -217,6 +217,18 @@ TabMenu.renameTab	Zmień nazwę
 TabMenu.restoreTabName	Przywróć nazwę
 TabMenu.pinTab	Przypnij
 TabMenu.unpinTab	Odepnij
+TabMenu.stack	Stos
+TabMenu.stackDisplay	Widok stosu
+TabMenu.selectedTabs	Wybrane karty ({0})
+TabMenu.moveSelected	Przenieś wybrane karty do grupy…
+TabMenu.stackByApp	Ułóż w stos według aplikacji
+TabMenu.stackSelected	Ułóż zaznaczone karty w stos
+TabMenu.addToStack	Dodaj kartę do stosu
+TabMenu.removeFromStack	Usuń kartę ze stosu
+TabMenu.addSelectedToStack	Dodaj zaznaczone karty do stosu
+TabMenu.removeSelectedFromStack	Usuń zaznaczone karty ze stosu
+TabMenu.mergeStacks	Scal z innym stosem
+TabMenu.unstack	Rozdziel ten stos
 TabMenu.sortTabs	Sortuj według aplikacji i tytułu
 TabMenu.combineTaskbarIcons	Grupuj ikony na pasku zadań
 TabMenu.combineBlockedPermissions	Ikony nie zostały zgrupowane. Sprawdź, czy WindowTabs i wszystkie aplikacje w grupie działają z takimi samymi uprawnieniami.
@@ -337,6 +349,10 @@ Settings.unifiedBackground.caption	Kolor tła
 Settings.unifiedBackground.keywords	pasek kart motyw pasek tytułu tło kolor
 Settings.standardBar	Standardowy
 Settings.unifiedBar	Pełna szerokość
+Settings.tabStacking	Układaj karty w stosy według aplikacji
+Settings.tabStacking.description	Kliknij przycisk z liczbą i strzałką po lewej stronie karty, aby zobaczyć w grupie karty tej samej aplikacji.
+Settings.stackDropdown	Lista rozwijana
+Settings.stackAccordion	Akordeon
 Settings.tabBarMode.caption	Tryb paska kart
 Settings.tabBarMode.description	W trybie „Pełna szerokość” górny pasek kart sięga obu krawędzi okna.
 Settings.tabBarMode.keywords	pełna szerokość standardowy góra pasek tytułu krawędzie
@@ -589,6 +605,7 @@ Appearance.dark	Ciemny
 Appearance.explorerPreview	Podgląd motywu Eksploratora plików
 Appearance.tabColors	Kolory kart
 Appearance.show	Pokaż
+Appearance.tabBar	Pasek kart
 Appearance.colorPreset	Zestaw kolorów
 Appearance.custom	Niestandardowy
 Appearance.switcherMagic	Magiczne karty
@@ -724,6 +741,7 @@ Commands.moveTabToGroup.description	Wybierz grupę, do której chcesz przenieś�
 Commands.moveTabToGroup.keywords	dołącz połącz
 Commands.restoreAllGroupDefaults	Resetuj wszystko
 Commands.groupNote	Zmiana dotyczy tylko tej grupy. Aby zmienić wartość domyślną dla nowych grup, otwórz ustawienia.
+Commands.stackDisplay.description	Wybierz sposób otwierania tylko tego stosu.
 Commands.iconsOnly.description	Ukrywa tytuły kart w tej grupie. Powtórz polecenie, aby je wyświetlić.
 Commands.iconsOnly.keywords	tytuły kompaktowe
 Commands.groupTopmost.caption	Zawsze wyświetlaj okno lub grupę na wierzchu
@@ -790,6 +808,9 @@ GroupEditor.noNewWindow	Aplikacja nie otworzyła nowego okna. Być może obsług
 GroupEditor.temporaryTab	Karta tymczasowa. Reguły aplikacji pozostają bez zmian.
 GroupEditor.undo	Cofnij (Ctrl+Z)
 GroupEditor.redo	Ponów (Ctrl+Y)
+GroupEditor.moveLeft	Przenieś w lewo (Alt+←)
+GroupEditor.moveRight	Przenieś w prawo (Alt+→)
+GroupEditor.multiSelect	Wybór wielu elementów
 GroupEditor.groupByApp	Grupuj według aplikacji
 GroupEditor.previews	Pokaż podglądy
 GroupEditor.previewSetting.caption	Podgląd okien w edytorze grup
@@ -1210,7 +1231,7 @@ MouseGestures.editCustomCommand	Edytuj własne polecenie
 MouseGestures.customCommandsEmpty	Nie dodano jeszcze własnych poleceń.
 AppRules.differentPermissions	Inne uprawnienia
 AppRules.permissionGuide	Aplikacje oznaczone jako „Inne uprawnienia” nadal można grupować. Aby połączyć ikony na pasku zadań, uruchom WindowTabs i wszystkie aplikacje grupy z tymi samymi uprawnieniami. Jeśli to możliwe, używaj standardowych uprawnień.
-AppRules.permissionHint	Inne uprawnienia. Karty można grupować, ale przełączanie okien może być ograniczone. Aby połączyć ikony na pasku zadań, uruchom WindowTabs i wszystkie aplikacje grupy z tymi samymi uprawnieniami.
+AppRules.permissionHint	Przy różnych uprawnieniach skróty takie jak Alt+Tab może obsługiwać system Windows. Aby połączyć ikony na pasku zadań, uruchom WindowTabs i wszystkie aplikacje w grupie z tymi samymi uprawnieniami.
 AppRules.deleteRule	Usuń
 AppRules.groupingRules	Grupy wielu aplikacji
 AppRules.applications	Aplikacje
@@ -1320,7 +1341,7 @@ Diagnostics.releasesHint	Zobacz wydania ↗
 Diagnostics.openCrashLog	Dziennik awarii
 Diagnostics.resourcesTitle	Zasoby
 Diagnostics.resourcesHelp	Sprawdź użycie procesora i pamięci przez WindowTabs.
-Diagnostics.chartsHelp	Włącz rejestrowanie, aby śledzić zmiany użycia zasobów w czasie.
+Diagnostics.chartsHelp	Włącz rejestrowanie, aby obserwować zmiany zużycia zasobów. Wyłączenie rejestrowania usuwa historię.
 Diagnostics.charts	Trendy zużycia
 Diagnostics.advanced	Diagnostyka zaawansowana
 Diagnostics.minutePeak	Maksimum na minutę
@@ -1330,16 +1351,16 @@ Diagnostics.chartsSystemObjects	Obiekty systemowe
 Diagnostics.chartsWindowEvents	Zdarzenia okien
 Diagnostics.chartsGroupsTabs	Grupy i karty
 Diagnostics.pointForMeaning	Podział pamięci jest szacunkowy. Wskaż element, aby poznać szczegóły.
-Diagnostics.privateMemoryMeaning	Pamięć przydzielona wyłącznie WindowTabs, w tym strony przeniesione na dysk.
-Diagnostics.dotNetObjectsMeaning	Pamięć zajmowana przez obiekty .NET, bez podglądów kart.
-Diagnostics.heapFreeMeaning	Miejsce na nowe obiekty zarezerwowane na stercie .NET.
-Diagnostics.tabPicturesMeaning	Najnowszy zrzut każdego zasłoniętego okna używany w podglądzie karty.
+Diagnostics.privateMemoryMeaning	Pamięć tylko dla WindowTabs. Część może być poza RAM. Nie dodawaj jej do zużycia RAM.
+Diagnostics.dotNetObjectsMeaning	Pamięć na dane programu, takie jak okna i grupy, bez podglądów kart.
+Diagnostics.heapFreeMeaning	Miejsce, które aplikacja może wykorzystać ponownie. Nadal wlicza się do bieżącego zużycia pamięci.
+Diagnostics.tabPicturesMeaning	Szacowana ilość pamięci zajmowanej przez obrazy okien zapisane na potrzeby podglądu kart.
 Diagnostics.compiledCodeMeaning	Kod kompilowany przez .NET dla tego procesora podczas działania WindowTabs.
 Diagnostics.libraryDataMeaning	Zapisywalne dane bibliotek Windows i .NET załadowanych przez WindowTabs.
 Diagnostics.threadStacksMeaning	Pamięć używana przez każdy wątek do wywołań funkcji i przechowywania zmiennych lokalnych.
 Diagnostics.otherMemoryMeaning	Pamięć, której nie udało się przypisać do powyższych kategorii.
 Diagnostics.cpuMeaning	Średni procent łącznej mocy procesorów wykorzystywany przez WindowTabs w okresie pomiaru.
-Diagnostics.physicalMemoryMeaning	Pamięć RAM używana przez WindowTabs, w miarę możliwości bez pamięci współdzielonej.
+Diagnostics.physicalMemoryMeaning	Pamięć RAM używana teraz przez WindowTabs. Pasek pokazuje jej szacunkowy podział.
 Diagnostics.threadsMeaning	Każda grupa ma własny wątek. Do pozostałych zadań WindowTabs używa dodatkowych wątków.
 Diagnostics.handlesMeaning	Otwarte uchwyty do obiektów systemowych, takich jak pliki, procesy i zdarzenia.
 Diagnostics.gdiObjectsMeaning	Zasoby graficzne, takie jak mapy bitowe, czcionki i pędzle.
@@ -1348,15 +1369,15 @@ Diagnostics.eventHooksMeaning	Łączna liczba hooków, które odbierają zdarzen
 Diagnostics.desktopHooksMeaning	Hooki śledzące m.in. zmiany aktywnego okna we wszystkich aplikacjach na pulpicie.
 Diagnostics.groupsMeaning	Grupy okien z paskiem kart, w tym grupy z jednym oknem.
 Diagnostics.tabsMeaning	Łączna liczba okien we wszystkich grupach.
-Diagnostics.dotNetObjects	Obiekty .NET
-Diagnostics.heapFree	Wolne miejsce na stercie
-Diagnostics.compiledCode	Skompilowany kod
+Diagnostics.dotNetObjects	Dane programu
+Diagnostics.heapFree	Miejsce do ponownego użycia
+Diagnostics.compiledCode	Kod programu
 Diagnostics.libraryData	Dane bibliotek
-Diagnostics.threadStacks	Stosy wątków
+Diagnostics.threadStacks	Obszar roboczy wątków
 Diagnostics.otherMemory	Inne
 Diagnostics.collecting	Trwa pomiar…
-Diagnostics.cpu	CPU
-Diagnostics.privateMemory	Pamięć prywatna
+Diagnostics.cpu	Użycie procesora
+Diagnostics.privateMemory	Przydzielona pamięć
 Diagnostics.physicalMemory	Pamięć
 Diagnostics.managedHeap	Sterta .NET
 Diagnostics.tabPictures	Podglądy kart

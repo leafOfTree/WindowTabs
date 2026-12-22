@@ -16,6 +16,18 @@ Sekmeyi çubuk boyunca sürükleyin. Birkaç sekmeyi birlikte taşımak için `C
 
 <GuideDiagram kind="reorder" caption="C’yi B’nin önüne bırakınca yeni sıra A, C, B olur." />
 
+## Grup içinde sekmeleri yığınlama {#stacks}
+
+Bir sekmeye sağ tıklayıp **Yığın → Uygulamaya göre yığınla** seçeneğini işaretleyin. Bu grupta aynı uygulamanın pencereleri bir yığında toplanır. Otomatik yığınlamayı kapatmak için işareti kaldırın. Farklı uygulamalar için `Ctrl` tuşunu basılı tutup en az iki sekme seçin, birine sağ tıklayın ve **Yığın → Seçili sekmeleri yığınla** seçeneğini seçin.
+
+Yığını açmak veya kapatmak için sekmenin solunda yer alan sayılı ve oklu düğmeye tıklayın. **Yığın** menüsünden bu yığın için **Açılır liste** veya **Akordeon** seçeneğini belirleyin. Akordeon sağa, yan çubukta ise aşağı doğru açılır. `+` düğmesi aynı yığında yeni bir sekme açar.
+
+<GuideDiagram kind="stack" caption="3 sayısı yerinde kalır ve ok yön değiştirir. Yığın açıldığında A, B ve C sekmelerinin altındaki çizgi birleşir." />
+
+Fare tekerleğiyle geçiş yaparken kapalı yığın tek sekme sayılır. Sekmeleri sırayla gezmek için yığını çubukta açın. `Ctrl + fare tekerleği` ile kapalı yığının tamamını veya açık yığında yalnızca etkin sekmeyi taşıyın.
+
+Tüm yığını taşımak için yığın düğmesini sürükleyin. Tek bir sekmeyi ayırmak için dışarı sürükleyin veya **Sekmeyi yığından çıkar** seçeneğini kullanın. **Bu yığını dağıt** komutu pencereleri kapatmadan bu yığındaki tüm sekmeleri ayırır.
+
 ## Sekmeyi sabitleyin {#pin}
 
 Sekmeye sağ tıklayıp **Sekmeyi sabitle** komutunu seçin. Sekme grubun başına geçer ve birden fazla sekmeyi birlikte kapattığınızda açık kalır.

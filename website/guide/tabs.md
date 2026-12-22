@@ -20,6 +20,18 @@ To select a range, click the first tab, then hold `Shift` and click the last. Dr
 
 <GuideDiagram kind="reorder" caption="Drag C left along the bar and release before B. The order becomes A, C, B." />
 
+## Stack tabs within a group {#stacks}
+
+Right-click a tab and check **Stack → Stack by app** to stack windows from the same app in this group. Uncheck it to undo automatic stacking. To mix apps, hold `Ctrl`, select two or more tabs, then right-click one and choose **Stack → Stack selected tabs**.
+
+The stack button on the left of the tab shows a count and an arrow. Click anywhere on the button to open or close the stack. In the **Stack** menu, choose **Dropdown list** or **Accordion** for this stack. An accordion opens to the right, or down on a side bar. The `+` button opens a new tab in the same stack.
+
+<GuideDiagram kind="stack" caption="The count stays at 3. The arrow turns and a line connects A, B and C when the stack opens." />
+
+When you scroll, a folded stack counts as one tab. With the stack open on the bar, scroll through its tabs in order. Use `Ctrl + scroll` to move the entire folded stack or just the active tab within an open stack.
+
+Drag the stack button to move the whole stack. Drag a tab out to separate it. **Remove tab from stack** takes out one tab. **Dissolve this stack** separates every tab in that stack and keeps the windows open.
+
 ## Pin a tab {#pin}
 
 Right-click a tab and choose **Pin tab**. Pinned tabs stay at the start of the group and remain open when you close tabs in bulk.

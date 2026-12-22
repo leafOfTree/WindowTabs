@@ -140,6 +140,13 @@
         "keywords":  "タブ"
     },
     {
+        "id":  "stack-display",
+        "category":  "TabCommands",
+        "name":  "スタックの表示方法",
+        "description":  "このスタックだけの開き方を選びます。",
+        "keywords":  "タブをまとめる"
+    },
+    {
         "id":  "pin-tab",
         "category":  "TabCommands",
         "name":  "タブを固定",
@@ -315,6 +322,76 @@
         "keywords":  "タイトル コンパクト"
     },
     {
+        "id":  "group-stack-by-app",
+        "category":  "GroupCommands",
+        "name":  "アプリごとにまとめる",
+        "description":  "変更はこのグループにのみ適用されます。新しいグループの既定値は「設定」で変更できます。",
+        "keywords":  "アプリごとにタブをまとめる"
+    },
+    {
+        "id":  "group-defaults",
+        "category":  "GroupCommands",
+        "name":  "全体の設定を使用（このグループ）…",
+        "description":  "変更はこのグループにのみ適用されます。新しいグループの既定値は「設定」で変更できます。",
+        "keywords":  "全体の設定を使用"
+    },
+    {
+        "id":  "group-column-width",
+        "category":  "GroupCommands",
+        "name":  "縦型タブバーの幅（このグループ）…",
+        "description":  "",
+        "keywords":  "縦 サイドバー 幅 サイズ"
+    },
+    {
+        "id":  "group-border-visible",
+        "category":  "GroupCommands",
+        "name":  "このグループの枠を表示",
+        "description":  "全体の設定に関係なく、このグループの枠を切り替えます。",
+        "keywords":  "枠線 太さ 輪郭 角丸"
+    },
+    {
+        "id":  "group-border-active-only",
+        "category":  "GroupCommands",
+        "name":  "このグループがアクティブなときだけ枠を表示",
+        "description":  "別のウィンドウがアクティブになると枠を隠します。",
+        "keywords":  "フォーカス 非アクティブ 枠線"
+    },
+    {
+        "id":  "group-border-tabs",
+        "category":  "GroupCommands",
+        "name":  "このグループの枠にタブバーを含める",
+        "description":  "このグループのタブバーが表示されているときに枠で囲みます。",
+        "keywords":  "囲む 枠線 タブバー"
+    },
+    {
+        "id":  "group-border-width",
+        "category":  "GroupCommands",
+        "name":  "グループ枠の太さ",
+        "description":  "ウィンドウが 2 つ以上のときに枠を表示します。最前面表示には専用の枠を使います。",
+        "keywords":  "枠線 太さ 輪郭 角丸"
+    },
+    {
+        "id":  "group-border-radius",
+        "category":  "GroupCommands",
+        "name":  "グループ枠の角の半径",
+        "description":  "このグループの枠の角を丸くするか直角にします。",
+        "keywords":  "曲線 枠線 形状 角丸"
+    },
+    {
+        "id":  "group-border-opacity",
+        "category":  "GroupCommands",
+        "name":  "グループ枠の不透明度",
+        "description":  "このグループの枠の不透明度を設定します。非アクティブ時は薄くなります。",
+        "keywords":  "透明度 枠線"
+    },
+    {
+        "id":  "group-border-color",
+        "category":  "GroupCommands",
+        "name":  "グループ枠の色",
+        "description":  "枠の色を選ぶか、保存したグループのタブの色を使います。",
+        "keywords":  "枠線 輪郭 アクセント"
+    },
+    {
         "id":  "group-tab-position",
         "category":  "GroupCommands",
         "name":  "タブバーの位置（このグループ）…",
@@ -394,7 +471,7 @@
     {
         "id":  "group-auto-hide",
         "category":  "GroupCommands",
-        "name":  "タブを自動的に隠す（このグループ）…",
+        "name":  "タブバーを自動的に隠す（このグループ）…",
         "description":  "変更はこのグループにのみ適用されます。新しいグループの既定値は「設定」で変更できます。",
         "keywords":  "折りたたみ"
     },

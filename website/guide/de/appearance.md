@@ -22,6 +22,8 @@ Aktiviere **Nur Symbole anzeigen** im Kontextmenü eines Tabs. Entferne das Häk
 
 Wähle unter **Einstellungen → Darstellung** einen Tabstil.
 
+Automatisches Stapeln ist standardmäßig aus. Unter **Darstellung → Tableiste → Tabs nach App stapeln** legen Sie in den Einstellungen fest, wie Sie [Tabs stapeln](./tabs.md#stacks).
+
 Klicke mit der rechten Maustaste auf einen Tab und wähle unter **Tabfarbe** eine Farbe aus. Mit **Tabfarbe für diese App merken** behältst du die Farbe bei. **Tabfarbe für diese Gruppe merken** steht dir für Gruppen zur Verfügung, die du von Hand oder mit einer Regel für mehrere Apps erstellt hast.
 
 <GuideDiagram kind="colors" caption="Je nach Stil füllt die Farbe den Tab aus oder erscheint als Streifen." />

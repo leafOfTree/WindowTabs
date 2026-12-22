@@ -302,8 +302,8 @@ module Strings =
     module TabMenu =
         let globalBorder =
             loc "TabMenu.globalBorder"
-        let useGlobalBorder =
-            loc "TabMenu.useGlobalBorder"
+        let useGlobalSettings = loc "TabMenu.useGlobalBorder"
+        let useGlobalBorder = useGlobalSettings
         let withValue (caption:LocalizedText) (value:LocalizedText) =
             LocalizedText.dynamic (fun code ->
                 let label = caption.forLanguage code
@@ -514,6 +514,18 @@ module Strings =
         let restoreTabName = loc "TabMenu.restoreTabName"
         let pinTab = loc "TabMenu.pinTab"
         let unpinTab = loc "TabMenu.unpinTab"
+        let stack = loc "TabMenu.stack"
+        let stackDisplay = loc "TabMenu.stackDisplay"
+        let selectedTabs = loc "TabMenu.selectedTabs"
+        let moveSelected = loc "TabMenu.moveSelected"
+        let stackByApp = loc "TabMenu.stackByApp"
+        let stackSelected = loc "TabMenu.stackSelected"
+        let addToStack = loc "TabMenu.addToStack"
+        let removeFromStack = loc "TabMenu.removeFromStack"
+        let addSelectedToStack = loc "TabMenu.addSelectedToStack"
+        let removeSelectedFromStack = loc "TabMenu.removeSelectedFromStack"
+        let mergeStacks = loc "TabMenu.mergeStacks"
+        let unstack = loc "TabMenu.unstack"
         let sortTabs = loc "TabMenu.sortTabs"
         let combineTaskbarIcons = loc "TabMenu.combineTaskbarIcons"
         /// Shown greyed out under "Combine taskbar icons" while the group's windows keep their own buttons.
@@ -693,6 +705,12 @@ module Strings =
             keywords=loc "Settings.unifiedBackground.keywords" }
         let standardBar = loc "Settings.standardBar"
         let unifiedBar = loc "Settings.unifiedBar"
+        let tabStacking = {
+            caption=loc "Settings.tabStacking"
+            description=loc "Settings.tabStacking.description"
+            keywords=TabMenu.stack }
+        let stackDropdown = loc "Settings.stackDropdown"
+        let stackAccordion = loc "Settings.stackAccordion"
         let tabBarMode = {
             caption=loc "Settings.tabBarMode.caption"
             description=loc "Settings.tabBarMode.description"
@@ -1212,6 +1230,7 @@ module Strings =
         let explorerPreview = loc "Appearance.explorerPreview"
         let tabColors = loc "Appearance.tabColors"
         let show = loc "Appearance.show"
+        let tabBar = loc "Appearance.tabBar"
         let colorPreset = loc "Appearance.colorPreset"
         let custom = loc "Appearance.custom"
         /// Switcher styles: large icons in a row, or window titles in a column.
@@ -1496,6 +1515,8 @@ module Strings =
         let inactiveOffScreen = { caption=TabMenu.transparentMode; description=TabMenu.transparentModeNote; keywords=TabMenu.windowBehavior }
         let groupTabPosition = { caption=forThisGroup Settings.tabPosition.caption "…"; description=groupNote; keywords=loc "Commands.groupTabPosition.keywords" }
         let groupTabAlignment = { caption=forThisGroup Settings.tabAlignment.caption "…"; description=groupNote; keywords=loc "Commands.groupTabAlignment.keywords" }
+        let stackByApp = { caption=TabMenu.stackByApp; description=groupNote; keywords=Settings.tabStacking.caption }
+        let stackDisplay = { caption=TabMenu.stackDisplay; description=loc "Commands.stackDisplay.description"; keywords=TabMenu.stack }
         let groupColumnWidth = { Settings.tabColumnWidth with caption=forThisGroup Settings.tabColumnWidth.caption "…" }
         let restoreAllGroupDefaults = loc "Commands.restoreAllGroupDefaults"
         let groupDefaults = { caption=forThisGroup TabMenu.useGlobalBorder "…"; description=groupNote; keywords=TabMenu.useGlobalBorder }
@@ -1582,6 +1603,9 @@ module Strings =
         let temporaryTab = loc "GroupEditor.temporaryTab"
         let undo = loc "GroupEditor.undo"
         let redo = loc "GroupEditor.redo"
+        let moveLeft = loc "GroupEditor.moveLeft"
+        let moveRight = loc "GroupEditor.moveRight"
+        let multiSelect = loc "GroupEditor.multiSelect"
         let groupByApp = loc "GroupEditor.groupByApp"
         let previews = loc "GroupEditor.previews"
         let previewSetting = {
@@ -3305,7 +3329,6 @@ module Strings =
                                           th=sprintf "ตั้งแต่ %s" time;
                                           uk=sprintf "З %s" time;
                                           ja=sprintf "%s から" time; ar=sprintf "منذ %s" time; ko=sprintf "%s부터" time } |> inlineLoc
-        // TODO(l10n): Refresh resource labels and descriptions outside English and Simplified Chinese.
         let advanced = loc "Diagnostics.advanced"
         let minutePeak = loc "Diagnostics.minutePeak"
         let average = loc "Diagnostics.average"

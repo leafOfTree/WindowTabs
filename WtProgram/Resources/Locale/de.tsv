@@ -217,6 +217,18 @@ TabMenu.renameTab	Umbenennen
 TabMenu.restoreTabName	Namen zurücksetzen
 TabMenu.pinTab	Anheften
 TabMenu.unpinTab	Lösen
+TabMenu.stack	Stapel
+TabMenu.stackDisplay	Stapelansicht
+TabMenu.selectedTabs	Ausgewählte Tabs ({0})
+TabMenu.moveSelected	Ausgewählte Tabs in Gruppe verschieben…
+TabMenu.stackByApp	Nach App stapeln
+TabMenu.stackSelected	Ausgewählte Tabs stapeln
+TabMenu.addToStack	Tab zu Stapel hinzufügen
+TabMenu.removeFromStack	Tab aus Stapel entfernen
+TabMenu.addSelectedToStack	Ausgewählte Tabs zu Stapel hinzufügen
+TabMenu.removeSelectedFromStack	Ausgewählte Tabs aus Stapel entfernen
+TabMenu.mergeStacks	Mit anderem Stapel zusammenführen
+TabMenu.unstack	Diesen Stapel auflösen
 TabMenu.sortTabs	Nach App und Titel sortieren
 TabMenu.combineTaskbarIcons	Symbole in der Taskleiste gruppieren
 TabMenu.combineBlockedPermissions	Symbole nicht gruppiert. Prüfen Sie, ob WindowTabs und alle Apps der Gruppe mit denselben Berechtigungen ausgeführt werden.
@@ -337,6 +349,10 @@ Settings.unifiedBackground.caption	Hintergrundfarbe
 Settings.unifiedBackground.keywords	Tableiste Design Titelleiste Hintergrund Farbe
 Settings.standardBar	Standard
 Settings.unifiedBar	Volle Breite
+Settings.tabStacking	Tabs nach App stapeln
+Settings.tabStacking.description	Die Schaltfläche mit Zahl und Pfeil links im Tab zeigt die Tabs derselben App in dieser Gruppe an.
+Settings.stackDropdown	Dropdownliste
+Settings.stackAccordion	Akkordeon
 Settings.tabBarMode.caption	Modus der Tableiste
 Settings.tabBarMode.description	Mit „Volle Breite“ reicht die obere Tableiste bis an beide Fensterränder.
 Settings.tabBarMode.keywords	volle Breite Standard oben Titelleiste Fensterrand
@@ -589,6 +605,7 @@ Appearance.dark	Dunkel
 Appearance.explorerPreview	Designvorschau für den Datei-Explorer
 Appearance.tabColors	Tabfarben
 Appearance.show	Anzeigen
+Appearance.tabBar	Tableiste
 Appearance.colorPreset	Farbvorlage
 Appearance.custom	Benutzerdefiniert
 Appearance.switcherMagic	Magische Karten
@@ -724,6 +741,7 @@ Commands.moveTabToGroup.description	Wählen Sie die Gruppe aus, in die Sie den a
 Commands.moveTabToGroup.keywords	hinzufügen zusammenführen
 Commands.restoreAllGroupDefaults	Alle zurücksetzen
 Commands.groupNote	Diese Änderung gilt nur für die aktuelle Gruppe. Die Vorgabe für neue Gruppen können Sie in den Einstellungen ändern.
+Commands.stackDisplay.description	Wählen Sie die Ansicht für diesen Stapel. Andere Stapel bleiben unverändert.
 Commands.iconsOnly.description	Blendet die Tabtitel in dieser Gruppe aus. Führen Sie den Befehl erneut aus, um sie wieder einzublenden.
 Commands.iconsOnly.keywords	Titel kompakt
 Commands.groupTopmost.caption	Fenster oder Gruppe immer im Vordergrund halten
@@ -790,6 +808,9 @@ GroupEditor.noNewWindow	Die App hat kein neues Fenster geöffnet. Möglicherweis
 GroupEditor.temporaryTab	Temporärer Tab. Die Anwendungsregeln bleiben unverändert.
 GroupEditor.undo	Rückgängig (Ctrl+Z)
 GroupEditor.redo	Wiederholen (Ctrl+Y)
+GroupEditor.moveLeft	Nach links verschieben (Alt+←)
+GroupEditor.moveRight	Nach rechts verschieben (Alt+→)
+GroupEditor.multiSelect	Mehrfachauswahl
 GroupEditor.groupByApp	Nach App gruppieren
 GroupEditor.previews	Vorschauen anzeigen
 GroupEditor.previewSetting.caption	Fenstervorschauen im Gruppeneditor
@@ -1210,7 +1231,7 @@ MouseGestures.editCustomCommand	Benutzerdefinierten Befehl bearbeiten
 MouseGestures.customCommandsEmpty	Noch keine benutzerdefinierten Befehle hinzugefügt.
 AppRules.differentPermissions	Andere Berechtigungen
 AppRules.permissionGuide	Apps mit dem Hinweis „Andere Berechtigungen“ lassen sich weiterhin gruppieren. Zum Kombinieren der Taskleistensymbole müssen WindowTabs und alle Apps der Gruppe mit denselben Rechten laufen. Verwenden Sie möglichst Standardrechte.
-AppRules.permissionHint	Andere Berechtigungen. Gruppieren ist möglich, der Fensterwechsel kann eingeschränkt sein. Zum Kombinieren der Taskleistensymbole müssen WindowTabs und alle Apps der Gruppe mit denselben Rechten laufen.
+AppRules.permissionHint	Bei unterschiedlichen Berechtigungen reagiert möglicherweise Windows auf Tastenkürzel wie Alt+Tab. Zum Kombinieren der Taskleistensymbole müssen WindowTabs und alle Apps der Gruppe mit denselben Rechten laufen.
 AppRules.deleteRule	Löschen
 AppRules.groupingRules	App-übergreifende Gruppen
 AppRules.applications	Apps
@@ -1320,7 +1341,7 @@ Diagnostics.releasesHint	Versionen anzeigen ↗
 Diagnostics.openCrashLog	Absturzprotokoll
 Diagnostics.resourcesTitle	Ressourcen
 Diagnostics.resourcesHelp	Zeigt die CPU-Auslastung und den Speicherverbrauch von WindowTabs an.
-Diagnostics.chartsHelp	Aktivieren Sie die Aufzeichnung, um die Auslastung im Zeitverlauf zu sehen.
+Diagnostics.chartsHelp	Aktivieren Sie die Aufzeichnung, um Verläufe zu sehen. Beim Ausschalten wird der Verlauf gelöscht.
 Diagnostics.charts	Nutzungsverlauf
 Diagnostics.advanced	Erweiterte Diagnose
 Diagnostics.minutePeak	Spitze pro Minute
@@ -1330,16 +1351,16 @@ Diagnostics.chartsSystemObjects	Systemobjekte
 Diagnostics.chartsWindowEvents	Fensterereignisse
 Diagnostics.chartsGroupsTabs	Gruppen und Tabs
 Diagnostics.pointForMeaning	Aufteilung geschätzt. Zeigen Sie auf einen Eintrag, um Details zu sehen.
-Diagnostics.privateMemoryMeaning	Nur von WindowTabs genutzter Speicher, einschließlich ausgelagerter Seiten.
-Diagnostics.dotNetObjectsMeaning	Speicher für .NET-Objekte ohne die Vorschaubilder der Tabs.
-Diagnostics.heapFreeMeaning	Im .NET-Heap für neue Objekte reservierter Platz.
-Diagnostics.tabPicturesMeaning	Letztes Bild jedes verdeckten Fensters für die Tabvorschau.
+Diagnostics.privateMemoryMeaning	Nur für WindowTabs reserviert, teils ausgelagert. Nicht zur RAM-Nutzung addieren.
+Diagnostics.dotNetObjectsMeaning	Speicher für Programmdaten wie Fenster und Gruppen, ohne Tabvorschauen.
+Diagnostics.heapFreeMeaning	Speicher, den die App wiederverwenden kann. Er zählt weiterhin zum aktuellen Speicherverbrauch.
+Diagnostics.tabPicturesMeaning	Geschätzter Speicherbedarf der Fensterbilder, die für die Tabvorschau gespeichert sind.
 Diagnostics.compiledCodeMeaning	Code, den .NET zur Laufzeit von WindowTabs für diesen Prozessor kompiliert.
 Diagnostics.libraryDataMeaning	Beschreibbare Daten der von WindowTabs geladenen Windows- und .NET-Bibliotheken.
 Diagnostics.threadStacksMeaning	Speicher, den jeder Thread für Funktionsaufrufe und lokale Variablen nutzt.
 Diagnostics.otherMemoryMeaning	Speicher, der keiner Kategorie zugeordnet werden konnte.
 Diagnostics.cpuMeaning	Mittlerer Anteil der gesamten CPU-Leistung, den WindowTabs im Messzeitraum nutzt.
-Diagnostics.physicalMemoryMeaning	Aktuell von WindowTabs belegter RAM, soweit messbar ohne gemeinsam genutzten Speicher.
+Diagnostics.physicalMemoryMeaning	Arbeitsspeicher, den WindowTabs gerade nutzt. Der Balken zeigt die geschätzte Aufteilung.
 Diagnostics.threadsMeaning	Jede Gruppe hat einen eigenen Thread. Für weitere Aufgaben nutzt WindowTabs andere Threads.
 Diagnostics.handlesMeaning	Offene Handles für Systemobjekte wie Dateien, Prozesse und Ereignisse.
 Diagnostics.gdiObjectsMeaning	Grafikressourcen wie Bitmaps, Schriftarten und Pinsel.
@@ -1348,15 +1369,15 @@ Diagnostics.eventHooksMeaning	Alle Hooks für Fensterereignisse, einschließlich
 Diagnostics.desktopHooksMeaning	Hooks für Ereignisse wie Fensterwechsel in allen Apps auf dem Desktop.
 Diagnostics.groupsMeaning	Fenstergruppen mit Tableiste, einschließlich Gruppen mit nur einem Fenster.
 Diagnostics.tabsMeaning	Gesamtzahl der Fenster in allen Gruppen.
-Diagnostics.dotNetObjects	.NET-Objekte
-Diagnostics.heapFree	Freier Heap-Speicher
-Diagnostics.compiledCode	Kompilierter Code
+Diagnostics.dotNetObjects	Programmdaten
+Diagnostics.heapFree	Wiederverwendbarer Speicher
+Diagnostics.compiledCode	Programmcode
 Diagnostics.libraryData	Bibliotheksdaten
-Diagnostics.threadStacks	Thread-Stacks
+Diagnostics.threadStacks	Arbeitsbereich der Threads
 Diagnostics.otherMemory	Sonstiges
 Diagnostics.collecting	Wird gemessen…
-Diagnostics.cpu	CPU
-Diagnostics.privateMemory	Privater Speicher
+Diagnostics.cpu	CPU-Auslastung
+Diagnostics.privateMemory	Zugewiesener Speicher
 Diagnostics.physicalMemory	Arbeitsspeicher
 Diagnostics.managedHeap	.NET-Heap
 Diagnostics.tabPictures	Tabvorschauen

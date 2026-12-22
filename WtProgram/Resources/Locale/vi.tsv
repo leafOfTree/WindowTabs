@@ -217,6 +217,18 @@ TabMenu.renameTab	Đổi tên
 TabMenu.restoreTabName	Đặt lại tên
 TabMenu.pinTab	Ghim
 TabMenu.unpinTab	Bỏ ghim
+TabMenu.stack	Chồng thẻ
+TabMenu.stackDisplay	Cách hiển thị chồng thẻ
+TabMenu.selectedTabs	Các thẻ đã chọn ({0})
+TabMenu.moveSelected	Chuyển các thẻ đã chọn sang nhóm…
+TabMenu.stackByApp	Xếp chồng theo ứng dụng
+TabMenu.stackSelected	Xếp chồng các thẻ đã chọn
+TabMenu.addToStack	Thêm thẻ vào chồng thẻ
+TabMenu.removeFromStack	Lấy thẻ ra khỏi chồng thẻ
+TabMenu.addSelectedToStack	Thêm các thẻ đã chọn vào chồng thẻ
+TabMenu.removeSelectedFromStack	Lấy các thẻ đã chọn ra khỏi chồng thẻ
+TabMenu.mergeStacks	Gộp vào chồng thẻ khác
+TabMenu.unstack	Tách chồng thẻ này
 TabMenu.sortTabs	Sắp xếp theo ứng dụng và tiêu đề
 TabMenu.combineTaskbarIcons	Gộp biểu tượng trên thanh tác vụ
 TabMenu.combineBlockedPermissions	Không thể gộp biểu tượng. Hãy kiểm tra xem WindowTabs và tất cả ứng dụng trong nhóm có chạy với cùng cấp quyền hay không.
@@ -337,6 +349,10 @@ Settings.unifiedBackground.caption	Màu nền
 Settings.unifiedBackground.keywords	thanh thẻ chủ đề thanh tiêu đề nền màu
 Settings.standardBar	Tiêu chuẩn
 Settings.unifiedBar	Toàn chiều rộng
+Settings.tabStacking	Xếp chồng thẻ theo ứng dụng
+Settings.tabStacking.description	Nhấp vào nút có số và mũi tên ở bên trái thẻ để xem các thẻ của cùng một ứng dụng trong nhóm.
+Settings.stackDropdown	Danh sách thả xuống
+Settings.stackAccordion	Đàn xếp
 Settings.tabBarMode.caption	Chế độ thanh thẻ
 Settings.tabBarMode.description	Ở chế độ Toàn chiều rộng, thanh thẻ phía trên trải dài đến cả hai mép cửa sổ.
 Settings.tabBarMode.keywords	toàn chiều rộng tiêu chuẩn phía trên thanh tiêu đề mép
@@ -589,6 +605,7 @@ Appearance.dark	Tối
 Appearance.explorerPreview	Xem trước chủ đề File Explorer
 Appearance.tabColors	Màu các thẻ
 Appearance.show	Hiển thị
+Appearance.tabBar	Thanh thẻ
 Appearance.colorPreset	Bộ màu định sẵn
 Appearance.custom	Tùy chỉnh
 Appearance.switcherMagic	Thẻ Magic
@@ -724,6 +741,7 @@ Commands.moveTabToGroup.description	Chọn nhóm đích cho thẻ hiện tại. 
 Commands.moveTabToGroup.keywords	gộp chuyển
 Commands.restoreAllGroupDefaults	Đặt lại tất cả
 Commands.groupNote	Chỉ áp dụng cho nhóm này. Giá trị mặc định trong Cài đặt áp dụng cho các nhóm mới.
+Commands.stackDisplay.description	Chọn cách mở chồng thẻ này mà không thay đổi các chồng khác.
 Commands.iconsOnly.description	Ẩn tiêu đề các thẻ trong nhóm này. Chạy lại lệnh để hiện tiêu đề.
 Commands.iconsOnly.keywords	tiêu đề thu gọn
 Commands.groupTopmost.caption	Luôn hiển thị cửa sổ hoặc nhóm trên cùng
@@ -790,6 +808,9 @@ GroupEditor.noNewWindow	Ứng dụng không mở cửa sổ mới. Có thể ứ
 GroupEditor.temporaryTab	Thẻ tạm thời. Quy tắc ứng dụng không thay đổi.
 GroupEditor.undo	Hoàn tác (Ctrl+Z)
 GroupEditor.redo	Làm lại (Ctrl+Y)
+GroupEditor.moveLeft	Di chuyển sang trái (Alt+←)
+GroupEditor.moveRight	Di chuyển sang phải (Alt+→)
+GroupEditor.multiSelect	Chọn nhiều
 GroupEditor.groupByApp	Nhóm theo ứng dụng
 GroupEditor.previews	Hiện bản xem trước
 GroupEditor.previewSetting.caption	Xem trước cửa sổ trong trình chỉnh sửa nhóm
@@ -1210,7 +1231,7 @@ MouseGestures.editCustomCommand	Sửa lệnh tùy chỉnh
 MouseGestures.customCommandsEmpty	Chưa có lệnh tùy chỉnh nào.
 AppRules.differentPermissions	Khác quyền
 AppRules.permissionGuide	Bạn vẫn có thể nhóm các ứng dụng có nhãn “Khác quyền”. Để gộp biểu tượng trên thanh tác vụ, hãy chạy WindowTabs và mọi ứng dụng trong nhóm với cùng mức quyền. Ưu tiên quyền thông thường nếu có thể.
-AppRules.permissionHint	Khác quyền. Bạn có thể nhóm thẻ nhưng việc chuyển cửa sổ có thể bị hạn chế. Để gộp biểu tượng trên thanh tác vụ, hãy chạy WindowTabs và mọi ứng dụng trong nhóm với cùng mức quyền.
+AppRules.permissionHint	Khi quyền khác nhau, Windows có thể xử lý các phím tắt như Alt+Tab. Để gộp biểu tượng trên thanh tác vụ, hãy chạy WindowTabs và mọi ứng dụng trong nhóm với cùng mức quyền.
 AppRules.deleteRule	Xóa
 AppRules.groupingRules	Nhóm gồm nhiều ứng dụng
 AppRules.applications	Ứng dụng
@@ -1320,7 +1341,7 @@ Diagnostics.releasesHint	Xem các bản phát hành ↗
 Diagnostics.openCrashLog	Nhật ký sự cố
 Diagnostics.resourcesTitle	Tài nguyên
 Diagnostics.resourcesHelp	Xem mức sử dụng CPU và bộ nhớ của WindowTabs.
-Diagnostics.chartsHelp	Bật tính năng ghi dữ liệu để theo dõi mức sử dụng tài nguyên theo thời gian.
+Diagnostics.chartsHelp	Bật ghi dữ liệu để xem xu hướng sử dụng. Khi tắt, lịch sử sẽ bị xóa.
 Diagnostics.charts	Xu hướng sử dụng
 Diagnostics.advanced	Chẩn đoán nâng cao
 Diagnostics.minutePeak	Đỉnh mỗi phút
@@ -1330,16 +1351,16 @@ Diagnostics.chartsSystemObjects	Đối tượng hệ thống
 Diagnostics.chartsWindowEvents	Sự kiện cửa sổ
 Diagnostics.chartsGroupsTabs	Nhóm và thẻ
 Diagnostics.pointForMeaning	Phân bổ bộ nhớ là ước tính. Di chuột lên một mục để xem chi tiết.
-Diagnostics.privateMemoryMeaning	Bộ nhớ dành riêng cho WindowTabs, kể cả các trang đã chuyển sang ổ đĩa.
-Diagnostics.dotNetObjectsMeaning	Bộ nhớ các đối tượng .NET sử dụng, không tính ảnh xem trước thẻ.
-Diagnostics.heapFreeMeaning	Dung lượng dành cho đối tượng mới trong heap .NET.
-Diagnostics.tabPicturesMeaning	Ảnh chụp gần nhất của từng cửa sổ bị che, dùng để xem trước thẻ.
+Diagnostics.privateMemoryMeaning	Bộ nhớ riêng của WindowTabs. Một phần có thể nằm ngoài RAM. Không cộng vào RAM đang dùng.
+Diagnostics.dotNetObjectsMeaning	Bộ nhớ dành cho dữ liệu chương trình như cửa sổ và nhóm, không tính bản xem trước thẻ.
+Diagnostics.heapFreeMeaning	Phần bộ nhớ ứng dụng có thể dùng lại. Phần này vẫn được tính vào mức sử dụng bộ nhớ hiện tại.
+Diagnostics.tabPicturesMeaning	Ước tính lượng bộ nhớ dùng để lưu ảnh cửa sổ cho bản xem trước thẻ.
 Diagnostics.compiledCodeMeaning	Mã mà .NET biên dịch cho bộ xử lý này khi WindowTabs chạy.
 Diagnostics.libraryDataMeaning	Dữ liệu có thể ghi trong các thư viện Windows và .NET mà WindowTabs đã tải.
 Diagnostics.threadStacksMeaning	Bộ nhớ mỗi luồng dùng để gọi hàm và lưu các biến cục bộ.
 Diagnostics.otherMemoryMeaning	Bộ nhớ không thể xếp vào các mục trên.
 Diagnostics.cpuMeaning	Tỷ lệ sử dụng CPU trung bình của WindowTabs trên tất cả các bộ xử lý trong kỳ lấy mẫu.
-Diagnostics.physicalMemoryMeaning	RAM WindowTabs đang dùng, không tính bộ nhớ dùng chung nếu hệ thống phân biệt được.
+Diagnostics.physicalMemoryMeaning	Lượng RAM WindowTabs đang dùng. Thanh hiển thị mức phân bổ ước tính theo từng mục.
 Diagnostics.threadsMeaning	Mỗi nhóm có một luồng riêng. WindowTabs còn dùng các luồng khác cho những tác vụ khác.
 Diagnostics.handlesMeaning	Các handle đang mở cho đối tượng hệ thống như tệp, tiến trình và sự kiện.
 Diagnostics.gdiObjectsMeaning	Tài nguyên đồ họa như ảnh bitmap, phông chữ và bút vẽ.
@@ -1348,15 +1369,15 @@ Diagnostics.eventHooksMeaning	Tổng số hook nhận sự kiện cửa sổ, ba
 Diagnostics.desktopHooksMeaning	Các hook nhận sự kiện như chuyển cửa sổ từ mọi ứng dụng trên màn hình nền.
 Diagnostics.groupsMeaning	Các nhóm cửa sổ có thanh thẻ, kể cả nhóm chỉ có một cửa sổ.
 Diagnostics.tabsMeaning	Tổng số cửa sổ trong tất cả các nhóm.
-Diagnostics.dotNetObjects	Đối tượng .NET
-Diagnostics.heapFree	Bộ nhớ trống trên heap
-Diagnostics.compiledCode	Mã đã biên dịch
+Diagnostics.dotNetObjects	Dữ liệu chương trình
+Diagnostics.heapFree	Dung lượng có thể dùng lại
+Diagnostics.compiledCode	Mã chương trình
 Diagnostics.libraryData	Dữ liệu thư viện
-Diagnostics.threadStacks	Ngăn xếp luồng
+Diagnostics.threadStacks	Vùng làm việc của luồng
 Diagnostics.otherMemory	Khác
 Diagnostics.collecting	Đang đo…
-Diagnostics.cpu	CPU
-Diagnostics.privateMemory	Bộ nhớ riêng
+Diagnostics.cpu	Mức sử dụng CPU
+Diagnostics.privateMemory	Bộ nhớ đã cấp phát
 Diagnostics.physicalMemory	Bộ nhớ
 Diagnostics.managedHeap	Heap .NET
 Diagnostics.tabPictures	Ảnh xem trước thẻ

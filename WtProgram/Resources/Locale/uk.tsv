@@ -217,6 +217,18 @@ TabMenu.renameTab	Перейменувати
 TabMenu.restoreTabName	Скинути назву
 TabMenu.pinTab	Закріпити
 TabMenu.unpinTab	Відкріпити
+TabMenu.stack	Стос
+TabMenu.stackDisplay	Вигляд стосу
+TabMenu.selectedTabs	Вибрані вкладки ({0})
+TabMenu.moveSelected	Перемістити вибрані вкладки до групи…
+TabMenu.stackByApp	Зібрати в стоси за програмами
+TabMenu.stackSelected	Зібрати вибрані вкладки в стос
+TabMenu.addToStack	Додати вкладку до стосу
+TabMenu.removeFromStack	Вилучити вкладку зі стосу
+TabMenu.addSelectedToStack	Додати вибрані вкладки до стосу
+TabMenu.removeSelectedFromStack	Вилучити вибрані вкладки зі стосу
+TabMenu.mergeStacks	Об’єднати з іншим стосом
+TabMenu.unstack	Розділити цей стос
 TabMenu.sortTabs	Сортувати за програмою й заголовком
 TabMenu.combineTaskbarIcons	Об’єднувати піктограми на панелі завдань
 TabMenu.combineBlockedPermissions	Піктограми не об’єднано. Перевірте, чи з однаковими правами запущено WindowTabs і всі програми групи.
@@ -337,6 +349,10 @@ Settings.unifiedBackground.caption	Колір тла
 Settings.unifiedBackground.keywords	вкладки тема заголовок вікна тло колір
 Settings.standardBar	Стандартний
 Settings.unifiedBar	На всю ширину
+Settings.tabStacking	Збирати вкладки в стоси за програмами
+Settings.tabStacking.description	Натисніть кнопку з числом і стрілкою ліворуч на вкладці, щоб побачити вкладки цієї програми в групі.
+Settings.stackDropdown	Розкривний список
+Settings.stackAccordion	Акордеон
 Settings.tabBarMode.caption	Режим панелі вкладок
 Settings.tabBarMode.description	У режимі «На всю ширину» верхня панель вкладок займає всю ширину вікна.
 Settings.tabBarMode.keywords	на всю ширину стандартний вгорі заголовок краї вікна
@@ -589,6 +605,7 @@ Appearance.dark	Темна
 Appearance.explorerPreview	Попередній перегляд теми Провідника
 Appearance.tabColors	Кольори вкладок
 Appearance.show	Показати
+Appearance.tabBar	Панель вкладок
 Appearance.colorPreset	Набір кольорів
 Appearance.custom	Власний
 Appearance.switcherMagic	Магічні картки
@@ -724,6 +741,7 @@ Commands.moveTabToGroup.description	Виберіть групу, до якої �
 Commands.moveTabToGroup.keywords	додати об’єднати
 Commands.restoreAllGroupDefaults	Скинути все
 Commands.groupNote	Зміна стосується лише цієї групи. Щоб змінити типове значення для нових груп, відкрийте налаштування.
+Commands.stackDisplay.description	Виберіть спосіб розгортання лише цього стосу.
 Commands.iconsOnly.description	Приховує заголовки вкладок у цій групі. Повторіть команду, щоб знову їх показати.
 Commands.iconsOnly.keywords	заголовки компактний
 Commands.groupTopmost.caption	Тримати вікно або групу поверх інших вікон
@@ -790,6 +808,9 @@ GroupEditor.noNewWindow	Програма не відкрила нове вікн
 GroupEditor.temporaryTab	Тимчасова вкладка. Правила програми не зміняться.
 GroupEditor.undo	Скасувати (Ctrl+Z)
 GroupEditor.redo	Повторити (Ctrl+Y)
+GroupEditor.moveLeft	Перемістити ліворуч (Alt+←)
+GroupEditor.moveRight	Перемістити праворуч (Alt+→)
+GroupEditor.multiSelect	Вибрати кілька
 GroupEditor.groupByApp	Групувати за програмою
 GroupEditor.previews	Показувати ескізи
 GroupEditor.previewSetting.caption	Попередній перегляд вікон у редакторі груп
@@ -1210,7 +1231,7 @@ MouseGestures.editCustomCommand	Змінити власну команду
 MouseGestures.customCommandsEmpty	Власних команд ще немає.
 AppRules.differentPermissions	Різні дозволи
 AppRules.permissionGuide	Програми з позначкою «Різні дозволи» можна групувати. Щоб об’єднати піктограми на панелі завдань, запустіть WindowTabs і всі програми групи з однаковими дозволами. За можливості використовуйте звичайні права.
-AppRules.permissionHint	Різні дозволи. Вкладки можна групувати, але перемикання вікон може бути обмежено. Щоб об’єднати піктограми на панелі завдань, запустіть WindowTabs і всі програми групи з однаковими дозволами.
+AppRules.permissionHint	Якщо дозволи різні, сполучення клавіш на зразок Alt+Tab може обробляти Windows. Щоб об’єднати піктограми на панелі завдань, запустіть WindowTabs і всі програми групи з однаковими дозволами.
 AppRules.deleteRule	Видалити
 AppRules.groupingRules	Групи з різних програм
 AppRules.applications	Програми
@@ -1320,7 +1341,7 @@ Diagnostics.releasesHint	Переглянути випуски ↗
 Diagnostics.openCrashLog	Журнал збоїв
 Diagnostics.resourcesTitle	Ресурси
 Diagnostics.resourcesHelp	Дізнайтеся, як сильно WindowTabs завантажує процесор і скільки пам’яті займає.
-Diagnostics.chartsHelp	Увімкніть запис, щоб бачити, як навантаження змінюється з часом.
+Diagnostics.chartsHelp	Увімкніть запис, щоб бачити динаміку використання ресурсів. Вимкнення запису очищає історію.
 Diagnostics.charts	Динаміка використання
 Diagnostics.advanced	Розширена діагностика
 Diagnostics.minutePeak	Максимум за хвилину
@@ -1330,16 +1351,16 @@ Diagnostics.chartsSystemObjects	Системні об’єкти
 Diagnostics.chartsWindowEvents	Події вікон
 Diagnostics.chartsGroupsTabs	Групи й вкладки
 Diagnostics.pointForMeaning	Розподіл пам’яті приблизний. Наведіть вказівник на пункт, щоб побачити подробиці.
-Diagnostics.privateMemoryMeaning	Пам’ять, виділена лише для WindowTabs, зокрема сторінки у файлі підкачки.
-Diagnostics.dotNetObjectsMeaning	Пам’ять, яку займають об’єкти .NET, без урахування знімків вкладок.
-Diagnostics.heapFreeMeaning	Місце в купі .NET, зарезервоване для нових об’єктів.
-Diagnostics.tabPicturesMeaning	Останні знімки перекритих вікон для попереднього перегляду вкладок.
+Diagnostics.privateMemoryMeaning	Пам’ять WindowTabs може частково бути поза ОЗП. Не додавайте її до обсягу зайнятої ОЗП.
+Diagnostics.dotNetObjectsMeaning	Пам’ять для даних програми, зокрема про вікна та групи, без ескізів вкладок.
+Diagnostics.heapFreeMeaning	Програма може використати цю пам’ять знову. Вона ще враховується як зайнята.
+Diagnostics.tabPicturesMeaning	Орієнтовний обсяг пам’яті, який займають знімки вікон для попереднього перегляду вкладок.
 Diagnostics.compiledCodeMeaning	Код, який .NET компілює для цього процесора під час роботи WindowTabs.
 Diagnostics.libraryDataMeaning	Змінювані дані бібліотек Windows і .NET, які завантажила програма WindowTabs.
 Diagnostics.threadStacksMeaning	Пам’ять кожного потоку для викликів функцій і зберігання локальних змінних.
 Diagnostics.otherMemoryMeaning	Пам’ять, яку не вдалося віднести до наведених категорій.
 Diagnostics.cpuMeaning	Середнє навантаження від WindowTabs на всі логічні процесори за час вимірювання.
-Diagnostics.physicalMemoryMeaning	Обсяг оперативної пам’яті WindowTabs, по змозі без урахування спільної пам’яті.
+Diagnostics.physicalMemoryMeaning	Оперативна пам’ять, яку зараз використовує WindowTabs. Смуга показує її орієнтовний розподіл.
 Diagnostics.threadsMeaning	Кожна група має власний потік. Для інших завдань WindowTabs використовує додаткові потоки.
 Diagnostics.handlesMeaning	Відкриті дескриптори системних об’єктів, наприклад файлів, процесів і подій.
 Diagnostics.gdiObjectsMeaning	Графічні ресурси, зокрема растрові зображення, шрифти та пензлі.
@@ -1348,15 +1369,15 @@ Diagnostics.eventHooksMeaning	Загальна кількість перехоп
 Diagnostics.desktopHooksMeaning	Перехоплювачі подій усіх програм на робочому столі, зокрема зміни активного вікна.
 Diagnostics.groupsMeaning	Групи вікон із панеллю вкладок, включно з групами з одного вікна.
 Diagnostics.tabsMeaning	Загальна кількість вікон у всіх групах.
-Diagnostics.dotNetObjects	Об’єкти .NET
-Diagnostics.heapFree	Вільно в купі .NET
-Diagnostics.compiledCode	Скомпільований код
+Diagnostics.dotNetObjects	Дані програми
+Diagnostics.heapFree	Для повторного використання
+Diagnostics.compiledCode	Код програми
 Diagnostics.libraryData	Дані бібліотек
-Diagnostics.threadStacks	Стеки потоків
+Diagnostics.threadStacks	Робоча область потоків
 Diagnostics.otherMemory	Інше
 Diagnostics.collecting	Вимірювання…
-Diagnostics.cpu	CPU
-Diagnostics.privateMemory	Приватна пам’ять
+Diagnostics.cpu	Завантаження ЦП
+Diagnostics.privateMemory	Виділена пам’ять
 Diagnostics.physicalMemory	Пам’ять
 Diagnostics.managedHeap	Купа .NET
 Diagnostics.tabPictures	Знімки вкладок

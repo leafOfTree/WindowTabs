@@ -46,7 +46,7 @@ let mutable preferences = {
 let settingValues = Collections.Generic.Dictionary<string,obj>(dict ["tabPosition",box "Horizontal";"tabColumnWidth",box SettingsCatalog.columnWidthDefault;"appTabColors",box(Map.empty<string,string>);"tabColorMode",box "Off";"tabColorStyle",box "Stripe";"numberLeaderKeys",box "123456789";"numberHotKeyModifier",box "Ctrl";"disabledNumberShortcutPaths",box(Set2<string>());"enabledNumberShortcutPaths",box(Set2<string>())])
 do settingValues.["appGroupingRules"] <- box ([] : AppGroupingRule list)
 do
-    for key in ["tabAddButton";"tabBarMode";"unifiedBackground"] do
+    for key in ["tabAddButton";"tabBarMode";"unifiedBackground";"tabStacking"] do
         settingValues.[key] <- box (SettingsCatalog.choiceDefault key)
 do settingValues.["activeTabIndicator"] <- box "Edge"
 do settingValues.["tabCloseButton"] <- box "ActiveAndHover"
@@ -81,7 +81,35 @@ let paints (control:Control) what =
     assertTrue painted (what+" failed to paint")
 let key (control:Control) k =
     control.GetType().GetMethod("OnKeyDown",BindingFlags.Instance ||| BindingFlags.NonPublic ||| BindingFlags.Public).Invoke(control,[|box(KeyEventArgs(k))|]) |> ignore
+let filterPress (control:Control) (at:Point) down =
+    let mutable msg = Message.Create(control.Handle,down,IntPtr(1),IntPtr((at.Y <<< 16) ||| at.X))
+    Application.FilterMessage(&msg)
 let main() =
+    // Exercise the same message filter as a physical click, without moving the desktop pointer.
+    do
+        use host = new Form(ShowInTaskbar=false,ClientSize=Size(520,130))
+        use combo = new SettingsCombo([|"One";"Two"|],Left=10,Top=20,SelectedIndex=0,SearchCue=Some "Find")
+        use other = new SettingsCombo([|"Yes";"No"|],Left=290,Top=20)
+        host.Controls.AddRange [|combo :> Control;other|]
+        host.Show()
+        let mutable changes = 0
+        combo.Chosen.Add(fun _ -> changes <- changes+1)
+        let centre = Point(combo.Width/2,combo.Height/2)
+        for down in [WindowMessages.WM_LBUTTONDOWN;WindowMessages.WM_LBUTTONDBLCLK] do
+            combo.PerformClick()
+            let popup = visiblePopup "Searchable list"
+            assertTrue (filterPress combo centre down && not popup.Visible && changes=0 && combo.SelectedIndex=0)
+                       "Pressing the open dropdown again did not just close it"
+            assertTrue (not (filterPress combo centre WindowMessages.WM_LBUTTONDOWN)) "A closed list ate the next press"
+        combo.PerformClick()
+        let first = visiblePopup "First list"
+        assertTrue (not (filterPress other centre WindowMessages.WM_LBUTTONDOWN)) "A different dropdown needed two clicks"
+        other.PerformClick()
+        let second = visiblePopup "Second list"
+        assertTrue (not first.Visible && second<>first) "Opening another dropdown left the previous one open"
+        other.PerformClick()
+        assertTrue (not second.Visible) "Activating an open list from the keyboard did not close it"
+        host.Close()
     // Opening the app list again replaces and disposes the one before; apps come with icons.
     do
         use host = new Form(ShowInTaskbar=false)
@@ -476,6 +504,10 @@ let main() =
             Application.DoEvents()
             assertTrue (not popup.Visible && not popup.IsDisposed) "Popup reusable after outside close"
             assertTrue form.Visible "Owner remains visible"
+        swatch.PerformClick()
+        let opened = visiblePopup "Reopened colour picker"
+        assertTrue (filterPress swatch (Point(swatch.Width/2,swatch.Height/2)) WindowMessages.WM_LBUTTONDOWN &&
+                    not opened.Visible && not opened.IsDisposed) "Pressing the swatch again did not close its reusable picker"
         // A colour edit redraws the preview's tabs, not the whole window drawn around them.
         let preview = view.control.Controls.Find("tab-preview",true).[0]
         let redrawn = Collections.Generic.List<Rectangle>()
@@ -568,9 +600,9 @@ let main() =
         member _.setWindowNameOverride _ = ()
         member _.getWindowNameOverride _ = None
         member _.getTabIcon _ = None
-        member _.setTabIcon(_,_) = ()
+        member _.setTabIcons(_,_) = ()
         member _.getTabColorOverride _ = None
-        member _.setTabColorOverride _ = ()
+        member _.setTabColorOverrides _ = ()
         member _.getTabColor(_,_) = None
         member _.getTabColors(hwnds,_) = hwnds |> List.map(fun _ -> None)
         member _.getGroupColor _ = None
@@ -1685,6 +1717,10 @@ otepad.exe"]},
                     && Array.exists (AppIdentity.same selectedPath) menu.Shown && menu.Choice.Value.ItemText(menu.Shown.Length)=tr Strings.AppRules.browseApplication
                     && saved().IsEmpty && tree.Roots.[0].Children.Count=0)
                    "The plus did not open the app list below itself, or it lacks Browse"
+        let addAt = tree.PointToClient(Point(addBox.Left+addBox.Width/2,addBox.Top+addBox.Height/2))
+        assertTrue (filterPress tree addAt WindowMessages.WM_LBUTTONDOWN && not menu.DropDown.Value.Visible)
+                   "The same + reopened the app list from its hidden combo"
+        clickAdd tree.Roots.[0]
         pick selectedPath
         // One row a group: its apps are chips after its name, not rows beneath it.
         assertTrue (saved().Length=1 && saved().Head.processPath=selectedPath && saved().Head.groupId=groupA && saved().Head.matchType= -1
@@ -1724,7 +1760,8 @@ otepad.exe"]},
             typeof<SettingsTreeList>.GetMethod("OnMouseDown",BindingFlags.Instance ||| BindingFlags.NonPublic ||| BindingFlags.Public).Invoke(tree,[|box mouse|]) |> ignore
             assertTrue (conditionMenu.DropDown |> Option.exists(fun menu -> menu.Visible)) "Right-clicking a rule chip did not open its menu"
             assertTrue (not tree.Capture) "Right-clicking a rule started a drag"
-            conditionMenu.DropDown.Value.Close()
+            assertTrue (filterPress tree mouse.Location WindowMessages.WM_LBUTTONDOWN && not conditionMenu.DropDown.Value.Visible)
+                       "Clicking the same rule chip again did not close its list"
         let chooseCondition index =
             pressChipPart "chipAt" tree.Roots.[1]
             assertTrue (conditionMenu.DropDown |> Option.exists(fun window -> window.Visible)

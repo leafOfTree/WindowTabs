@@ -217,6 +217,18 @@ TabMenu.renameTab	Cambiar nombre
 TabMenu.restoreTabName	Restablecer nombre
 TabMenu.pinTab	Fijar
 TabMenu.unpinTab	Desfijar
+TabMenu.stack	Pila
+TabMenu.stackDisplay	Vista de la pila
+TabMenu.selectedTabs	Pestañas seleccionadas ({0})
+TabMenu.moveSelected	Mover las pestañas seleccionadas a un grupo…
+TabMenu.stackByApp	Apilar por aplicación
+TabMenu.stackSelected	Apilar las pestañas seleccionadas
+TabMenu.addToStack	Añadir pestaña a una pila
+TabMenu.removeFromStack	Quitar pestaña de la pila
+TabMenu.addSelectedToStack	Añadir pestañas seleccionadas a una pila
+TabMenu.removeSelectedFromStack	Quitar pestañas seleccionadas de la pila
+TabMenu.mergeStacks	Combinar con otra pila
+TabMenu.unstack	Deshacer esta pila
 TabMenu.sortTabs	Ordenar por aplicación y título
 TabMenu.combineTaskbarIcons	Combinar los iconos de la barra de tareas
 TabMenu.combineBlockedPermissions	No se han combinado los iconos. Comprueba que WindowTabs y todas las aplicaciones del grupo se ejecuten con los mismos permisos.
@@ -337,6 +349,10 @@ Settings.unifiedBackground.caption	Color de fondo
 Settings.unifiedBackground.keywords	pestañas tema barra de título fondo color
 Settings.standardBar	Estándar
 Settings.unifiedBar	Ancho completo
+Settings.tabStacking	Apilar pestañas por aplicación
+Settings.tabStacking.description	Haz clic en el botón con el número y la flecha a la izquierda de la pestaña para ver las pestañas de esta aplicación en el grupo.
+Settings.stackDropdown	Lista desplegable
+Settings.stackAccordion	Acordeón
 Settings.tabBarMode.caption	Modo de la barra de pestañas
 Settings.tabBarMode.description	Con «Ancho completo», la barra de pestañas superior se extiende hasta ambos bordes de la ventana.
 Settings.tabBarMode.keywords	ancho completo estándar superior barra de título bordes
@@ -589,6 +605,7 @@ Appearance.dark	Oscuro
 Appearance.explorerPreview	Vista previa del tema del Explorador de archivos
 Appearance.tabColors	Colores de las pestañas
 Appearance.show	Mostrar
+Appearance.tabBar	Barra de pestañas
 Appearance.colorPreset	Preajuste de colores
 Appearance.custom	Personalizado
 Appearance.switcherMagic	Cartas mágicas
@@ -724,6 +741,7 @@ Commands.moveTabToGroup.description	Elige el grupo al que quieres mover la pesta
 Commands.moveTabToGroup.keywords	unir combinar grupo
 Commands.restoreAllGroupDefaults	Restablecer todo
 Commands.groupNote	Solo se aplica a este grupo. El valor predeterminado en Configuración se aplica a los grupos nuevos.
+Commands.stackDisplay.description	Elige cómo se abre esta pila sin cambiar las demás.
 Commands.iconsOnly.description	Oculta los títulos de las pestañas de este grupo. Repite el comando para volver a mostrarlos.
 Commands.iconsOnly.keywords	títulos compacto
 Commands.groupTopmost.caption	Mantener la ventana o el grupo siempre visible
@@ -790,6 +808,9 @@ GroupEditor.noNewWindow	La aplicación no abrió una ventana nueva. Es posible q
 GroupEditor.temporaryTab	Pestaña temporal. Las reglas de la aplicación no cambian.
 GroupEditor.undo	Deshacer (Ctrl+Z)
 GroupEditor.redo	Rehacer (Ctrl+Y)
+GroupEditor.moveLeft	Mover a la izquierda (Alt+←)
+GroupEditor.moveRight	Mover a la derecha (Alt+→)
+GroupEditor.multiSelect	Selección múltiple
 GroupEditor.groupByApp	Agrupar por aplicación
 GroupEditor.previews	Mostrar vistas previas
 GroupEditor.previewSetting.caption	Vistas previas de ventanas al editar grupos
@@ -1210,7 +1231,7 @@ MouseGestures.editCustomCommand	Editar comando personalizado
 MouseGestures.customCommandsEmpty	Aún no hay comandos personalizados.
 AppRules.differentPermissions	Permisos distintos
 AppRules.permissionGuide	Puedes agrupar las aplicaciones marcadas con «Permisos distintos». Para combinar iconos en la barra de tareas, ejecuta WindowTabs y todas las aplicaciones del grupo con los mismos permisos. Usa permisos estándar siempre que sea posible.
-AppRules.permissionHint	Permisos distintos. Puedes agrupar pestañas, pero el cambio de ventana podría estar limitado. Para combinar iconos en la barra de tareas, ejecuta WindowTabs y todas las aplicaciones del grupo con los mismos permisos.
+AppRules.permissionHint	Si los permisos son distintos, Windows puede gestionar atajos como Alt+Tab. Para combinar iconos en la barra de tareas, ejecuta WindowTabs y todas las aplicaciones del grupo con los mismos permisos.
 AppRules.deleteRule	Eliminar
 AppRules.groupingRules	Grupos de varias aplicaciones
 AppRules.applications	Aplicaciones
@@ -1320,7 +1341,7 @@ Diagnostics.releasesHint	Ver versiones ↗
 Diagnostics.openCrashLog	Registro de fallos
 Diagnostics.resourcesTitle	Recursos
 Diagnostics.resourcesHelp	Consulta el uso de CPU y memoria de WindowTabs.
-Diagnostics.chartsHelp	Activa el registro para ver cómo varía el uso de recursos.
+Diagnostics.chartsHelp	Activa el registro para ver las tendencias. Al desactivarlo se borra el historial.
 Diagnostics.charts	Tendencias de uso
 Diagnostics.advanced	Diagnóstico avanzado
 Diagnostics.minutePeak	Máximo por minuto
@@ -1330,16 +1351,16 @@ Diagnostics.chartsSystemObjects	Objetos del sistema
 Diagnostics.chartsWindowEvents	Eventos de ventanas
 Diagnostics.chartsGroupsTabs	Grupos y pestañas
 Diagnostics.pointForMeaning	El desglose es aproximado. Pasa el cursor sobre un elemento para ver los detalles.
-Diagnostics.privateMemoryMeaning	Memoria exclusiva de WindowTabs, incluida la que se ha paginado en disco.
-Diagnostics.dotNetObjectsMeaning	Memoria que ocupan los objetos de .NET, sin contar las vistas previas de las pestañas.
-Diagnostics.heapFreeMeaning	Espacio disponible en el heap de .NET para nuevos objetos.
-Diagnostics.tabPicturesMeaning	Última captura de cada ventana cubierta, usada para la vista previa de la pestaña.
+Diagnostics.privateMemoryMeaning	Memoria exclusiva de WindowTabs. Parte puede estar fuera de la RAM. No la sumes a la RAM en uso.
+Diagnostics.dotNetObjectsMeaning	Memoria para datos como ventanas y grupos, sin contar las vistas previas de pestañas.
+Diagnostics.heapFreeMeaning	Espacio que la aplicación puede reutilizar. Sigue contando como memoria en uso.
+Diagnostics.tabPicturesMeaning	Memoria estimada de las imágenes de ventanas guardadas para las vistas previas de pestañas.
 Diagnostics.compiledCodeMeaning	Código que .NET compila para este procesador durante la ejecución de WindowTabs.
 Diagnostics.libraryDataMeaning	Datos modificables de las bibliotecas de Windows y .NET cargadas por WindowTabs.
 Diagnostics.threadStacksMeaning	Memoria que usa cada hilo para llamadas a funciones y variables locales.
 Diagnostics.otherMemoryMeaning	Memoria que no se pudo asignar a ninguna categoría.
 Diagnostics.cpuMeaning	Porcentaje medio de la capacidad total de CPU que usa WindowTabs entre mediciones.
-Diagnostics.physicalMemoryMeaning	RAM que usa WindowTabs. Se excluye la memoria compartida si el sistema la distingue.
+Diagnostics.physicalMemoryMeaning	RAM que usa WindowTabs en este momento. La barra muestra una estimación de cómo se distribuye.
 Diagnostics.threadsMeaning	Cada grupo tiene su propio hilo. WindowTabs usa otros hilos para el resto de las tareas.
 Diagnostics.handlesMeaning	Identificadores abiertos de objetos del sistema, como archivos, procesos y eventos.
 Diagnostics.gdiObjectsMeaning	Recursos gráficos como mapas de bits, fuentes y pinceles.
@@ -1348,15 +1369,15 @@ Diagnostics.eventHooksMeaning	Total de hooks para recibir eventos de ventanas, i
 Diagnostics.desktopHooksMeaning	Hooks que detectan eventos como el cambio de ventana en todas las aplicaciones del escritorio.
 Diagnostics.groupsMeaning	Grupos con barra de pestañas, incluidos los de una sola ventana.
 Diagnostics.tabsMeaning	Número total de ventanas en todos los grupos.
-Diagnostics.dotNetObjects	Objetos de .NET
-Diagnostics.heapFree	Espacio libre del heap
-Diagnostics.compiledCode	Código compilado
+Diagnostics.dotNetObjects	Datos del programa
+Diagnostics.heapFree	Espacio reutilizable
+Diagnostics.compiledCode	Código del programa
 Diagnostics.libraryData	Datos de bibliotecas
-Diagnostics.threadStacks	Pilas de hilos
+Diagnostics.threadStacks	Espacio de trabajo de los hilos
 Diagnostics.otherMemory	Otros
 Diagnostics.collecting	Midiendo…
-Diagnostics.cpu	CPU
-Diagnostics.privateMemory	Memoria privada
+Diagnostics.cpu	Uso de CPU
+Diagnostics.privateMemory	Memoria asignada
 Diagnostics.physicalMemory	Memoria
 Diagnostics.managedHeap	Heap de .NET
 Diagnostics.tabPictures	Vistas previas de pestañas

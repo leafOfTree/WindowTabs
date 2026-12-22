@@ -217,6 +217,18 @@ TabMenu.renameTab	नाम बदलें
 TabMenu.restoreTabName	नाम रीसेट करें
 TabMenu.pinTab	पिन करें
 TabMenu.unpinTab	अनपिन करें
+TabMenu.stack	स्टैक
+TabMenu.stackDisplay	स्टैक का रूप
+TabMenu.selectedTabs	चुने गए टैब ({0})
+TabMenu.moveSelected	चुने गए टैब समूह में ले जाएँ…
+TabMenu.stackByApp	ऐप के अनुसार स्टैक करें
+TabMenu.stackSelected	चुने हुए टैब स्टैक करें
+TabMenu.addToStack	टैब को स्टैक में जोड़ें
+TabMenu.removeFromStack	टैब को स्टैक से हटाएँ
+TabMenu.addSelectedToStack	चुने हुए टैब स्टैक में जोड़ें
+TabMenu.removeSelectedFromStack	चुने हुए टैब स्टैक से हटाएँ
+TabMenu.mergeStacks	दूसरे स्टैक में मिलाएँ
+TabMenu.unstack	यह स्टैक अलग करें
 TabMenu.sortTabs	ऐप और शीर्षक के अनुसार क्रमबद्ध करें
 TabMenu.combineTaskbarIcons	टास्कबार के आइकन मिलाएँ
 TabMenu.combineBlockedPermissions	आइकन नहीं मिलाए गए। जाँचें कि WindowTabs और समूह के सभी ऐप एक जैसी अनुमतियों के साथ चल रहे हैं या नहीं।
@@ -337,6 +349,10 @@ Settings.unifiedBackground.caption	पृष्ठभूमि का रंग
 Settings.unifiedBackground.keywords	टैब बार थीम शीर्षक बार पृष्ठभूमि रंग
 Settings.standardBar	मानक
 Settings.unifiedBar	पूरी चौड़ाई
+Settings.tabStacking	ऐप के अनुसार टैब स्टैक करें
+Settings.tabStacking.description	समूह में इसी ऐप के टैब देखने के लिए टैब की बाईं ओर संख्या और तीर वाले बटन पर क्लिक करें।
+Settings.stackDropdown	ड्रॉपडाउन सूची
+Settings.stackAccordion	अकॉर्डियन
 Settings.tabBarMode.caption	टैब बार का मोड
 Settings.tabBarMode.description	पूरी चौड़ाई मोड में ऊपर का टैब बार विंडो के दोनों किनारों तक फैलता है।
 Settings.tabBarMode.keywords	पूरी चौड़ाई मानक ऊपर शीर्षक बार किनारे
@@ -589,6 +605,7 @@ Appearance.dark	गहरा
 Appearance.explorerPreview	फ़ाइल एक्सप्लोरर थीम पूर्वावलोकन
 Appearance.tabColors	टैब के रंग
 Appearance.show	दिखाएँ
+Appearance.tabBar	टैब बार
 Appearance.colorPreset	रंग प्रीसेट
 Appearance.custom	कस्टम
 Appearance.switcherMagic	मैजिक कार्ड
@@ -724,6 +741,7 @@ Commands.moveTabToGroup.description	सक्रिय टैब को जि�
 Commands.moveTabToGroup.keywords	जोड़ें मिलाएँ
 Commands.restoreAllGroupDefaults	सभी रीसेट करें
 Commands.groupNote	यह बदलाव केवल इस समूह पर लागू होता है। नए समूहों के लिए सेटिंग का डिफ़ॉल्ट मान लागू होता है।
+Commands.stackDisplay.description	चुनें कि सिर्फ़ यह स्टैक कैसे खुलेगा।
 Commands.iconsOnly.description	इस समूह के टैब के शीर्षक छिपाएँ। उन्हें फिर से दिखाने के लिए कमांड दोबारा चलाएँ।
 Commands.iconsOnly.keywords	शीर्षक संक्षिप्त
 Commands.groupTopmost.caption	विंडो या समूह को हमेशा सबसे ऊपर रखें
@@ -790,6 +808,9 @@ GroupEditor.noNewWindow	ऐप ने नई विंडो नहीं खो
 GroupEditor.temporaryTab	यह टैब अस्थायी है। ऐप के नियम नहीं बदलेंगे।
 GroupEditor.undo	पूर्ववत करें (Ctrl+Z)
 GroupEditor.redo	फिर से करें (Ctrl+Y)
+GroupEditor.moveLeft	बाईं ओर ले जाएँ (Alt+←)
+GroupEditor.moveRight	दाईं ओर ले जाएँ (Alt+→)
+GroupEditor.multiSelect	एक से अधिक चुनें
 GroupEditor.groupByApp	ऐप के अनुसार समूह बनाएँ
 GroupEditor.previews	पूर्वावलोकन दिखाएँ
 GroupEditor.previewSetting.caption	समूह संपादक में विंडो का पूर्वावलोकन
@@ -1210,7 +1231,7 @@ MouseGestures.editCustomCommand	कस्टम कमांड संपाद�
 MouseGestures.customCommandsEmpty	अभी तक कोई कस्टम कमांड नहीं है।
 AppRules.differentPermissions	अलग अनुमतियाँ
 AppRules.permissionGuide	“अलग अनुमतियाँ” वाले ऐप भी समूह में जोड़े जा सकते हैं। टास्कबार आइकन मिलाने के लिए WindowTabs और समूह के सभी ऐप एक ही स्तर की अनुमतियों से चलाएँ। जहाँ संभव हो, सामान्य अनुमतियाँ इस्तेमाल करें।
-AppRules.permissionHint	अनुमतियाँ अलग हैं। टैब समूह में जोड़ सकते हैं, लेकिन विंडो बदलने पर पाबंदी हो सकती है। टास्कबार आइकन मिलाने के लिए WindowTabs और समूह के सभी ऐप एक ही स्तर की अनुमतियों से चलाएँ।
+AppRules.permissionHint	अनुमतियाँ अलग होने पर Windows, Alt+Tab जैसे शॉर्टकट संभाल सकता है। टास्कबार आइकन मिलाने के लिए WindowTabs और समूह के सभी ऐप एक ही स्तर की अनुमतियों से चलाएँ।
 AppRules.deleteRule	हटाएँ
 AppRules.groupingRules	अलग-अलग ऐप के समूह
 AppRules.applications	ऐप्स
@@ -1320,7 +1341,7 @@ Diagnostics.releasesHint	रिलीज़ देखें ↗
 Diagnostics.openCrashLog	क्रैश लॉग
 Diagnostics.resourcesTitle	संसाधन
 Diagnostics.resourcesHelp	देखें कि WindowTabs कितना CPU और कितनी मेमोरी इस्तेमाल कर रहा है।
-Diagnostics.chartsHelp	समय के साथ संसाधनों के उपयोग में बदलाव देखने के लिए रिकॉर्डिंग चालू करें।
+Diagnostics.chartsHelp	समय के साथ उपयोग में बदलाव देखने के लिए रिकॉर्डिंग चालू करें। रिकॉर्डिंग बंद करने पर पिछला रिकॉर्ड मिट जाता है।
 Diagnostics.charts	उपयोग के रुझान
 Diagnostics.advanced	उन्नत निदान
 Diagnostics.minutePeak	प्रति मिनट उच्चतम मान
@@ -1330,16 +1351,16 @@ Diagnostics.chartsSystemObjects	सिस्टम ऑब्जेक्ट
 Diagnostics.chartsWindowEvents	विंडो इवेंट
 Diagnostics.chartsGroupsTabs	समूह और टैब
 Diagnostics.pointForMeaning	मेमोरी का बँटवारा अनुमानित है। विवरण के लिए किसी आइटम पर पॉइंटर रखें।
-Diagnostics.privateMemoryMeaning	सिर्फ़ WindowTabs के लिए आवंटित मेमोरी। इसमें डिस्क पर भेजे गए पेज भी शामिल हैं।
-Diagnostics.dotNetObjectsMeaning	.NET ऑब्जेक्ट की मेमोरी। टैब के पूर्वावलोकन की मेमोरी अलग से गिनी जाती है।
-Diagnostics.heapFreeMeaning	नए ऑब्जेक्ट के लिए .NET हीप में आरक्षित जगह।
-Diagnostics.tabPicturesMeaning	टैब के पूर्वावलोकन में दिखाई जाने वाली हर छिपी विंडो का सबसे हाल का स्क्रीनशॉट।
+Diagnostics.privateMemoryMeaning	सिर्फ़ WindowTabs को आवंटित मेमोरी। इसका कुछ हिस्सा RAM से बाहर हो सकता है। इसे RAM के उपयोग में न जोड़ें।
+Diagnostics.dotNetObjectsMeaning	विंडो और समूह जैसे प्रोग्राम के डेटा के लिए इस्तेमाल होने वाली मेमोरी। इसमें टैब के पूर्वावलोकन शामिल नहीं हैं।
+Diagnostics.heapFreeMeaning	वह जगह जिसे ऐप दोबारा इस्तेमाल कर सकता है। यह अब भी मेमोरी के मौजूदा उपयोग में गिनी जाती है।
+Diagnostics.tabPicturesMeaning	टैब के पूर्वावलोकन के लिए सहेजी गई विंडो की छवियों में इस्तेमाल होने वाली मेमोरी का अनुमान।
 Diagnostics.compiledCodeMeaning	WindowTabs चलते समय .NET इस प्रोसेसर के लिए जो कोड कंपाइल करता है।
 Diagnostics.libraryDataMeaning	WindowTabs ने Windows और .NET की जो लाइब्रेरी लोड की हैं, उनका लिखने योग्य डेटा।
 Diagnostics.threadStacksMeaning	हर थ्रेड फ़ंक्शन कॉल और स्थानीय वेरिएबल के लिए जितनी मेमोरी इस्तेमाल करता है।
 Diagnostics.otherMemoryMeaning	वह मेमोरी जिसे ऊपर दी गई श्रेणियों में नहीं रखा जा सका।
 Diagnostics.cpuMeaning	माप के दौरान WindowTabs ने कुल CPU क्षमता का औसतन कितना प्रतिशत इस्तेमाल किया।
-Diagnostics.physicalMemoryMeaning	WindowTabs की मौजूदा RAM खपत। जहाँ संभव हो, साझा मेमोरी को इसमें नहीं गिना जाता।
+Diagnostics.physicalMemoryMeaning	WindowTabs में इस्तेमाल हो रही RAM। पट्टी में इसके बँटवारे का अनुमान दिखता है।
 Diagnostics.threadsMeaning	हर समूह का अपना थ्रेड होता है। बाकी कामों के लिए WindowTabs दूसरे थ्रेड इस्तेमाल करता है।
 Diagnostics.handlesMeaning	फ़ाइलों, प्रोसेस और इवेंट जैसे सिस्टम ऑब्जेक्ट के खुले हुए हैंडल।
 Diagnostics.gdiObjectsMeaning	बिटमैप, फ़ॉन्ट और ब्रश जैसे ग्राफ़िक्स संसाधन।
@@ -1348,15 +1369,15 @@ Diagnostics.eventHooksMeaning	विंडो इवेंट पाने क�
 Diagnostics.desktopHooksMeaning	डेस्कटॉप के सभी ऐप से विंडो बदलने जैसे इवेंट पाने वाले हुक।
 Diagnostics.groupsMeaning	सभी विंडो समूह। इनमें एक विंडो वाले समूह भी शामिल हैं।
 Diagnostics.tabsMeaning	सभी समूहों में विंडो की कुल संख्या।
-Diagnostics.dotNetObjects	.NET ऑब्जेक्ट
-Diagnostics.heapFree	हीप में खाली जगह
-Diagnostics.compiledCode	कंपाइल किया गया कोड
+Diagnostics.dotNetObjects	प्रोग्राम का डेटा
+Diagnostics.heapFree	दोबारा इस्तेमाल की जा सकने वाली जगह
+Diagnostics.compiledCode	प्रोग्राम का कोड
 Diagnostics.libraryData	लाइब्रेरी डेटा
-Diagnostics.threadStacks	थ्रेड स्टैक
+Diagnostics.threadStacks	थ्रेड का कार्यक्षेत्र
 Diagnostics.otherMemory	अन्य
 Diagnostics.collecting	माप जारी है…
-Diagnostics.cpu	CPU
-Diagnostics.privateMemory	निजी मेमोरी
+Diagnostics.cpu	CPU का उपयोग
+Diagnostics.privateMemory	आवंटित मेमोरी
 Diagnostics.physicalMemory	मेमोरी
 Diagnostics.managedHeap	.NET हीप
 Diagnostics.tabPictures	टैब पूर्वावलोकन

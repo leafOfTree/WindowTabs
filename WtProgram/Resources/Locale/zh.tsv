@@ -217,6 +217,18 @@ TabMenu.renameTab	重命名
 TabMenu.restoreTabName	重置名称
 TabMenu.pinTab	固定
 TabMenu.unpinTab	取消固定
+TabMenu.stack	堆叠
+TabMenu.stackDisplay	堆叠显示方式
+TabMenu.selectedTabs	已选择 {0} 个标签
+TabMenu.moveSelected	移动所选标签到其他分组…
+TabMenu.stackByApp	按应用堆叠
+TabMenu.stackSelected	堆叠选中的标签
+TabMenu.addToStack	将标签添加到堆叠
+TabMenu.removeFromStack	从堆叠移除标签
+TabMenu.addSelectedToStack	将选中的标签添加到堆叠
+TabMenu.removeSelectedFromStack	从堆叠移除选中的标签
+TabMenu.mergeStacks	合并到其他堆叠
+TabMenu.unstack	解散当前堆叠
 TabMenu.sortTabs	按应用和标题排序
 TabMenu.combineTaskbarIcons	合并任务栏图标
 TabMenu.combineBlockedPermissions	图标未合并。请检查 WindowTabs 与组内各应用的运行权限是否一致。
@@ -337,6 +349,10 @@ Settings.unifiedBackground.caption	背景色
 Settings.unifiedBackground.keywords	全宽 标签栏 主题 标题栏 背景 颜色
 Settings.standardBar	标准
 Settings.unifiedBar	全宽
+Settings.tabStacking	按应用堆叠标签
+Settings.tabStacking.description	点击标签左侧带数字和箭头的按钮，展开或收起组内同一应用的标签。
+Settings.stackDropdown	下拉列表
+Settings.stackAccordion	横向展开
 Settings.tabBarMode.caption	标签栏模式
 Settings.tabBarMode.description	全宽模式下，顶部标签栏将延伸至窗口两侧。
 Settings.tabBarMode.keywords	全宽 标准 贴合 顶部 标题栏
@@ -589,6 +605,7 @@ Appearance.dark	深色
 Appearance.explorerPreview	文件资源管理器主题预览
 Appearance.tabColors	标签配色
 Appearance.show	显示
+Appearance.tabBar	标签栏
 Appearance.colorPreset	配色预设
 Appearance.custom	自定义
 Appearance.switcherMagic	Magic 卡牌
@@ -724,6 +741,7 @@ Commands.moveTabToGroup.description	为当前标签选择目标分组。可以�
 Commands.moveTabToGroup.keywords	加入 合并
 Commands.restoreAllGroupDefaults	全部恢复
 Commands.groupNote	更改仅对当前分组生效。要调整新分组的默认值，请打开“设置”。
+Commands.stackDisplay.description	只调整当前堆叠的展开方式，其他堆叠保持不变。
 Commands.iconsOnly.description	隐藏当前分组的标签标题，只显示图标。再次执行可恢复标题。
 Commands.iconsOnly.keywords	标题 紧凑
 Commands.groupTopmost.caption	窗口或分组置顶
@@ -790,6 +808,9 @@ GroupEditor.noNewWindow	应用未打开新窗口，可能只支持单个窗口�
 GroupEditor.temporaryTab	临时标签。应用规则不变。
 GroupEditor.undo	撤销 (Ctrl+Z)
 GroupEditor.redo	重做 (Ctrl+Y)
+GroupEditor.moveLeft	向左移动 (Alt+←)
+GroupEditor.moveRight	向右移动 (Alt+→)
+GroupEditor.multiSelect	多选
 GroupEditor.groupByApp	按应用分组
 GroupEditor.previews	显示预览
 GroupEditor.previewSetting.caption	分组编辑器中的窗口预览
@@ -1210,7 +1231,7 @@ MouseGestures.editCustomCommand	编辑自定义命令
 MouseGestures.customCommandsEmpty	还没有自定义命令。
 AppRules.differentPermissions	权限不同
 AppRules.permissionGuide	标有“权限不同”的应用仍可在下方添加到分组。若要合并任务栏图标，请让 WindowTabs 和组内所有应用以相同权限运行。建议优先使用普通权限。
-AppRules.permissionHint	权限不同，仍可分组，但切换窗口可能受限。若要合并任务栏图标，请让 WindowTabs 和组内所有应用以相同权限运行。
+AppRules.permissionHint	权限不同时，Alt+Tab 等快捷键可能由系统处理。 合并任务栏图标需统一运行权限。
 AppRules.deleteRule	删除
 AppRules.groupingRules	跨应用分组
 AppRules.applications	应用

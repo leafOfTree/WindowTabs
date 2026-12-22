@@ -248,6 +248,71 @@ type ThemeMenuRenderer(p:SettingsPalette) =
             let box = RectangleF(float32 r.X+(float32 r.Width-em)/2.0f,float32 r.Y+(float32 r.Height-em)/2.0f,em,em)
             MenuTick.draw e.Graphics box (this.tickInk e.Item)
 
+/// A window list has one icon per row and a separate tick flush with the right edge.
+type private StackMenuRenderer(p:SettingsPalette) =
+    inherit ThemeMenuRenderer(p)
+
+    static member private textLeft = Dpi.scale 36
+    static member private textInsets = StackMenuRenderer.textLeft+Dpi.scale 34
+
+    /// Keep a short list aligned with its tab. A long name can widen the list up to
+    /// the room beside the strip, with a limit for titles such as full document paths.
+    static member fit (menu:ContextMenuStrip) tabWidth room =
+        let flags = TextFormatFlags.SingleLine ||| TextFormatFlags.NoPrefix ||| TextFormatFlags.NoPadding
+        let rows =
+            menu.Items |> Seq.cast<ToolStripItem> |> Seq.map(fun item ->
+                let title = item.Text.Replace("&&","&")
+                let text = TextRenderer.MeasureText(title,item.Font,Size.Empty,flags)
+                item,title,text.Width+StackMenuRenderer.textInsets) |> Seq.toList
+        let longest = rows |> List.fold(fun width (_,_,needed) -> max width needed) 0
+        let baseline = max (Dpi.scale 190) tabWidth
+        let width = min room (max baseline (min (Dpi.scale 420) (longest+Dpi.scale 2)))
+        menu.ShowItemToolTips <- true
+        menu.SuspendLayout()
+        try
+            menu.MinimumSize <- Size(width,0)
+            menu.MaximumSize <- Size(width,0)
+            // Fixing just the menu width leaves WinForms clipping each row and its hit
+            // area to the longest title. Keep its measured height and fill the menu.
+            for item,title,needed in rows do
+                item.AutoSize <- false
+                item.Width <- width
+                if needed>width then item.ToolTipText <- title
+        finally menu.ResumeLayout(true)
+
+    override _.OnRenderMenuItemBackground(e) =
+        let current = (e.Item :?> ToolStripMenuItem).Checked
+        if SystemInformation.HighContrast || not (e.Item.Selected || current) then
+            base.OnRenderMenuItemBackground(e)
+        else
+            // Leave space between the current and hovered rows without a dead click area.
+            let x,y = Dpi.scale 3,Dpi.scale 2
+            let bounds = RectangleF(float32 x-0.5f,float32 y-0.5f,float32(e.Item.Width-2*x),float32(e.Item.Height-2*y))
+            use path = DrawingPaths.rounded bounds (float32(Dpi.scale 5))
+            use brush = new SolidBrush(if e.Item.Selected then p.selection else Theme.blend 0.09 p.text p.surface)
+            let state = e.Graphics.Save()
+            e.Graphics.SmoothingMode <- Drawing2D.SmoothingMode.AntiAlias
+            e.Graphics.FillPath(brush,path)
+            e.Graphics.Restore(state)
+
+    override _.OnRenderItemImage(e) =
+        if not (isNull e.Image) then
+            let side = Dpi.scale 16
+            e.Graphics.DrawImage(e.Image,Rectangle(Dpi.scale 12,(e.Item.Height-side)/2,side,side))
+
+    override _.OnRenderItemCheck(_) = ()
+
+    override _.OnRenderItemText(e) =
+        let width = e.Item.Width
+        let bounds = Rectangle(StackMenuRenderer.textLeft,0,max 1 (width-StackMenuRenderer.textInsets),e.Item.Height)
+        let ink = if e.Item.Selected && SystemInformation.HighContrast then SystemColors.HighlightText else p.text
+        let flags = TextFormatFlags.EndEllipsis ||| TextFormatFlags.SingleLine ||| TextFormatFlags.VerticalCenter ||| TextFormatFlags.NoPadding ||| TextFormatFlags.HidePrefix
+        TextRenderer.DrawText(e.Graphics,e.Text,e.TextFont,bounds,ink,flags)
+        if (e.Item :?> ToolStripMenuItem).Checked then
+            let em = float32(MenuTick.size())
+            let box = RectangleF(float32(width-Dpi.scale 12)-em,(float32 e.Item.Height-em)/2.f,em,em)
+            MenuTick.draw e.Graphics box ink
+
 /// Whether any themed menu is open, on any thread, so a tab's title tip does not cover it.
 module OpenMenus =
     let private count = ref 0
@@ -277,15 +342,41 @@ module ForegroundOverlays =
     let remove (hwnd:IntPtr) = lock windows (fun () -> windows.Remove hwnd |> ignore)
     let contains (hwnd:IntPtr) = lock windows (fun () -> windows.Contains hwnd)
 
+/// WinForms can dismiss the list before its button sees MouseDown. Consume that press
+/// on the popup's own thread so its release cannot reopen the list, even after a hold.
+module internal PopupToggle =
+    let bind (popup:ToolStripDropDown) hit =
+        let filter =
+            { new IMessageFilter with
+                member _.PreFilterMessage(message:byref<Message>) =
+                    if (message.Msg=WindowMessages.WM_LBUTTONDOWN || message.Msg=WindowMessages.WM_LBUTTONDBLCLK) &&
+                       hit message.HWnd message.LParam.location then
+                        if popup.Visible then popup.Close(ToolStripDropDownCloseReason.AppClicked)
+                        true
+                    else false }
+        popup.Opened.Add(fun _ -> Application.AddMessageFilter filter)
+        popup.Closed.Add(fun _ -> Application.RemoveMessageFilter filter)
+        popup.Disposed.Add(fun _ -> Application.RemoveMessageFilter filter)
+
 /// Own image copies until the menu loop has finished closing, then dispatch the command.
 /// ownsForeground: windows whose activation must not close the menu, such as the tab's own
 /// window that the click which opened it is still bringing forward.
 /// rebuild: the items again, as they are now, for a menu kept open by an item that stays
 /// (`MenuItemFlags.staysOpen`); the images it makes are disposed once copied.
-type ThemedContextMenu(items:List2<ContextMenuItem>,closed:unit -> unit,?ownsForeground:IntPtr -> bool,?rebuild:ResizeArray<Img> -> List2<ContextMenuItem>) as this =
+type ThemedContextMenu(items:List2<ContextMenuItem>,closed:unit -> unit,?ownsForeground:IntPtr -> bool,?rebuild:ResizeArray<Img> -> List2<ContextMenuItem>, ?stackWidth:int, ?animateStack:bool, ?stackRoom:int) as this =
     inherit ContextMenuStrip()
-    let palette = SettingsColors.current()
-    let renderer = new ThemeMenuRenderer(palette)
+    let palette =
+        let p = SettingsColors.current()
+        if stackWidth.IsNone || SystemInformation.HighContrast then p
+        else
+            let tint = Theme.stackAccent p.surface
+            let surface =
+                if Theme.darkBar p.surface then Theme.blend 0.09 tint (Theme.blend 0.25 Color.Black p.background)
+                else Theme.blend 0.02 tint p.surface
+            {p with surface=surface; selection=Theme.blend 0.14 p.text surface}
+    let renderer =
+        if stackWidth.IsSome then new StackMenuRenderer(palette) :> ThemeMenuRenderer
+        else new ThemeMenuRenderer(palette)
     let images = ResizeArray<Bitmap>()
     /// What a staying item does, run while the menu is up.
     let staying = Collections.Generic.Dictionary<ToolStripItem,unit -> unit>(HashIdentity.Reference)
@@ -308,7 +399,19 @@ type ThemedContextMenu(items:List2<ContextMenuItem>,closed:unit -> unit,?ownsFor
     // front could lose: a submenu came late or not at all. Opened here, after a short pause so
     // passing over an item does not flash its submenu.
     let hoverOpen = new Timer(Interval=120)
+    // Opacity leaves placement, keyboard access and hit testing ready from the first frame.
+    let fade =
+        if stackWidth.IsSome && defaultArg animateStack false && not SystemInformation.HighContrast then
+            Some(new Timer(Interval=15))
+        else None
     let mutable hovered : ToolStripMenuItem option = None
+    let mutable toggleAt : Point -> bool = fun _ -> false
+    let mutable dragRow : (int -> Pt -> Sz -> Pt -> unit) option = None
+    let mutable pressedRow : (int * Rectangle * Pt) option = None
+    let releaseRow() =
+        if pressedRow.IsSome then
+            pressedRow <- None
+            if this.Capture then this.Capture <- false
     let mutable mouseHook = IntPtr.Zero
     let stopMouseHook() =
         if mouseHook<>IntPtr.Zero then
@@ -320,7 +423,12 @@ type ThemedContextMenu(items:List2<ContextMenuItem>,closed:unit -> unit,?ownsFor
             let info = Marshal.PtrToStructure(data,typeof<MSLLHOOKSTRUCT>) :?> MSLLHOOKSTRUCT
             let point = Point(info.pt.X,info.pt.Y)
             if this.IsHandleCreated && not this.IsDisposed then
-                this.BeginInvoke(Action(fun () -> this.dismissOutside(point))) |> ignore
+                let left = message.ToInt32()=WindowMessages.WM_LBUTTONDOWN
+                this.BeginInvoke(Action(fun () ->
+                    // A press on our own button goes through the local filter. The hook's
+                    // posted dismissal can get there first and remove that filter too soon.
+                    if not this.IsDisposed && this.Visible && not (left && toggleAt point) then
+                        this.dismissOutside(point))) |> ignore
         WinUserApi.CallNextHookEx(IntPtr.Zero,code,message,data))
     let configure (menu:ToolStripDropDown) =
         menu.ItemClicked.Add(fun e ->
@@ -390,6 +498,8 @@ type ThemedContextMenu(items:List2<ContextMenuItem>,closed:unit -> unit,?ownsFor
                 let parts = text.Split([|'\t'|],2)
                 let entry = new ToolStripMenuItem(parts.[0])
                 target.Add(entry) |> ignore
+                if stackWidth.IsSome then
+                    entry.Padding <- Padding(0,Dpi.scale 6,0,Dpi.scale 6)
                 entry.ForeColor <- palette.text
                 entry.Enabled <- flags |> List.forall(fun flag -> flag &&& (MenuFlags.MF_GRAYED ||| MenuFlags.MF_DISABLED)=0)
                 entry.Checked <- flags |> List.exists(fun flag -> flag &&& MenuFlags.MF_CHECKED<>0)
@@ -399,7 +509,7 @@ type ThemedContextMenu(items:List2<ContextMenuItem>,closed:unit -> unit,?ownsFor
                     // Drawn at its own size in the gutter, not scaled to it: a tab colour swatch
                     // fills the gutter's width and carries its own mark; a square image is marked here.
                     let wide = source.bitmap.Width>source.bitmap.Height
-                    let copy = if entry.Checked && not wide then MenuImages.checkedCopy source.bitmap else new Bitmap(source.bitmap)
+                    let copy = if stackWidth.IsNone && entry.Checked && not wide then MenuImages.checkedCopy source.bitmap else new Bitmap(source.bitmap)
                     images.Add(copy)
                     entry.ImageScaling <- ToolStripItemImageScaling.None
                     entry.Image <- copy
@@ -452,6 +562,17 @@ type ThemedContextMenu(items:List2<ContextMenuItem>,closed:unit -> unit,?ownsFor
             entries.Head.ImageScaling <- ToolStripItemImageScaling.None
             entries.Head.Image <- blank
     do
+        fade |> Option.iter(fun timer ->
+            let clock = Diagnostics.Stopwatch()
+            this.Opening.Add(fun _ -> this.Opacity <- 0.20)
+            this.Opened.Add(fun _ ->
+                clock.Restart()
+                timer.Start())
+            timer.Tick.Add(fun _ ->
+                let left = max 0.0 (1.0-clock.Elapsed.TotalMilliseconds/120.0)
+                if left=0.0 || not this.Visible then timer.Stop()
+                this.Opacity <- 1.0 - 0.80*left*left)
+            this.Closed.Add(fun _ -> timer.Stop()))
         hoverOpen.Tick.Add(fun _ ->
             hoverOpen.Stop()
             this.openHovered(Control.MousePosition))
@@ -480,6 +601,7 @@ type ThemedContextMenu(items:List2<ContextMenuItem>,closed:unit -> unit,?ownsFor
                 ownsForeground |> Option.iter(fun owns -> if owns (WinUserApi.GetForegroundWindow()) then e.Cancel <- true))
         // Put back what WinForms had, so no later menu inherits a strip that may be gone.
         this.Closed.Add(fun _ ->
+            releaseRow()
             if counted then
                 counted <- false
                 OpenMenus.closed this
@@ -491,7 +613,9 @@ type ThemedContextMenu(items:List2<ContextMenuItem>,closed:unit -> unit,?ownsFor
             restoreOwner <- None
             closed()
             timer.Start())
-        try add this.Items items.list
+        try
+            add this.Items items.list
+            stackWidth |> Option.iter(fun width -> StackMenuRenderer.fit this width (defaultArg stackRoom Int32.MaxValue))
         with _ -> this.Dispose(); reraise()
     /// A staying item chosen: runs it with the menu up, then shows the items of its menu as
     /// they are now, so its tick and what it made possible show at once.
@@ -535,6 +659,46 @@ type ThemedContextMenu(items:List2<ContextMenuItem>,closed:unit -> unit,?ownsFor
                         owner.PerformLayout())
                 finally for source in sources do source.bitmap.Dispose())
         finally keepOpen <- false
+    /// Only the part of the owner that opened this menu acts as its toggle.
+    member internal this.ToggleOn(owner:IntPtr,hit:Pt -> bool) =
+        PopupToggle.bind this (fun hwnd point -> hwnd=owner && hit point)
+        toggleAt <- fun point ->
+            let screen = point.Pt.POINT
+            WinUserApi.WindowFromPoint(screen)=owner && hit (Win32Helper.ScreenToClient(owner,screen).ToPoint().Pt)
+
+    member internal _.DragStackRow(start) = dragRow <- Some start
+
+    /// ToolStrip handles button presses on the item itself. Take capture after it has
+    /// processed the press so a quick move outside the popup still reaches this row.
+    override this.WndProc(message:byref<Message>) =
+        match dragRow,message.Msg with
+        | Some _,WindowMessages.WM_LBUTTONDOWN ->
+            let point = message.LParam.location
+            base.WndProc(&message)
+            if this.Visible then
+                match this.GetItemAt(point.Point) with
+                | :? ToolStripMenuItem as item when item.Enabled ->
+                    pressedRow <- Some(this.Items.IndexOf item,item.Bounds,point)
+                    this.Capture <- true
+                | _ -> ()
+        | Some start,WindowMessages.WM_MOUSEMOVE when pressedRow.IsSome ->
+            let index,row,origin = pressedRow.Value
+            let point = message.LParam.location
+            if this.Capture && not (this.ClientRectangle.Contains point.Point) && point.distance(origin)>float(Dpi.scale 5) then
+                let screen = this.PointToScreen(point.Point).Pt
+                releaseRow()
+                this.Close()
+                start index (origin.sub row.Location.Pt) row.Size.Sz screen
+            else base.WndProc(&message)
+        | Some _,WindowMessages.WM_LBUTTONUP ->
+            base.WndProc(&message)
+            releaseRow()
+        | Some _,WindowMessages.WM_CAPTURECHANGED
+        | Some _,WindowMessages.WM_CANCELMODE ->
+            pressedRow <- None
+            base.WndProc(&message)
+        | _ -> base.WndProc(&message)
+
     /// WinForms owns a menu by the window it last saw active on this thread, and a tab strip's
     /// thread never has one: the owner stayed whatever was active when the first menu opened,
     /// often another tab's window behind the current one. Showing the menu raised that window
@@ -550,6 +714,42 @@ type ThemedContextMenu(items:List2<ContextMenuItem>,closed:unit -> unit,?ownsFor
             property.SetValue(instance,HandleRef(null,owner)))
         let at : Point = ThemedContextMenu.placement (Screen.FromPoint(Point(x,y)).WorkingArea) this.PreferredSize (Point(x,y)) avoid
         this.Show(at.X,at.Y)
+    /// Only monochrome glyphs take the menu text colour. Leave room for a custom icon's app badge.
+    static member stackIcon (icon:Icon) =
+        let side = Dpi.scale 16
+        let image = new Bitmap(side,side)
+        try
+            use g = Graphics.FromImage image
+            let size = side-TabIconImage.overhang icon side
+            let ink = if GroupIconFile.isGlyph icon then (SettingsColors.current()).text else Color.Empty
+            TabIconImage.drawWithColor g icon (Rectangle(0,0,size,size)) ink
+            image
+        with _ ->
+            image.Dispose()
+            reraise()
+    /// A sidebar can open its list on either side. Keep the wider list off the tabs.
+    static member stackRoom (area:Rectangle) dock (strip:Rectangle) =
+        match dock with
+        | TabDockLeft | TabDockRight ->
+            let beside = max (strip.Left-area.Left) (area.Right-strip.Right)
+            min area.Width (max (Dpi.scale 190) beside)
+        | TabDockTop | TabDockBottom -> area.Width
+    /// A stack opens flush with its tab, flipping across the strip at a screen edge.
+    static member stackPlacement (area:Rectangle) (size:Size) dock (strip:Rectangle) (tab:Rectangle) =
+        let clamp low high value = max low (min high value)
+        let fit low high near far length preferAfter =
+            let before,after = near-low,high-far
+            let afterFits = after>=length && (preferAfter || before<length)
+            let useAfter = afterFits || (before<length && after>before)
+            clamp low (high-length) (if useAfter then far else near-length)
+        match dock with
+        | TabDockLeft | TabDockRight ->
+            Point(fit area.Left area.Right strip.Left strip.Right size.Width (dock=TabDockLeft),
+                  clamp area.Top (area.Bottom-size.Height) tab.Top)
+        | TabDockTop | TabDockBottom ->
+            Point(clamp area.Left (area.Right-size.Width) tab.Left,
+                  fit area.Top area.Bottom strip.Top strip.Bottom size.Height (dock=TabDockTop))
+
     /// Where a menu of the size opens for the point: there when it fits the area. Else it keeps a
     /// corner at the pointer, turned left or up as a Windows menu does, so it reads as the menu of
     /// the tab clicked: a row's menu below or above the row rather than over its tabs, a column's
@@ -605,6 +805,7 @@ type ThemedContextMenu(items:List2<ContextMenuItem>,closed:unit -> unit,?ownsFor
         if disposing then
             timer.Stop()
             hoverOpen.Dispose()
+            fade |> Option.iter(fun timer -> timer.Dispose())
         base.Dispose(disposing)
         // A menu gone without its Closed must not keep every title tip away.
         if counted then

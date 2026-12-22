@@ -62,6 +62,25 @@ const barPositions = [
         </g>
         <path class="detail" d="M226 80h25m-6-6 6 6-6 6"/>
       </template>
+      <template v-else-if="kind === 'stack'">
+        <g v-for="(open, row) in [false, true]" :key="row" :transform="`translate(43 ${open ? 101 : 21})`">
+          <rect class="window" y="29" width="394" height="22" rx="5"/>
+          <g v-for="(letter, slot) in (open ? 'ABCD' : 'AD')" :key="letter"
+             :transform="`translate(${slot ? 126 + (slot - 1) * 88 : 6} 0)`">
+            <rect :class="slot ? 'tab' : 'preview'" :width="slot ? 84 : 116" height="30" rx="5"/>
+            <text :x="slot ? 42 : 81" y="20" text-anchor="middle" class="sample" font-weight="600">{{ letter }}</text>
+          </g>
+          <g transform="translate(15 5)">
+            <rect :class="open ? 'release' : 'selected'" width="40" height="20" rx="10"/>
+            <path :class="open ? 'arrow' : 'on-selected'" :d="open ? 'M14 6l-4 4 4 4' : 'M10 6l4 4-4 4'"/>
+            <text x="27" y="14.5" font-size="13" font-weight="700" text-anchor="middle"
+                  :fill="open ? 'var(--vp-c-brand-1)' : 'var(--vp-c-bg)'">3</text>
+          </g>
+          <path v-if="open" class="arrow" d="M10 30h284"/>
+          <path v-else class="pointer" d="m42 21 3 17 5-5 6-2z"/>
+        </g>
+        <path class="arrow" d="M78 75v18m-6-6 6 6 6-6"/>
+      </template>
       <template v-else-if="kind === 'reorder' || kind === 'pin'">
         <g v-for="(order, row) in ['ABC', kind === 'pin' ? 'CAB' : 'ACB']" :key="row" :transform="`translate(62 ${row ? 104 : 38})`">
           <rect class="window" y="22" width="356" height="25" rx="4"/>

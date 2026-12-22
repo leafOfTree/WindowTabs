@@ -16,6 +16,10 @@ Bir uygulama için sekmeler kapalı olsa bile o uygulamanın bir penceresini ge�
 
 <GuideDiagram kind="merge-rows" caption="A ve B’nin sağındaki boş alanı C ve D’nin satırına sürükleyin. Dört sekme tek bir grupta birleşir." />
 
+## Yığınları düzenleme {#stacks}
+
+Açılır liste kullanıyor olsanız bile sekmenin solunda yer alan sayılı ve oklu düğmeye tıklayınca sekmeler satırda açılır. İki yığını açıp bir sekmeyi diğer yığında istediğiniz yere sürükleyin. Hepsini taşımak için yığın düğmesine sağ tıklayıp **Başka bir yığınla birleştir** seçeneğini seçin. Değişiklikleri uygulamak için **Kaydet** düğmesine tıklayın. Burada bir yığını açmak masaüstündeki görünümünü değiştirmez.
+
 ## Pencereleri ayırın veya kapatın
 
 - Tek bir pencereyi ayırmak için sekmesine sağ tıklayıp **Yeni grup** seçeneğini kullanın. Geçici bir sekmeyse **Grubu çöz** komutuyla pencereyi **Gruplandırılmamış** bölümüne geri taşıyabilirsiniz.

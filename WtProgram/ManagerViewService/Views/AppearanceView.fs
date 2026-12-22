@@ -291,17 +291,25 @@ type AppearanceView(?settings:ISettings) =
             use font = TabMetrics.font appearance.tabHeight FontStyle.Regular
             use boldFont = TabMetrics.font appearance.tabHeight FontStyle.Bold
             let weight = settings.getValue("tabTextWeight") :?> string
+            let stack index =
+                match settings.getValue("tabStacking") :?> string,index with
+                | "Dropdown",1 -> Some(DropdownHead(2,false))
+                | "Accordion",1 -> Some(AccordionHead(2,true))
+                | "Accordion",2 -> Some ExpandedMember
+                | _ -> None
             let info index (caption:string) : TabDisplayInfo = {
                 textFont=(if weight="All" || (weight="Active" && index=1) then boldFont else font)
-                tint=(if settings.getValue("tabColorMode") :?> string = "Off" then None else Some((Theme.tabPalette (Theme.darkBar appearance.tabNormalBgColor)).[index])); colorStyle=settings.getValue("tabColorStyle") :?> string; numberBadge=None; bgColor=None; text=caption; icon=SystemIcons.Application
+                tint=(if settings.getValue("tabColorMode") :?> string = "Off" then None else Some((Theme.tabPalette (Theme.darkBar appearance.tabNormalBgColor)).[index])); colorStyle=settings.getValue("tabColorStyle") :?> string
+                selected=false; stack=stack index; pinnedStack=false; numberBadge=None; bgColor=None; text=caption; icon=SystemIcons.Application
                 textBrush=SystemBrushes.MenuText; splitOwner=System.IntPtr.Zero; splitTrail=None; isPinned=false
                 activeIndicator=settings.getValue("activeTabIndicator") :?> string
                 closeButton=settings.getValue("tabCloseButton") :?> string }
             let ts : TabStripSprite<int> = {
                 tabs=Map2(List2([1,info 1 (tr Strings.Settings.tabActiveBgColor.caption);2,info 2 (tr Strings.Settings.tabHighlightBgColor.caption);3,info 4 (tr Strings.Settings.tabNormalBgColor.caption)]))
                 lorder=List2([1;2;3]);zorder=List2([1;2;3]);size=Sz(tabs.Width,tabs.Height)
-                slide=None;direction=(if preview.Position=TabDockTop then TabUp else TabDown);alignment=TabLeft;onlyIcons=((settings.getValue("showIconsOnly") :?> bool) || (vertical && preview.ColumnWidth=fst SettingsCatalog.columnWidthRange));transparent=true;held=None;position=None;rowSlide=None;showAddButton=TabAddButton.visible (settings.getValue("tabAddButton") :?> string) previewHovered; reserveAddButton=preview.ReserveAddButton; buttonScreen=None; windowRight=None; visibleSpan=None; centerShift=0.0;blocked=[]; dock=preview.Position; scrollOffset=0; scrollExpansion=0.0f
+                slide=None;direction=(if preview.Position=TabDockTop then TabUp else TabDown);alignment=TabLeft;onlyIcons=((settings.getValue("showIconsOnly") :?> bool) || (vertical && preview.ColumnWidth=fst SettingsCatalog.columnWidthRange));transparent=true;held=None; expandedRow=None; columnReveal=None;position=None;rowSlide=None;showAddButton=TabAddButton.visible (settings.getValue("tabAddButton") :?> string) previewHovered; reserveAddButton=preview.ReserveAddButton; buttonScreen=None; windowRight=None; visibleSpan=None; centerShift=0.0;blocked=[]; dock=preview.Position; scrollOffset=0; scrollExpansion=0.0f
                 appearance=appearance;hover=Some(2,TabBackground);captured=None }
+            let ts = ts.anchorStacks()
             let image = ts.render
             use bitmap = (if unified then UnifiedBar.compose appearance ts.renderBounds ts.size.Size image else image).bitmap
             previewButton <-
@@ -404,13 +412,18 @@ type AppearanceView(?settings:ISettings) =
         borderRow <- Some row
         row.Collapsed <- not showGroupBorders
         editBorder.Click.Add(fun _ -> BorderEditorPopup.showGlobal settings (panel.RectangleToScreen(panel.ClientRectangle)))
-        let barMode = SettingsBindings.choiceRow showCard "tab-bar-mode"
+        SettingsUi.sectionHeading table (tr Strings.Appearance.tabBar) []
+        let barCard = new SettingsCard()
+        SettingsUi.add table barCard
+        let barMode = SettingsBindings.choiceRow barCard "tab-bar-mode"
         let background = SettingsBindings.choice "unified-background"
-        let backgroundRow = SettingsUi.settingRowControl showCard "unified-background" background
+        let backgroundRow = SettingsUi.settingRowControl barCard "unified-background" background
         backgroundRow.Padding <- Padding(Dpi.scale 24,backgroundRow.Padding.Top,0,backgroundRow.Padding.Bottom)
         unifiedColorRow <- Some backgroundRow
         backgroundRow.Collapsed <- not unifiedTabs
-        let lists = [tabStyle;barMode;background;indicator;textBold;closeButton;addButton;preset]
+        let stacking = SettingsBindings.choiceRow barCard "tab-stacking"
+        stacking.SelectedIndexChanged.Add(fun _ -> preview.Invalidate())
+        let lists = [tabStyle;barMode;background;stacking;indicator;textBold;closeButton;addButton;preset]
         let listWidth = lists |> List.map(fun list -> list.Width) |> List.max
         for list in lists do list.Width <- listWidth
         let opacityLow,opacityHigh = SettingsCatalog.opacityRange

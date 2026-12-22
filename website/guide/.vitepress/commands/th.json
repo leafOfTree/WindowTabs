@@ -140,6 +140,13 @@
         "keywords":  "แท็บ"
     },
     {
+        "id":  "stack-display",
+        "category":  "TabCommands",
+        "name":  "รูปแบบการแสดงกองแท็บ",
+        "description":  "เลือกวิธีเปิดกองแท็บนี้โดยไม่เปลี่ยนกองอื่น",
+        "keywords":  "กองแท็บ"
+    },
+    {
         "id":  "pin-tab",
         "category":  "TabCommands",
         "name":  "ปักหมุดแท็บ",
@@ -313,6 +320,76 @@
         "name":  "แสดงเฉพาะไอคอน (กลุ่มนี้)",
         "description":  "ซ่อนชื่อแท็บในกลุ่มนี้ เรียกใช้คำสั่งอีกครั้งเพื่อแสดงชื่อแท็บ",
         "keywords":  "ชื่อแท็บ กะทัดรัด"
+    },
+    {
+        "id":  "group-stack-by-app",
+        "category":  "GroupCommands",
+        "name":  "ซ้อนตามแอป",
+        "description":  "ใช้เฉพาะกับกลุ่มนี้ ค่าเริ่มต้นในการตั้งค่าจะใช้กับกลุ่มใหม่",
+        "keywords":  "ซ้อนแท็บตามแอป"
+    },
+    {
+        "id":  "group-defaults",
+        "category":  "GroupCommands",
+        "name":  "ใช้การตั้งค่าส่วนกลาง (กลุ่มนี้)…",
+        "description":  "ใช้เฉพาะกับกลุ่มนี้ ค่าเริ่มต้นในการตั้งค่าจะใช้กับกลุ่มใหม่",
+        "keywords":  "ใช้การตั้งค่าส่วนกลาง"
+    },
+    {
+        "id":  "group-column-width",
+        "category":  "GroupCommands",
+        "name":  "ความกว้างของแท็บแนวตั้ง (กลุ่มนี้)…",
+        "description":  "",
+        "keywords":  "แนวตั้ง แถบด้านข้าง ความกว้าง ขนาด"
+    },
+    {
+        "id":  "group-border-visible",
+        "category":  "GroupCommands",
+        "name":  "แสดงเส้นขอบของกลุ่มนี้",
+        "description":  "เปิดหรือปิดเส้นขอบกลุ่มนี้แยกจากการตั้งค่าส่วนกลาง",
+        "keywords":  "กรอบ เส้นขอบ ความหนา มุมโค้ง"
+    },
+    {
+        "id":  "group-border-active-only",
+        "category":  "GroupCommands",
+        "name":  "แสดงเส้นขอบเมื่อกลุ่มนี้ใช้งานอยู่เท่านั้น",
+        "description":  "ซ่อนเส้นขอบกลุ่มนี้เมื่อหน้าต่างอื่นกำลังใช้งานอยู่",
+        "keywords":  "โฟกัส ไม่ใช้งาน กรอบ"
+    },
+    {
+        "id":  "group-border-tabs",
+        "category":  "GroupCommands",
+        "name":  "รวมแท็บในเส้นขอบกลุ่มนี้",
+        "description":  "ขยายเส้นขอบให้ล้อมแถบแท็บที่มองเห็นของกลุ่มนี้",
+        "keywords":  "ล้อม กรอบ แถบแท็บ"
+    },
+    {
+        "id":  "group-border-width",
+        "category":  "GroupCommands",
+        "name":  "ความหนาของเส้นขอบกลุ่ม",
+        "description":  "แสดงเส้นขอบเมื่อกลุ่มมีอย่างน้อยสองหน้าต่าง กลุ่มที่ปักหมุดจะมีเส้นขอบของตัวเอง",
+        "keywords":  "กรอบ เส้นขอบ ความหนา มุมโค้ง"
+    },
+    {
+        "id":  "group-border-radius",
+        "category":  "GroupCommands",
+        "name":  "รัศมีมุมเส้นขอบกลุ่ม",
+        "description":  "เลือกมุมโค้งหรือมุมฉากให้เส้นขอบกลุ่มนี้",
+        "keywords":  "เส้นโค้ง กรอบ รูปร่าง มุมโค้ง"
+    },
+    {
+        "id":  "group-border-opacity",
+        "category":  "GroupCommands",
+        "name":  "ความทึบของเส้นขอบกลุ่ม",
+        "description":  "กำหนดความทึบของเส้นขอบกลุ่มนี้ เส้นขอบที่ไม่ได้ใช้งานจะจางลง",
+        "keywords":  "ความโปร่งใส กรอบ"
+    },
+    {
+        "id":  "group-border-color",
+        "category":  "GroupCommands",
+        "name":  "สีเส้นขอบกลุ่ม",
+        "description":  "เลือกสีเส้นขอบหรือใช้สีแท็บที่บันทึกไว้ของกลุ่มนี้",
+        "keywords":  "กรอบ เส้นขอบ สีเน้น"
     },
     {
         "id":  "group-tab-position",

@@ -22,6 +22,8 @@ W menu karty zaznacz **Pokazuj tylko ikony**. Usuń zaznaczenie, aby znów wyśw
 
 Wybierz styl kart w sekcji **Ustawienia → Wygląd**.
 
+Automatyczne układanie jest domyślnie wyłączone. W ustawieniach w sekcji **Wygląd → Pasek kart → Układaj karty w stosy według aplikacji** wybierz sposób [układania kart w stosy](./tabs.md#stacks).
+
 Kliknij kartę prawym przyciskiem myszy i wybierz kolor w menu **Kolor karty**. Aby użyć go ponownie, zaznacz opcję **Zapamiętaj kolor karty dla tej aplikacji**. Opcja **Zapamiętaj kolor karty dla tej grupy** jest dostępna w grupach utworzonych ręcznie lub za pomocą reguły łączącej okna różnych aplikacji.
 
 <GuideDiagram kind="colors" caption="Zależnie od stylu kolor wypełnia kartę albo pojawia się jako pasek." />

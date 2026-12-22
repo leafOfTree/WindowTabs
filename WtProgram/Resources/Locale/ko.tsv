@@ -217,6 +217,18 @@ TabMenu.renameTab	이름 바꾸기
 TabMenu.restoreTabName	이름 초기화
 TabMenu.pinTab	고정
 TabMenu.unpinTab	고정 해제
+TabMenu.stack	탭 스택
+TabMenu.stackDisplay	스택 표시 방식
+TabMenu.selectedTabs	선택한 탭 {0}개
+TabMenu.moveSelected	선택한 탭을 그룹으로 이동…
+TabMenu.stackByApp	앱별로 쌓기
+TabMenu.stackSelected	선택한 탭 쌓기
+TabMenu.addToStack	탭을 스택에 추가
+TabMenu.removeFromStack	스택에서 탭 빼기
+TabMenu.addSelectedToStack	선택한 탭을 스택에 추가
+TabMenu.removeSelectedFromStack	스택에서 선택한 탭 빼기
+TabMenu.mergeStacks	다른 스택과 병합
+TabMenu.unstack	이 스택 해제
 TabMenu.sortTabs	앱 및 제목순 정렬
 TabMenu.combineTaskbarIcons	작업 표시줄 아이콘 합치기
 TabMenu.combineBlockedPermissions	아이콘을 합칠 수 없습니다. WindowTabs와 그룹 내 모든 앱이 동일한 권한으로 실행되는지 확인하세요.
@@ -337,6 +349,10 @@ Settings.unifiedBackground.caption	배경색
 Settings.unifiedBackground.keywords	전체 너비 탭 표시줄 테마 제목 표시줄 배경 색상
 Settings.standardBar	표준
 Settings.unifiedBar	전체 너비
+Settings.tabStacking	앱별 탭 쌓기
+Settings.tabStacking.description	탭 왼쪽에 숫자와 화살표가 있는 버튼을 클릭하면 그룹에서 같은 앱의 탭을 볼 수 있습니다.
+Settings.stackDropdown	드롭다운 목록
+Settings.stackAccordion	아코디언
 Settings.tabBarMode.caption	탭 표시줄 모드
 Settings.tabBarMode.description	전체 너비 모드에서는 위쪽 탭 표시줄이 창의 양쪽 가장자리까지 확장됩니다.
 Settings.tabBarMode.keywords	전체 너비 표준 상단 제목 표시줄
@@ -589,6 +605,7 @@ Appearance.dark	어둡게
 Appearance.explorerPreview	파일 탐색기 테마 미리 보기
 Appearance.tabColors	탭 색
 Appearance.show	표시
+Appearance.tabBar	탭 표시줄
 Appearance.colorPreset	색 프리셋
 Appearance.custom	사용자 지정
 Appearance.switcherMagic	Magic 카드
@@ -724,6 +741,7 @@ Commands.moveTabToGroup.description	현재 탭을 옮길 그룹을 선택합니�
 Commands.moveTabToGroup.keywords	합치기 추가
 Commands.restoreAllGroupDefaults	모두 재설정
 Commands.groupNote	이 그룹에만 적용되며, 설정 창의 값은 새 그룹에 적용됩니다.
+Commands.stackDisplay.description	이 스택을 여는 방식만 변경합니다.
 Commands.iconsOnly.description	이 그룹의 탭 제목을 숨깁니다. 명령을 다시 실행하면 제목이 표시됩니다.
 Commands.iconsOnly.keywords	제목 간단히
 Commands.groupTopmost.caption	창 또는 그룹을 항상 위에 고정
@@ -790,6 +808,9 @@ GroupEditor.noNewWindow	앱에서 새 창이 열리지 않았습니다. 한 번�
 GroupEditor.temporaryTab	임시 탭입니다. 앱 규칙은 바뀌지 않습니다.
 GroupEditor.undo	실행 취소 (Ctrl+Z)
 GroupEditor.redo	다시 실행 (Ctrl+Y)
+GroupEditor.moveLeft	왼쪽으로 이동 (Alt+←)
+GroupEditor.moveRight	오른쪽으로 이동 (Alt+→)
+GroupEditor.multiSelect	다중 선택
 GroupEditor.groupByApp	앱별로 그룹화
 GroupEditor.previews	미리 보기 표시
 GroupEditor.previewSetting.caption	그룹 편집기의 창 미리 보기
@@ -1210,7 +1231,7 @@ MouseGestures.editCustomCommand	사용자 지정 명령 편집
 MouseGestures.customCommandsEmpty	아직 추가한 사용자 지정 명령이 없습니다.
 AppRules.differentPermissions	권한이 다름
 AppRules.permissionGuide	‘권한이 다름’으로 표시된 앱도 그룹화할 수 있습니다. 작업 표시줄 아이콘을 합치려면 WindowTabs와 그룹의 모든 앱을 같은 권한으로 실행하세요. 가능하면 일반 권한을 사용하세요.
-AppRules.permissionHint	권한이 다릅니다. 그룹화할 수 있지만 창 전환이 제한될 수 있습니다. 작업 표시줄 아이콘을 합치려면 WindowTabs와 그룹의 모든 앱을 같은 권한으로 실행하세요.
+AppRules.permissionHint	권한이 다르면 Windows가 Alt+Tab 등의 단축키를 처리할 수 있습니다. 작업 표시줄 아이콘을 합치려면 WindowTabs와 그룹의 모든 앱을 같은 권한으로 실행하세요.
 AppRules.deleteRule	삭제
 AppRules.groupingRules	여러 앱으로 구성된 그룹
 AppRules.applications	앱
@@ -1320,7 +1341,7 @@ Diagnostics.releasesHint	릴리스 보기 ↗
 Diagnostics.openCrashLog	비정상 종료 로그
 Diagnostics.resourcesTitle	리소스
 Diagnostics.resourcesHelp	WindowTabs의 CPU 및 메모리 사용량을 확인합니다.
-Diagnostics.chartsHelp	기록을 켜면 시간에 따른 사용량 변화를 볼 수 있습니다.
+Diagnostics.chartsHelp	기록을 켜면 사용량 추이를 볼 수 있습니다. 기록을 끄면 내역이 삭제됩니다.
 Diagnostics.charts	사용량 추이
 Diagnostics.advanced	고급 진단
 Diagnostics.minutePeak	분당 최댓값
@@ -1330,16 +1351,16 @@ Diagnostics.chartsSystemObjects	시스템 개체
 Diagnostics.chartsWindowEvents	창 이벤트
 Diagnostics.chartsGroupsTabs	그룹 및 탭
 Diagnostics.pointForMeaning	메모리 사용 내역은 추정치입니다. 항목을 가리키면 설명이 표시됩니다.
-Diagnostics.privateMemoryMeaning	디스크로 옮긴 페이지를 포함해 WindowTabs에만 할당된 메모리입니다.
-Diagnostics.dotNetObjectsMeaning	.NET 개체가 사용하는 메모리입니다. 탭 미리 보기 이미지는 별도로 계산합니다.
-Diagnostics.heapFreeMeaning	.NET 힙에서 새 개체에 사용할 수 있는 공간입니다.
-Diagnostics.tabPicturesMeaning	가려진 창마다 마지막으로 캡처한 이미지입니다. 탭 미리 보기에 사용합니다.
+Diagnostics.privateMemoryMeaning	WindowTabs 전용 메모리입니다. 일부는 RAM 밖에 있을 수 있으므로 RAM 사용량에 더하지 마세요.
+Diagnostics.dotNetObjectsMeaning	창과 그룹 등 프로그램 데이터에 쓰이는 메모리입니다. 탭 미리 보기는 제외됩니다.
+Diagnostics.heapFreeMeaning	앱에서 다시 사용할 수 있는 공간입니다. 현재 메모리 사용량에 포함됩니다.
+Diagnostics.tabPicturesMeaning	탭 미리 보기용으로 저장한 창 이미지가 사용하는 메모리의 추정치입니다.
 Diagnostics.compiledCodeMeaning	WindowTabs 실행 중에 .NET이 이 프로세서용으로 컴파일한 코드입니다.
 Diagnostics.libraryDataMeaning	WindowTabs가 불러온 Windows 및 .NET 라이브러리에서 쓰기 가능한 데이터입니다.
 Diagnostics.threadStacksMeaning	각 스레드가 함수 호출과 지역 변수 저장에 사용하는 메모리입니다.
 Diagnostics.otherMemoryMeaning	위 항목으로 분류할 수 없는 메모리입니다.
 Diagnostics.cpuMeaning	측정 기간에 WindowTabs가 사용한 CPU의 비율을 전체 논리 프로세서에 걸쳐 평균한 값입니다.
-Diagnostics.physicalMemoryMeaning	현재 WindowTabs가 사용하는 실제 메모리입니다. 공유 메모리를 구분할 수 있으면 제외합니다.
+Diagnostics.physicalMemoryMeaning	WindowTabs가 현재 사용하는 RAM입니다. 막대는 용도별 예상 사용량을 보여 줍니다.
 Diagnostics.threadsMeaning	각 그룹에 전용 스레드가 하나씩 있으며 WindowTabs는 다른 작업에도 별도 스레드를 사용합니다.
 Diagnostics.handlesMeaning	파일, 프로세스, 이벤트 등의 시스템 개체에 대해 열려 있는 핸들입니다.
 Diagnostics.gdiObjectsMeaning	비트맵, 글꼴, 브러시 등 그리기에 사용하는 리소스입니다.
@@ -1348,15 +1369,15 @@ Diagnostics.eventHooksMeaning	창 이벤트를 받는 후크의 총 개수입니
 Diagnostics.desktopHooksMeaning	데스크톱의 모든 앱에서 창 전환 등의 이벤트를 받는 후크입니다.
 Diagnostics.groupsMeaning	창이 하나뿐인 그룹을 포함한 전체 창 그룹 수입니다.
 Diagnostics.tabsMeaning	모든 그룹에 속한 창의 총 개수입니다.
-Diagnostics.dotNetObjects	.NET 개체
-Diagnostics.heapFree	.NET 힙 여유 공간
-Diagnostics.compiledCode	컴파일된 코드
+Diagnostics.dotNetObjects	프로그램 데이터
+Diagnostics.heapFree	재사용 가능한 공간
+Diagnostics.compiledCode	프로그램 코드
 Diagnostics.libraryData	라이브러리 데이터
-Diagnostics.threadStacks	스레드 스택
+Diagnostics.threadStacks	스레드 작업 공간
 Diagnostics.otherMemory	기타
 Diagnostics.collecting	측정 중…
-Diagnostics.cpu	CPU
-Diagnostics.privateMemory	전용 메모리
+Diagnostics.cpu	CPU 사용률
+Diagnostics.privateMemory	할당된 메모리
 Diagnostics.physicalMemory	메모리
 Diagnostics.managedHeap	.NET 힙
 Diagnostics.tabPictures	탭 미리 보기 이미지

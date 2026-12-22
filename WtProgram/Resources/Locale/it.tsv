@@ -217,6 +217,18 @@ TabMenu.renameTab	Rinomina
 TabMenu.restoreTabName	Ripristina nome
 TabMenu.pinTab	Fissa
 TabMenu.unpinTab	Sblocca
+TabMenu.stack	Pila
+TabMenu.stackDisplay	Vista della pila
+TabMenu.selectedTabs	Schede selezionate ({0})
+TabMenu.moveSelected	Sposta le schede selezionate in un gruppo…
+TabMenu.stackByApp	Impila per app
+TabMenu.stackSelected	Impila le schede selezionate
+TabMenu.addToStack	Aggiungi scheda a una pila
+TabMenu.removeFromStack	Rimuovi scheda dalla pila
+TabMenu.addSelectedToStack	Aggiungi le schede selezionate a una pila
+TabMenu.removeSelectedFromStack	Rimuovi le schede selezionate dalla pila
+TabMenu.mergeStacks	Unisci a un’altra pila
+TabMenu.unstack	Separa le schede di questa pila
 TabMenu.sortTabs	Ordina per app e titolo
 TabMenu.combineTaskbarIcons	Raggruppa le icone sulla barra delle applicazioni
 TabMenu.combineBlockedPermissions	Icone non raggruppate. Verifica che WindowTabs e tutte le app del gruppo siano in esecuzione con gli stessi privilegi.
@@ -337,6 +349,10 @@ Settings.unifiedBackground.caption	Colore di sfondo
 Settings.unifiedBackground.keywords	schede tema barra del titolo sfondo colore
 Settings.standardBar	Standard
 Settings.unifiedBar	Larghezza intera
+Settings.tabStacking	Impila schede per app
+Settings.tabStacking.description	Fai clic sul pulsante con il numero e la freccia a sinistra della scheda per vedere le schede della stessa app nel gruppo.
+Settings.stackDropdown	Elenco a discesa
+Settings.stackAccordion	Fisarmonica
 Settings.tabBarMode.caption	Modalità della barra delle schede
 Settings.tabBarMode.description	Con «Larghezza intera», la barra delle schede in alto si estende da un bordo all’altro della finestra.
 Settings.tabBarMode.keywords	larghezza intera standard alto barra del titolo bordi
@@ -589,6 +605,7 @@ Appearance.dark	Scuro
 Appearance.explorerPreview	Anteprima del tema di Esplora file
 Appearance.tabColors	Colori delle schede
 Appearance.show	Mostra
+Appearance.tabBar	Barra delle schede
 Appearance.colorPreset	Combinazione di colori
 Appearance.custom	Personalizzata
 Appearance.switcherMagic	Carte magiche
@@ -724,6 +741,7 @@ Commands.moveTabToGroup.description	Scegli il gruppo in cui spostare la scheda a
 Commands.moveTabToGroup.keywords	unire aggiungere
 Commands.restoreAllGroupDefaults	Ripristina tutto
 Commands.groupNote	La modifica vale solo per questo gruppo. Per cambiare il valore predefinito per i nuovi gruppi, apri le impostazioni.
+Commands.stackDisplay.description	Scegli come aprire questa pila senza modificare le altre.
 Commands.iconsOnly.description	Nasconde i titoli delle schede di questo gruppo. Esegui di nuovo il comando per mostrarli.
 Commands.iconsOnly.keywords	titoli compatto
 Commands.groupTopmost.caption	Mantieni la finestra o il gruppo in primo piano
@@ -790,6 +808,9 @@ GroupEditor.noNewWindow	L’app non ha aperto una nuova finestra. Potrebbe suppo
 GroupEditor.temporaryTab	Scheda temporanea. Le regole dell’app restano invariate.
 GroupEditor.undo	Annulla (Ctrl+Z)
 GroupEditor.redo	Ripristina (Ctrl+Y)
+GroupEditor.moveLeft	Sposta a sinistra (Alt+←)
+GroupEditor.moveRight	Sposta a destra (Alt+→)
+GroupEditor.multiSelect	Selezione multipla
 GroupEditor.groupByApp	Raggruppa per app
 GroupEditor.previews	Mostra anteprime
 GroupEditor.previewSetting.caption	Anteprime delle finestre nell’editor dei gruppi
@@ -1210,7 +1231,7 @@ MouseGestures.editCustomCommand	Modifica comando personalizzato
 MouseGestures.customCommandsEmpty	Non hai ancora aggiunto comandi personalizzati.
 AppRules.differentPermissions	Autorizzazioni diverse
 AppRules.permissionGuide	Puoi raggruppare le app contrassegnate con “Autorizzazioni diverse”. Per combinare le icone della barra delle applicazioni, esegui WindowTabs e le app del gruppo con le stesse autorizzazioni. Usa autorizzazioni standard quando possibile.
-AppRules.permissionHint	Autorizzazioni diverse. Puoi raggruppare le schede, ma il passaggio tra finestre potrebbe essere limitato. Per combinare le icone della barra delle applicazioni, esegui WindowTabs e le app del gruppo con le stesse autorizzazioni.
+AppRules.permissionHint	Se le autorizzazioni sono diverse, Windows potrebbe gestire scorciatoie come Alt+Tab. Per combinare le icone della barra delle applicazioni, esegui WindowTabs e tutte le app del gruppo con le stesse autorizzazioni.
 AppRules.deleteRule	Elimina
 AppRules.groupingRules	Gruppi con più app
 AppRules.applications	App
@@ -1320,7 +1341,7 @@ Diagnostics.releasesHint	Vedi le versioni ↗
 Diagnostics.openCrashLog	Registro degli arresti anomali
 Diagnostics.resourcesTitle	Risorse
 Diagnostics.resourcesHelp	Controlla l’uso di CPU e memoria di WindowTabs.
-Diagnostics.chartsHelp	Attiva la registrazione per seguire l’andamento del consumo di risorse.
+Diagnostics.chartsHelp	Attiva la registrazione per vedere l’andamento dei consumi. Disattivandola si cancella la cronologia.
 Diagnostics.charts	Andamento utilizzo
 Diagnostics.advanced	Diagnostica avanzata
 Diagnostics.minutePeak	Picco al minuto
@@ -1330,16 +1351,16 @@ Diagnostics.chartsSystemObjects	Oggetti di sistema
 Diagnostics.chartsWindowEvents	Eventi delle finestre
 Diagnostics.chartsGroupsTabs	Gruppi e schede
 Diagnostics.pointForMeaning	La ripartizione è stimata. Passa il puntatore su una voce per i dettagli.
-Diagnostics.privateMemoryMeaning	Memoria riservata a WindowTabs, incluse le pagine trasferite su disco.
-Diagnostics.dotNetObjectsMeaning	Memoria occupata dagli oggetti .NET, escluse le anteprime delle schede.
-Diagnostics.heapFreeMeaning	Spazio riservato ai nuovi oggetti nell’heap .NET.
-Diagnostics.tabPicturesMeaning	Ultima immagine di ogni finestra coperta, usata per l’anteprima della scheda.
+Diagnostics.privateMemoryMeaning	Memoria esclusiva di WindowTabs. Parte può essere fuori dalla RAM. Non sommarla alla RAM in uso.
+Diagnostics.dotNetObjectsMeaning	Memoria per i dati del programma, come finestre e gruppi, escluse le anteprime delle schede.
+Diagnostics.heapFreeMeaning	Spazio che l’app può riutilizzare. Rientra comunque nel conteggio della memoria in uso.
+Diagnostics.tabPicturesMeaning	Stima della memoria occupata dalle immagini delle finestre salvate per le anteprime delle schede.
 Diagnostics.compiledCodeMeaning	Codice che .NET compila per questo processore durante l’esecuzione di WindowTabs.
 Diagnostics.libraryDataMeaning	Dati modificabili delle librerie Windows e .NET caricate da WindowTabs.
 Diagnostics.threadStacksMeaning	Memoria usata da ogni thread per le chiamate alle funzioni e le variabili locali.
 Diagnostics.otherMemoryMeaning	Memoria non attribuibile alle categorie precedenti.
 Diagnostics.cpuMeaning	Percentuale media della capacità totale della CPU usata da WindowTabs tra due rilevazioni.
-Diagnostics.physicalMemoryMeaning	RAM in uso da WindowTabs, esclusa la memoria condivisa quando è possibile distinguerla.
+Diagnostics.physicalMemoryMeaning	RAM attualmente usata da WindowTabs. La barra mostra la ripartizione stimata.
 Diagnostics.threadsMeaning	Ogni gruppo ha un thread dedicato. WindowTabs usa altri thread per le restanti attività.
 Diagnostics.handlesMeaning	Handle aperti per oggetti di sistema come file, processi ed eventi.
 Diagnostics.gdiObjectsMeaning	Risorse grafiche come bitmap, tipi di carattere e pennelli.
@@ -1348,15 +1369,15 @@ Diagnostics.eventHooksMeaning	Numero totale di hook per gli eventi delle finestr
 Diagnostics.desktopHooksMeaning	Hook che rilevano eventi come il cambio di finestra in tutte le app del desktop.
 Diagnostics.groupsMeaning	Gruppi con barra delle schede, inclusi quelli con una sola finestra.
 Diagnostics.tabsMeaning	Numero totale di finestre in tutti i gruppi.
-Diagnostics.dotNetObjects	Oggetti .NET
-Diagnostics.heapFree	Spazio libero nell’heap
-Diagnostics.compiledCode	Codice compilato
+Diagnostics.dotNetObjects	Dati del programma
+Diagnostics.heapFree	Spazio riutilizzabile
+Diagnostics.compiledCode	Codice del programma
 Diagnostics.libraryData	Dati delle librerie
-Diagnostics.threadStacks	Stack dei thread
+Diagnostics.threadStacks	Spazio di lavoro dei thread
 Diagnostics.otherMemory	Altro
 Diagnostics.collecting	Misurazione…
-Diagnostics.cpu	CPU
-Diagnostics.privateMemory	Memoria privata
+Diagnostics.cpu	Utilizzo CPU
+Diagnostics.privateMemory	Memoria allocata
 Diagnostics.physicalMemory	Memoria
 Diagnostics.managedHeap	Heap .NET
 Diagnostics.tabPictures	Anteprime delle schede

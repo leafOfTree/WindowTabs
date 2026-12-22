@@ -205,6 +205,23 @@ let main() =
                                 check ((if dock=TabDockLeft then placed.bounds.right=bounds.left+Dpi.scale 1
                                         else placed.bounds.left=bounds.right-Dpi.scale 1))
                                       "Outside side column does not overlap the application's visible frame"
+                    let small,tall = Dpi.scale 112,Dpi.scale 256
+                    for fraction in [None;Some 0.25;Some 1.0] do
+                        let anchor = decorator.sidePlacement(dock,Dpi.scale 220,contentHeight=small,alignment=TabCenter,?position=fraction,maximized=inside)
+                        let opened,column = decorator.sideColumn(dock,Dpi.scale 220,tall,small,TabCenter,inside,fraction,false)
+                        let middle = column.bounds ((small+tall)/2)
+                        check (column.bounds small=anchor.bounds && opened.showInside=inside && opened.bounds.height=tall &&
+                               opened.bounds.top=min anchor.bounds.y (bounds.bottom-tall) && opened.bounds.bottom<=bounds.bottom &&
+                               middle.y<=anchor.bounds.y && middle.y>=opened.bounds.y)
+                              "An accordion moved its anchor before it ran out of room below"
+                        let overflow = column.bounds (area.height*2)
+                        check (overflow.top=bounds.top+inset && overflow.bottom=bounds.bottom)
+                              "A tall accordion grew beyond the available side of the window"
+                    if not inside then
+                        let clipped = {decorator with windowBounds=bounds.move(0,area.bottom-bounds.bottom+Dpi.scale 80)}
+                        let opened,_ = clipped.sideColumn(dock,Dpi.scale 220,bounds.height,small,TabCenter,false,None,false)
+                        check (not opened.showInside && opened.bounds.bottom=area.bottom)
+                              "Growing the column on a clipped window crossed the monitor edge"
                     let maximized = {decorator with windowBounds=area.inflate(Dpi.scale 8,Dpi.scale 8)}
                     let overlay = maximized.sidePlacement(dock,Dpi.scale 220,contentHeight=Dpi.scale 120)
                     check (area.completlyContains overlay.bounds) "Maximized invisible frame placed the trigger beyond the screen"

@@ -22,6 +22,8 @@ Centang **Tampilkan ikon saja** pada menu tab. Hapus centangnya agar judul kemba
 
 Pilih gaya di **Pengaturan → Tampilan**.
 
+Penumpukan otomatis dinonaktifkan secara default. Di pengaturan, gunakan **Tampilan → Bilah tab → Tumpuk tab menurut aplikasi** untuk memilih cara [menumpuk tab](./tabs.md#stacks).
+
 Klik kanan tab dan pilih warna di menu **Warna tab**. Aktifkan **Ingat warna tab untuk aplikasi ini** agar warna yang sama digunakan lagi. Opsi **Ingat warna tab untuk grup ini** tersedia untuk grup yang dibuat secara manual atau dengan aturan lintas aplikasi.
 
 <GuideDiagram kind="colors" caption="Warna tab dapat mengisi seluruh tab atau muncul sebagai garis, sesuai gaya yang dipilih." />

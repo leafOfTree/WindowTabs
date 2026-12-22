@@ -140,6 +140,13 @@
         "keywords":  "sekme"
     },
     {
+        "id":  "stack-display",
+        "category":  "TabCommands",
+        "name":  "Yığın görünümü",
+        "description":  "Diğer yığınları değiştirmeden bu yığının nasıl açılacağını seçin.",
+        "keywords":  "Yığın"
+    },
+    {
         "id":  "pin-tab",
         "category":  "TabCommands",
         "name":  "Sekmeyi sabitle",
@@ -313,6 +320,76 @@
         "name":  "Yalnızca simgeleri göster (bu grup)",
         "description":  "Bu gruptaki sekme başlıklarını gizler. Başlıkları göstermek için komutu yeniden çalıştırın.",
         "keywords":  "başlıklar sıkışık"
+    },
+    {
+        "id":  "group-stack-by-app",
+        "category":  "GroupCommands",
+        "name":  "Uygulamaya göre yığınla",
+        "description":  "Değişiklik yalnızca bu grup için geçerlidir. Yeni grupların varsayılan değerini değiştirmek için Ayarlar’ı açın.",
+        "keywords":  "Sekmeleri uygulamaya göre yığınla"
+    },
+    {
+        "id":  "group-defaults",
+        "category":  "GroupCommands",
+        "name":  "Genel ayarları kullan (bu grup)…",
+        "description":  "Değişiklik yalnızca bu grup için geçerlidir. Yeni grupların varsayılan değerini değiştirmek için Ayarlar’ı açın.",
+        "keywords":  "Genel ayarları kullan"
+    },
+    {
+        "id":  "group-column-width",
+        "category":  "GroupCommands",
+        "name":  "Dikey sekme genişliği (bu grup)…",
+        "description":  "",
+        "keywords":  "dikey kenar çubuğu genişlik boyut"
+    },
+    {
+        "id":  "group-border-visible",
+        "category":  "GroupCommands",
+        "name":  "Bu grubun kenarlığını göster",
+        "description":  "Bu grubun kenarlığını genel ayardan bağımsız olarak açın veya kapatın.",
+        "keywords":  "çerçeve sınır kalınlık yuvarlama"
+    },
+    {
+        "id":  "group-border-active-only",
+        "category":  "GroupCommands",
+        "name":  "Kenarlığı yalnızca bu grup etkinken göster",
+        "description":  "Başka bir pencere etkinken bu grubun kenarlığını gizleyin.",
+        "keywords":  "odak etkin olmayan çerçeve"
+    },
+    {
+        "id":  "group-border-tabs",
+        "category":  "GroupCommands",
+        "name":  "Sekmeleri bu grubun kenarlığına dahil et",
+        "description":  "Bu grubun görünen sekme çubuğunu da çevreleyin.",
+        "keywords":  "çevrele çerçeve sekme"
+    },
+    {
+        "id":  "group-border-width",
+        "category":  "GroupCommands",
+        "name":  "Grup kenarlığı kalınlığı",
+        "description":  "Grupta en az iki pencere varsa kenarlık gösterin. Sabitlenen gruplar kendi çerçevesini korur.",
+        "keywords":  "çerçeve sınır kalınlık yuvarlama"
+    },
+    {
+        "id":  "group-border-radius",
+        "category":  "GroupCommands",
+        "name":  "Grup kenarlığı köşe yarıçapı",
+        "description":  "Bu grubun kenarlık köşelerini yuvarlatın veya dik bırakın.",
+        "keywords":  "eğri çerçeve şekil yuvarlama"
+    },
+    {
+        "id":  "group-border-opacity",
+        "category":  "GroupCommands",
+        "name":  "Grup kenarlığı opaklığı",
+        "description":  "Bu grubun kenarlık opaklığını ayarlayın. Etkin olmayan kenarlıklar soluklaşır.",
+        "keywords":  "saydamlık çerçeve"
+    },
+    {
+        "id":  "group-border-color",
+        "category":  "GroupCommands",
+        "name":  "Grup kenarlığı rengi",
+        "description":  "Bir kenarlık rengi seçin veya grubun kayıtlı sekme rengini kullanın.",
+        "keywords":  "çerçeve sınır vurgu"
     },
     {
         "id":  "group-tab-position",

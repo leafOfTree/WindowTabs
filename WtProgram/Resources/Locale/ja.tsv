@@ -217,6 +217,18 @@ TabMenu.renameTab	名前を変更
 TabMenu.restoreTabName	名前をリセット
 TabMenu.pinTab	固定
 TabMenu.unpinTab	固定を解除
+TabMenu.stack	タブをまとめる
+TabMenu.stackDisplay	スタックの表示方法
+TabMenu.selectedTabs	{0} 個のタブを選択中
+TabMenu.moveSelected	選択したタブをグループに移動…
+TabMenu.stackByApp	アプリごとにまとめる
+TabMenu.stackSelected	選択したタブをまとめる
+TabMenu.addToStack	タブをスタックに追加
+TabMenu.removeFromStack	タブをスタックから外す
+TabMenu.addSelectedToStack	選択したタブをスタックに追加
+TabMenu.removeSelectedFromStack	選択したタブをスタックから外す
+TabMenu.mergeStacks	別のスタックに統合
+TabMenu.unstack	このスタックを解除
 TabMenu.sortTabs	アプリとタイトル順に並べ替え
 TabMenu.combineTaskbarIcons	タスクバーアイコンをまとめる
 TabMenu.combineBlockedPermissions	アイコンをまとめられません。WindowTabs とグループ内のすべてのアプリが同じ権限で実行されているか確認してください。
@@ -337,6 +349,10 @@ Settings.unifiedBackground.caption	背景色
 Settings.unifiedBackground.keywords	タブバー テーマ タイトルバー 背景 色
 Settings.standardBar	標準
 Settings.unifiedBar	全幅
+Settings.tabStacking	アプリごとにタブをまとめる
+Settings.tabStacking.description	タブ左側の数字と矢印のボタンをクリックすると、グループ内の同じアプリのタブが表示されます。
+Settings.stackDropdown	ドロップダウンリスト
+Settings.stackAccordion	アコーディオン
 Settings.tabBarMode.caption	タブバーのモード
 Settings.tabBarMode.description	全幅にすると、上部のタブバーがウィンドウの左右両端まで広がります。
 Settings.tabBarMode.keywords	全幅 標準 幅いっぱい 上部 タイトルバー
@@ -589,6 +605,7 @@ Appearance.dark	ダーク
 Appearance.explorerPreview	エクスプローラーのテーマのプレビュー
 Appearance.tabColors	タブの色
 Appearance.show	表示
+Appearance.tabBar	タブバー
 Appearance.colorPreset	配色プリセット
 Appearance.custom	カスタム
 Appearance.switcherMagic	Magic カード
@@ -724,6 +741,7 @@ Commands.moveTabToGroup.description	現在のタブの移動先を選びます�
 Commands.moveTabToGroup.keywords	参加 結合
 Commands.restoreAllGroupDefaults	すべてリセット
 Commands.groupNote	変更はこのグループにのみ適用されます。新しいグループの既定値は「設定」で変更できます。
+Commands.stackDisplay.description	このスタックだけの開き方を選びます。
 Commands.iconsOnly.description	このグループのタブのタイトルを非表示にします。もう一度実行すると再表示します。
 Commands.iconsOnly.keywords	タイトル コンパクト
 Commands.groupTopmost.caption	ウィンドウまたはグループを最前面に固定
@@ -790,6 +808,9 @@ GroupEditor.noNewWindow	アプリが新しいウィンドウを開きません�
 GroupEditor.temporaryTab	一時的なタブです。アプリのルールは変わりません。
 GroupEditor.undo	元に戻す (Ctrl+Z)
 GroupEditor.redo	やり直す (Ctrl+Y)
+GroupEditor.moveLeft	左に移動 (Alt+←)
+GroupEditor.moveRight	右に移動 (Alt+→)
+GroupEditor.multiSelect	複数選択
 GroupEditor.groupByApp	アプリごとにグループ化
 GroupEditor.previews	プレビューを表示
 GroupEditor.previewSetting.caption	グループ編集時のウィンドウプレビュー
@@ -1210,7 +1231,7 @@ MouseGestures.editCustomCommand	カスタムコマンドを編集
 MouseGestures.customCommandsEmpty	カスタムコマンドはまだありません。
 AppRules.differentPermissions	権限が異なります
 AppRules.permissionGuide	「権限が異なります」と表示されたアプリもグループ化できます。タスクバーのアイコンをまとめるには、WindowTabs とグループ内の全アプリを同じ権限で実行してください。可能な限り標準権限を使用してください。
-AppRules.permissionHint	権限が異なります。グループ化できますが、ウィンドウの切り替えに制限が生じる場合があります。タスクバーのアイコンをまとめるには、WindowTabs とグループ内の全アプリを同じ権限で実行してください。
+AppRules.permissionHint	権限が異なる場合、Alt+Tab などのショートカットキーは Windows が処理することがあります。タスクバーのアイコンをまとめるには、WindowTabs とグループ内の全アプリを同じ権限で実行してください。
 AppRules.deleteRule	削除
 AppRules.groupingRules	複数のアプリをまとめる
 AppRules.applications	アプリ
@@ -1320,7 +1341,7 @@ Diagnostics.releasesHint	リリース一覧 ↗
 Diagnostics.openCrashLog	クラッシュログ
 Diagnostics.resourcesTitle	リソース
 Diagnostics.resourcesHelp	WindowTabs の CPU 使用率とメモリ使用量を確認できます。
-Diagnostics.chartsHelp	記録をオンにすると、使用量の推移を確認できます。
+Diagnostics.chartsHelp	記録をオンにすると使用量の推移を確認できます。オフにすると履歴が消去されます。
 Diagnostics.charts	使用状況の推移
 Diagnostics.advanced	高度な診断
 Diagnostics.minutePeak	1 分ごとの最大値
@@ -1330,16 +1351,16 @@ Diagnostics.chartsSystemObjects	システム オブジェクト
 Diagnostics.chartsWindowEvents	ウィンドウ イベント
 Diagnostics.chartsGroupsTabs	グループとタブ
 Diagnostics.pointForMeaning	メモリの内訳は推定値です。項目にポインターを合わせると説明が表示されます。
-Diagnostics.privateMemoryMeaning	WindowTabs 専用のメモリ。ディスクに退避した分も含みます。
-Diagnostics.dotNetObjectsMeaning	.NET オブジェクトが使うメモリ。タブのプレビュー画像は別に集計します。
-Diagnostics.heapFreeMeaning	.NET ヒープ内で新しいオブジェクトに使える領域です。
-Diagnostics.tabPicturesMeaning	背面のウィンドウごとに保存する最新の画像です。タブのプレビューに使います。
+Diagnostics.privateMemoryMeaning	WindowTabs 専用のメモリです。RAM 上にない分もあるため、RAM 使用量に加算しないでください。
+Diagnostics.dotNetObjectsMeaning	ウィンドウやグループなどのデータに使うメモリです。タブのプレビューは含みません。
+Diagnostics.heapFreeMeaning	アプリが再利用できる領域です。現在のメモリ使用量に含まれます。
+Diagnostics.tabPicturesMeaning	タブのプレビュー用に保存したウィンドウ画像が使うメモリの推定値です。
 Diagnostics.compiledCodeMeaning	WindowTabs の実行中に .NET がこのプロセッサ向けにコンパイルしたコードです。
 Diagnostics.libraryDataMeaning	WindowTabs が読み込んだ Windows と .NET のライブラリ内の書き込み可能なデータです。
 Diagnostics.threadStacksMeaning	各スレッドが関数の呼び出しやローカル変数の保存に使うメモリです。
 Diagnostics.otherMemoryMeaning	上記の項目に分類できなかったメモリです。
 Diagnostics.cpuMeaning	測定期間中に WindowTabs が使用した CPU の割合です。全論理プロセッサの平均を示します。
-Diagnostics.physicalMemoryMeaning	現在 WindowTabs が使っている物理メモリです。共有分を区別できる場合は除きます。
+Diagnostics.physicalMemoryMeaning	WindowTabs が現在使っている RAM の量です。棒グラフは用途別の推定値を示します。
 Diagnostics.threadsMeaning	グループごとに専用のスレッドがあり、ほかの処理にも別のスレッドを使います。
 Diagnostics.handlesMeaning	ファイル、プロセス、イベントなどのシステム オブジェクトに対して開いているハンドルです。
 Diagnostics.gdiObjectsMeaning	ビットマップ、フォント、ブラシなどの描画リソースです。
@@ -1348,15 +1369,15 @@ Diagnostics.eventHooksMeaning	ウィンドウ イベントを受け取るフッ�
 Diagnostics.desktopHooksMeaning	デスクトップ上のすべてのアプリから、ウィンドウの切り替えなどのイベントを受け取るフックです。
 Diagnostics.groupsMeaning	ウィンドウが 1 つだけのグループを含む、すべてのグループの数です。
 Diagnostics.tabsMeaning	すべてのグループに含まれるウィンドウの合計数です。
-Diagnostics.dotNetObjects	.NET オブジェクト
-Diagnostics.heapFree	.NET ヒープの空き
-Diagnostics.compiledCode	コンパイル済みコード
+Diagnostics.dotNetObjects	プログラムのデータ
+Diagnostics.heapFree	再利用できる領域
+Diagnostics.compiledCode	プログラムのコード
 Diagnostics.libraryData	ライブラリのデータ
-Diagnostics.threadStacks	スレッドのスタック
+Diagnostics.threadStacks	スレッドの作業領域
 Diagnostics.otherMemory	その他
 Diagnostics.collecting	測定中…
-Diagnostics.cpu	CPU
-Diagnostics.privateMemory	プライベート メモリ
+Diagnostics.cpu	CPU 使用率
+Diagnostics.privateMemory	割り当て済みメモリ
 Diagnostics.physicalMemory	メモリ
 Diagnostics.managedHeap	.NET ヒープ
 Diagnostics.tabPictures	タブのプレビュー画像

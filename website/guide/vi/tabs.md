@@ -16,6 +16,18 @@ Kéo thẻ dọc theo thanh đến vị trí mới. Để di chuyển nhiều th
 
 <GuideDiagram kind="reorder" caption="Kéo C sang trái và thả trước B. Thứ tự mới là A, C, B." />
 
+## Xếp chồng thẻ trong nhóm {#stacks}
+
+Nhấp chuột phải vào một thẻ và chọn **Chồng thẻ → Xếp chồng theo ứng dụng** để xếp các cửa sổ của cùng một ứng dụng trong nhóm này thành một chồng. Bỏ chọn để tắt tính năng tự động xếp chồng. Để kết hợp nhiều ứng dụng, giữ `Ctrl` và chọn ít nhất hai thẻ, sau đó nhấp chuột phải vào một thẻ đã chọn và chọn **Chồng thẻ → Xếp chồng các thẻ đã chọn**.
+
+Nhấp vào nút có số và mũi tên ở bên trái thẻ để mở hoặc thu gọn chồng thẻ. Trong trình đơn **Chồng thẻ**, chọn **Danh sách thả xuống** hoặc **Đàn xếp** cho riêng chồng này. Kiểu đàn xếp mở sang phải hoặc mở xuống dưới nếu thanh nằm ở cạnh bên. Nút `+` mở thẻ mới trong cùng chồng thẻ.
+
+<GuideDiagram kind="stack" caption="Số 3 vẫn hiển thị và mũi tên đổi hướng. Khi mở, một đường kẻ nối các thẻ A, B và C." />
+
+Khi cuộn con lăn chuột, chồng thẻ đã thu gọn được tính là một thẻ. Mở chồng thẻ trên thanh để chuyển qua từng thẻ theo thứ tự. Dùng `Ctrl + con lăn` để di chuyển cả chồng đã thu gọn hoặc chỉ thẻ hiện tại trong chồng đang mở.
+
+Kéo nút của chồng thẻ để di chuyển cả chồng thẻ. Để tách một thẻ, kéo thẻ ra ngoài hoặc chọn **Lấy thẻ ra khỏi chồng thẻ**. Lệnh **Tách chồng thẻ này** tách tất cả thẻ trong chồng đó và giữ các cửa sổ mở.
+
 ## Ghim thẻ {#pin}
 
 Nhấp chuột phải vào thẻ và chọn **Ghim thẻ**. Thẻ được ghim sẽ nằm ở đầu nhóm và vẫn mở khi bạn đóng nhiều thẻ cùng lúc.

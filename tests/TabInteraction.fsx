@@ -651,6 +651,13 @@ let main() =
                               (sprintf "Auto-hide frame at %.1f is %d tall at %d" reveal image.height offset)
                     finally image.bitmap.Dispose()
         let savedAppearance = api.appearance
+        use explorerIcon =
+            let fallback() = SystemIcons.Application.Clone() :?> Icon
+            try
+                Icon.ExtractAssociatedIcon(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows),"explorer.exe"))
+                |> Option.ofObj |> Option.defaultWith fallback
+            with _ -> fallback()
+        use appIcon = Services.openIcon(ThemeService.appIconName)
         for mode,name in [LightTheme,"light";DarkTheme,"dark"] do
             api.updateAppearance(fun value -> {value with mode=mode})
             let mutable selected = 0
@@ -751,24 +758,31 @@ let main() =
             // The pointer entering an item, as WinForms reports it: HandleMouseEnter raises MouseEnter.
             let enter = typeof<ToolStripItem>.GetMethod("HandleMouseEnter",BindingFlags.Instance ||| BindingFlags.NonPublic)
             let centre (item:ToolStripItem) = item.Owner.RectangleToScreen(item.Bounds) |> fun r -> Point(r.X+r.Width/2,r.Y+r.Height/2)
+            // UI Automation can read DropDown inside HandleMouseEnter to navigate focus. Check
+            // our own hover handler does not create any, independently of that WinForms query.
+            let dropDownField = typeof<ToolStripDropDownItem>.GetField("dropDown",BindingFlags.Instance ||| BindingFlags.NonPublic)
+            let hover point =
+                let plain =
+                    menu.Items |> Seq.cast<ToolStripItem> |> Seq.choose(function
+                        | :? ToolStripMenuItem as item when not item.HasDropDownItems -> Some(item,dropDownField.GetValue item)
+                        | _ -> None) |> List.ofSeq
+                menu.openHovered(point)
+                for item,before in plain do
+                    check (obj.ReferenceEquals(before,dropDownField.GetValue item) && not item.HasDropDownItems)
+                          (sprintf "Hover created an empty submenu for %s" item.Text)
             enter.Invoke(nested,[|box EventArgs.Empty|]) |> ignore
-            menu.openHovered(Point(-30000,-30000))
+            hover (Point(-30000,-30000))
             check (not nested.DropDown.Visible) "A submenu opened with the pointer no longer on its item"
-            menu.openHovered(centre nested)
+            hover (centre nested)
             Application.DoEvents()
             check nested.DropDown.Visible "Pointing at an item with a submenu did not open it"
             enter.Invoke(first,[|box EventArgs.Empty|]) |> ignore
-            menu.openHovered(centre first)
+            hover (centre first)
             Application.DoEvents()
             check (not nested.DropDown.Visible) "Pointing at another item left a neighbour's submenu open"
-            // Pointing around must not give plain items a submenu of their own: a click on one then
-            // opened that empty submenu instead of running its command.
-            let dropDownField = typeof<ToolStripDropDownItem>.GetField("dropDown",BindingFlags.Instance ||| BindingFlags.NonPublic)
-            check (menu.Items |> Seq.cast<ToolStripItem> |> Seq.forall(fun item ->
-                       match item with
-                       | :? ToolStripMenuItem as entry when not entry.HasDropDownItems -> isNull (dropDownField.GetValue(entry))
-                       | _ -> true))
-                  "Pointing at menu items gave a plain item an empty submenu"
+            match dropDownField.GetValue first with
+            | :? ToolStripDropDown as drop -> check (not drop.Visible) "Hover opened an empty submenu over a command"
+            | _ -> ()
             nested.ShowDropDown()
             Application.DoEvents()
             menu.dismissOutside(nested.DropDown.PointToScreen(Point(10,10)))
@@ -791,6 +805,24 @@ let main() =
                    && ThemedContextMenu.placement area size (Point(950,100)) (Rectangle(900,0,100,800))=Point(700,100)
                    && ThemedContextMenu.placement area size (Point(950,700)) (Rectangle(900,0,100,800))=Point(700,100))
                   "A tab menu with no room at the pointer covered the strip's tabs or lost the pointer"
+            let at = ThemedContextMenu.stackPlacement area (Size(230,112))
+            let nearRight = Rectangle(830,40,120,30)
+            let bar = Rectangle(0,40,1000,30)
+            check (at TabDockTop bar nearRight=Point(770,70) && at TabDockBottom bar nearRight=Point(770,70)
+                   && at TabDockTop (Rectangle(0,750,1000,30)) nearRight=Point(770,638)
+                   && at TabDockBottom (Rectangle(0,500,1000,30)) nearRight=Point(770,388))
+                  "Stack menu jumped away from a tab near the edge of a horizontal strip"
+            let low = Rectangle(0,760,190,30)
+            check (at TabDockLeft (Rectangle(0,0,200,800)) low=Point(200,688)
+                   && at TabDockRight (Rectangle(700,0,200,800)) low=Point(470,688)
+                   && at TabDockLeft (Rectangle(800,0,200,800)) low=Point(570,688))
+                  "Stack menu covered the column or extended off screen"
+            let monitor = Rectangle(0,0,Dpi.scale 1000,Dpi.scale 800)
+            let column = Rectangle(Dpi.scale 410,0,Dpi.scale 190,monitor.Height)
+            check (ThemedContextMenu.stackRoom area TabDockTop bar=area.Width &&
+                   ThemedContextMenu.stackRoom monitor TabDockRight column=column.Left &&
+                   ThemedContextMenu.stackRoom monitor TabDockLeft column=column.Left)
+                  "A wide stack list did not use the available side of its monitor"
             let wideRow = Rectangle(300,375,650,30)
             check (ThemedContextMenu.placement area size (Point(700,390)) wideRow=Point(700,200)
                    && ThemedContextMenu.placement area size (Point(900,390)) wideRow=Point(650,200))
@@ -911,6 +943,95 @@ let main() =
                 check (above upper.Handle lower.Handle) "Showing a tab menu raised another tab's window over the current window and its tabs"
                 menu.Close()
                 Application.DoEvents()
+            do
+                let side = Dpi.scale 16
+                use folder = ThemedContextMenu.stackIcon explorerIcon
+                use original = new Bitmap(side,side)
+                using (Graphics.FromImage(original)) (fun g -> g.DrawIcon(explorerIcon,Rectangle(0,0,side,side)))
+                check (folder.Size=original.Size &&
+                       seq { for y in 0..side-1 do
+                               for x in 0..side-1 -> folder.GetPixel(x,y)=original.GetPixel(x,y) }
+                       |> Seq.forall id) "The menu replaced app icon colours with the text colour"
+                let checkRows (stack:ThemedContextMenu) (shot:Bitmap) (current:int) =
+                    let width = stack.ClientSize.Width
+                    for item in stack.Items |> Seq.cast<ToolStripItem> do
+                        let row = item.Bounds
+                        let y = row.Top+row.Height/2
+                        let right = width-Dpi.scale 7
+                        check (row.Width=width && stack.GetItemAt(Point(right,y))=item &&
+                               stack.GetItemAt(Point(right,row.Bottom-1))=item)
+                              (sprintf "The right edge or gap of stack row %A is not clickable at width %d" row width)
+                        if not SystemInformation.HighContrast && (item.Selected || item=stack.Items.[current]) then
+                            let fill = shot.GetPixel(right,y)
+                            check (fill=shot.GetPixel(Dpi.scale 7,y) && fill.ToArgb()<>stack.BackColor.ToArgb())
+                                  "A short title cut off the stack highlight"
+                            check (shot.GetPixel(width/2,row.Bottom-1).ToArgb()=stack.BackColor.ToArgb() &&
+                                   shot.GetPixel(width/2,row.Top).ToArgb()=stack.BackColor.ToArgb())
+                                  "The hovered and current stack rows run into one another"
+                    if not SystemInformation.HighContrast then
+                        let row = stack.Items.[current].Bounds
+                        let surface = shot.GetPixel(width-Dpi.scale 32,row.Top+row.Height/2)
+                        let hasTick =
+                            seq { for x in width-Dpi.scale 28..width-Dpi.scale 8 do
+                                    for y in row.Top+Dpi.scale 5..row.Bottom-Dpi.scale 5 -> shot.GetPixel(x,y) }
+                            |> Seq.exists(fun c -> abs(int c.G-int surface.G)>70)
+                        check hasTick "The window title pushed the stack checkmark outside the row"
+                let width = Dpi.scale 230
+                let longTitle = String.replicate 3 "Home - File Explorer with a very long window title "
+                let windows = List2([command [MenuFlags.MF_CHECKED] (Some(Img(folder))) "cl - File Explorer"
+                                     command [] (Some(Img(folder))) longTitle])
+                use stack = new ThemedContextMenu(windows,ignore,stackWidth=width,animateStack=true)
+                let preferred = stack.PreferredSize
+                stack.Show(Point(40,40))
+                if not SystemInformation.HighContrast then
+                    check (stack.Opacity>0.0 && stack.Opacity<1.0) "Dropdown did not start fading in"
+                    let deadline = DateTime.UtcNow.AddSeconds 2.
+                    while stack.Opacity<1.0 && DateTime.UtcNow<deadline do
+                        Application.DoEvents()
+                        Threading.Thread.Sleep(5)
+                    check (stack.Opacity=1.0) "Dropdown did not finish fading in"
+                Application.DoEvents()
+                use shot = new Bitmap(stack.Width,stack.Height)
+                stack.DrawToBitmap(shot,Rectangle(Point.Empty,stack.Size))
+                shot.Save(Path.Combine(__SOURCE_DIRECTORY__,"Debug",sprintf "stack-menu-%s.png" name),Imaging.ImageFormat.Png)
+                let height = stack.Items.[0].Height
+                check (stack.Width=Dpi.scale 420 && height>=Dpi.scale 26 && height<=max side stack.Font.Height+Dpi.scale 18)
+                      (sprintf "Stack menu exceeded its width or row height at %A, row %d" stack.Size height)
+                check (preferred=stack.Size) (sprintf "Stack placement used %A before showing at %A" preferred stack.Size)
+                check (stack.ShowItemToolTips && stack.Items.[1].ToolTipText=stack.Items.[1].Text)
+                      "The full name of a clipped window was unavailable"
+                checkRows stack shot 0
+                stack.Close()
+                let deadline = DateTime.UtcNow.AddSeconds(2.0)
+                while not stack.IsDisposed && DateTime.UtcNow<deadline do
+                    Application.DoEvents()
+                    Threading.Thread.Sleep(5)
+                check stack.IsDisposed "The stack menu did not retire"
+                // WinForms used to stop painting and hit testing at the longest short title.
+                for kind,tab,room,title in ["short",230,600,"New Tab - Brave";"file",190,600,"A11-Audio-Seconds.csv";"side",200,224,longTitle] do
+                    let windows = List2([command [] (Some(Img(folder))) title
+                                         command [MenuFlags.MF_CHECKED] (Some(Img(folder))) "WindowTabs$"])
+                    use list = new ThemedContextMenu(windows,ignore,stackWidth=Dpi.scale tab,stackRoom=Dpi.scale room)
+                    let preferred = list.PreferredSize
+                    list.Show(Point(40,40))
+                    list.Items.[0].Select()
+                    use view = new Bitmap(list.Width,list.Height)
+                    list.DrawToBitmap(view,Rectangle(Point.Empty,list.Size))
+                    view.Save(Path.Combine(__SOURCE_DIRECTORY__,"Debug",sprintf "stack-menu-%s-%s.png" kind name),Imaging.ImageFormat.Png)
+                    check (preferred=list.Size && list.Items.[0].Selected) "The dropdown changed size on opening or lost hover"
+                    checkRows list view 1
+                    let hint = list.Items.[0].ToolTipText
+                    match kind with
+                    | "short" -> check (list.Width=Dpi.scale tab && String.IsNullOrEmpty hint) "Short titles widened the dropdown"
+                    | "file" -> check (list.Width>Dpi.scale tab && list.Width<Dpi.scale 420 && String.IsNullOrEmpty hint)
+                                      "A filename that fits on screen was truncated or still had a tooltip"
+                    | _ -> check (list.Width=Dpi.scale room && hint=title) "A wide title escaped the side of the screen"
+                    list.Close()
+                    let deadline = DateTime.UtcNow.AddSeconds 2.
+                    while not list.IsDisposed && DateTime.UtcNow<deadline do
+                        Application.DoEvents()
+                        Threading.Thread.Sleep(5)
+                    check list.IsDisposed "A stack dropdown did not retire"
         api.updateAppearance(fun _ -> savedAppearance)
         check (SettingsCatalog.shortcutDefault "numberLeader"=0x0446) "Tab selection must default to Alt+F"
         check (Theme.leastUsedColor [0;1;2;0;3]=5) "By-window allocation did not balance colours"
@@ -1101,6 +1222,614 @@ let main() =
                                 member _.tabClose tab = closes.Add(tab)
                                 member _.tabMoved(_,_) = ()
                                 member _.windowMsg _ = () }
+            let a,b,c = Tab(IntPtr 101),Tab(IntPtr 102),Tab(IntPtr 103)
+            let d,e,f = Tab(IntPtr 104),Tab(IntPtr 105),Tab(IntPtr 106)
+            let appKey tab = if tab=a || tab=c then "A" elif tab=b || tab=d then "B" else ""
+            let stacked = new TabStrip(monitor,appKey=appKey)
+            try
+                let appearance = {Theme.dark with tabStyle=FloatingTabs;tabHeight=28;tabNormalBgColor=Color.FromArgb(65,65,94)}.scaled
+                stacked.setTabAppearance appearance
+                stacked.activeIndicator <- "Side"
+                for tab,text in [a,"cl - File Explorer";b,"WindowTabs$";c,"Home - File Explorer"] do
+                    stacked.addTab tab
+                    let icon = if tab=b then appIcon else explorerIcon
+                    stacked.setTabInfo(tab,{stacked.tabInfo tab with text=text;iconSmall=icon})
+                let saveStack name =
+                    use image = (stacked.renderTs None).bitmap
+                    image.Save(Path.Combine(__SOURCE_DIRECTORY__,"Debug","stack-"+name+".png"),Imaging.ImageFormat.Png)
+                stacked.setPlacement({bounds=Rect(Pt(-20000,-20000),Dpi.scaleSize(Sz(640,28)));showInside=false})
+                stacked.visible <- true
+                let count() = stacked.tabSprites.count
+                check (count()=3) "Stacking changed the default strip"
+                stacked.stackMode <- "Dropdown"
+                check (count()=2 && stacked.stackMembers a=[a;c] && stacked.rowTab a=stacked.rowTab c) "Dropdown lost a nonadjacent member"
+                check (stacked.visibleTabs=[a;b] && stacked.lorder.list=[a;b;c])
+                    "A folded stack exposed a hidden member or changed the original order"
+                let compactHeight,compactWidth = stacked.columnContentHeight,stacked.rowContentWidth
+                stacked.numberBadges <- true
+                check (count()=3 && stacked.columnContentHeight>compactHeight && stacked.rowContentWidth>compactWidth)
+                      "Number shortcuts kept folded tabs hidden or left the strip at its folded size"
+                stacked.numberBadges <- false
+                check (count()=2) "Ending number hints did not fold the stack"
+                stacked.markTabs [a;b]
+                check (stacked.visibleTabs=[a;b] && stacked.rowTab c=stacked.rowTab a) "Selecting visible tabs unfolded hidden members"
+                stacked.markTabs []
+                check (count()=2) "Clearing selection did not restore the stack"
+                let menu = ResizeArray<Tab>()
+                stacked.stackMenu.Add(fun (tab,_) -> menu.Add tab)
+                let point = [0..Dpi.scale 640] |> List.map(fun x -> Pt(x,Dpi.scale 14)) |> List.find(fun pt -> stacked.tryHit pt=Some(a,TabStack))
+                let checkHand() =
+                    let handled = WinUserApi.SendMessage(stacked.hwnd,WindowMessages.WM_SETCURSOR,stacked.hwnd,IntPtr(1))
+                    check (handled=IntPtr(1) && Cursor.Current.Handle=Cursors.Hand.Handle)
+                          "Clicking the stack button restored the arrow until the next mouse move"
+                for message in [WindowMessages.WM_MOUSEMOVE;WindowMessages.WM_LBUTTONDOWN;WindowMessages.WM_LBUTTONUP] do
+                    WinUserApi.SendMessage(stacked.hwnd,message,IntPtr.Zero,IntPtr((point.y <<< 16) ||| point.x)) |> ignore
+                    checkHand()
+                check (List.ofSeq menu=[a] && clicks.Count=0 && closes.Count=0) "Stack badge did not open just the window menu"
+                use hiddenPreview = (stacked.renderTs (Some c)).bitmap
+                check ((snd stacked.tabSprites.head).id=a) "Generating a preview changed the visible stack member"
+                let memberDrag tab =
+                    let _,draw = stacked.dragTabs([tab],tab,separate=true)
+                    (draw()).bitmap
+                use hiddenMember = memberDrag c
+                use shownMember = memberDrag a
+                check (hiddenMember.Size=shownMember.Size &&
+                       seq { for y in 0..hiddenMember.Height-1 do
+                                for x in 0..hiddenMember.Width-1 -> hiddenMember.GetPixel(x,y)<>shownMember.GetPixel(x,y) }
+                       |> Seq.exists id) "The dragged dropdown row borrowed the representative's title"
+                stacked.zorder <- List2([c;b;a])
+                use afterSelection = (stacked.renderTs None).bitmap
+                check (hiddenPreview.Size=afterSelection.Size &&
+                       seq { for y in 0..hiddenPreview.Height-1 do
+                                for x in 0..hiddenPreview.Width-1 -> hiddenPreview.GetPixel(x,y)=afterSelection.GetPixel(x,y) }
+                       |> Seq.forall id) "The taskbar preview showed the wrong stack member"
+                check (stacked.stackMembers c=[a;c] && (snd stacked.tabSprites.head).id=c) "Stack did not follow activation"
+                let carried,stacks = stacked.dragMembers [c]
+                check (carried=[a;c] && stacks.Head.representative=c && stacks.Head.automatic)
+                      "Dragging the second member left the first behind or reversed the stack"
+                let grip,draw = stacked.dragTabs(carried,c)
+                use floating = (draw()).bitmap
+                check (grip=Pt.empty && floating.Width=(stacked.rowTab c).width)
+                      "The floating image of a folded stack spread into individual windows"
+                let infos = carried |> List.map(fun tab -> tab,stacked.tabInfo tab)
+                let scene = stacked.carriedRowSprite(infos,[b;a;c],c,true,stacks=stacks)
+                check (scene.lorder.list=[b;c] && (scene.tabs.find c).stack=Some(DropdownHead(2,false)) &&
+                       stacked.lorder.list=[a;b;c]) "A folded preview changed its count, visible tab or real order"
+                stacked.stackMode <- "Accordion"
+                check (count()=2 && stacked.lorder.list=[a;b;c]) "Accordion opened the active app automatically"
+                check ((stacked.stackReorder(c,Pt.empty)).IsNone) "A folded stack offered a member drag"
+                let handles tabs = tabs |> List.map(fun (Tab hwnd) -> hwnd)
+                let move tab places = stacked.stackMoveOrder(tab,places) |> Option.map (List.map Tab)
+                check (move c 1=Some [b;a;c] && move a -1=None && move b -1=Some [b;a;c])
+                      "A folded app stack moved by hidden windows instead of visible neighbours"
+                stacked.toggleStack c
+                check (stacked.visibleTabs=[a;c;b] && activations.Count=0) "Expanding did not preserve focus or arrange the members together"
+                check (move c -1=Some [c;b;a] && move a 1=Some [c;b;a] && move c 1=None && move a -1=None)
+                      "An open app stack let a step move another block or extract a member"
+                let reorder = (stacked.stackReorder(c,Pt.empty)).Value
+                let swap = (stacked.rowTab a).left+(stacked.rowTab a).width/2-(stacked.rowTab c).left
+                check (reorder.orderAt(Pt(swap+1,0))=handles [a;b;c] && reorder.orderAt(Pt(swap,0))=handles [c;b;a] &&
+                       reorder.orderAt(Pt(-4000,500))=handles [c;b;a] && reorder.orderAt(Pt.empty)=handles [a;b;c])
+                      "Reordering an app stack crossed the wrong midpoint or moved an unrelated window"
+                let inside = stacked.carriedRowSprite([c,stacked.tabInfo c],[c;b;a],c,true)
+                check (inside.lorder.list=[c;a;b] && (inside.tabs.find c).stack=Some(AccordionHead(2,true)) &&
+                       (inside.tabs.find a).stack=Some ExpandedMember && stacked.lorder.list=[a;b;c])
+                      "Moving an app member lost the arrow or changed the live order during preview"
+                let opened = stacked.rowTabs
+                stacked.zorder <- List2([b;c;a])
+                check (stacked.rowTabs=opened) "Leaving an open stack changed the layout"
+                stacked.toggleStack a
+                check (count()=2 && stacked.zorder.head=b) "Folding a background stack activated it"
+                let folded = stacked.rowTabs
+                api.setValue("enableHoverActivate",box true)
+                let target = stacked.rowTab c
+                let hover = target.location.sub(stacked.bounds.location).add(Pt(target.width/2,target.height/2))
+                WinUserApi.SendMessage(stacked.hwnd,WindowMessages.WM_MOUSEMOVE,IntPtr.Zero,IntPtr((hover.y <<< 16) ||| hover.x)) |> ignore
+                check (List.ofSeq activations=[c] && stacked.rowTabs=folded) "Hover activation moved the folded tabs"
+                activations.Clear()
+                api.setValue("enableHoverActivate",box false)
+                stacked.zorder <- List2([a;b;c])
+                check (stacked.rowTabs=folded && stacked.visibleTabs=[a;b]) "Switching to a hidden member expanded its stack"
+                stacked.stackMode <- "Dropdown"
+                stacked.beginSlide(c,fun () ->
+                    check (count()=3) "A dragged member collapsed before locating its slide"
+                    Some(c,0))
+                check (count()=3) "An incoming tab had no independent slot"
+                stacked.slide <- None
+                check (count()=2) "Stack did not return after dropping"
+                stacked.setTabInfo(c,{stacked.tabInfo c with isPinned=true})
+                check (count()=3) "Pinned tab hidden in a stack"
+                stacked.setTabInfo(c,{stacked.tabInfo c with isPinned=false; splitTrail=Some []})
+                check (count()=3) "Split pane hidden in a stack"
+                stacked.setTabInfo(c,{stacked.tabInfo c with splitTrail=None})
+                WinUserApi.SendMessage(stacked.hwnd,WindowMessages.WM_MOUSELEAVE,IntPtr.Zero,IntPtr.Zero) |> ignore
+                stacked.addTab e
+                stacked.setTabInfo(e,{stacked.tabInfo e with text="Discord";iconSmall=SystemIcons.Information})
+                stacked.moveTab(e,0)
+                let firstPane,secondPane = stacked.tabInfo e,stacked.tabInfo b
+                let (Tab owner) = e
+                stacked.setTabInfo(e,{firstPane with splitOwner=owner;splitTrail=Some [Stacked,First]})
+                stacked.setTabInfo(b,{secondPane with splitOwner=owner;splitTrail=Some [Stacked,Second]})
+                stacked.moveTab(b,1)
+                check (move c -1=Some [a;c;e;b]) "A folded stack stopped between the panes of a split on its left"
+                stacked.moveTab(e,3)
+                stacked.moveTab(b,3)
+                check (move c 1=Some [e;b;a;c]) "A folded stack stopped between the panes of a split on its right"
+                stacked.setTabInfo(e,firstPane)
+                stacked.setTabInfo(b,secondPane)
+                stacked.moveTab(e,0)
+                stacked.moveTab(b,2)
+                let placeStack inside =
+                    let reserve = if inside then Theme.dark.tabIndentFlipped-Theme.dark.tabIndentNormal else 0
+                    stacked.setPlacement({bounds=Rect(Pt(-20000,-20000),Dpi.scaleSize(Sz(816+reserve,28)));showInside=inside})
+                placeStack false
+                let targetPoint part =
+                    let r = stacked.rowTab a
+                    let p = r.location.sub(stacked.bounds.location)
+                    [0..r.width-1] |> List.map (fun x -> p.add(Pt(x,r.height/2)))
+                    |> List.find (fun pt -> stacked.tryHit pt=Some(a,part))
+                let checkTargets () =
+                    let action,icon,close = targetPoint TabStack,targetPoint TabIcon,targetPoint TabClose
+                    check (action.x<icon.x && icon.x+Dpi.scale 24<close.x) "Stack action is next to Close"
+                    action,close
+                checkTargets() |> ignore
+                saveStack "dropdown"
+                stacked.stackMode <- "Accordion"
+                let beforeOpen = stacked.rowTabs
+                let leftTab,anchor = stacked.rowTab e,(stacked.rowTab a).left
+                saveStack "accordion-folded"
+                stacked.toggleStack a
+                check (stacked.rowTab e=leftTab && (stacked.rowTab a).left=anchor)
+                      "Expanding a centred stack moved the stack or the tab to its left"
+                check (count()=4 && (stacked.rowTab c).right<=(stacked.rowTab b).left) "Nonadjacent members did not expand side by side"
+                saveStack "accordion"
+                let original = stacked.colorStyle
+                stacked.setTabTint(e,Some(Color.FromArgb(15,103,126)))
+                stacked.setTabTint(c,Some(Color.FromArgb(160,62,94)))
+                for style in ["Fill";"Stripe"] do
+                    stacked.colorStyle <- style
+                    let colors() =
+                        stacked.tabSprites.list |> List.choose(fun (_,tab) ->
+                            if tab.id=e || tab.id=c then Some(tab.fillColor,tab.barColor,tab.stripeColor) else None)
+                    let before = colors()
+                    stacked.markTabs [e;c;b]
+                    let selectedColors = colors()
+                    check (selectedColors.Length=2 && selectedColors |> List.forall(fun (fill,_,stripe) ->
+                               fill=(SettingsColors.current()).accent && stripe.IsNone))
+                          "Selecting coloured tabs did not cover their fill or stripe with the selection highlight"
+                    let tabs,stacks = stacked.dragMembers [e;c]
+                    let preview = stacked.carriedRowSprite(tabs |> List.map(fun t -> t,stacked.tabInfo t),[b;e;a;c],c,true,stacks=stacks)
+                    for t in [e;c] do
+                        let info = preview.tabs.find t
+                        check (info.tint.IsSome && info.bgColor=Some(SettingsColors.current().accent))
+                              "The drag preview lost the selection highlight or the original colour"
+                    check (stacked.tabSprites.list |> List.filter(fun (_,tab) -> tab.displayInfo.selected) |> List.length = 3)
+                          "Coloured and plain tabs did not share their selection marks"
+                    saveStack ("selected-"+style)
+                    stacked.markTabs []
+                    check (colors()=before) "Clearing selection changed a tab's colour"
+                stacked.setTabAppearance({appearance with tabStyle=JoinedTabs})
+                stacked.setTabTint(a,Some(Color.FromArgb(210,91,49)))
+                stacked.setTabTint(b,Some(Color.FromArgb(64,128,90)))
+                for inside in [false;true] do
+                    placeStack inside
+                    saveStack (if inside then "stripe-maximized" else "stripe-restored")
+                    stacked.toggleStack a
+                    saveStack (if inside then "stripe-folded-maximized" else "stripe-folded-restored")
+                    stacked.toggleStack a
+                stacked.setTabTint(a,None)
+                stacked.setTabTint(b,None)
+                stacked.setTabAppearance appearance
+                stacked.colorStyle <- original
+                stacked.setTabTint(e,None)
+                stacked.setTabTint(c,None)
+                placeStack true
+                check (stacked.direction=TabDown) "Maximized stack kept its outside orientation"
+                saveStack "accordion-maximized"
+                let insideAnchor = (stacked.rowTab a).left
+                stacked.toggleStack a
+                check ((stacked.rowTab a).left=insideAnchor) "A maximized stack moved sideways on collapse"
+                stacked.toggleStack a
+                placeStack false
+                let action,close = checkTargets()
+                let send message (p:Pt) =
+                    WinUserApi.SendMessage(stacked.hwnd,message,IntPtr.Zero,IntPtr((p.y <<< 16) ||| p.x)) |> ignore
+                send WindowMessages.WM_LBUTTONDOWN action
+                send WindowMessages.WM_LBUTTONUP close
+                send WindowMessages.WM_LBUTTONDOWN close
+                send WindowMessages.WM_LBUTTONUP action
+                check (closes.Count=0 && count()=4) "Crossing between stack and Close triggered one of them"
+                send WindowMessages.WM_LBUTTONDOWN action
+                send WindowMessages.WM_LBUTTONUP action
+                check (count()=3 && closes.Count=0 && stacked.rowTabs=beforeOpen) "Collapse did not restore the folded tab positions"
+                let foldedAction,_ = checkTargets()
+                let arrow = foldedAction.add(Pt(Dpi.scale 11,0))
+                let badge = foldedAction.add(Pt(Dpi.scale 23,0))
+                let foldedIcon = targetPoint TabIcon
+                send WindowMessages.WM_MOUSEMOVE badge
+                send WindowMessages.WM_LBUTTONDOWN badge
+                send WindowMessages.WM_LBUTTONUP badge
+                checkHand()
+                check (count()=4 && stacked.tryHit badge=Some(a,TabStack) && targetPoint TabIcon=foldedIcon &&
+                       (stacked.tabSprites.list |> List.exists(fun (_,tab) -> tab.id=a && tab.displayInfo.stack=Some(AccordionHead(2,true)))))
+                      "Opening hid the count, moved the app icon or lost the pointer"
+                send WindowMessages.WM_LBUTTONDBLCLK badge
+                send WindowMessages.WM_LBUTTONUP badge
+                checkHand()
+                check (count()=3) "Clicking the count twice activated the icon under it"
+                send WindowMessages.WM_MOUSEMOVE (targetPoint TabIcon)
+                check (Cursor.Current.Handle=Cursors.Default.Handle) "The hand cursor followed the pointer out of the button"
+                send WindowMessages.WM_LBUTTONDOWN arrow
+                send WindowMessages.WM_LBUTTONUP arrow
+                check (count()=4 && activations.Count=0 && stacked.tryHit arrow=Some(a,TabStack) && action=foldedAction)
+                      "Expanding moved the arrow out from under the pointer or activated a member"
+                send WindowMessages.WM_LBUTTONDBLCLK arrow
+                send WindowMessages.WM_LBUTTONUP arrow
+                check (stacked.rowTabs=beforeOpen && closes.Count=0) "Clicking the same point again failed to close the stack"
+                let flags = BindingFlags.NonPublic ||| BindingFlags.Instance
+                let painted() = typeof<TabStrip>.GetProperty("paintedStrip",flags).GetValue(stacked) :?> TabStripSprite<Tab>
+                let step ms = typeof<TabStrip>.GetMethod("stepReorder",flags).Invoke(stacked,[|box ms|]) |> ignore
+                let moving = typeof<TabStrip>.GetField("reorderTimer",flags).GetValue(stacked) :?> Timer
+                TabReveal.forced <- Some true
+                try
+                    let start = (painted()).tabBounds a
+                    let previous = (painted()).tabBounds e
+                    stacked.toggleStack a
+                    let last = (stacked.rowTab c).width
+                    check (moving.Enabled && ((painted()).tabBounds c).Width<last) "An accordion jumped to its final width"
+                    use preview = (stacked.renderTs (Some c)).bitmap
+                    step 30.
+                    let frame = painted()
+                    let part = frame.tabBounds c
+                    check (part.Width>1 && part.Width<last && (frame.tabBounds a).Left=start.Left &&
+                           frame.tabBounds e=previous && stacked.tryHit arrow=Some(a,TabStack))
+                          "Opening a stack moved its left edge or lost its arrow during the transition"
+                    let center = part.Y+part.Height/2
+                    let lead = frame.tabBounds a
+                    let movingClose = [lead.Left..lead.Right-1] |> List.find(fun x -> frame.tryHit(Pt(x,center))=Some(a,TabClose))
+                    let at = Pt(movingClose,center)
+                    check (stacked.tryHit at<>Some(a,TabClose)) "A close button crossing the pointer accepted a click"
+                    send WindowMessages.WM_LBUTTONDOWN at
+                    send WindowMessages.WM_LBUTTONUP at
+                    check (closes.Count=0) "A moving close button closed a member"
+                    use shot = frame.render.bitmap
+                    shot.Save(Path.Combine(__SOURCE_DIRECTORY__,"Debug","stack-opening.png"),Imaging.ImageFormat.Png)
+                    stacked.toggleStack a
+                    check ((painted()).tabBounds c=part) "Reversing the transition jumped to an endpoint"
+                    step 20.
+                    check (((painted()).tabBounds c).Width<part.Width) "A collapsing member did not shrink"
+                    step 160.
+                    check (not moving.Enabled && (painted()).tabBounds a=start && stacked.rowTabs=beforeOpen)
+                          "Collapse did not stop or restore the original layout"
+                    stacked.toggleStack a
+                    let deadline = DateTime.UtcNow.AddSeconds(2.0)
+                    while moving.Enabled && DateTime.UtcNow<deadline do
+                        Application.DoEvents()
+                        Threading.Thread.Sleep(5)
+                    check (not moving.Enabled && ((painted()).tabBounds c).Width=last) "The animation timer never settled"
+                    stacked.toggleStack a
+                    step 160.
+                    let buttonMode = stacked.addButtonMode
+                    for dock in [TabDockLeft;TabDockRight] do
+                        stacked.dock <- dock
+                        stacked.addButtonMode <- if dock=TabDockRight then "Always" else "Never"
+                        let initial = Rect(Pt(-20000,-20000),Sz(Dpi.scale 210,stacked.columnContentHeight))
+                        let mutable column = {folded=initial;top=initial.top-Dpi.scale 100;spare=Dpi.scale 200}
+                        let place() =
+                            stacked.setPlacement({bounds=column.bounds stacked.columnContentHeight;showInside=false},column=column)
+                        use positioning = stacked.dockChanged.Subscribe(fun () -> place())
+                        place()
+                        let shot name =
+                            use image = (painted()).render.bitmap
+                            image.Save(Path.Combine(__SOURCE_DIRECTORY__,"Debug",sprintf "stack-%A-%s.png" dock name),Imaging.ImageFormat.Png)
+                        let folded = painted()
+                        let head,tail = folded.tabBounds a,folded.tabBounds b
+                        let over = targetPoint TabStack
+                        let press() =
+                            send WindowMessages.WM_LBUTTONDOWN over
+                            send WindowMessages.WM_LBUTTONUP over
+                        shot "folded"
+                        press()
+                        check (moving.Enabled && (painted()).tabBounds b=tail && ((painted()).tabBounds c).Height=0)
+                            "A vertical stack jumped straight to its expanded height"
+                        step 30.
+                        let opening = painted()
+                        let revealed,following = opening.tabBounds c,opening.tabBounds b
+                        let at = Pt(following.Left+following.Width/2,following.Top+following.Height/2)
+                        let delta = following.Top-tail.Top
+                        check (stacked.bounds.y=initial.y && stacked.bounds.height=initial.height+delta &&
+                               opening.size=stacked.bounds.size && opening.scrollThumb.IsNone)
+                            "The column surface or scrollbar jumped ahead of its moving rows"
+                        if dock=TabDockRight then
+                            let button (frame:TabStripSprite<Tab>) = frame.buttonPlacement.Value |> snd
+                            let plus = button opening
+                            let centre = Pt(plus.Left+plus.Width/2,plus.Top+plus.Height/2)
+                            check (plus.Top=(button folded).Top+delta && stacked.tryHit centre=Some(a,TabNew))
+                                "The add button lost its row while a stack was opening"
+                        check (opening.tabBounds e=folded.tabBounds e && opening.tabBounds a=head &&
+                               revealed.Top>head.Bottom && revealed.Height>0 && revealed.Height<head.Height &&
+                               following.Top>tail.Top && following.Top<tail.Top+folded.rowStep &&
+                               stacked.tryHit over=Some(a,TabStack) && stacked.tryHit at=Some(b,TabBackground))
+                            "The column did not reveal members below the fixed head or lost the moving target"
+                        shot "opening"
+                        press()
+                        check ((painted()).tabBounds b=following) "Reversing a side stack jumped to the full height"
+                        step 20.
+                        check (((painted()).tabBounds b).Top<following.Top) "A side stack did not slide back up"
+                        step 160.
+                        check (not moving.Enabled && (painted()).tabBounds b=tail && stacked.bounds=initial)
+                            "A side stack never returned to its folded bounds"
+                        press()
+                        step 160.
+                        check ((painted()).tabBounds a=head && ((painted()).tabBounds b).Top=tail.Top+folded.rowStep)
+                            "The finished column moved its header or overlapped a following row"
+                        shot "open"
+                        press()
+                        step 160.
+                        column <- {column with spare=Dpi.scale 100}
+                        place()
+                        press()
+                        step 30.
+                        let image,origin = stacked.rowImage()
+                        use surface = image.bitmap
+                        check (stacked.bounds.bottom=initial.bottom && stacked.bounds.y<initial.y &&
+                               stacked.bounds.location=origin && stacked.bounds.size.Size=surface.Size &&
+                               stacked.tryHit over=Some(a,TabStack))
+                            "At the lower edge the moving column, drag image and button did not agree"
+                        press()
+                        step 160.
+                        TabReveal.forced <- Some false
+                        press()
+                        check (not moving.Enabled && stacked.bounds.height=initial.height+folded.rowStep)
+                            "The side stack ignored reduced motion"
+                        press()
+                        TabReveal.forced <- Some true
+                    stacked.addButtonMode <- buttonMode
+                    stacked.dock <- TabDockTop
+                    placeStack false
+                finally TabReveal.forced <- Some false
+                stacked.toggleStack a
+                let _,close = checkTargets()
+                send WindowMessages.WM_LBUTTONDOWN close
+                send WindowMessages.WM_LBUTTONUP close
+                check (List.ofSeq closes=[a]) "A deliberate close missed its expanded member"
+                clicks.Clear()
+                closes.Clear()
+                send WindowMessages.WM_MOUSELEAVE Pt.empty
+                stacked.addTab d
+                stacked.addTab f
+                check (count()=5 && stacked.stackMembers b=[b;d]) "An inactive stack expanded or unknown applications folded together"
+                let beforeSwitch = stacked.rowTabs
+                stacked.zorder <- List2([d;e;c;b;a;f])
+                check (stacked.rowTabs=beforeSwitch && stacked.stackMembers c=[a;c] && stacked.rowTab b=stacked.rowTab d)
+                      "Switching stacks changed their expansion or positions"
+                let leftGroup = [e;a;c] |> List.map stacked.rowTab
+                let secondAnchor = (stacked.rowTab d).left
+                stacked.toggleStack d
+                check (stacked.visibleTabs=[e;a;c;b;d;f]) "Two stacks could not stay open together"
+                check (([e;a;c] |> List.map stacked.rowTab)=leftGroup && (stacked.rowTab b).left=secondAnchor)
+                      "Opening another stack shifted the first stack or the clicked slot"
+                for dock in [TabDockTop;TabDockLeft] do
+                    stacked.dock <- dock
+                    let vertical = stacked.isVertical
+                    let size = if vertical then Sz(210,320) else Sz(816,28)
+                    stacked.setPlacement({bounds=Rect(Pt(-20000,-20000),Dpi.scaleSize size);showInside=false})
+                    let join = stacked.stackJoinAt a
+                    let at t quarter =
+                        let r = stacked.rowTab t
+                        if vertical then Pt(r.left+r.width/2,r.top+quarter*r.height/4)
+                        else Pt(r.left+quarter*r.width/4,r.top+r.height/2)
+                    for target,quarter,order in [b,1,[e;c;a;b;d;f];b,3,[e;c;b;a;d;f];d,1,[e;c;b;a;d;f];d,3,[e;c;b;d;a;f]] do
+                        let pt = at target quarter
+                        check (join pt=Some(b,handles order)) (sprintf "Wrong insertion in an open %A stack at %A: %A" dock pt (join pt))
+                        let sprite = stacked.carriedRowSprite([a,stacked.tabInfo a],order,a,true,change=AddToStack([a],b))
+                        let head = order.[2]
+                        check (sprite.lorder.list=order && (sprite.tabs.find head).stack=Some(AccordionHead(3,true)) &&
+                               (sprite.tabs.find c).stack.IsNone && (sprite.tabs.find order.[4]).stack=Some ExpandedMember)
+                              "The cross-stack preview lost the old survivor or drew the destination folded"
+                        check (join pt=Some(b,handles order) && stacked.stackGroups=[[a;c];[b;d]] &&
+                               stacked.visibleTabs=[e;a;c;b;d;f]) "Previewing a join moved the hit target or changed the strip"
+                    check ((join (at d 4)).IsNone && (join (at c 2)).IsNone && (join (at e 2)).IsNone)
+                          "Joining a stack consumed an outer gap, same-stack reorder or ordinary tab"
+                stacked.dock <- TabDockTop
+                placeStack false
+                stacked.toggleStack a
+                check (stacked.visibleTabs=[e;c;b;d;f]) "Closing one stack folded its neighbour"
+                let foldedTarget = stacked.rowTab c
+                let centre = Pt(foldedTarget.left+foldedTarget.width/2,foldedTarget.top+foldedTarget.height/2)
+                check ((stacked.stackJoinAt d centre).IsNone) "Dragging over a folded stack silently joined it"
+                stacked.setStackStyle(a,StackDropdown)
+                stacked.setStackStyle(b,StackAccordion)
+                stacked.toggleStack c
+                check (stacked.stackStyle c=Some StackDropdown && stacked.stackStyle d=Some StackAccordion &&
+                       stacked.stackStyle e=None && stacked.visibleTabs=[e;c;b;d;f]) "A style leaked into a different stack"
+                check (move c 1=Some [e;b;d;a;c;f] && move e 1=Some [a;e;b;c;d;f] &&
+                       move d -1=Some [e;a;d;c;b;f] && move b -1=None && move d 1=None)
+                      "Stepping among interleaved stacks changed a neighbour or the wrong member"
+                let dragged,both = stacked.dragMembers [d;c;b]
+                check (dragged=[a;c;b;d] && both.Length=2 && both.[1].isExpanded)
+                      "Dragging two stacks duplicated a selected member or interleaved their windows"
+                let moved,openStack = stacked.dragMembers [d]
+                let scene = stacked.carriedRowSprite(moved |> List.map(fun t -> t,stacked.tabInfo t),[e;b;d;a;c;f],d,true,stacks=openStack)
+                check (scene.lorder.list=[e;b;d;c;f] && (scene.tabs.find b).stack=Some(AccordionHead(2,true)) &&
+                       (scene.tabs.find d).stack=Some ExpandedMember && (scene.tabs.find c).stack=Some(DropdownHead(2,false)))
+                      "Dragging the second tab of an accordion unfolded or split its neighbour"
+                for dock in [TabDockTop;TabDockLeft] do
+                    stacked.dock <- dock
+                    let vertical = stacked.isVertical
+                    let size = if vertical then Sz(210,320) else Sz(816,28)
+                    stacked.setPlacement({bounds=Rect(Pt(-20000,-20000),Dpi.scaleSize size);showInside=false})
+                    let start (r:Rect) = if vertical then r.top else r.left
+                    let finish (r:Rect) = if vertical then r.bottom else r.right
+                    let origin = stacked.toScreen Pt.empty
+                    let along = if vertical then origin.y else origin.x
+                    let mid = (start (stacked.rowTab b)+finish (stacked.rowTab d)-2*along)/2
+                    let held = stacked.rowTab e
+                    let cross = mid-(finish held-start held)
+                    stacked.beginSlide(e,fun () -> Some(e,cross-1))
+                    check (stacked.movedTab=Some(e,1) && stacked.visibleTabs=[e;c;b;d;f])
+                          (sprintf "The ordinary tab entered a stack before crossing its midpoint at %A: %A (mid=%d held=%A rows=%A)" dock stacked.movedTab mid held stacked.rowTabs)
+                    stacked.slide <- Some(e,cross)
+                    check (stacked.movedTab=Some(e,4) && finish (stacked.rowTab b)<=start (stacked.rowTab d))
+                          (sprintf "The visual insertion slot did not map to the full order at %A: %A" dock stacked.movedTab)
+                    let rest = [a;b;c;d;f] |> List.map stacked.rowTab
+                    stacked.moveTab(stacked.movedTab.Value)
+                    stacked.slide <- None
+                    check (stacked.visibleTabs=[c;b;d;e;f] && rest=([a;b;c;d;f] |> List.map stacked.rowTab))
+                          "The stack or a neighbour shifted away from the preview on release"
+                    stacked.moveTab(e,0)
+                stacked.dock <- TabDockTop
+                placeStack false
+                stacked.stackMode <- "Dropdown"
+                check (stacked.visibleTabs=[e;c;b;d;f]) "Changing the default overrode an explicit accordion"
+                stacked.setStackStyle(d,FollowStackSetting)
+                check (stacked.visibleTabs=[e;c;d;f]) "Following the dropdown default left the stack open"
+                stacked.setStackStyle(c,FollowStackSetting)
+                stacked.stackMode <- "Off"
+                let order = [e;a;b;c;d;f]
+                check (count()=6 && stacked.lorder.list=order) "Two stacks changed the underlying order"
+                let edit op = check (stacked.canEditStack op && stacked.editStack op) (sprintf "Stack edit failed: %A" op)
+                let reject op = check (not (stacked.canEditStack op || stacked.editStack op)) (sprintf "Invalid stack edit: %A" op)
+                reject (StackSelected [a])
+                reject (StackSelected [b;b])
+                reject (AddToStack([a],d))
+                check (not stacked.stackByApp && stacked.stackByAppChoice.IsNone) "A fresh group ignored global Off"
+                stacked.toggleStackByApp()
+                check (stacked.stackByApp && stacked.stackMode="Off" && stacked.stackGroups=[[a;c];[b;d]] &&
+                       count()=4 && stacked.lorder.list=order)
+                      "The group switch missed another app, changed the global mode or reordered windows"
+                stacked.setStackStyle(a,StackDropdown)
+                stacked.toggleStack b
+                stacked.toggleStackByApp()
+                check (stacked.stackByAppChoice.IsNone && stacked.visibleTabs=order)
+                      "Turning off the override left a stack hiding a tab"
+                stacked.toggleStackByApp()
+                check (count()=4 && stacked.stackStyle c=Some StackDropdown && stacked.rowTab b=stacked.rowTab d)
+                      "Re-enabling the group lost its local style or reopened a stack"
+                stacked.setStackStyle(a,FollowStackSetting)
+                // Removing e dissolves a two-window manual stack. Its other member
+                // b is once again eligible to fold with d during the preview itself.
+                edit (StackSelected [e;b])
+                stacked.toggleStack e
+                let detach = RemoveFromStack [e]
+                let preview = stacked.carriedRowSprite([e,stacked.tabInfo e],order,e,true,change=detach)
+                check (stacked.stackMembers e=[e;b] && stacked.stackMembers d=[d])
+                    "Previewing a detached member changed the live stacks"
+                edit detach
+                check (stacked.stackMembers b=[b;d] && stacked.stackMembers e=[e] && preview.lorder.list=stacked.visibleTabs)
+                    "A manual stack's last member rejoined its app only after release"
+                stacked.toggleStackByApp()
+                edit (StackSelected [a;c])
+                edit (StackSelected [e;b])
+                check (stacked.stackGroups=[[e;b];[a;c]] && count()=4) "A mixed stack could not coexist with an app stack"
+                reject (AddToStack([e],b))
+                stacked.setStackStyle(e,StackDropdown)
+                edit (AddToStack([f;d],b))
+                check (stacked.stackStyle d=Some StackDropdown) "Added members did not inherit the stack's display choice"
+                stacked.setStackStyle(f,StackAccordion)
+                check (stacked.stackMembers e=[e;b;d;f] && count()=2) "Adding the selection lost windows or changed their order"
+                // The active member is third in a column with room for two rows. Opening
+                // should keep the head still, even while the viewport acquires a scrollbar.
+                let oldButtonMode = stacked.addButtonMode
+                stacked.addButtonMode <- "Never"
+                stacked.dock <- TabDockLeft
+                stacked.setPlacement({bounds=Rect(Pt(-20000,-20000),Sz(Dpi.scale 210,stacked.columnContentHeight));showInside=false})
+                TabReveal.forced <- Some true
+                try
+                    let before = painted()
+                    let top = (before.tabBounds d).Top
+                    stacked.toggleStack d
+                    step 18.
+                    let early = painted()
+                    check (early.scrollThumb.IsSome && early.scrollOffset=0 && (early.tabBounds e).Top=top &&
+                           (early.tabBounds b).Height>0 && (early.tabBounds d).Height=0 && (early.tabBounds f).Height=0)
+                        "A crowded stack skipped the first new member or scrolled away from the head"
+                    step 160.
+                    let full = painted()
+                    check (full.scrollOffset=0 && (full.tabBounds e).Top=top && full.scrollMaximum=3*full.rowStep)
+                        "Opening scrolled the active member into view and lost the stack button"
+                    stacked.scrollColumnTo (full.rowStep*2)
+                    stacked.toggleStack e
+                    step 16.
+                    let closing = painted()
+                    check (closing.scrollOffset>0 && closing.scrollOffset<=closing.scrollMaximum)
+                        "A collapsing stack snapped to the top of the scroll range"
+                    stacked.toggleStack e
+                    check ((painted()).tabBounds d=closing.tabBounds d) "A quick reversal dropped the scroll position"
+                    step 160.
+                    check ((painted()).scrollOffset=2*full.rowStep) "Reopening did not restore the visible member"
+                finally
+                    TabReveal.forced <- Some false
+                    stacked.dock <- TabDockTop
+                    stacked.addButtonMode <- oldButtonMode
+                    placeStack false
+                check (count()=5 && stacked.rowTab a=stacked.rowTab c) "A manual stack needs global auto-stacking"
+                edit (RemoveFromStack [d;f])
+                check (stacked.stackMembers e=[e;b] && count()=5) "Removing members changed another stack"
+                edit (Unstack b)
+                edit (Unstack c)
+                check (stacked.visibleTabs=order && not stacked.hasStacks && stacked.stackStyles.IsEmpty) "Unstack did not restore the original strip"
+                stacked.stackMode <- "Accordion"
+                stacked.toggleStackByApp()
+                stacked.stackMode <- "Dropdown"
+                check (stacked.stackByAppChoice=Some false && stacked.visibleTabs=order)
+                      "Changing the global style overrode a group that opted out"
+                stacked.toggleStackByApp()
+                check (stacked.stackByAppChoice.IsNone && stacked.stackGroups=[[a;c];[b;d]] && count()=4)
+                      "The group switch failed to resume automatic stacking"
+                stacked.stackMode <- "Accordion"
+                stacked.setStackStyle(a,StackAccordion)
+                stacked.toggleStack a
+                edit (AddToStack([f],a))
+                check (stacked.stackMembers a=[a;c;f] && stacked.rowTab a<>stacked.rowTab f && stacked.stackStyle f=Some StackAccordion)
+                      "Adding to an open automatic stack hid its members or lost the override"
+                stacked.setStackStyle(c,FollowStackSetting)
+                stacked.stackMode <- "Dropdown"
+                check (stacked.stackMembers f=[a;c;f] && count()=3) "A display-mode change lost a manual stack"
+                stacked.setTabInfo(e,{stacked.tabInfo e with isPinned=true})
+                edit (AddToStack([e],a))
+                check (stacked.stackMembers e=[e;a;c;f] && (stacked.tabInfo e).isPinned)
+                      "Explicitly including a pinned tab lost its pin"
+                stacked.zorder <- List2([c;e;d;b;a;f])
+                stacked.setStackStyle(c,StackAccordion)
+                stacked.setTabInfo(d,{stacked.tabInfo d with isPinned=true})
+                stacked.moveTab(d,1)
+                for expanded in [false;true] do
+                    if expanded then stacked.toggleStack c
+                    stacked.beginSlide(b,fun () -> Some(b,0))
+                    check (stacked.movedTab=Some(b,3) && (stacked.rowTab d).left>=(stacked.rowTab f).right)
+                          "An ordinary tab crossed pinned slots when the stack showed an unpinned window"
+                    stacked.slide <- None
+                    stacked.beginSlide(d,fun () -> Some(d,Dpi.scale 1000))
+                    check (stacked.movedTab=Some(d,1) && not (stacked.tabInfo c).isPinned)
+                          "Sliding past a mixed stack moved a pinned window out of the pinned section"
+                    stacked.slide <- None
+                let within = (stacked.stackReorder(f,Pt.empty)).Value
+                check (within.slots=set [a;c;f] && within.orderAt(Pt(-4000,0))=handles [e;d;f;b;a;c] &&
+                       within.orderAt(Pt(4000,0))=handles stacked.lorder.list)
+                      "Sorting a manual stack displaced a pinned member or a neighbouring stack"
+                check (move a -1=None && move e 1=None && move f -1=Some [e;d;a;b;f;c])
+                      "Stepping inside a mixed stack crossed the pin boundary"
+                stacked.toggleStack c
+                check (move c 1=Some [d;e;a;c;f;b] && move b -1=None)
+                      "A mixed folded stack ignored its pinned leader"
+                stacked.setStackStyle(c,FollowStackSetting)
+                stacked.moveTab(d,4)
+                stacked.setTabInfo(d,{stacked.tabInfo d with isPinned=false})
+                stacked.zorder <- List2([d;e;c;b;a;f])
+                edit (RemoveFromStack [e])
+                stacked.setTabInfo(e,{stacked.tabInfo e with isPinned=false; splitTrail=Some []})
+                reject (AddToStack([e],a))
+                stacked.removeTab f
+                reject (StackSelected [c;f])
+                stacked.removeTab a
+                check (stacked.stackMembers c=[c] && stacked.stackGroups=[[b;d]]) "Removing the penultimate member left a ghost stack"
+                edit (Unstack b)
+                check (not stacked.stackByApp && not stacked.hasStacks) "Dissolve left the group switch checked"
+                stacked.toggleStackByApp()
+                check (stacked.stackByApp && stacked.stackGroups=[[b;d]] && stacked.rowTab b=stacked.rowTab d)
+                      "Rechecking Stack by app did not regroup dissolved members"
+            finally stacked.destroy()
             let strip = new TabStrip(monitor)
             try
                 strip.setTabAppearance(ThemeService.currentAppearance().scaled)
@@ -2093,9 +2822,11 @@ let main() =
                                 check (bounds.y=start.y && bounds.height=expectedHeight) "Side animation moved or resized its rows vertically"
                                 check ((if anchorRight then bounds.right=start.x+columnSize.width else bounds.left=start.x)) "Side animation drifted away from the attached edge"
                             List.ofSeq widths
+                        let beforeSideCollapse = frames strip
                         strip.isShrunk <- true
                         watchWidth (fun () -> strip.bounds.width=edgeWidth) |> ignore
-                        check (strip.bounds.width=edgeWidth) "Animated side collapse did not finish at the edge"
+                        check (strip.bounds.width=edgeWidth && (TestInit.isCoverage || frames strip-beforeSideCollapse>=3L))
+                              "Animated side collapse jumped or did not finish at the edge"
                         let beforeSideExpand = frames strip
                         strip.isShrunk <- false
                         let revealPoint = Point(start.x+columnSize.width/2,start.y+columnSize.height/2)
@@ -2105,10 +2836,13 @@ let main() =
                         let expanding = watchWidth (fun () -> strip.bounds.width=columnSize.width && (SystemInformation.HighContrast || shadow.isVisible))
                         check (strip.bounds.width=columnSize.width && (TestInit.isCoverage || frames strip-beforeSideExpand>=3L)) "Side expansion jumped or failed to finish"
                         check (expanding |> List.pairwise |> List.forall(fun (a,b) -> b>=a)) "Side expansion ran backwards"
+                        // A single DoEvents can drain several timer ticks. Reverse at a known instant
+                        // after checking both complete animations using the real timer above.
                         strip.isShrunk <- true
-                        watchWidth (fun () -> strip.bounds.width<columnSize.width) |> ignore
+                        let step = typeof<TabStrip>.GetMethod("stepReveal",BindingFlags.Instance ||| BindingFlags.NonPublic)
+                        step.Invoke(strip,[|box (TabReveal.duration/3.0)|]) |> ignore
                         let partialWidth = strip.bounds.width
-                        check (TestInit.isCoverage || partialWidth>edgeWidth) "Side collapse skipped intermediate frames"
+                        check (partialWidth>edgeWidth && partialWidth<columnSize.width) "Side collapse skipped intermediate frames"
                         strip.isShrunk <- false
                         let reversed = watchWidth (fun () -> strip.bounds.width=columnSize.width && (SystemInformation.HighContrast || shadow.isVisible))
                         check (List.min reversed>=partialWidth && strip.bounds.width=columnSize.width) "Reversing side reveal restarted at the edge"

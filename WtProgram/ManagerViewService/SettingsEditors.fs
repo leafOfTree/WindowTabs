@@ -931,7 +931,6 @@ type SettingsColorInput() as this =
     let picker = new SettingsColorPicker()
     let popup = new SettingsChoicePopup(AutoSize=true)
     let pickerKey = Event<Keys>()
-    let mutable suppressClick = false
     let sync() =
         text.Text <- SettingsHex.format color
         swatch.Invalidate()
@@ -970,12 +969,10 @@ type SettingsColorInput() as this =
         popup.Items.Add(host) |> ignore
         popup.Closed.Add(fun e ->
             picker.Flush()
-            suppressClick <- SettingsPopupLifetime.isOwnerClick swatch e
             // The drop-down takes Esc itself, before the picker sees the key, and closes for it.
             if e.CloseReason=ToolStripDropDownCloseReason.Keyboard then pickerKey.Trigger Keys.Escape)
         swatch.Click.Add(fun _ ->
-            if suppressClick then suppressClick <- false
-            elif popup.Visible then popup.Close()
+            if popup.Visible then popup.Close()
             else this.OpenPicker())
         picker.Changed.Add(commit)
         picker.KeyDown.Add(fun e ->
@@ -989,6 +986,7 @@ type SettingsColorInput() as this =
             elif e.KeyCode=Keys.Escape then sync(); e.SuppressKeyPress <- true)
         text.LostFocus.Add(fun _ -> commitText())
         SettingsPopupLifetime.own this popup false
+        SettingsPopupLifetime.toggleOn swatch None popup
         text.Text <- "#FFFFFF"
     /// The colour picker under the dot, as a click on the dot opens it.
     member this.OpenPicker() =

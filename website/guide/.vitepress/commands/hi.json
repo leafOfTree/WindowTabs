@@ -140,6 +140,13 @@
         "keywords":  "टैब"
     },
     {
+        "id":  "stack-display",
+        "category":  "TabCommands",
+        "name":  "स्टैक का रूप",
+        "description":  "चुनें कि सिर्फ़ यह स्टैक कैसे खुलेगा।",
+        "keywords":  "स्टैक"
+    },
+    {
         "id":  "pin-tab",
         "category":  "TabCommands",
         "name":  "टैब पिन करें",
@@ -313,6 +320,76 @@
         "name":  "केवल आइकन दिखाएँ (यह समूह)",
         "description":  "इस समूह के टैब के शीर्षक छिपाएँ। उन्हें फिर से दिखाने के लिए कमांड दोबारा चलाएँ।",
         "keywords":  "शीर्षक संक्षिप्त"
+    },
+    {
+        "id":  "group-stack-by-app",
+        "category":  "GroupCommands",
+        "name":  "ऐप के अनुसार स्टैक करें",
+        "description":  "यह बदलाव केवल इस समूह पर लागू होता है। नए समूहों के लिए सेटिंग का डिफ़ॉल्ट मान लागू होता है।",
+        "keywords":  "ऐप के अनुसार टैब स्टैक करें"
+    },
+    {
+        "id":  "group-defaults",
+        "category":  "GroupCommands",
+        "name":  "वैश्विक सेटिंग इस्तेमाल करें (यह समूह)…",
+        "description":  "यह बदलाव केवल इस समूह पर लागू होता है। नए समूहों के लिए सेटिंग का डिफ़ॉल्ट मान लागू होता है।",
+        "keywords":  "वैश्विक सेटिंग इस्तेमाल करें"
+    },
+    {
+        "id":  "group-column-width",
+        "category":  "GroupCommands",
+        "name":  "लंबवत टैब की चौड़ाई (यह समूह)…",
+        "description":  "",
+        "keywords":  "लंबवत ऊर्ध्वाधर साइडबार चौड़ाई आकार"
+    },
+    {
+        "id":  "group-border-visible",
+        "category":  "GroupCommands",
+        "name":  "इस समूह का बॉर्डर दिखाएँ",
+        "description":  "वैश्विक सेटिंग से अलग इस समूह का बॉर्डर चालू या बंद करें।",
+        "keywords":  "रूपरेखा सीमा मोटाई गोलाई"
+    },
+    {
+        "id":  "group-border-active-only",
+        "category":  "GroupCommands",
+        "name":  "इस समूह के सक्रिय होने पर ही बॉर्डर दिखाएँ",
+        "description":  "दूसरी विंडो सक्रिय होने पर इस समूह का बॉर्डर छिपाएँ।",
+        "keywords":  "फ़ोकस निष्क्रिय रूपरेखा"
+    },
+    {
+        "id":  "group-border-tabs",
+        "category":  "GroupCommands",
+        "name":  "इस समूह के बॉर्डर में टैब बार शामिल करें",
+        "description":  "इस समूह के दिखाई दे रहे टैब बार को भी बॉर्डर में शामिल करें।",
+        "keywords":  "घेरा सीमा टैब बार"
+    },
+    {
+        "id":  "group-border-width",
+        "category":  "GroupCommands",
+        "name":  "समूह बॉर्डर की मोटाई",
+        "description":  "समूह में कम से कम दो विंडो होने पर बॉर्डर दिखाएँ। पिन किए गए समूहों का अपना बॉर्डर होता है।",
+        "keywords":  "रूपरेखा सीमा मोटाई गोलाई"
+    },
+    {
+        "id":  "group-border-radius",
+        "category":  "GroupCommands",
+        "name":  "समूह बॉर्डर के कोनों की त्रिज्या",
+        "description":  "इस समूह के बॉर्डर के कोने गोल या समकोण बनाएँ।",
+        "keywords":  "वक्र सीमा आकार गोलाई"
+    },
+    {
+        "id":  "group-border-opacity",
+        "category":  "GroupCommands",
+        "name":  "समूह बॉर्डर की अपारदर्शिता",
+        "description":  "इस समूह के बॉर्डर की अपारदर्शिता तय करें। निष्क्रिय बॉर्डर फीके दिखते हैं।",
+        "keywords":  "पारदर्शिता रूपरेखा"
+    },
+    {
+        "id":  "group-border-color",
+        "category":  "GroupCommands",
+        "name":  "समूह बॉर्डर का रंग",
+        "description":  "बॉर्डर का रंग चुनें या इस समूह के लिए सहेजा गया टैब रंग इस्तेमाल करें।",
+        "keywords":  "सीमा रूपरेखा एक्सेंट"
     },
     {
         "id":  "group-tab-position",

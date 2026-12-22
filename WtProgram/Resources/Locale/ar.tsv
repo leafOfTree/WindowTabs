@@ -217,6 +217,18 @@ TabMenu.renameTab	إعادة تسمية
 TabMenu.restoreTabName	إعادة تعيين الاسم
 TabMenu.pinTab	تثبيت
 TabMenu.unpinTab	إلغاء تثبيت علامة التبويب
+TabMenu.stack	تكديس
+TabMenu.stackDisplay	عرض المكدس
+TabMenu.selectedTabs	علامات التبويب المحددة ({0})
+TabMenu.moveSelected	نقل علامات التبويب المحددة إلى مجموعة…
+TabMenu.stackByApp	تكديس حسب التطبيق
+TabMenu.stackSelected	تكديس علامات التبويب المحددة
+TabMenu.addToStack	إضافة علامة التبويب إلى مكدس
+TabMenu.removeFromStack	إزالة علامة التبويب من المكدس
+TabMenu.addSelectedToStack	إضافة علامات التبويب المحددة إلى مكدس
+TabMenu.removeSelectedFromStack	إزالة علامات التبويب المحددة من المكدس
+TabMenu.mergeStacks	دمج في مكدس آخر
+TabMenu.unstack	فك هذا المكدس
 TabMenu.sortTabs	ترتيب حسب التطبيق والعنوان
 TabMenu.combineTaskbarIcons	دمج أيقونات شريط المهام
 TabMenu.combineBlockedPermissions	لم تُدمج الأيقونات. تحقق من أن WindowTabs وجميع تطبيقات المجموعة تعمل بالصلاحيات نفسها.
@@ -337,6 +349,10 @@ Settings.unifiedBackground.caption	لون الخلفية
 Settings.unifiedBackground.keywords	علامات التبويب سمة شريط العنوان خلفية لون
 Settings.standardBar	قياسي
 Settings.unifiedBar	العرض الكامل
+Settings.tabStacking	تكديس علامات التبويب حسب التطبيق
+Settings.tabStacking.description	انقر على الزر الذي يحمل رقمًا وسهمًا على يسار علامة التبويب لعرض علامات تبويب التطبيق نفسه في المجموعة.
+Settings.stackDropdown	قائمة منسدلة
+Settings.stackAccordion	أكورديون
 Settings.tabBarMode.caption	وضع شريط علامات التبويب
 Settings.tabBarMode.description	في وضع العرض الكامل، يمتد شريط علامات التبويب العلوي من حافة النافذة إلى الأخرى.
 Settings.tabBarMode.keywords	العرض الكامل قياسي أعلى شريط العنوان
@@ -589,6 +605,7 @@ Appearance.dark	داكن
 Appearance.explorerPreview	معاينة سمة مستكشف الملفات
 Appearance.tabColors	ألوان علامات التبويب
 Appearance.show	عرض
+Appearance.tabBar	شريط علامات التبويب
 Appearance.colorPreset	مجموعة ألوان جاهزة
 Appearance.custom	مخصص
 Appearance.switcherMagic	بطاقات Magic
@@ -724,6 +741,7 @@ Commands.moveTabToGroup.description	اختر المجموعة التي تريد 
 Commands.moveTabToGroup.keywords	انضمام
 Commands.restoreAllGroupDefaults	استعادة الكل
 Commands.groupNote	ينطبق التغيير على هذه المجموعة فقط. لتغيير القيمة الافتراضية للمجموعات الجديدة، افتح الإعدادات.
+Commands.stackDisplay.description	اختر طريقة فتح هذا المكدس دون تغيير المكدسات الأخرى.
 Commands.iconsOnly.description	يخفي عناوين علامات التبويب في هذه المجموعة. نفّذ الأمر مرة أخرى لإظهارها.
 Commands.iconsOnly.keywords	عناوين مضغوط
 Commands.groupTopmost.caption	إبقاء النافذة أو المجموعة في المقدمة
@@ -790,6 +808,9 @@ GroupEditor.noNewWindow	لم يفتح التطبيق نافذة جديدة. قد
 GroupEditor.temporaryTab	علامة تبويب مؤقتة. لن تتغيّر قواعد التطبيقات.
 GroupEditor.undo	تراجع (Ctrl+Z)
 GroupEditor.redo	إعادة (Ctrl+Y)
+GroupEditor.moveLeft	نقل إلى اليسار (Alt+←)
+GroupEditor.moveRight	نقل إلى اليمين (Alt+→)
+GroupEditor.multiSelect	تحديد متعدد
 GroupEditor.groupByApp	تجميع حسب التطبيق
 GroupEditor.previews	عرض المعاينات
 GroupEditor.previewSetting.caption	معاينات النوافذ في محرر المجموعات
@@ -1210,7 +1231,7 @@ MouseGestures.editCustomCommand	تعديل أمر مخصص
 MouseGestures.customCommandsEmpty	لم تُضف أي أوامر مخصصة بعد.
 AppRules.differentPermissions	أذونات مختلفة
 AppRules.permissionGuide	يمكنك تجميع التطبيقات المميزة بعبارة «أذونات مختلفة». لدمج أيقونات شريط المهام، شغّل WindowTabs وجميع تطبيقات المجموعة بالأذونات نفسها. استخدم الأذونات العادية إن أمكن.
-AppRules.permissionHint	الأذونات مختلفة. يمكنك تجميع علامات التبويب، لكن قد يكون التبديل بين النوافذ محدودًا. لدمج أيقونات شريط المهام، شغّل WindowTabs وجميع تطبيقات المجموعة بالأذونات نفسها.
+AppRules.permissionHint	عند اختلاف الأذونات، قد يتولى Windows معالجة اختصارات مثل Alt+Tab. لدمج أيقونات شريط المهام، شغّل WindowTabs وجميع تطبيقات المجموعة بالأذونات نفسها.
 AppRules.deleteRule	حذف
 AppRules.groupingRules	مجموعات تضم تطبيقات مختلفة
 AppRules.applications	التطبيقات
@@ -1320,7 +1341,7 @@ Diagnostics.releasesHint	عرض الإصدارات ↗
 Diagnostics.openCrashLog	سجل الأعطال
 Diagnostics.resourcesTitle	الموارد
 Diagnostics.resourcesHelp	اطّلع على استخدام WindowTabs الحالي للمعالج والذاكرة.
-Diagnostics.chartsHelp	فعّل التسجيل لمتابعة تغيّر الاستخدام بمرور الوقت.
+Diagnostics.chartsHelp	فعّل التسجيل لمتابعة تغيّر الاستهلاك. يؤدي إيقاف التسجيل إلى مسح السجل.
 Diagnostics.charts	اتجاهات الاستخدام
 Diagnostics.advanced	تشخيص متقدم
 Diagnostics.minutePeak	أعلى قيمة لكل دقيقة
@@ -1330,16 +1351,16 @@ Diagnostics.chartsSystemObjects	كائنات النظام
 Diagnostics.chartsWindowEvents	أحداث النوافذ
 Diagnostics.chartsGroupsTabs	المجموعات وعلامات التبويب
 Diagnostics.pointForMeaning	توزيع الذاكرة تقديري. حرّك المؤشر فوق أي عنصر لعرض التفاصيل.
-Diagnostics.privateMemoryMeaning	الذاكرة المخصّصة حصريًا لبرنامج WindowTabs، بما فيها الصفحات المنقولة إلى القرص.
-Diagnostics.dotNetObjectsMeaning	الذاكرة التي تشغلها كائنات ‎.NET، باستثناء صور معاينة علامات التبويب.
-Diagnostics.heapFreeMeaning	المساحة المتاحة للكائنات الجديدة في كومة ‎.NET.
-Diagnostics.tabPicturesMeaning	أحدث لقطة لكل نافذة تحجبها نافذة أخرى، وتُستخدم لمعاينة علامة التبويب.
+Diagnostics.privateMemoryMeaning	ذاكرة خاصة ببرنامج WindowTabs. قد يكون بعضها خارج RAM، فلا تضفها إلى استهلاك RAM.
+Diagnostics.dotNetObjectsMeaning	الذاكرة المستخدمة لبيانات البرنامج مثل النوافذ والمجموعات، باستثناء معاينات علامات التبويب.
+Diagnostics.heapFreeMeaning	مساحة يمكن للتطبيق استخدامها مجددًا. تظل محسوبة ضمن الذاكرة المستخدمة حاليًا.
+Diagnostics.tabPicturesMeaning	تقدير لحجم الذاكرة التي تشغلها صور النوافذ المحفوظة لمعاينة علامات التبويب.
 Diagnostics.compiledCodeMeaning	الشيفرة التي يترجمها ‎.NET لهذا المعالج أثناء تشغيل WindowTabs.
 Diagnostics.libraryDataMeaning	البيانات القابلة للكتابة في مكتبات Windows و‎.NET التي حمّلها WindowTabs.
 Diagnostics.threadStacksMeaning	الذاكرة التي تستخدمها كل سلسلة تنفيذ لاستدعاء الدوال وتخزين المتغيّرات المحلية.
 Diagnostics.otherMemoryMeaning	ذاكرة تعذّر تصنيفها ضمن الفئات المذكورة أعلاه.
 Diagnostics.cpuMeaning	متوسط النسبة التي استخدمها WindowTabs من إجمالي قدرة المعالجات خلال فترة القياس.
-Diagnostics.physicalMemoryMeaning	ذاكرة الوصول العشوائي التي يستخدمها WindowTabs حاليًا، باستثناء الذاكرة المشتركة متى أمكن.
+Diagnostics.physicalMemoryMeaning	ذاكرة الوصول العشوائي التي يستخدمها WindowTabs حاليًا. يعرض الشريط توزيعًا تقديريًا لاستخدامها.
 Diagnostics.threadsMeaning	لكل مجموعة سلسلة تنفيذ خاصة بها، ويستخدم WindowTabs سلاسل إضافية للمهام الأخرى.
 Diagnostics.handlesMeaning	المقابض المفتوحة لكائنات النظام، مثل الملفات والعمليات والأحداث.
 Diagnostics.gdiObjectsMeaning	موارد الرسم مثل الصور النقطية والخطوط والفُرش.
@@ -1348,15 +1369,15 @@ Diagnostics.eventHooksMeaning	إجمالي عدد الخطافات التي تت
 Diagnostics.desktopHooksMeaning	الخطافات التي تتلقى أحداثًا مثل تبديل النوافذ من جميع التطبيقات على سطح المكتب.
 Diagnostics.groupsMeaning	جميع مجموعات النوافذ، بما فيها المجموعات التي تضم نافذة واحدة فقط.
 Diagnostics.tabsMeaning	إجمالي عدد النوافذ في جميع المجموعات.
-Diagnostics.dotNetObjects	كائنات .NET
-Diagnostics.heapFree	المساحة المتاحة في الكومة
-Diagnostics.compiledCode	الشيفرة المترجمة
+Diagnostics.dotNetObjects	بيانات البرنامج
+Diagnostics.heapFree	مساحة قابلة لإعادة الاستخدام
+Diagnostics.compiledCode	شيفرة البرنامج
 Diagnostics.libraryData	بيانات المكتبات
-Diagnostics.threadStacks	مكدسات سلاسل التنفيذ
+Diagnostics.threadStacks	مساحة عمل مؤشرات الترابط
 Diagnostics.otherMemory	أخرى
 Diagnostics.collecting	جارٍ القياس…
-Diagnostics.cpu	المعالج
-Diagnostics.privateMemory	الذاكرة الخاصة
+Diagnostics.cpu	استخدام المعالج
+Diagnostics.privateMemory	الذاكرة المخصصة
 Diagnostics.physicalMemory	الذاكرة
 Diagnostics.managedHeap	كومة .NET
 Diagnostics.tabPictures	معاينات علامات التبويب

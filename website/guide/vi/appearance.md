@@ -22,6 +22,8 @@ Nhấp chuột phải vào một thẻ và chọn **Chỉ hiện biểu tượng
 
 Chọn kiểu thẻ trong **Cài đặt → Giao diện**.
 
+Tính năng tự động xếp chồng mặc định tắt. Trong phần cài đặt, vào **Giao diện → Thanh thẻ → Xếp chồng thẻ theo ứng dụng** để chọn cách [xếp chồng thẻ](./tabs.md#stacks).
+
 Nhấp chuột phải vào một thẻ rồi chọn màu trong mục **Màu thẻ**. Để dùng lại màu này, chọn **Ghi nhớ màu thẻ cho ứng dụng này**. Bạn có thể chọn **Ghi nhớ màu thẻ cho nhóm này** nếu nhóm được tạo thủ công hoặc bằng quy tắc nhóm cửa sổ của nhiều ứng dụng.
 
 <GuideDiagram kind="colors" caption="Màu thẻ có thể phủ cả nền hoặc chỉ hiện thành một dải màu." />

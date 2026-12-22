@@ -140,6 +140,13 @@
         "keywords":  "tab"
     },
     {
+        "id":  "stack-display",
+        "category":  "TabCommands",
+        "name":  "Stack display",
+        "description":  "Choose how this stack opens without changing other stacks.",
+        "keywords":  "Stack"
+    },
+    {
         "id":  "pin-tab",
         "category":  "TabCommands",
         "name":  "Pin tab",
@@ -313,6 +320,76 @@
         "name":  "Show icons only for this group",
         "description":  "Hide tab titles in this group. Run again to show them.",
         "keywords":  "titles compact"
+    },
+    {
+        "id":  "group-stack-by-app",
+        "category":  "GroupCommands",
+        "name":  "Stack by app",
+        "description":  "Change only this group. To change the default for new groups, use Settings.",
+        "keywords":  "Stack tabs by app"
+    },
+    {
+        "id":  "group-defaults",
+        "category":  "GroupCommands",
+        "name":  "Use global settings for this group…",
+        "description":  "Change only this group. To change the default for new groups, use Settings.",
+        "keywords":  "Use global settings"
+    },
+    {
+        "id":  "group-column-width",
+        "category":  "GroupCommands",
+        "name":  "Vertical tab width for this group…",
+        "description":  "",
+        "keywords":  "vertical sidebar width size"
+    },
+    {
+        "id":  "group-border-visible",
+        "category":  "GroupCommands",
+        "name":  "Show border for this group",
+        "description":  "Override the global border switch for this group.",
+        "keywords":  "outline frame thickness rounding"
+    },
+    {
+        "id":  "group-border-active-only",
+        "category":  "GroupCommands",
+        "name":  "Show this group’s border only when active",
+        "description":  "Hide this group’s border when another window is active.",
+        "keywords":  "focus inactive outline"
+    },
+    {
+        "id":  "group-border-tabs",
+        "category":  "GroupCommands",
+        "name":  "Include tabs in this group’s border",
+        "description":  "Wrap this group’s border around its visible tab bar.",
+        "keywords":  "outline strip frame"
+    },
+    {
+        "id":  "group-border-width",
+        "category":  "GroupCommands",
+        "name":  "Group border width",
+        "description":  "Outline this group when it has at least two windows. Pinning keeps its own outline.",
+        "keywords":  "frame thickness outline"
+    },
+    {
+        "id":  "group-border-radius",
+        "category":  "GroupCommands",
+        "name":  "Group border corner radius",
+        "description":  "Round the corners of this group’s border or choose square corners.",
+        "keywords":  "curve frame outline shape rounding"
+    },
+    {
+        "id":  "group-border-opacity",
+        "category":  "GroupCommands",
+        "name":  "Group border opacity",
+        "description":  "Set the opacity of this group’s border. Inactive borders are dimmed.",
+        "keywords":  "transparency outline"
+    },
+    {
+        "id":  "group-border-color",
+        "category":  "GroupCommands",
+        "name":  "Group border color",
+        "description":  "Choose a border color for this group or follow its saved tab color.",
+        "keywords":  "frame outline accent"
     },
     {
         "id":  "group-tab-position",

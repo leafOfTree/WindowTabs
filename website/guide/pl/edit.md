@@ -16,6 +16,10 @@ Nawet jeśli karty są wyłączone dla danej aplikacji, możesz tymczasowo doda�
 
 <GuideDiagram kind="merge-rows" caption="Przeciągnij puste miejsce po prawej stronie A i B na wiersz C i D. Wszystkie cztery karty znajdą się w jednej grupie." />
 
+## Porządkowanie stosów {#stacks}
+
+Kliknij przycisk z liczbą i strzałką po lewej stronie karty, aby zobaczyć karty w wierszu, nawet jeśli używasz listy rozwijanej. Rozwiń dwa stosy i przeciągnij kartę w wybrane miejsce drugiego stosu. Aby przenieść je wszystkie, kliknij przycisk stosu prawym przyciskiem myszy i wybierz **Scal z innym stosem**. Kliknij **Zapisz**, aby zastosować zmiany. Rozwinięcie stosu tutaj nie zmienia jego widoku na pulpicie.
+
 ## Oddzielanie i zamykanie okien
 
 - Aby oddzielić jedno okno, kliknij jego kartę prawym przyciskiem myszy i wybierz **Nowa grupa**. Jeśli karta jest tymczasowa, wybierz **Rozgrupuj**, aby przenieść okno z powrotem do sekcji **Niezgrupowane**.

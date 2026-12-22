@@ -156,6 +156,11 @@ let main() =
         let mouse = Event<int * IntPtr>()
         let autoGroupingOn = ref false
         let mutable workspaceWindows = List2<IntPtr>()
+        let mutable overrides : Map<IntPtr,TabColorChoice> = Map.empty
+        let mutable icons : Map<IntPtr,string> = Map.empty
+        let mutable moveSelection = []
+        let mutable colourSaves,iconSaves = 0,0
+        Services.register(DispatchedFilterService(FilterService(),InvokerService.invoker :> IDispatcher) :> IFilterService)
         Services.register<IProgram>({new IProgram with
             member _.version = "test"
             member _.isFirstRun = false
@@ -164,12 +169,16 @@ let main() =
             member _.shutdown() = ()
             member _.setWindowNameOverride _ = ()
             member _.getWindowNameOverride _ = None
-            member _.getTabIcon _ = None
-            member _.setTabIcon(_,_) = ()
-            member _.getTabColorOverride _ = None
-            member _.setTabColorOverride _ = ()
-            member _.getTabColor(_,_) = None
-            member _.getTabColors(hwnds,_) = hwnds |> List.map(fun _ -> None)
+            member _.getTabIcon hwnd = icons.TryFind hwnd
+            member _.setTabIcons(windows,value) =
+                iconSaves <- iconSaves+1
+                for hwnd in windows do icons <- icons.Change(hwnd,fun _ -> value)
+            member _.getTabColorOverride hwnd = overrides.TryFind hwnd
+            member _.setTabColorOverrides changes =
+                colourSaves <- colourSaves+1
+                for hwnd,value in changes do overrides <- overrides.Change(hwnd,fun _ -> value)
+            member _.getTabColor(hwnd,_) = overrides.TryFind hwnd
+            member _.getTabColors(hwnds,_) = hwnds |> List.map overrides.TryFind
             member _.getGroupColor _ = None
             member _.setGroupColor _ = ()
             member _.canKeepGroupColor _ = false
@@ -198,7 +207,7 @@ let main() =
             member _.saveWorkspace() = ()
             member _.restoreWorkspace() = ()
             member _.restoreWorkspaceNamed _ = ()
-            member _.moveTabTargets _ = []
+            member _.moveTabTargets windows = moveSelection <- windows; []
             member _.detachTab _ = ()
             member _.editGroups _ = ()
             member _.windowShortcuts() = []
@@ -295,6 +304,889 @@ let main() =
             pumpUntil "Icon-default fixture did not exit" (fun () -> iconDefaults.isExited)
         let nativeOrder info = onGroup info (fun group -> group.lorder.list)
         let publicOrder (info:GroupInfo) = (info :> IGroup).windows.list
+        // Exercise the real menu and its deferred command on the owning group's STA.
+        do
+            use first = new Form(Text="Reports & notes",ShowInTaskbar=false,Size=Drawing.Size(720,440))
+            use second = new Form(Text="Other folder",ShowInTaskbar=false,Size=first.Size)
+            first.Show()
+            second.Show()
+            let a,b = first.Handle,second.Handle
+            let fixture = desktopApi.createGroup(false) :?> GroupInfo
+            let run action = onGroup fixture action
+            let count() = run (fun g -> g.ts.tabSprites.count)
+            let menuOf() =
+                OS().windowsInZorder.list |> List.pick(fun window ->
+                    match Control.FromHandle(window.hwnd) with
+                    | :? ThemedContextMenu as menu when menu.Visible -> Some menu
+                    | _ -> None)
+            let pointsOn (g:WindowGroup) hwnd part =
+                let strip = g.ts
+                let tab = Tab(defaultArg hwnd g.topWindow)
+                let row = strip.rowTab tab
+                let y = row.y-strip.bounds.y+row.height/2
+                if part=TabClose then
+                    let over = IntPtr((y <<< 16) ||| (row.x-strip.bounds.x+row.width/2))
+                    WinUserApi.SendMessage(strip.hwnd,WindowMessages.WM_MOUSEMOVE,IntPtr.Zero,over) |> ignore
+                let hits =
+                    [row.x-strip.bounds.x..row.right-strip.bounds.x-1]
+                    |> List.filter(fun x -> strip.tryHit(Pt(x,y))=Some(tab,part))
+                check (not hits.IsEmpty) (sprintf "No %A on stacked tab %A" part row)
+                hits |> List.map(fun x -> IntPtr((y <<< 16) ||| x))
+            let clickOn hwnd part =
+                run (fun g ->
+                    let hits = pointsOn g hwnd part
+                    let at = hits.[hits.Length/2]
+                    for message in [WindowMessages.WM_MOUSEMOVE;WindowMessages.WM_LBUTTONDOWN;WindowMessages.WM_LBUTTONUP] do
+                        WinUserApi.SendMessage(g.ts.hwnd,message,IntPtr.Zero,at) |> ignore)
+            let click = clickOn None
+            let titlePoint (strip:TabStrip) hwnd =
+                let row = strip.rowTab(Tab hwnd)
+                Pt(row.x-strip.bounds.x+row.width/2,row.y-strip.bounds.y+row.height/2)
+            let titleReady (g:WindowGroup) hwnd = g.ts.tryHit(titlePoint g.ts hwnd)=Some(Tab hwnd,TabBackground)
+            let pressTab (g:WindowGroup) hwnd ctrl =
+                let strip = g.ts
+                let pt = titlePoint strip hwnd
+                let x,y = pt.x,pt.y
+                check (strip.tryHit(Pt(x,y))=Some(Tab hwnd,TabBackground)) "Target is not the visible tab title"
+                let at = IntPtr((y <<< 16) ||| x)
+                let send window message flags = WinUserApi.SendMessage(window,message,flags,at) |> ignore
+                if ctrl then
+                    let keys = IntPtr(MouseMessageKeyStateMask.MK_CONTROL)
+                    send strip.hwnd WindowMessages.WM_LBUTTONDOWN keys
+                    let capture = WinUserApi.GetCapture()
+                    // A synthetic press can already have finished as a quick click.
+                    send (if capture=IntPtr.Zero then strip.hwnd else capture) WindowMessages.WM_LBUTTONUP keys
+                else
+                    send strip.hwnd WindowMessages.WM_RBUTTONDOWN IntPtr.Zero
+                    send strip.hwnd WindowMessages.WM_RBUTTONUP IntPtr.Zero
+            let saveMenu name (menu:ToolStripDropDown) =
+                use bitmap = new Drawing.Bitmap(menu.Width,menu.Height)
+                menu.DrawToBitmap(bitmap,Drawing.Rectangle(Drawing.Point.Empty,bitmap.Size))
+                bitmap.Save(Path.Combine(__SOURCE_DIRECTORY__,"Debug","stack-context-"+name+".png"),Drawing.Imaging.ImageFormat.Png)
+            let find label (items:ToolStripItemCollection) =
+                items |> Seq.cast<ToolStripItem>
+                |> Seq.pick(function :? ToolStripMenuItem as item when item.Text=Localization.tr label -> Some item | _ -> None)
+            let withMenu hwnd choose =
+                run (fun g ->
+                    pressTab g hwnd false
+                    let menu = menuOf()
+                    try choose menu
+                    finally
+                        if menu.Visible then menu.Close())
+            let stackMenu hwnd choose =
+                withMenu hwnd (fun menu ->
+                    let stack = find Strings.TabMenu.stack menu.Items
+                    stack.ShowDropDown()
+                    choose (fun label -> find label stack.DropDownItems))
+            let visible() = run (fun g -> let (Tab hwnd) = g.ts.visibleTabs.Head in hwnd)
+            let unstack() = stackMenu (visible()) (fun item ->
+                let action = item Strings.TabMenu.unstack
+                saveMenu "member" (action.Owner :?> ToolStripDropDown)
+                action.PerformClick())
+            let preference = api.getValue("language") :?> string
+            try
+                Localization.setPreference "zh"
+                for hwnd in [a;b] do (fixture :> IGroup).addWindow(hwnd,false)
+                pumpUntil "Stack fixture was not ready" (fun () -> count()=2 && run (fun g -> g.ts.visible && g.isPlacementIdle))
+                run (fun g -> g.tabActivate(Tab a,true))
+                pumpUntil "The first tab was not activated" (fun () -> run (fun g -> g.topWindow=a))
+                let order = nativeOrder fixture
+                stackMenu a (fun item ->
+                    check (not (item Strings.TabMenu.stackSelected).Enabled && not (item Strings.TabMenu.addToStack).Enabled)
+                          "A single tab could stack a selection or join a missing stack"
+                    let byApp = item Strings.TabMenu.stackByApp
+                    check (byApp.Enabled && not byApp.Checked) "Stack by app did not start at the global Off setting"
+                    saveMenu "single" (byApp.Owner :?> ToolStripDropDown)
+                    let popup = byApp.Owner
+                    byApp.PerformClick()
+                    check (popup.Visible && (item Strings.TabMenu.stackByApp).Checked && (item Strings.TabMenu.unstack).Enabled)
+                          "Stack by app closed the submenu or failed to refresh its actions"
+                    (item Strings.TabMenu.unstack).PerformClick()
+                    check (popup.Visible && not (item Strings.TabMenu.unstack).Enabled)
+                          "Dissolving the only stack left stale menu actions"
+                    check (popup.Visible && not (item Strings.TabMenu.stackByApp).Checked)
+                          "Dissolve left Stack by app checked"
+                    (item Strings.TabMenu.stackByApp).PerformClick()
+                    check (popup.Visible && (item Strings.TabMenu.unstack).Enabled)
+                          "Rechecking Stack by app did not restore the only stack")
+                pumpUntil "Stack by app did not run from the real menu" (fun () -> count()=1)
+                do
+                    use arrival = new Form(Text="Same app, added later",ShowInTaskbar=false,Size=first.Size)
+                    arrival.Show()
+                    let arriving = arrival.Handle
+                    (fixture :> IGroup).addWindow(arriving,false)
+                    pumpUntil "A new same-app window missed the group's automatic stack" (fun () ->
+                        run (fun g -> g.ts.stackGroups.Length=1 && g.ts.stackMembers(Tab arriving).Length=3 && g.isPlacementIdle))
+                    (fixture :> IGroup).removeWindow arriving
+                    pumpUntil "Removing the newcomer lost the group switch" (fun () ->
+                        run (fun g -> g.ts.stackByApp && g.lorder.list=order && g.ts.visibleTabs.Length=1))
+                    run (fun g -> g.tabActivate(Tab a,true))
+                    pumpUntil "The original representative was not restored" (fun () -> visible()=a)
+                stackMenu a (fun item ->
+                    let byApp = item Strings.TabMenu.stackByApp
+                    check (byApp.Enabled && byApp.Checked) "A folded stack disabled the group switch or lost its tick"
+                    let inheritStyle = item (Strings.TabMenu.useGlobalValue Strings.Settings.stackAccordion)
+                    let items = inheritStyle.Owner.Items
+                    let at label = items.IndexOf(item label)
+                    check (at Strings.TabMenu.removeFromStack=at Strings.TabMenu.addToStack+1)
+                          "Adding and removing stack members were separated"
+                    check (at Strings.TabMenu.unstack=at Strings.TabMenu.removeFromStack+2 &&
+                           items.[at Strings.TabMenu.unstack-1] :? ToolStripSeparator)
+                          "Dissolving a stack was grouped with single-tab actions"
+                    let section = at Strings.TabMenu.unstack+1
+                    check (items.[section] :? ToolStripSeparator && items.[section].Text=Localization.tr Strings.TabMenu.stackDisplay &&
+                           at Strings.Settings.stackDropdown=section+1 && at Strings.Settings.stackAccordion=section+2 &&
+                           items.[section+3] :? ToolStripSeparator && items.IndexOf(inheritStyle)=section+4 && items.Count=section+5)
+                          "The stack display section had a duplicate divider or did not end in a separate global setting"
+                    check inheritStyle.Checked "The stack did not start with the global style"
+                    (item Strings.Settings.stackDropdown).PerformClick())
+                pumpUntil "A local dropdown did not reach both members" (fun () ->
+                    run (fun g -> g.ts.stackStyle(Tab b)=Some StackDropdown && g.ts.stackMode="Off"))
+                click TabStack
+                pumpUntil "A local dropdown opened horizontally" OpenMenus.any
+                run (fun g ->
+                    let badge() = (snd g.ts.tabSprites.head).displayInfo.stack
+                    check (badge()=Some(DropdownHead(2,true))) "An open dropdown did not turn the count's chevron"
+                    (menuOf()).Close()
+                    check (badge()=Some(DropdownHead(2,false))) "Closing the dropdown left its chevron up")
+                stackMenu a (fun item ->
+                    check (item Strings.Settings.stackDropdown).Checked "The local dropdown tick was missing"
+                    saveMenu "styles" ((item Strings.Settings.stackDropdown).Owner :?> ToolStripDropDown)
+                    (item Strings.Settings.stackAccordion).PerformClick())
+                pumpUntil "A stack could not switch back to an accordion" (fun () ->
+                    run (fun g -> g.ts.stackStyle(Tab b)=Some StackAccordion))
+                stackMenu a (fun item -> (item Strings.TabMenu.stackByApp).PerformClick())
+                pumpUntil "The checked menu item could not turn off group stacking" (fun () ->
+                    count()=2 && run (fun g -> g.ts.stackByAppChoice.IsNone && g.lorder.list=order))
+                stackMenu b (fun item ->
+                    let byApp = item Strings.TabMenu.stackByApp
+                    check (byApp.Enabled && not byApp.Checked) "A neighbour showed the wrong group setting"
+                    byApp.PerformClick())
+                pumpUntil "Re-enabling app stacking lost the stack's local style" (fun () ->
+                    run (fun g -> g.ts.stackStyle(Tab a)=Some StackAccordion))
+                stackMenu a (fun item -> (item (Strings.TabMenu.useGlobalValue Strings.Settings.stackAccordion)).PerformClick())
+                pumpUntil "The stack kept its explicit accordion" (fun () ->
+                    run (fun g -> g.ts.stackStyle(Tab a)=Some FollowStackSetting))
+                stackMenu a (fun item -> (item Strings.TabMenu.stackByApp).PerformClick())
+                pumpUntil "Could not restore separate tabs after checking inheritance" (fun () -> count()=2)
+                run (fun g -> pressTab g a true; pressTab g b true)
+                let batch label = withMenu b (fun menu -> (find label menu.Items).PerformClick())
+                withMenu b (fun menu ->
+                    let item label = find label menu.Items
+                    check (not (item Strings.TabMenu.closeOthers).Enabled && not (item Strings.TabMenu.closeToRight).Enabled)
+                          "An all-tab selection offered to close one of its members"
+                    saveMenu "batch" menu
+                    (item Strings.TabMenu.moveSelected).ShowDropDown()
+                    check (moveSelection=order) "The move list received only the clicked tab")
+                batch Strings.TabMenu.pinTab
+                pumpUntil "Pin missed part of the selection" (fun () -> List.forall PinnedTabs.contains order)
+                withMenu b (fun menu ->
+                    check (not (find Strings.TabMenu.closeSelected menu.Items).Enabled) "A pinned selection could be closed"
+                    (find Strings.TabMenu.unpinTab menu.Items).PerformClick())
+                pumpUntil "Unpin missed part of the selection" (fun () -> List.forall (PinnedTabs.contains >> not) order)
+                let colour label =
+                    withMenu b (fun menu ->
+                        let colors = find Strings.Settings.tabColors menu.Items
+                        colors.ShowDropDown()
+                        let names = colors.DropDownItems |> Seq.cast<ToolStripItem> |> Seq.map(fun item -> item.Text) |> set
+                        check (not (names.Contains(Localization.tr Strings.Settings.rememberTabColor) ||
+                                    names.Contains(Localization.tr Strings.Settings.rememberGroupColor))) "Batch colour exposed app or group changes"
+                        (find label colors.DropDownItems).PerformClick())
+                let beforeColour,beforeIcons = colourSaves,iconSaves
+                colour Strings.Settings.tabColorNames.[3]
+                check (colourSaves=beforeColour+1) "A batch colour saved once per tab"
+                check (run (fun g -> order |> List.forall(fun h -> g.tabColor h=Some(PaletteColor 3)))) "A colour missed a selected window"
+                run (fun g -> g.setTabColor(a,Some(PaletteColor 5)))
+                let show = ColorPicker.show
+                let mutable preview = false
+                try
+                    ColorPicker.show <- fun _ _ paint finish ->
+                        paint Drawing.Color.Gold
+                        preview <- order |> List.forall(fun h -> overrides.TryFind h=Some(CustomColor Drawing.Color.Gold))
+                        finish false
+                    colour Strings.Settings.customTabColor
+                    pumpUntil "Custom colour preview did not reach all selected windows" (fun () -> preview)
+                    check (run (fun g -> g.tabColor a=Some(PaletteColor 5) && g.tabColor b=Some(PaletteColor 3)))
+                          "Cancel did not put back each tab's own colour"
+                finally ColorPicker.show <- show
+                colour Strings.Settings.clearTabColor
+                pumpUntil "Clearing colour left a selected window tinted" (fun () -> overrides.IsEmpty)
+                withMenu b (fun menu ->
+                    let icon = find Strings.TabMenu.tabIcon menu.Items
+                    icon.ShowDropDown()
+                    let choices = find Strings.TabMenu.systemTabIcons icon.DropDownItems
+                    choices.ShowDropDown()
+                    choices.DropDownItems.[0].PerformClick())
+                check (icons.Count=2 && icons.[a]=icons.[b] && iconSaves=beforeIcons+1) "An icon missed a selected tab or saved more than once"
+                withMenu b (fun menu ->
+                    let icon = find Strings.TabMenu.tabIcon menu.Items
+                    icon.ShowDropDown()
+                    (find Strings.TabMenu.restoreTabIcon icon.DropDownItems).PerformClick())
+                check icons.IsEmpty "The selected icons did not reset together"
+                // Right-clicking a neighbour must keep both its commands and the selection's scope.
+                use neighbour = new Form(Text="Outside the selection",ShowInTaskbar=false,Size=first.Size)
+                neighbour.Show()
+                let outside = neighbour.Handle
+                (fixture :> IGroup).addWindow(outside,false)
+                pumpUntil "The unselected neighbour did not appear" (fun () -> count()=3 && run (fun g -> g.isPlacementIdle))
+                withMenu outside (fun menu ->
+                    let labels = menu.Items |> Seq.cast<ToolStripItem> |> Seq.map(fun item -> item.Text) |> set
+                    check (not (labels.Contains(Localization.tr Strings.TabMenu.closeSelected))) "A right click on another tab targeted the selection"
+                    let stack = find Strings.TabMenu.stack menu.Items
+                    stack.ShowDropDown()
+                    check (not (find Strings.TabMenu.stackSelected stack.DropDownItems).Enabled) "A neighbour borrowed the selection")
+                batch Strings.TabMenu.closeOthers
+                pumpUntil "Close others did not spare the selected windows" (fun () -> not (WinUserApi.IsWindow outside))
+                check (WinUserApi.IsWindow a && WinUserApi.IsWindow b) "Close others closed a selected window"
+                (fixture :> IGroup).removeWindow outside
+                pumpUntil "The closed neighbour remained on the strip" (fun () -> count()=2)
+                stackMenu b (fun item ->
+                    let selected = item Strings.TabMenu.stackSelected
+                    check (selected.Enabled && (item Strings.TabMenu.stackByApp).Enabled)
+                        "Multi-select did not offer both manual stacking and the group switch"
+                    check (not (item Strings.TabMenu.addSelectedToStack).Enabled && not (item Strings.TabMenu.removeSelectedFromStack).Enabled)
+                        "Multi-select offered single-tab actions or a missing stack"
+                    saveMenu "selection" (selected.Owner :?> ToolStripDropDown)
+                    selected.PerformClick())
+                pumpUntil "A manual stack did not fold or selection was left active" (fun () -> count()=1)
+                use third = new Form(Text="Third",ShowInTaskbar=false,Size=first.Size)
+                third.Show()
+                let c = third.Handle
+                (fixture :> IGroup).addWindow(c,false)
+                pumpUntil "A manual stack swallowed the next window" (fun () -> count()=2 && run (fun g -> g.isPlacementIdle))
+                for enabled in [true;false] do
+                    stackMenu c (fun item ->
+                        let byApp = item Strings.TabMenu.stackByApp
+                        check (byApp.Enabled && byApp.Checked<>enabled) "A lone eligible window could not change the group option"
+                        byApp.PerformClick())
+                    pumpUntil "The group switch altered a manually created stack" (fun () ->
+                        run (fun g -> g.ts.stackByApp=enabled && g.ts.stackGroups=[List.map Tab order]))
+                // Use the real press, capture and release on the hidden desktop. A folded
+                // stack can show a different window from the one that determines its slot.
+                let lead,last = order.Head,List.last order
+                run (fun g ->
+                    g.run(SetTabOrder [lead;c;last])
+                    g.ts.setStackStyle(Tab lead,StackDropdown)
+                    g.tabActivate(Tab last,true))
+                pumpUntil "The manual stack did not show its second member" (fun () ->
+                    run (fun g -> g.ts.visibleTabs=[Tab last;Tab c] && g.isPlacementIdle))
+                // The unrelated window sits between the members in the saved order only.
+                let checkCloseAfter label folded =
+                    let mutable closed = []
+                    let intercept (form:Form) = form.FormClosing.Subscribe(fun args ->
+                        args.Cancel <- true
+                        closed <- form.Handle::closed)
+                    use _first = intercept first
+                    use _second = intercept second
+                    use _third = intercept third
+                    let checkMenu tab enabled =
+                        withMenu tab (fun menu ->
+                            let close = find Strings.TabMenu.close menu.Items
+                            close.ShowDropDown()
+                            check ((find label close.DropDownItems).Enabled=enabled)
+                                "Close after used the saved order for menu availability")
+                    checkMenu c false
+                    checkMenu last true
+                    run (fun g ->
+                        g.run(CloseTabsAfter c)
+                        g.run(CloseTabsAfter last))
+                    pumpUntil "Close after missed the visible neighbour" (fun () -> not closed.IsEmpty)
+                    check (closed=[c]) "Close after targeted a member to the left or above"
+                    if folded then
+                        closed <- []
+                        run (fun g -> g.run(CloseOtherTabs last))
+                        pumpUntil "Close others missed the visible neighbour" (fun () -> not closed.IsEmpty)
+                        check (closed=[c]) "Close others closed a hidden member of the selected stack"
+                checkCloseAfter Strings.TabMenu.closeToRight true
+                let beforeWheel = run (fun g ->
+                    let dock = g.ts.dock
+                    g.ts.dock <- TabDockRight
+                    g.ts.setStackStyle(Tab lead,StackAccordion)
+                    g.ts.toggleStack(Tab last)
+                    dock)
+                let turnWheel (delta:int) =
+                    let point (g:WindowGroup) =
+                        let row = g.ts.rowTab(Tab lead)
+                        Pt(row.x+row.width/2,row.y+row.height/2)
+                    pumpUntil "The wheel test missed the strip" (fun () ->
+                        run (fun g -> g.isPlacementIdle && g.isPointInTs(point g)))
+                    run (fun g -> g.postMouseLL(WindowMessages.WM_MOUSEWHEEL,point g,IntPtr(delta <<< 16)))
+                let wheel delta expected =
+                    turnWheel delta
+                    pumpUntilShowing "The wheel missed the next visible tab"
+                        (fun () -> run (fun g -> sprintf "delta %d, expected %A, active %A, strip %A, saved %A" delta expected g.topWindow g.ts.visibleTabs g.lorder.list))
+                        (fun () -> run (fun g -> g.topWindow=expected))
+                pumpUntil "Wheel fixture did not show the expanded sidebar" (fun () ->
+                    run (fun g -> g.ts.visibleTabs=[Tab lead;Tab last;Tab c] && g.topWindow=last && titleReady g last))
+                checkCloseAfter Strings.TabMenu.closeBelow false
+                wheel 120 lead
+                wheel -120 last
+                wheel -120 c
+                wheel -120 lead
+                wheel 120 c
+                wheel 120 last
+                wheel -240 lead
+                wheel 240 last
+                let moveCurrent right moved saved visible =
+                    let changed,active,order,row = run (fun g ->
+                        let changed = g.moveCurrentTab(right)
+                        changed,g.topWindow,g.lorder.list,g.ts.visibleTabs)
+                    check (changed=moved && active=last && order=saved && row=List.map Tab visible)
+                        (sprintf "Ctrl + scroll right=%b gave moved=%b, active=%A, saved=%A, strip=%A" right changed active order row)
+                // The last member cannot move past its stack, even with a loose tab below it.
+                moveCurrent true false [lead;c;last] [lead;last;c]
+                moveCurrent false true [last;c;lead] [last;lead;c]
+                moveCurrent false false [last;c;lead] [last;lead;c]
+                moveCurrent true true [lead;c;last] [lead;last;c]
+                run (fun g -> g.ts.toggleStack(Tab last))
+                pumpUntil "The second member did not represent the folded accordion" (fun () ->
+                    run (fun g -> g.ts.visibleTabs=[Tab last;Tab c] && titleReady g c))
+                wheel 120 c
+                wheel -120 last
+                // A representative at the very end of the saved order can still move right.
+                moveCurrent true true [c;lead;last] [c;last]
+                moveCurrent true false [c;lead;last] [c;last]
+                moveCurrent false true [lead;last;c] [last;c]
+                run (fun g ->
+                    g.run(SetTabOrder [lead;c;last])
+                    g.ts.setStackStyle(Tab lead,StackDropdown)
+                    g.ts.dock <- beforeWheel)
+                wheel -120 c
+                wheel 120 last
+                check (run (fun g -> g.ts.visibleTabs=[Tab last;Tab c] && g.lorder.list=[lead;c;last] && not (OpenMenus.any())))
+                      "Switching past a folded stack opened the menu or changed the saved order"
+                for next,expected in [false,c;true,last] do
+                    run (fun g -> g.switchWindow(next,true))
+                    pumpUntil "Next/previous stepped into a hidden stack member" (fun () ->
+                        run (fun g -> g.topWindow=expected && g.ts.visibleTabs=[Tab last;Tab c] && g.isPlacementIdle))
+                moveCurrent true true [c;lead;last] [c;last]
+                run (fun g ->
+                    g.run(MoveTab(c,1))
+                    check (g.lorder.list=[lead;last;c] && g.ts.visibleTabs=[Tab last;Tab c] &&
+                           g.ts.stackStyle(Tab last)=Some StackDropdown && not (OpenMenus.any()))
+                          "A loose tab stepped into the dropdown stack or changed its style"
+                    g.run(SetTabOrder [lead;c;last]))
+                let dragTo fromList offset grab part destination right cancel =
+                    if fromList then clickOn (Some last) TabStack
+                    run (fun g ->
+                        let strip = g.ts
+                        let mutable departed = ""
+                        let controller =
+                            DragDropController({new IDragDropParent with
+                                                    member _.dragBegin() = ()
+                                                    member _.dragDrop _ = departed <- "single window"
+                                                    member _.dragEnd _ = ()},fun () -> true) :> IDragDrop
+                        let decorator = Services.get<TabStripDecorator>()
+                        controller.registerTarget(strip.hwnd,decorator)
+                        for h in g.lorder.list do controller.registerLayoutTarget(h,decorator)
+                        let current = g.lorder.list
+                        let originalStack = strip.stackMembers(Tab grab)
+                        let endTab = strip.rowTab(Tab (defaultArg destination grab))
+                        let finish = Pt((if right then endTab.right-5 else endTab.left+5)+Dpi.scale offset,endTab.top+endTab.height/2)
+                        let old = ServiceProvider.localServices.TryGetValue(typeof<IDragDrop>)
+                        ServiceProvider.localServices.[typeof<IDragDrop>] <- controller
+                        Services.registerLocal({new IBatchMove with
+                            member _.drop(batch,slot,pt) =
+                                departed <-
+                                    if batch.members=[grab] && batch.stacks.IsEmpty && slot.IsNone then "one member"
+                                    else sprintf "batch=%A slot=%A pt=%A" batch.members slot pt})
+                        try
+                            if fromList then
+                                let menu = menuOf()
+                                let row = menu.Items.[List.findIndex ((=) (Tab grab)) originalStack].Bounds
+                                let move message x y =
+                                    WinUserApi.SendMessage(menu.Handle,message,IntPtr(1),IntPtr((y <<< 16) ||| (x &&& 0xffff))) |> ignore
+                                let x,y = row.Left+row.Width/2,row.Top+row.Height/2
+                                move WindowMessages.WM_LBUTTONDOWN x y
+                                let pressed = WinUserApi.GetCapture()
+                                move WindowMessages.WM_MOUSEMOVE (x+10) y
+                                check (menu.Visible && WinUserApi.GetCapture()=menu.Handle)
+                                    (sprintf "The menu lost capture inside a row. Visible %b, menu %A, press %A, move %A" menu.Visible menu.Handle pressed (WinUserApi.GetCapture()))
+                                move WindowMessages.WM_MOUSEMOVE (menu.Width+10) y
+                                check (not menu.Visible && WinUserApi.GetCapture()<>menu.Handle) "The dropdown did not hand over its pressed row"
+                            else
+                                let starts = pointsOn g (Some grab) part
+                                WinUserApi.SendMessage(strip.hwnd,WindowMessages.WM_LBUTTONDOWN,IntPtr(1),starts.[starts.Length/2]) |> ignore
+                            let capture = WinUserApi.GetCapture()
+                            check (capture<>IntPtr.Zero) (sprintf "The stack's %A did not take drag capture" part)
+                            let send message point =
+                                let pt = (OS().windowFromHwnd capture).ptToClient(point)
+                                WinUserApi.SendMessage(capture,message,IntPtr.Zero,IntPtr((pt.y <<< 16) ||| (pt.x &&& 0xFFFF))) |> ignore
+                            let before = DragRouting.windowsAt finish
+                            if part<>TabStack && strip.visibleTabs.Length=3 then
+                                let outside = finish.add(Pt(0,Dpi.scale 300))
+                                send WindowMessages.WM_MOUSEMOVE outside
+                                check (not (BatchDragWindows.isHidden lead && BatchDragWindows.isHidden last)) "A single member drag hid the entire stack"
+                            let release = if destination.IsNone then finish.add(Pt(0,Dpi.scale 300)) else finish
+                            send WindowMessages.WM_MOUSEMOVE release
+                            let after = DragRouting.windowsAt release
+                            check (g.lorder.list=current && strip.stackMembers(Tab grab)=originalStack)
+                                  "Previewing a stack drag changed the real group"
+                            if cancel then check (controller.cancelDrag()) "The stack drag did not cancel"
+                            else send WindowMessages.WM_LBUTTONUP release
+                            let expected = if destination.IsNone && not cancel then "one member" else ""
+                            check (departed=expected) (sprintf "Unexpected stack transfer: %s strip=%A members=%A end=%A before=%A after=%A" departed strip.hwnd current endTab before after)
+                        finally
+                            ServiceProvider.localServices.Remove(typeof<IBatchMove>) |> ignore
+                            match old with
+                            | true,previous -> ServiceProvider.localServices.[typeof<IDragDrop>] <- previous
+                            | _ -> ServiceProvider.localServices.Remove(typeof<IDragDrop>) |> ignore)
+                let dragTowards = dragTo false 0
+                let dragStack grab part = dragTowards grab part (Some c)
+                let dragFromList = dragTo true 0
+                let folded() = run (fun g -> WinUserApi.GetCapture()=IntPtr.Zero && g.lorder.list=[lead;c;last] && g.ts.visibleTabs=[Tab last;Tab c])
+                dragFromList lead TabBackground (Some c) true true
+                pumpUntil "Cancelling a dropdown drag activated or unstacked its hidden member" folded
+                dragFromList lead TabBackground None true false
+                pumpUntil "A dropdown transfer changed the stack before handoff" folded
+                dragFromList lead TabBackground (Some c) true false
+                pumpUntil "A hidden member could not leave a dropdown on its own" (fun () ->
+                    run (fun g -> g.lorder.list=[last;c;lead] && not g.ts.hasStacks))
+                run (fun g ->
+                    g.run(SetTabOrder [lead;c;last])
+                    check (g.ts.editStack(StackSelected [Tab lead;Tab last])) "Cannot restore the dropdown stack"
+                    g.ts.setStackStyle(Tab lead,StackDropdown)
+                    g.tabActivate(Tab last,true))
+                pumpUntil "The dropdown did not return to its original slot" folded
+                dragStack last TabBackground true true
+                pumpUntil "Cancelling the stack drag changed its membership or order" (fun () ->
+                    run (fun g -> WinUserApi.GetCapture()=IntPtr.Zero && g.lorder.list=[lead;c;last] && g.ts.visibleTabs=[Tab last;Tab c]))
+                dragStack last TabStack true true
+                pumpUntil "Dragging the folded badge opened its menu or changed the order on cancellation" (fun () ->
+                    run (fun g -> WinUserApi.GetCapture()=IntPtr.Zero && not (OpenMenus.any()) && g.lorder.list=[lead;c;last]))
+                dragStack last TabBackground true false
+                pumpUntil "The folded stack did not move to the right as a unit" (fun () ->
+                    publicOrder fixture=[c;lead;last] && run (fun g ->
+                        g.lorder.list=[c;lead;last] && g.ts.visibleTabs=[Tab c;Tab last] && g.ts.stackStyle(Tab last)=Some StackDropdown))
+                run (fun g ->
+                    g.ts.setStackStyle(Tab last,StackAccordion)
+                    g.ts.toggleStack(Tab last))
+                pumpUntil "The moved stack did not open" (fun () ->
+                    run (fun g -> g.ts.visibleTabs=[Tab c;Tab lead;Tab last] && titleReady g last))
+                let expanded expected =
+                    publicOrder fixture=expected && run (fun g ->
+                        WinUserApi.GetCapture()=IntPtr.Zero && g.ts.visibleTabs=List.map Tab expected &&
+                        g.ts.stackStyle(Tab lead)=Some StackAccordion && titleReady g lead && titleReady g last)
+                dragTowards last TabBackground None false true
+                pumpUntil "Cancelling an internal reorder changed the stack" (fun () -> expanded [c;lead;last])
+                dragTowards last TabBackground None false false
+                pumpUntil "A transfer preview changed the source before handoff" (fun () -> expanded [c;lead;last])
+                dragTowards last TabBackground (Some lead) false false
+                pumpUntil "Returning over the first member did not reorder inside the stack" (fun () -> expanded [c;last;lead])
+                dragStack last TabStack false true
+                pumpUntil "Cancelling a handle drag folded or moved the stack" (fun () -> expanded [c;last;lead])
+                dragStack last TabStack false false
+                pumpUntil "Dragging the new leading handle did not move the open stack intact" (fun () -> expanded [last;lead;c])
+                dragTowards last TabIcon (Some lead) true false
+                pumpUntil "The leading tab's icon moved the whole stack instead of reordering it" (fun () -> expanded [lead;last;c])
+                dragStack last TabBackground true true
+                pumpUntil "Cancelling a same-strip extraction changed the stack" (fun () -> expanded [lead;last;c])
+                dragStack last TabBackground true false
+                pumpUntil "Dropping beyond the stack did not free just the dragged member" (fun () ->
+                    run (fun g -> g.lorder.list=[lead;c;last] && not g.ts.hasStacks))
+                run (fun g ->
+                    g.run(SetTabOrder [lead;last;c])
+                    check (g.ts.editStack(StackSelected [Tab lead;Tab last])) "Cannot restore the stack after extraction"
+                    g.ts.setStackStyle(Tab lead,StackAccordion)
+                    g.ts.toggleStack(Tab lead))
+                pumpUntil "The stack failed to reopen after extraction" (fun () -> expanded [lead;last;c])
+                run (fun g -> check (g.ts.editStack(AddToStack([Tab c],Tab lead))) "Could not fill the row with one stack")
+                pumpUntil "The three-member stack did not settle" (fun () -> expanded [lead;last;c])
+                // Keep both runs open through a native drag in either direction.
+                do
+                    use fourth = new Form(Text="Fourth",ShowInTaskbar=false,Size=first.Size)
+                    use fifth = new Form(Text="Fifth",ShowInTaskbar=false,Size=first.Size)
+                    fourth.Show()
+                    fifth.Show()
+                    let d,e = fourth.Handle,fifth.Handle
+                    for h in [d;e] do (fixture :> IGroup).addWindow(h,false)
+                    pumpUntil "The second stack's windows did not arrive" (fun () -> run (fun g -> g.lorder.count=5 && g.isPlacementIdle))
+                    run (fun g ->
+                        g.run(SetTabOrder [lead;last;c;d;e])
+                        check (g.ts.editStack(StackSelected [Tab d;Tab e])) "Could not set up a second stack"
+                        g.ts.setStackStyle(Tab d,StackAccordion)
+                        g.ts.toggleStack(Tab d))
+                    // On the narrower right-hand stack the icon can cover the midpoint.
+                    let both left right =
+                        let order = left @ right
+                        publicOrder fixture=order && run (fun g ->
+                            g.ts.stackGroups=List.map (List.map Tab) [left;right] &&
+                            g.ts.visibleTabs=List.map Tab order && g.isPlacementIdle &&
+                            (g.ts.tryHit(titlePoint g.ts last) |> Option.exists(fun (t,part) -> t=Tab last && (part=TabIcon || part=TabBackground))) &&
+                            WinUserApi.GetCapture()=IntPtr.Zero)
+                    pumpUntil "Both accordion stacks did not open" (fun () -> both [lead;last;c] [d;e])
+                    dragTowards last TabBackground (Some d) true true
+                    pumpUntil "Cancelling a cross-stack drag changed membership" (fun () -> both [lead;last;c] [d;e])
+                    dragTowards last TabBackground (Some d) true false
+                    pumpUntil "The member did not land after the first target" (fun () -> both [lead;c] [d;last;e])
+                    dragTowards last TabIcon (Some c) false false
+                    pumpUntil "The member did not return before the second target" (fun () -> both [lead;last;c] [d;e])
+                    for h in [d;e] do (fixture :> IGroup).removeWindow h
+                    pumpUntil "The first stack did not survive removal of its neighbour" (fun () -> expanded [lead;last;c])
+                dragTo false 35 last TabBackground (Some c) true false
+                pumpUntil "Dropping beside the only stack left the group, or lost the two remaining members" (fun () ->
+                    expanded [lead;c;last] && run (fun g -> g.ts.stackMembers(Tab lead)=[Tab lead;Tab c] && g.ts.stackStyle(Tab last).IsNone))
+                run (fun g ->
+                    check (g.ts.editStack(AddToStack([Tab last],Tab lead)) && g.ts.editStack(RemoveFromStack [Tab c]))
+                          "Could not restore the stack after dropping beside it"
+                    g.run(SetTabOrder [lead;last;c]))
+                pumpUntil "The original stack did not settle" (fun () -> expanded [lead;last;c])
+                clickOn (Some lead) TabStack
+                pumpUntil "Clicking the handle after a drag did not fold the stack" (fun () -> count()=2)
+                run (fun g -> g.ts.setStackStyle(Tab lead,FollowStackSetting))
+                pumpUntil "The third tab did not settle after folding" (fun () -> run (fun g -> titleReady g c))
+                stackMenu c (fun item ->
+                    check (not (item Strings.TabMenu.stackSelected).Enabled) "Stacking left the previous selection marked"
+                    let add = item Strings.TabMenu.addToStack
+                    check add.Enabled "A third tab could not join the existing stack"
+                    saveMenu "adding" (add.Owner :?> ToolStripDropDown)
+                    add.ShowDropDown()
+                    saveMenu "destination" add.DropDown
+                    check (add.DropDownItems.Count=1 && add.DropDownItems.[0].Text.Contains("(2)") &&
+                           add.DropDownItems.[0].Text.Contains("Reports && notes")) "The stack destination lost a title, escaped ampersand or count"
+                    add.DropDownItems.[0].PerformClick())
+                pumpUntil "Add to stack did not add the third tab" (fun () -> count()=1 && run (fun g -> g.ts.stackMembers(Tab c) |> List.length = 3))
+                run (fun g -> g.tabActivate(Tab c,true))
+                pumpUntil "Switching a manual stack opened it" (fun () -> count()=1 && visible()=c)
+                stackMenu c (fun item -> (item Strings.TabMenu.removeFromStack).PerformClick())
+                pumpUntil "Remove from stack changed the other members" (fun () ->
+                    count()=2 && run (fun g -> g.ts.stackGroups=[List.map Tab order]))
+                (fixture :> IGroup).removeWindow c
+                pumpUntil "Manual stack lost its members on a neighbour's removal" (fun () -> count()=1)
+                third.Close()
+                unstack()
+                pumpUntil "Unstack did not put the windows back in order" (fun () ->
+                    count()=2 && run (fun g -> g.ts.visibleTabs=List.map Tab order && g.ts.stackMode="Off"))
+                run (fun g -> g.tabActivate(Tab a,true))
+                pumpUntil "The first member did not reactivate after Unstack" (fun () -> run (fun g -> g.topWindow=a))
+                api.setValue("tabStacking",box "Dropdown")
+                pumpUntil "Two real windows did not fold" (fun () -> count()=1)
+                stackMenu a (fun item ->
+                    let byApp = item Strings.TabMenu.stackByApp
+                    check (byApp.Checked && byApp.Enabled) "The inherited global mode was not checked"
+                    byApp.PerformClick())
+                pumpUntil "Opting out of global stacking left hidden tabs" (fun () ->
+                    count()=2 && run (fun g -> g.ts.stackByAppChoice=Some false && g.ts.stackMode="Dropdown"))
+                run (fun g -> pressTab g a true; pressTab g b true; g.run ToggleStackByApp)
+                pumpUntil "The group command did not restore global stacking" (fun () ->
+                    count()=1 && run (fun g -> g.ts.stackByAppChoice.IsNone))
+                run (fun g -> g.run ToggleStackByApp)
+                pumpUntil "The group command did not separate the tabs" (fun () -> count()=2)
+                stackMenu b (fun item ->
+                    check (not (item Strings.TabMenu.stackSelected).Enabled) "A group command left an invisible multi-selection"
+                    (item Strings.TabMenu.stackByApp).PerformClick())
+                pumpUntil "Restoring the global dropdown left separate tabs" (fun () -> count()=1)
+                let choose target =
+                    click TabStack
+                    run (fun g ->
+                        let menu = menuOf()
+                        let row = g.ts.rowTab(Tab g.topWindow)
+                        let strip = OS().windowFromHwnd(g.ts.hwnd).bounds
+                        check (menu.Items.Count=2 && menu.Left=row.x && menu.Width>=row.width &&
+                               (menu.Top=strip.bottom || menu.Bottom=strip.y)) "Stack menu missed its tab"
+                        let items = menu.Items |> Seq.cast<ToolStripMenuItem> |> List.ofSeq
+                        let label hwnd = (g.ts.tabInfo(Tab hwnd)).text.Replace("&","&&")
+                        check (List.map (fun (item:ToolStripMenuItem) -> item.Text) items=List.map label order) "Stack menu lost a title or reordered its members"
+                        check ((items |> List.map(fun item -> item.Checked))=List.map ((=) g.topWindow) order) "Wrong checked window"
+                        let row = items.[List.findIndex ((=) target) order].Bounds
+                        let x = min (menu.Width/2) (row.Left+row.Width/2)
+                        let at = IntPtr(((row.Top+row.Height/2) <<< 16) ||| x)
+                        for message,buttons in [WindowMessages.WM_MOUSEMOVE,0;WindowMessages.WM_LBUTTONDOWN,1;WindowMessages.WM_LBUTTONUP,0] do
+                            WinUserApi.SendMessage(menu.Handle,message,IntPtr(buttons),at) |> ignore)
+                    pumpUntil "Choosing a stack window did not activate it" (fun () ->
+                        run (fun g -> g.topWindow=target && (snd g.ts.tabSprites.head).id=Tab target && not (OpenMenus.any())))
+                choose b
+                choose a
+                run (fun g ->
+                    for hwnd in [a;b] do
+                        let tab = Tab hwnd
+                        g.ts.setTabInfo(tab,{g.ts.tabInfo tab with text="Same & same"}))
+                // Identical titles keep their original text. The window id determines which row activates.
+                choose b
+                choose a
+                let target = run (fun g -> dragTargetFor g.ts.hwnd)
+                target.dragBegin()
+                check (count()=1) "Starting a tab drag unfolded a stack"
+                target.dragEnd()
+                pumpUntil "Ending the drag left the stack expanded" (fun () -> count()=1)
+                let titleDrag = target :?> ITitleBarDropTarget
+                let mutable slots = None
+                titleDrag.titleBarDrag(true,fun report -> slots <- Some report.tabs)
+                pumpUntil "Title bar drag did not report tab bounds" (fun () -> slots.IsSome)
+                check ((slots.Value |> List.distinct).Length=2) "Title bar drag reported the same slot for both windows"
+                titleDrag.titleBarDrag(false,ignore)
+                pumpUntil "Ending the title bar drag did not restore the stack" (fun () -> count()=1)
+                click TabStack
+                click TabStack
+                check (not (OpenMenus.any())) "A second click left the stack menu open"
+                // Queue the press so it runs through WinForms' outside-click filter. Let go
+                // after the menu has been disposed, over both halves of the capsule.
+                for down,quarter in [WindowMessages.WM_LBUTTONDOWN,1;WindowMessages.WM_LBUTTONDBLCLK,3] do
+                    click TabStack
+                    let owner,at,menu = run (fun g ->
+                        let menu = menuOf()
+                        let hits = pointsOn g None TabStack
+                        let at = hits.[quarter*hits.Length/4]
+                        WinUserApi.PostMessage(g.ts.hwnd,down,IntPtr(1),at) |> ignore
+                        g.ts.hwnd,at,menu)
+                    pumpUntil "A press on the stack did not dismiss its own dropdown" (fun () -> run (fun _ -> menu.IsDisposed))
+                    run (fun g ->
+                        WinUserApi.SendMessage(owner,WindowMessages.WM_LBUTTONUP,IntPtr.Zero,at) |> ignore
+                        check ((snd g.ts.tabSprites.head).displayInfo.stack=Some(DropdownHead(2,false)))
+                              "Dismissing the stack on a second press did not reset the arrow"
+                        let mutable next = Message.Create(owner,WindowMessages.WM_LBUTTONDOWN,IntPtr(1),at)
+                        check (not (OpenMenus.any()) && not (Application.FilterMessage(&next)))
+                              "The release reopened the menu or the dismissed menu took the next press")
+                run (fun g ->
+                    // Leave before measuring the column: the hover-only + extends it by one row.
+                    WinUserApi.SendMessage(g.ts.hwnd,WindowMessages.WM_MOUSELEAVE,IntPtr.Zero,IntPtr.Zero) |> ignore
+                    g.ts.dock <- TabDockLeft)
+                pumpUntil "Dropdown sidebar did not shrink to its visible row" (fun () ->
+                    run (fun g -> g.ts.isVertical && g.ts.bounds.height=g.ts.columnContentHeight))
+                let collapsed = run (fun g -> g.ts.bounds.height)
+                click TabStack
+                run (fun g ->
+                    let menu = menuOf()
+                    let strip = OS().windowFromHwnd(g.ts.hwnd).bounds
+                    check (menu.Left=strip.right || menu.Right=strip.x) "The menu covered its sidebar")
+                api.setValue("tabStacking",box "Accordion")
+                pumpUntil "Changing mode opened the accordion or left its old menu open" (fun () ->
+                    run (fun g -> g.ts.stackMode="Accordion" && g.ts.tabSprites.count=1 && g.ts.bounds.height=collapsed && not (OpenMenus.any())))
+                let alone = run (fun g -> g.topWindow)
+                turnWheel -240
+                run (fun g ->
+                    check (g.topWindow=alone) "The wheel switched inside a lone folded stack"
+                    g.switchWindow(true,true)
+                    check (g.topWindow=alone) "Next tab switched inside a lone folded stack")
+                let effects = TabReveal.forced
+                let buttonMode = run (fun g -> g.ts.addButtonMode)
+                try
+                    TabReveal.forced <- Some true
+                    run (fun g -> g.ts.addButtonMode <- "Never")
+                    for dock,align in [TabDockLeft,TabCenter;TabDockRight,TabRight] do
+                        let from = run (fun g ->
+                            g.ts.dock <- dock
+                            g.ts.setAlignment(TabUp,align)
+                            g.ts.bounds)
+                        click TabStack
+                        pumpUntil "Opening an accordion did not finish growing the column" (fun () ->
+                            run (fun g -> g.ts.tabSprites.count=2 && g.ts.bounds.height=g.ts.columnContentHeight && g.ts.bounds.height>from.height))
+                        let opened = run (fun g -> g.ts.bounds)
+                        check (run (fun g -> g.topWindow=alone)) "Wheel steps from the folded stack leaked into the open one"
+                        check (opened.x=from.x && (if align=TabCenter then opened.y=from.y else opened.bottom=from.bottom))
+                              (sprintf "A %A stack jumped away from its anchor: %A -> %A" dock from opened)
+                        clickOn (Some order.Head) TabStack
+                        pumpUntil "Closing a side stack did not return to its anchor" (fun () ->
+                            run (fun g -> g.ts.tabSprites.count=1 && g.ts.bounds=from))
+                    run (fun g -> g.ts.setAlignment(TabUp,TabCenter))
+                    click TabStack
+                    pumpUntil "A second expansion lost its column" (fun () ->
+                        run (fun g -> g.ts.tabSprites.count=2 && g.ts.bounds.height=g.ts.columnContentHeight))
+                finally
+                    TabReveal.forced <- effects
+                    run (fun g -> g.ts.addButtonMode <- buttonMode)
+                run (fun g -> g.ts.dock <- TabDockTop)
+                run (fun g -> g.tabActivate(Tab(List.last order),true))
+                pumpUntil "Last pane was not active" (fun () -> run (fun g -> g.topWindow=List.last order))
+                clickOn (Some order.Head) TabStack
+                check (count()=1 && run (fun g -> g.topWindow=List.last order)) "Collapse changed the active window"
+                run (fun g -> g.tabActivate(Tab order.Head,true))
+                pumpUntil "Switching opened a collapsed stack" (fun () ->
+                    run (fun g -> g.topWindow=order.Head && g.ts.visibleTabs=[Tab order.Head]))
+                click TabStack
+                check (count()=2) "Reopening the current stack needed another activation"
+                api.setValue("tabStacking",box "Off")
+                pumpUntil "Turning stacking off changed the group's order" (fun () ->
+                    run (fun g -> g.ts.stackMode="Off" && g.lorder.list=order && g.ts.tabSprites.count=2))
+                api.setValue("tabStacking",box "Dropdown")
+                pumpUntil "Re-enabling stacking did not fold the group" (fun () -> count()=1)
+                click TabStack
+                let behind = run (fun g -> if g.topWindow=a then b else a)
+                run (fun g -> g.removeWindow behind)
+                pumpUntil "Detaching the other window left a stale menu or stack badge" (fun () ->
+                    run (fun g -> not (OpenMenus.any()) && g.lorder.count=1 && not g.ts.hasStacks))
+                (fixture :> IGroup).addWindow(behind,false)
+                pumpUntil "Adding a second window did not rebuild the stack" (fun () -> run (fun g -> g.ts.hasStacks))
+                api.setValue("tabStacking",box "Accordion")
+                pumpUntil "The restored pair opened automatically" (fun () ->
+                    run (fun g -> g.ts.stackMode="Accordion" && g.ts.tabSprites.count=1))
+                click TabStack
+                pumpUntil "The restored pair did not expand" (fun () -> count()=2)
+                let active = run (fun g -> g.topWindow)
+                let other = if active=a then b else a
+                pumpUntil "The new member's close target did not settle" (fun () ->
+                    run (fun g ->
+                        let strip = g.ts
+                        let row = strip.rowTab(Tab other)
+                        let left,y = row.left-strip.bounds.x,row.y-strip.bounds.y+row.height/2
+                        let over = IntPtr((y <<< 16) ||| (left+row.width/2))
+                        WinUserApi.SendMessage(strip.hwnd,WindowMessages.WM_MOUSEMOVE,IntPtr.Zero,over) |> ignore
+                        [left+row.width/2..left+row.width-1] |> List.exists(fun x -> strip.tryHit(Pt(x,y))=Some(Tab other,TabClose))))
+                clickOn (Some other) TabClose
+                pumpUntil "Closing the background member did not reach its window" (fun () -> not (WinUserApi.IsWindow other))
+                check (WinUserApi.IsWindow active && run (fun g -> g.topWindow=active)) "Close also affected the active window"
+                // Discovery removes a closed window in the app. This fixture hosts the desktop alone.
+                (fixture :> IGroup).removeWindow other
+                pumpUntil "The survivor still had a stack after closing its neighbour" (fun () ->
+                    run (fun g -> g.lorder.list=[active] && not g.ts.hasStacks))
+            finally
+                Localization.setPreference preference
+                api.setValue("tabStacking",box "Off")
+                (fixture :> IGroup).destroy()
+                pumpUntil "Stack fixture did not exit" (fun () -> fixture.isExited)
+        // A restart reconstructs manual stacks from their open windows, regardless of discovery order.
+        do
+            use first = new Form(Text="Stack restore 1",ShowInTaskbar=false)
+            use second = new Form(Text="Stack restore 2",ShowInTaskbar=false)
+            use third = new Form(Text="Stack restore 3",ShowInTaskbar=false)
+            for window in [first;second;third] do window.Show()
+            let a,b,c = first.Handle,second.Handle,third.Handle
+            let withFixture restore handles action =
+                let fixture = desktopApi.createGroup(false) :?> GroupInfo
+                try
+                    onGroup fixture (fun g -> g.restoringAfterRestart <- restore)
+                    for hwnd in handles do (fixture :> IGroup).addWindow(hwnd,false)
+                    pumpUntil "Stack restart fixture did not attach" (fun () -> (nativeOrder fixture).Length=3)
+                    onGroup fixture action
+                finally
+                    (fixture :> IGroup).destroy()
+                    pumpUntil "Stack restart fixture did not exit" (fun () -> fixture.isExited)
+            withFixture false [a;b;c] (fun g ->
+                check (g.ts.editStack(StackSelected [Tab a;Tab c])) "Creating a stack before a restart failed"
+                g.ts.setStackStyle(Tab c,StackDropdown)
+                g.run ToggleStackByApp)
+            withFixture true [c;b;a] (fun g ->
+                check (g.ts.stackByAppChoice=Some true && g.ts.stackMode="Off") "Restart lost a group's automatic stacking override"
+                check (g.ts.stackGroups=[[Tab a;Tab c]] && g.ts.visibleTabs.Length=2) "Restart lost a stack or included a neighbour"
+                check (g.ts.stackStyle(Tab a)=Some StackDropdown && g.ts.stackStyle(Tab b)=None) "Restart lost or spread a local stack style")
+            withFixture false [a;b;c] (fun g ->
+                check (not g.ts.hasStacks && g.ts.stackByAppChoice.IsNone) "Stacks or the group switch followed individual windows into another group")
+        // Per-window properties alone cannot carry the last member through a group rebuild.
+        do
+            use one = new Form(ShowInTaskbar=false)
+            use two = new Form(ShowInTaskbar=false)
+            use three = new Form(ShowInTaskbar=false)
+            use four = new Form(ShowInTaskbar=false)
+            use separate = new Form(ShowInTaskbar=false)
+            use peer = new Form(ShowInTaskbar=false)
+            for w in [one;two;three;four;separate;peer] do w.Show()
+            let a,b,c,d,e,f = one.Handle,two.Handle,three.Handle,four.Handle,separate.Handle,peer.Handle
+            let order = [a;b;c;d;e]
+            let mutable current = desktopApi.createGroup(false) :?> GroupInfo
+            let destination = desktopApi.createGroup(false) :?> GroupInfo
+            let rebuild enabled members =
+                let saved h = WinUserApi.GetProp(h,"WindowTabs.TabStack.v1")
+                let id = saved a
+                let next() =
+                    desktopApi.groups.list |> List.map(fun group -> group :?> GroupInfo)
+                    |> List.tryFind(fun info -> info.isSuperBarEnabled=enabled && not info.isRetiring &&
+                                                List.contains a (publicOrder info))
+                desktopApi.restartGroup(current.hwnd,Some enabled)
+                pumpUntil "A rebuilt group did not receive all stack members" (fun () ->
+                    next() |> Option.exists(fun info -> (nativeOrder info).Length=order.Length))
+                current <- (next()).Value
+                onGroup current (fun g ->
+                    check (g.lorder.list=order && g.ts.stackByAppChoice=Some true &&
+                           g.ts.stackGroups=[List.map Tab members;[Tab b;Tab d]] &&
+                           g.ts.stackStyle(Tab a)=Some StackAccordion && g.ts.stackStyle(Tab b)=Some StackDropdown &&
+                           List.forall (fun h -> List.contains (Tab h) g.ts.visibleTabs) members)
+                        "Taskbar rebuild changed membership, order, expansion or display style"
+                    check (id.ToInt64()>1L && members |> List.forall(fun h -> saved h=id))
+                        "A rebuilt stack lost its window properties")
+            try
+                for h in order do (current :> IGroup).addWindow(h,false)
+                (destination :> IGroup).addWindow(f,false)
+                pumpUntil "Stack rebuild fixture did not attach" (fun () -> (nativeOrder current).Length=5 && nativeOrder destination=[f])
+                onGroup current (fun g ->
+                    g.run(SetTabOrder order)
+                    g.run ToggleStackByApp
+                    check (g.ts.editStack(StackSelected [Tab a;Tab c]) && g.ts.editStack(RemoveFromStack [Tab e]))
+                        "Could not create stacks for a taskbar rebuild"
+                    g.ts.setStackStyle(Tab a,StackAccordion)
+                    g.ts.toggleStack(Tab a)
+                    g.ts.setStackStyle(Tab b,StackDropdown))
+                rebuild true [a;c]
+                onGroup current (fun g -> check (g.ts.editStack(AddToStack([Tab e],Tab a))) "Could not extend the rebuilt stack")
+                rebuild false [a;c;e]
+                // Title-bar hit testing exposes individual windows on the target strip.
+                onGroup current (fun g ->
+                    check (g.ts.editStack(RemoveFromStack [Tab e])) "Could not prepare the excluded tab"
+                    g.ts.showDropSlots true)
+                onGroup destination (fun g ->
+                    g.ts.stackMode <- "Accordion"
+                    g.ts.showDropSlots true)
+                let join = typeof<Desktop>.GetMethod("joinWhole",Reflection.BindingFlags.Instance ||| Reflection.BindingFlags.NonPublic)
+                let mutable landed = false
+                join.Invoke(desktop,[|box current;box destination;box a;box 1;box(fun () -> landed <- true)|]) |> ignore
+                pumpUntil "Whole group title-bar drop never landed" (fun () -> landed)
+                onGroup destination (fun g ->
+                    g.ts.showDropSlots false
+                    check (g.lorder.list=f::order && g.ts.stackByAppChoice.IsNone && g.ts.stackGroups=[[Tab a;Tab c];[Tab b;Tab d]] &&
+                           g.ts.stackStyle(Tab c)=Some StackAccordion && g.ts.stackStyle(Tab d)=Some StackDropdown &&
+                           g.ts.visibleTabs.Length=5 && g.ts.stackStyle(Tab f).IsNone && g.ts.stackStyle(Tab e).IsNone)
+                        "A title-bar drop lost a stack, its style, an exclusion or the destination's group setting")
+            finally
+                for info in [current;destination] do
+                    if not info.isExited then (info :> IGroup).destroy()
+                pumpUntil "Stack rebuild groups did not exit" (fun () -> current.isExited && destination.isExited)
+        // A multi-selection can carry several stacks to a group that already has the same app.
+        do
+            use one = new Form(ShowInTaskbar=false)
+            use two = new Form(ShowInTaskbar=false)
+            use three = new Form(ShowInTaskbar=false)
+            use four = new Form(ShowInTaskbar=false)
+            use stay = new Form(ShowInTaskbar=false)
+            use peer = new Form(ShowInTaskbar=false)
+            let windows = [one;two;three;four;stay;peer]
+            for w in windows do w.Show()
+            let a,b,c,d,e,f = one.Handle,two.Handle,three.Handle,four.Handle,stay.Handle,peer.Handle
+            let fromGroup = desktopApi.createGroup(false) :?> GroupInfo
+            let toGroup = desktopApi.createGroup(false) :?> GroupInfo
+            try
+                for h in [a;b;c;d;e] do (fromGroup :> IGroup).addWindow(h,false)
+                (toGroup :> IGroup).addWindow(f,false)
+                pumpUntil "The transfer fixture did not attach" (fun () ->
+                    (nativeOrder fromGroup).Length=5 && nativeOrder toGroup=[f])
+                let members,stacks = onGroup fromGroup (fun g ->
+                    g.run(SetTabOrder [a;b;c;d;e])
+                    g.ts.stackMode <- "Dropdown"
+                    check (g.ts.editStack(StackSelected [Tab b;Tab d]) && g.ts.editStack(RemoveFromStack [Tab e]))
+                          "Could not prepare an automatic and a manual stack"
+                    g.ts.setStackStyle(Tab d,StackAccordion)
+                    g.ts.toggleStack(Tab d)
+                    let members,stacks = g.ts.dragMembers [Tab a;Tab d]
+                    check (members=[Tab a;Tab c;Tab b;Tab d] && stacks.Head.automatic && stacks.[1].isExpanded)
+                          "Selection did not carry each stack once in visible order"
+                    members |> List.map(fun (Tab h) -> h),stacks)
+                onGroup toGroup (fun g -> g.ts.stackMode <- "Dropdown")
+                let step = {group=Some toGroup.hwnd;tabs=f::members;joining=members;reorder=true
+                            appArrivals=Set.empty;stackChange=None;parkedLayouts=None;layout=None}
+                let mutable reply = None
+                GroupEditorApply.drop step stacks false (fun result -> reply <- Some result)
+                pumpUntil "The grouped drop did not settle" (fun () -> reply.IsSome)
+                check (reply.Value.moved=4 && reply.Value.skipped.IsEmpty && nativeOrder fromGroup=[e])
+                      "A stack transfer took extra windows or left members behind"
+                onGroup toGroup (fun g ->
+                    check (g.lorder.list=f::members && g.ts.stackGroups=[[Tab a;Tab c];[Tab b;Tab d]] &&
+                           g.ts.visibleTabs.Length=4 && g.ts.stackStyle(Tab f)=None &&
+                           g.ts.stackStyle(Tab d)=Some StackAccordion && g.ts.rowTab(Tab d)<>g.ts.rowTab(Tab b))
+                          "Dropping two stacks changed their style, expansion or membership")
+                reply <- None
+                use neighbour = new Form(ShowInTaskbar=false)
+                neighbour.Show()
+                let other = neighbour.Handle
+                (fromGroup :> IGroup).addWindow(other,false)
+                pumpUntil "The destination peer did not arrive" (fun () -> (nativeOrder fromGroup).Length=2)
+                let single = {step with group=Some fromGroup.hwnd;tabs=[e;other;b];joining=[b]}
+                GroupEditorApply.drop single [] true (fun result -> reply <- Some result)
+                pumpUntil "The single stack member did not transfer" (fun () -> reply.IsSome)
+                check (reply.Value.moved=1 && nativeOrder fromGroup=single.tabs &&
+                       onGroup fromGroup (fun g -> g.ts.visibleTabs=List.map Tab single.tabs && not g.ts.hasStacks) &&
+                       onGroup toGroup (fun g -> g.lorder.list=[f;a;c;d] && g.ts.stackMembers(Tab a)=[Tab a;Tab c]))
+                      "A single member drop joined an automatic stack or disturbed other stacks"
+            finally
+                for info in [fromGroup;toGroup] do (info :> IGroup).destroy()
+                pumpUntil "Stack transfer groups did not exit" (fun () -> fromGroup.isExited && toGroup.isExited)
         // An earlier tab's publishOrder must not hide a second window still queued on the group STA.
         do
             let pendingGroup = desktopApi.createGroup(false) :?> GroupInfo
@@ -2166,7 +3058,7 @@ let main() =
             (following :> IGroup).addWindow(a,false)
             (chosen :> IGroup).addWindow(b,false)
             pumpUntil "Groups did not acquire their windows" (fun () -> nativeOrder following = [a] && nativeOrder chosen = [b])
-            let choices = { alwaysOnTop=true; border=Some {visibility=Some true;width=17; radius=45;includeTabs=true;activeOnly=true; color=Some(PaletteColor 2); opacity=73}; transparentMode=true;keepWindowSizes=true; iconOnly=Some true; dock=Some TabDockLeft; columnWidth=Some 280; alignments=[TabUp,TabRight]; autoHideMode=Some "Always" }
+            let choices = { alwaysOnTop=true; stackByApp=Some true; border=Some {visibility=Some true;width=17; radius=45;includeTabs=true;activeOnly=true; color=Some(PaletteColor 2); opacity=73}; transparentMode=true;keepWindowSizes=true; iconOnly=Some true; dock=Some TabDockLeft; columnWidth=Some 280; alignments=[TabUp,TabRight]; autoHideMode=Some "Always" }
             let savedChoices = onGroup following (fun group -> group.applyMenuChoices choices; group.menuChoices)
             chosen.group.isManual <- true
             pumpUntil "The existing window did not retain its manual group marker for restart"
@@ -2243,7 +3135,7 @@ let main() =
                     pumpUntil "The dropped batch settled behind the covering window" (fun () ->
                         onGroup dragSource (fun group -> group.isPlacementIdle && rank group.topWindow < rank d))
                     let infos = onGroup dragSource (fun g -> [for h in [a;b] -> Tab h,g.ts.tabInfo(Tab h)])
-                    let batch = {split=None; frame=None; source=dragSource.hwnd; grabbed=carried; members=[a;b]; infos=infos}
+                    let batch = {split=None; frame=None; source=dragSource.hwnd; grabbed=carried; members=[a;b]; infos=infos; stacks=[]; memberDrag=None}
                     let hasPaint (strip:TabStrip) =
                         let image,_ = strip.rowImage()
                         use bitmap = image.bitmap
@@ -2286,7 +3178,7 @@ let main() =
                             match DragRouting.batchSlot strips layouts batch.members below hit owner None with
                             | Some(target,(strip,order)) ->
                                 check (strip=g.ts.hwnd && order=[d;a;b]) "A batch near the target row did not merge at the indicated slot"
-                                let scene = target.picture(batch,order)
+                                let scene = target.picture(batch,order,None)
                                 try
                                     target.mask([],true)
                                     check (not(hasPaint g.ts)) "The destination still painted its original row under the preview"

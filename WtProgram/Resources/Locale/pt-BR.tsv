@@ -217,6 +217,18 @@ TabMenu.renameTab	Renomear
 TabMenu.restoreTabName	Redefinir nome
 TabMenu.pinTab	Fixar
 TabMenu.unpinTab	Desafixar
+TabMenu.stack	Pilha
+TabMenu.stackDisplay	Exibição da pilha
+TabMenu.selectedTabs	Abas selecionadas ({0})
+TabMenu.moveSelected	Mover abas selecionadas para um grupo…
+TabMenu.stackByApp	Empilhar por aplicativo
+TabMenu.stackSelected	Empilhar abas selecionadas
+TabMenu.addToStack	Adicionar aba à pilha
+TabMenu.removeFromStack	Remover aba da pilha
+TabMenu.addSelectedToStack	Adicionar abas selecionadas à pilha
+TabMenu.removeSelectedFromStack	Remover abas selecionadas da pilha
+TabMenu.mergeStacks	Mesclar com outra pilha
+TabMenu.unstack	Desfazer esta pilha
 TabMenu.sortTabs	Ordenar por aplicativo e título
 TabMenu.combineTaskbarIcons	Combinar ícones na barra de tarefas
 TabMenu.combineBlockedPermissions	Ícones não combinados. Verifique se o WindowTabs e todos os aplicativos do grupo estão sendo executados com as mesmas permissões.
@@ -337,6 +349,10 @@ Settings.unifiedBackground.caption	Cor de fundo
 Settings.unifiedBackground.keywords	abas tema barra de título fundo cor
 Settings.standardBar	Padrão
 Settings.unifiedBar	Largura total
+Settings.tabStacking	Empilhar abas por aplicativo
+Settings.tabStacking.description	Clique no botão com o número e a seta à esquerda da aba para ver as abas desse aplicativo no grupo.
+Settings.stackDropdown	Lista suspensa
+Settings.stackAccordion	Acordeão
 Settings.tabBarMode.caption	Modo da barra de abas
 Settings.tabBarMode.description	No modo “Largura total”, a barra de abas superior se estende até as duas bordas da janela.
 Settings.tabBarMode.keywords	largura total padrão superior barra de título bordas
@@ -589,6 +605,7 @@ Appearance.dark	Escuro
 Appearance.explorerPreview	Pré-visualização do tema do Explorador de Arquivos
 Appearance.tabColors	Cores das abas
 Appearance.show	Mostrar
+Appearance.tabBar	Barra de abas
 Appearance.colorPreset	Predefinição de cores
 Appearance.custom	Personalizada
 Appearance.switcherMagic	Cartões mágicos
@@ -724,6 +741,7 @@ Commands.moveTabToGroup.description	Escolha o grupo para o qual deseja mover a a
 Commands.moveTabToGroup.keywords	unir combinar
 Commands.restoreAllGroupDefaults	Redefinir tudo
 Commands.groupNote	A alteração vale apenas para este grupo. Para mudar o padrão dos novos grupos, abra as configurações.
+Commands.stackDisplay.description	Escolha como abrir esta pilha sem alterar as outras.
 Commands.iconsOnly.description	Oculta os títulos das abas deste grupo. Execute o comando novamente para exibi-los.
 Commands.iconsOnly.keywords	títulos compacto
 Commands.groupTopmost.caption	Manter a janela ou o grupo sempre visível
@@ -790,6 +808,9 @@ GroupEditor.noNewWindow	O aplicativo não abriu uma nova janela. Talvez ele só 
 GroupEditor.temporaryTab	Aba temporária. As regras do aplicativo não mudam.
 GroupEditor.undo	Desfazer (Ctrl+Z)
 GroupEditor.redo	Refazer (Ctrl+Y)
+GroupEditor.moveLeft	Mover para a esquerda (Alt+←)
+GroupEditor.moveRight	Mover para a direita (Alt+→)
+GroupEditor.multiSelect	Seleção múltipla
 GroupEditor.groupByApp	Agrupar por aplicativo
 GroupEditor.previews	Mostrar visualizações
 GroupEditor.previewSetting.caption	Prévias das janelas no editor de grupos
@@ -1210,7 +1231,7 @@ MouseGestures.editCustomCommand	Editar comando personalizado
 MouseGestures.customCommandsEmpty	Nenhum comando personalizado adicionado ainda.
 AppRules.differentPermissions	Permissões diferentes
 AppRules.permissionGuide	Você pode agrupar apps marcados com “Permissões diferentes”. Para combinar ícones na barra de tarefas, execute o WindowTabs e todos os apps do grupo com as mesmas permissões. Prefira permissões padrão.
-AppRules.permissionHint	Permissões diferentes. É possível agrupar abas, mas a troca de janelas pode ser limitada. Para combinar ícones na barra de tarefas, execute o WindowTabs e todos os apps do grupo com as mesmas permissões.
+AppRules.permissionHint	Se as permissões forem diferentes, o Windows poderá processar atalhos como Alt+Tab. Para combinar ícones na barra de tarefas, execute o WindowTabs e todos os apps do grupo com as mesmas permissões.
 AppRules.deleteRule	Excluir
 AppRules.groupingRules	Grupos com vários aplicativos
 AppRules.applications	Aplicativos
@@ -1320,7 +1341,7 @@ Diagnostics.releasesHint	Ver versões ↗
 Diagnostics.openCrashLog	Registro de falhas
 Diagnostics.resourcesTitle	Recursos
 Diagnostics.resourcesHelp	Veja o uso de CPU e memória do WindowTabs.
-Diagnostics.chartsHelp	Ative o registro para acompanhar o uso de recursos ao longo do tempo.
+Diagnostics.chartsHelp	Ative o registro para acompanhar as tendências. Desativá-lo apaga o histórico.
 Diagnostics.charts	Tendências de uso
 Diagnostics.advanced	Diagnóstico avançado
 Diagnostics.minutePeak	Pico por minuto
@@ -1330,16 +1351,16 @@ Diagnostics.chartsSystemObjects	Objetos do sistema
 Diagnostics.chartsWindowEvents	Eventos de janela
 Diagnostics.chartsGroupsTabs	Grupos e abas
 Diagnostics.pointForMeaning	A divisão é estimada. Passe o mouse sobre um item para ver os detalhes.
-Diagnostics.privateMemoryMeaning	Memória exclusiva do WindowTabs, incluindo as páginas transferidas para o disco.
-Diagnostics.dotNetObjectsMeaning	Memória usada pelos objetos .NET, sem contar as prévias das abas.
-Diagnostics.heapFreeMeaning	Espaço reservado no heap do .NET para novos objetos.
-Diagnostics.tabPicturesMeaning	Captura mais recente de cada janela encoberta, usada na prévia da aba.
+Diagnostics.privateMemoryMeaning	Memória exclusiva do WindowTabs. Parte pode estar fora da RAM. Não some ao uso de RAM.
+Diagnostics.dotNetObjectsMeaning	Memória dos dados do programa, como janelas e grupos, sem incluir as prévias das abas.
+Diagnostics.heapFreeMeaning	Espaço que o aplicativo pode reutilizar. Ele ainda entra no cálculo do uso atual de memória.
+Diagnostics.tabPicturesMeaning	Estimativa da memória ocupada pelas imagens das janelas salvas para as prévias das abas.
 Diagnostics.compiledCodeMeaning	Código que o .NET compila para este processador durante a execução do WindowTabs.
 Diagnostics.libraryDataMeaning	Dados graváveis das bibliotecas do Windows e do .NET carregadas pelo WindowTabs.
 Diagnostics.threadStacksMeaning	Memória que cada thread usa para chamadas de funções e variáveis locais.
 Diagnostics.otherMemoryMeaning	Memória que não foi possível atribuir às categorias acima.
 Diagnostics.cpuMeaning	Porcentagem média da capacidade total da CPU usada pelo WindowTabs no período de medição.
-Diagnostics.physicalMemoryMeaning	RAM em uso pelo WindowTabs, sem a memória compartilhada quando é possível separá-la.
+Diagnostics.physicalMemoryMeaning	RAM usada pelo WindowTabs no momento. A barra mostra a distribuição estimada desse uso.
 Diagnostics.threadsMeaning	Cada grupo tem uma thread própria. O WindowTabs usa outras threads para as demais tarefas.
 Diagnostics.handlesMeaning	Identificadores abertos para objetos do sistema, como arquivos, processos e eventos.
 Diagnostics.gdiObjectsMeaning	Recursos gráficos como bitmaps, fontes e pincéis.
@@ -1348,15 +1369,15 @@ Diagnostics.eventHooksMeaning	Total de hooks que recebem eventos de janelas, inc
 Diagnostics.desktopHooksMeaning	Hooks que detectam eventos como a troca de janelas em todos os aplicativos da área de trabalho.
 Diagnostics.groupsMeaning	Grupos de janelas com barra de abas, incluindo os de uma única janela.
 Diagnostics.tabsMeaning	Total de janelas em todos os grupos.
-Diagnostics.dotNetObjects	Objetos .NET
-Diagnostics.heapFree	Espaço livre no heap
-Diagnostics.compiledCode	Código compilado
+Diagnostics.dotNetObjects	Dados do programa
+Diagnostics.heapFree	Espaço reutilizável
+Diagnostics.compiledCode	Código do programa
 Diagnostics.libraryData	Dados de bibliotecas
-Diagnostics.threadStacks	Pilhas de threads
+Diagnostics.threadStacks	Área de trabalho das threads
 Diagnostics.otherMemory	Outros
 Diagnostics.collecting	Medindo…
-Diagnostics.cpu	CPU
-Diagnostics.privateMemory	Memória privada
+Diagnostics.cpu	Uso da CPU
+Diagnostics.privateMemory	Memória alocada
 Diagnostics.physicalMemory	Memória
 Diagnostics.managedHeap	Heap .NET
 Diagnostics.tabPictures	Prévias das abas

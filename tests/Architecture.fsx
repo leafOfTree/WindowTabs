@@ -369,9 +369,9 @@ let main() =
             member _.setWindowNameOverride _ = ()
             member _.getWindowNameOverride _ = None
             member _.getTabIcon _ = None
-            member _.setTabIcon(_,_) = ()
+            member _.setTabIcons(_,_) = ()
             member _.getTabColorOverride _ = None
-            member _.setTabColorOverride _ = ()
+            member _.setTabColorOverrides _ = ()
             member _.getTabColor(_,_) = None
             member _.getTabColors(hwnds,_) = hwnds |> List.map(fun _ -> None)
             member _.getGroupColor _ = None
@@ -528,9 +528,14 @@ let main() =
         check (navigate [a;c] IntPtr.Zero (Some c) true=Some 0) "Background group lost its last top tab"
         check (navigate [] a (Some a) true=None && navigate [a] IntPtr.Zero None false=None) "Empty/unknown tab navigation fabricated a target"
         // Ctrl + scroll carries the focused tab one place, from its last top tab in a background group.
-        check (TabNavigation.moveTarget [a;b;c] b (Some a) true=Some(b,2) && TabNavigation.moveTarget [a;b;c] b (Some a) false=Some(b,0)) "Ctrl + scroll did not move the focused tab one place"
-        check (TabNavigation.moveTarget [a;b;c] IntPtr.Zero (Some c) false=Some(c,1)) "Ctrl + scroll lost a background group's top tab"
-        check (TabNavigation.moveTarget [a;b;c] c None true=None && TabNavigation.moveTarget [a;b;c] a None false=None) "Ctrl + scroll wrapped a tab past the end"
+        let move focus top places =
+            TabNavigation.currentTab [a;b;c] focus top
+            |> Option.bind(fun hwnd -> StripOrder.moveIndex (fun _ -> false) [a;b;c] hwnd places)
+        check (move b (Some a) 1=Some 2 && move b (Some a) -1=Some 0) "Ctrl + scroll did not move the focused tab one place"
+        check (move IntPtr.Zero (Some c) -1=Some 1) "Ctrl + scroll lost a background group's top tab"
+        check (move c None 1=None && move a None -1=None && move IntPtr.Zero None 1=None) "Ctrl + scroll wrapped a tab past the end"
+        let pinned = StripOrder.moveIndex ((=) a) [a;b;c]
+        check (pinned a 1=None && pinned b -1=None && pinned c -2=Some 1) "A relative move crossed the pinned boundary"
         // A notch sent in parts by a high-resolution wheel is one tab, not one per part.
         let notches parts =
             parts |> List.fold(fun (total,rest) delta -> let n,r = TabNavigation.wheelNotches rest delta false in total+n,r) (0,0) |> fst

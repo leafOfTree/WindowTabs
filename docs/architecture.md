@@ -353,7 +353,10 @@ version notification stubs and the uncalled launcher have been removed.
 
 ## Settings popups
 
-`SettingsPopupLifetime` owns dropdown/picker disposal and same-button dismissal.
+`SettingsPopupLifetime` owns dropdown and picker disposal. Settings and stack menus use
+`PopupToggle` to catch a second press on the opening button in the UI thread's message
+filter. The filter is removed on close or disposal. The themed menu's outside-click hook
+leaves that press to the filter so the release cannot reopen the menu.
 Transient menus are disposed on the next UI timer turn, never synchronously inside
 `ToolStripDropDown.Closed`. Colour pickers are reused until their editor is disposed.
 Search results are an owned in-form overlay; its message filter is released even
@@ -552,6 +555,86 @@ pinned or unpinned); a drag, Move tab and sorting keep each tab within its part,
 tabs together leaves the pinned ones. A pinned tab keeps its icon and title, the system icon
 font's pin (`PinGlyph`, its fill and outline) drawn where its close button would be.
 
+The group STA keeps stack membership and expansion in `TabStrip`. `TabStacks.layout` builds
+a visible row from the full window order. A folded stack occupies its first member's slot
+and shows its most recently used window. The leading capsule keeps its count in both
+states. It has a solid fill when folded and an outline when open. Dropdown entries
+keep duplicate titles intact. The
+window handle identifies the checked item and the selection. Only untitled windows
+fall back to a position number. The dropdown follows the lifetime of its own menu,
+independent of accordion expansion. On very narrow tabs the count takes priority.
+Only the stack control changes expansion, so activation preserves the row.
+The wheel and next/previous commands use the visible strip order. A folded
+stack contributes its displayed member. An open accordion contributes all its members.
+Ctrl + scroll and the move commands share `MoveTab`. A folded stack or a loose
+tab moves past whole neighbouring stacks. Inside an open accordion, a step
+reorders only the stack's own slots, keeping other windows in place even if
+the saved order interleaves them. Both moves stop at the pin boundary.
+The group STA posts changes in stack styles and whether a folded stack fills the
+strip to the main STA. This keeps commands and hotkeys current without opening
+the palette. A lone folded stack releases shortcuts that need another visible tab.
+Numeric shortcuts keep the full window order used by the number hints.
+Side columns align using their folded height. An accordion reveals full-size
+rows below its head and moves the following rows down. Only the space missing
+at the bottom lifts the column. The owner keeps its final layout while the
+layered window, shadow and pointer targets follow each animation frame.
+Selection ranges, Close others and Close tabs to the right or below follow visible
+tabs. The menu captures its targets when it opens and skips any that have since left.
+Number hints and title-bar drops temporarily expose every member.
+
+The group switch `StackState.byApp` overrides automatic stacking for the whole group.
+`None` follows the global mode. Switching back to the global value restores inheritance.
+The global mode still determines how stacks open, with an accordion as the fallback
+when the global mode is off. The tab menu, group editor and palette share this choice.
+`GroupRestartState` restores it on the first returning window and `GroupMenuChoices`
+carries it across a taskbar rebuild. A rebuild snapshots the full stack state before
+the first detach and restores membership, styles and expansion after the last arrival.
+Members moving between groups adopt the destination's switch. Manual stacks and
+individual exclusions take precedence over automatic app
+matching. `WindowTabStack` records the manual stack identifier or exclusion and any
+local display choice on each open window, scoped to its group through `WindowGroupToken`.
+A restart restores membership and display choices with stacks folded. Moving a single
+window to another group clears its old choice.
+
+Dragging a single tab in an open stack reorders only its members on the same side of
+the pin boundary. The drag uses the original slot midpoints and replaces only those
+slots in the full order, so interleaved windows keep their positions. In the same
+group, the two halves of each member of another open stack accept a drop before or
+after it. The group thread captures those slots at drag start so changes in the
+preview cannot move the target under the pointer. The preview uses the same
+membership rules as the drop. Releasing commits membership and order together
+before uncovering the strip. Returning to the original bounds resumes sorting.
+A dropdown keeps capture until the pointer crosses its edge, then hands the
+pressed member to the same drag controller. Dropping beside a stack keeps the
+member separate even if the destination has other windows of its app. If the
+last remaining member returns to automatic grouping, both the preview and its
+drop targets reflect that change.
+
+Dragging the leading capsule, a folded stack or a selection carries each touched
+stack once in member order. The preview keeps folded slots
+and expanded runs, and neighbours cross at the midpoint of the whole run. A single
+tab's visible drop slot maps back to the first window of the following block in the
+full order. A batch released in its own strip commits the preview order on the group
+STA before uncovering the row. A transfer rebuilds stacks from the windows that arrived,
+keeping their display choices. Automatic stacks remain automatic when the destination
+has no other eligible windows of that app. Otherwise the incoming stack gets a manual id.
+A whole group dropped by its title bar also carries manual membership and individual
+exclusions. It reads the stacks independently of the temporary drop slots.
+
+A horizontal expansion starts at the folded slot and shares the space to its right.
+`StackMotion` interpolates those edges without keeping icons alive. Hit testing follows
+the painted geometry and ignores moving close buttons. The final layout is available
+immediately to previews and commands. The open stack and horizontal colour stripes
+share one two-logical-pixel line on the window-facing edge. The line leaves three
+logical pixels free at each end of the stack. Each coloured member paints its own
+segment and the line bridges seams between members.
+
+A multi-selected tab uses the selection highlight in place of its fill or stripe until
+selection clears. The check mark floats over the icon without taking clicks. The
+multi-selection menu targets visible selected windows
+in strip order. Its colour operations leave remembered group and application colours
+alone. Cancelling a preview restores each window's individual override.
+
 Resting on a tab, the tip shows a title cut short in full (`TabTitleTip`). With the hover
 preview on, a tab behind also shows its window under the title: printed off the strip's
 thread, shrunk to fit (`TabPreviewPicture`), and dropped if the pointer has moved on by then;
@@ -694,7 +777,9 @@ is limited to choosing a display icon.
 Template actions use posted `IProgram` adapters. Templates, new tabs, command-line
 groups and workspace launches share a main-STA tracker and a single timer for
 window discovery and attachment checks. New tabs keep the requesting group and
-anchor. `GroupPlacement` transfers windows and reads confirmed membership on
+anchor. `PlaceNewTabAfter` joins the anchor's stack when the window arrives.
+Passive placement uses `PlaceTabAfter` and only changes the order.
+`GroupPlacement` transfers windows and reads confirmed membership on
 the destination STA after pending adds. Each template launch
 issues all launch requests in recipe order without waiting for a timer tick
 or an earlier window. Every open starts a separate run, even if the
@@ -704,7 +789,11 @@ over handoffs. A hidden `PseudoConsoleWindow` links a live console client PID
 to its specific terminal owner HWND. The pre-launch snapshot excludes existing
 terminal windows even when they host a new console tab. Folder launches require the exact Explorer
 folder. A snapshot of existing top-level HWNDs excludes windows that predate each
-launch. The matching timers start once the batch has issued all launch requests,
+launch. A New tab request from Explorer or the group editor can also use a folder
+window that Explorer prepared in advance. The window must have been hidden,
+uncloaked, unminimized and ungrouped when the request started. It must then
+become visible in the same process and pass the usual application matching checks.
+The matching timers start once the batch has issued all launch requests,
 so slow activation cannot consume the first item's discovery period.
 For three seconds after dispatch, any executable can hand off to a new
 window with the same executable path, even if the launched process stays alive.
@@ -755,6 +844,26 @@ Saving a move into a group gives just that window a temporary exception on
 the destination group. It follows transfers and taskbar rebuilds. Detaching,
 closing or restarting clears it. Discovery still applies app rules to new
 windows, and temporary members are omitted from remembered groups.
+
+The editor captures strip order, activation order, split layouts and immutable stack
+state in one read on the group STA. Each folded stack occupies one tab showing its
+most recently used window. The editor opens both stack styles inline so several
+stacks can stay open together. The capsule keeps the count and indicates the
+desktop style with a vertical chevron for dropdowns and a horizontal chevron for
+accordions. Opening and closing stacks affects only the editor. A 150 ms transition
+moves the tabs, underlines and live thumbnails together when Windows animations
+are enabled. A second click reverses from the visible frame. Every visible window
+has one card and at most one card thumbnail.
+
+Dragging the capsule moves the whole stack. The move buttons and Alt + Left or Right
+cross a neighbouring split in one step, including parked splits. Dragging a member within its stack
+changes only its slots in the original order. Dropping on the left or right half
+of a member in another open stack inserts before or after it. Dropping on a folded
+stack appends to it. Gaps outside the underline detach a member. Targets stay in
+place until release and each drop is one undoable edit.
+Both menus use `TabStacks.plan` for availability and membership changes. A new tab's
+temporary identifier is replaced in stack choices when the window arrives. On save,
+only changed choices, styles and expansion flags are applied to the live strip.
 
 The group editor's `groupEditorPreviews` preference is shared with the command
 palette through `SettingsCatalog`. Adjacent preview groups that fit within half

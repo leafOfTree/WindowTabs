@@ -140,6 +140,13 @@
         "keywords":  "scheda"
     },
     {
+        "id":  "stack-display",
+        "category":  "TabCommands",
+        "name":  "Vista della pila",
+        "description":  "Scegli come aprire questa pila senza modificare le altre.",
+        "keywords":  "Pila"
+    },
+    {
         "id":  "pin-tab",
         "category":  "TabCommands",
         "name":  "Fissa scheda",
@@ -313,6 +320,76 @@
         "name":  "Mostra solo le icone (questo gruppo)",
         "description":  "Nasconde i titoli delle schede di questo gruppo. Esegui di nuovo il comando per mostrarli.",
         "keywords":  "titoli compatto"
+    },
+    {
+        "id":  "group-stack-by-app",
+        "category":  "GroupCommands",
+        "name":  "Impila per app",
+        "description":  "La modifica vale solo per questo gruppo. Per cambiare il valore predefinito per i nuovi gruppi, apri le impostazioni.",
+        "keywords":  "Impila schede per app"
+    },
+    {
+        "id":  "group-defaults",
+        "category":  "GroupCommands",
+        "name":  "Usa le impostazioni globali (questo gruppo)…",
+        "description":  "La modifica vale solo per questo gruppo. Per cambiare il valore predefinito per i nuovi gruppi, apri le impostazioni.",
+        "keywords":  "Usa le impostazioni globali"
+    },
+    {
+        "id":  "group-column-width",
+        "category":  "GroupCommands",
+        "name":  "Larghezza delle schede verticali (questo gruppo)…",
+        "description":  "",
+        "keywords":  "verticale barra laterale larghezza dimensione"
+    },
+    {
+        "id":  "group-border-visible",
+        "category":  "GroupCommands",
+        "name":  "Mostra il bordo di questo gruppo",
+        "description":  "Attiva o disattiva il bordo indipendentemente dall’impostazione globale.",
+        "keywords":  "contorno cornice spessore angoli"
+    },
+    {
+        "id":  "group-border-active-only",
+        "category":  "GroupCommands",
+        "name":  "Mostra il bordo solo quando questo gruppo è attivo",
+        "description":  "Nascondi il bordo del gruppo quando è attiva un’altra finestra.",
+        "keywords":  "focus inattivo contorno"
+    },
+    {
+        "id":  "group-border-tabs",
+        "category":  "GroupCommands",
+        "name":  "Includi le schede nel bordo di questo gruppo",
+        "description":  "Contorna la barra delle schede visibile di questo gruppo.",
+        "keywords":  "includi cornice schede"
+    },
+    {
+        "id":  "group-border-width",
+        "category":  "GroupCommands",
+        "name":  "Spessore del bordo del gruppo",
+        "description":  "Mostra il bordo da due finestre in su. I gruppi fissati in primo piano mantengono il proprio contorno.",
+        "keywords":  "contorno cornice spessore angoli"
+    },
+    {
+        "id":  "group-border-radius",
+        "category":  "GroupCommands",
+        "name":  "Raggio degli angoli del bordo del gruppo",
+        "description":  "Arrotonda gli angoli del bordo di questo gruppo o lasciali retti.",
+        "keywords":  "curva cornice forma arrotondamento"
+    },
+    {
+        "id":  "group-border-opacity",
+        "category":  "GroupCommands",
+        "name":  "Opacità del bordo del gruppo",
+        "description":  "Regola l’opacità del bordo di questo gruppo. I bordi inattivi sono attenuati.",
+        "keywords":  "trasparenza contorno"
+    },
+    {
+        "id":  "group-border-color",
+        "category":  "GroupCommands",
+        "name":  "Colore del bordo del gruppo",
+        "description":  "Scegli il colore del bordo o usa il colore delle schede salvato per questo gruppo.",
+        "keywords":  "cornice contorno accento"
     },
     {
         "id":  "group-tab-position",

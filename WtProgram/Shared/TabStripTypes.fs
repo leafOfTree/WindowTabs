@@ -4,6 +4,8 @@ open System.Drawing
 open System.Drawing.Drawing2D
 open System.Drawing.Imaging
 
+type StackStyle = FollowStackSetting | StackDropdown | StackAccordion
+
 type Tab = Tab of IntPtr
 
 and TabInfo = {
@@ -29,6 +31,7 @@ type TabStripPlacment = {
 and TabPart =
     | TabBackground
     | TabIcon
+    | TabStack
     | TabClose
     /// The button where the two tabs of a split view meet.
     | TabSplit

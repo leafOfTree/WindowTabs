@@ -20,18 +20,15 @@ type MouseScrollPlugin() as this =
     member this.wtGroup = Services.get<WindowGroup>()
     member this.settings = Services.get<ISettings>()
 
-    /// Ctrl + scroll over the tabs carries the current tab along them, down to the right as
-    /// scrolling switches tabs, and stops at either end.
-    member private this.moveCurrentTab(right) =
-        let group = this.wtGroup
-        TabNavigation.moveTarget group.lorder.list (OS().foreground.hwnd) (Some group.topWindow) right
-        |> Option.iter(fun (hwnd,index) -> group.ts.moveTab(Tab(hwnd),index))
-
     /// One tab along, shown at once.
     member private this.scrollTab(next, fresh) =
         let group = this.wtGroup
-        let order = group.lorder.list
-        if order.Length > 1 then
+        let order = group.navigationOrder
+        if order.Length<=1 then
+            // A quick turn over a lone stack must not carry on when it opens.
+            pendingSteps <- 0
+            scrollTarget <- None
+        else
             let from =
                 match scrollTarget with
                 | Some hwnd when not fresh && List.contains hwnd order -> hwnd
@@ -47,7 +44,9 @@ type MouseScrollPlugin() as this =
             stepping <- true
             let next = pendingSteps < 0
             pendingSteps <- pendingSteps + (if next then 1 else -1)
-            if lastAction="move" then this.moveCurrentTab(next)
+            if lastAction="move" then
+                // Discard extra notches at an edge before a stack can open or fold.
+                if not (this.wtGroup.moveCurrentTab(next)) then pendingSteps <- 0
             else this.scrollTab(next, restart)
             restart <- false
             stepTimer.Start()

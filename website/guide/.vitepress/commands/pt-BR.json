@@ -140,6 +140,13 @@
         "keywords":  "aba"
     },
     {
+        "id":  "stack-display",
+        "category":  "TabCommands",
+        "name":  "Exibição da pilha",
+        "description":  "Escolha como abrir esta pilha sem alterar as outras.",
+        "keywords":  "Pilha"
+    },
+    {
         "id":  "pin-tab",
         "category":  "TabCommands",
         "name":  "Fixar aba",
@@ -313,6 +320,76 @@
         "name":  "Mostrar apenas ícones (este grupo)",
         "description":  "Oculta os títulos das abas deste grupo. Execute o comando novamente para exibi-los.",
         "keywords":  "títulos compacto"
+    },
+    {
+        "id":  "group-stack-by-app",
+        "category":  "GroupCommands",
+        "name":  "Empilhar por aplicativo",
+        "description":  "A alteração vale apenas para este grupo. Para mudar o padrão dos novos grupos, abra as configurações.",
+        "keywords":  "Empilhar abas por aplicativo"
+    },
+    {
+        "id":  "group-defaults",
+        "category":  "GroupCommands",
+        "name":  "Usar configurações globais (este grupo)…",
+        "description":  "A alteração vale apenas para este grupo. Para mudar o padrão dos novos grupos, abra as configurações.",
+        "keywords":  "Usar configurações globais"
+    },
+    {
+        "id":  "group-column-width",
+        "category":  "GroupCommands",
+        "name":  "Largura das abas verticais (este grupo)…",
+        "description":  "",
+        "keywords":  "vertical barra lateral largura tamanho"
+    },
+    {
+        "id":  "group-border-visible",
+        "category":  "GroupCommands",
+        "name":  "Mostrar borda deste grupo",
+        "description":  "Controle esta borda independentemente da configuração global.",
+        "keywords":  "contorno moldura espessura cantos"
+    },
+    {
+        "id":  "group-border-active-only",
+        "category":  "GroupCommands",
+        "name":  "Mostrar a borda só quando este grupo estiver ativo",
+        "description":  "Oculte a borda deste grupo quando outra janela estiver ativa.",
+        "keywords":  "foco inativo contorno"
+    },
+    {
+        "id":  "group-border-tabs",
+        "category":  "GroupCommands",
+        "name":  "Incluir abas na borda deste grupo",
+        "description":  "Contorne a barra de abas visível deste grupo.",
+        "keywords":  "envolver moldura abas"
+    },
+    {
+        "id":  "group-border-width",
+        "category":  "GroupCommands",
+        "name":  "Espessura da borda do grupo",
+        "description":  "Mostre a borda a partir de duas janelas. Grupos fixados mantêm o próprio contorno.",
+        "keywords":  "contorno moldura espessura cantos"
+    },
+    {
+        "id":  "group-border-radius",
+        "category":  "GroupCommands",
+        "name":  "Raio dos cantos da borda do grupo",
+        "description":  "Arredonde os cantos da borda deste grupo ou deixe-os retos.",
+        "keywords":  "curva moldura forma arredondamento"
+    },
+    {
+        "id":  "group-border-opacity",
+        "category":  "GroupCommands",
+        "name":  "Opacidade da borda do grupo",
+        "description":  "Ajuste a opacidade da borda deste grupo. Bordas inativas ficam esmaecidas.",
+        "keywords":  "transparência contorno"
+    },
+    {
+        "id":  "group-border-color",
+        "category":  "GroupCommands",
+        "name":  "Cor da borda do grupo",
+        "description":  "Escolha uma cor para a borda ou use a cor de aba salva para este grupo.",
+        "keywords":  "moldura contorno destaque"
     },
     {
         "id":  "group-tab-position",
