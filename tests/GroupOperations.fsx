@@ -324,6 +324,21 @@ let checkWebsitePicker (host:Form) =
                             globe.Invalidated.Add(fun _ -> invalidations <- invalidations+1)
                             for c in "example.com" do address.AppendText(string c)
                             check (invalidations=0 && get.Enabled) "Typing repainted the unchanged website icon placeholder"
+                            let initial = form.ClientSize
+                            let single = address.Height
+                            let longUrl = "https://example.com/" + String.replicate 100 "abcdefghij"
+                            address.Text <- longUrl
+                            let fifth = address.GetFirstCharIndexFromLine(4)
+                            let extra = address.GetPositionFromCharIndex(fifth).Y - address.GetPositionFromCharIndex(0).Y - single
+                            check (address.Height=single+extra && form.ClientSize.Height=initial.Height+extra &&
+                                   address.Text=longUrl && get.Height<=Dpi.scale 36)
+                                  "Long URL did not wrap to four visible lines with a compact fetch button"
+                            snapshot form "long-url"
+                            if SystemInformation.MouseWheelScrollLines<>0 then
+                                WinUserApi.SendMessage(address.Handle,0x020A,IntPtr(-120 <<< 16),IntPtr.Zero) |> ignore
+                                check (address.GetCharIndexFromPosition(Point.Empty)>0) "Long URL did not scroll"
+                            address.Clear()
+                            check (address.Height=single && form.ClientSize=initial) "Clearing the URL left the picker expanded"
                             address.Text <- "file:///C:/logo.png"
                             get.PerformClick()
                             check (status.Text=tr Strings.TabMenu.invalidWebsite && calls.IsEmpty) "Invalid address contacted a site"
@@ -422,7 +437,7 @@ let checkWebsitePicker (host:Form) =
                             use painted = new Bitmap(crop.Width,crop.Height)
                             let checkPreview expected =
                                 crop.DrawToBitmap(painted,crop.ClientRectangle)
-                                let color = painted.GetPixel(crop.Width-Dpi.scale 68,Dpi.scale 52)
+                                let color = painted.GetPixel(crop.Width-Dpi.scale 40,Dpi.scale 40)
                                 check (color.ToArgb()=expected) "Scaled crop preview did not follow the source selection"
                             let width = crop.Width-Dpi.scale 168
                             let x,y = Dpi.scale 8+width/2,crop.Height/2
@@ -439,6 +454,11 @@ let checkWebsitePicker (host:Form) =
                             check (box.Width=box.Height && abs(box.Width-300)<5 && box.X=400 && box.Bottom=400) "Corner drag lost the opposite corner"
                             let toggle = form.Controls.Find("website-crop-toggle",true).[0] :?> SettingsToggle
                             check (toggle.Checked && toggle.Visible) "Inline cropping should default to on"
+                            check (toggle.Right=crop.Width && toggle.Bottom=crop.Height) "Crop toggle lost its bottom-right alignment"
+                            toggle.Focus() |> ignore
+                            let click = typeof<Control>.GetMethod("OnMouseClick",Reflection.BindingFlags.Instance ||| Reflection.BindingFlags.NonPublic)
+                            click.Invoke(toggle,[|MouseEventArgs(MouseButtons.Left,1,5,5,0) :> obj|]) |> ignore
+                            check (crop.Focused && not toggle.Focused) "Mouse click left focus on the crop switch"
                             toggle.Checked <- false
                             snapshot form "full"
                             toggle.Checked <- true

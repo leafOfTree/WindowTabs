@@ -49,11 +49,22 @@ type private WebsitePreview() as this =
     inherit Panel()
     do this.DoubleBuffered <- true
 
-type private ImageAddressBox() =
-    inherit TextBox()
+type private ImageAddressBox(placeholder:string) =
+    inherit TextBox(Multiline=true,WordWrap=true)
     member val PasteContent = (fun () -> false) with get,set
     override this.WndProc(m:Message byref) =
-        if m.Msg<>0x0302 || not(this.PasteContent()) then base.WndProc(&m)
+        if m.Msg=0x020A then
+            let delta = int16 (m.WParam.ToInt64() >>> 16)
+            let lines = SystemInformation.MouseWheelScrollLines
+            let step = -(sign delta) * (if lines<0 then 4 else lines)
+            WinUserApi.SendMessage(this.Handle,EditControlMessages.EM_LINESCROLL,IntPtr.Zero,IntPtr(step)) |> ignore
+            m.Result <- IntPtr.Zero
+        elif m.Msg<>0x0302 || not(this.PasteContent()) then base.WndProc(&m)
+        // Multiline edit controls do not support the native cue banner.
+        if m.Msg=WindowMessages.WM_PAINT && this.TextLength=0 then
+            use g = this.CreateGraphics()
+            TextRenderer.DrawText(g,placeholder,this.Font,this.ClientRectangle,(SettingsColors.current()).muted,
+                                  TextFormatFlags.NoPadding ||| TextFormatFlags.SingleLine ||| TextFormatFlags.EndEllipsis)
 
 type WebsiteIconPicker(fetch:Uri -> CancellationToken -> Async<WebsiteIcons.Artwork option>,folder:string,
                        ?clipboard:unit -> System.Windows.Forms.IDataObject) =
@@ -78,14 +89,13 @@ type WebsiteIconPicker(fetch:Uri -> CancellationToken -> Async<WebsiteIcons.Artw
                 layout.SetColumnSpan(control,2)
             let hint = tr Strings.TabMenu.imageHint
             let example = tr Strings.TabMenu.imageExample
-            let input = new ImageAddressBox(MaxLength=8192,Name="website-address",AccessibleName=example,AccessibleDescription=hint)
-            input.HandleCreated.Add(fun _ ->
-                WinUserApi.SendMessage(input.Handle,0x1501,IntPtr(1),example) |> ignore)
+            let input = new ImageAddressBox(example,MaxLength=8192,Name="website-address",AccessibleName=example,AccessibleDescription=hint)
             let frame = new SettingsTextInput(input,Dock=DockStyle.Fill)
             let get = SettingsUi.button (tr Strings.TabMenu.getWebsiteIcon)
             get.Name <- "get-website-icon"
             get.Margin <- Padding(px 8,0,0,0)
             get.Dock <- DockStyle.Fill
+            get.MaximumSize <- Size(0,px 36)
             get.Enabled <- false
             layout.Controls.Add(frame,0,0)
             layout.Controls.Add(get,1,0)
@@ -148,6 +158,23 @@ type WebsiteIconPicker(fetch:Uri -> CancellationToken -> Async<WebsiteIcons.Artw
                 use stream = new MemoryStream(bytes)
                 use image = new Bitmap(stream)
                 if direct then GroupIconFile.picture image else GroupIconFile.websitePicture image
+            let mutable resultHeight = 104
+            let resizePicker() =
+                let lines = min 4 (1 + input.GetLineFromCharIndex(input.TextLength))
+                // The native edit control rounds line spacing differently from Font.Height.
+                let single = input.Font.Height
+                let lineHeight =
+                    if lines=1 then single
+                    else
+                        let second = input.GetFirstCharIndexFromLine(1)
+                        let spacing = input.GetPositionFromCharIndex(second).Y - input.GetPositionFromCharIndex(0).Y
+                        if spacing>0 then spacing else single
+                let extra = lines*lineHeight-single
+                input.Height <- lines*lineHeight
+                layout.RowStyles.[0].Height <- float32(px 36 + extra)
+                layout.RowStyles.[1].Height <- float32(px resultHeight)
+                let size = Size(px 462,px (120+resultHeight) + extra)
+                if form.ClientSize<>size then form.ClientSize <- size
             let display text (data:WebsiteIcons.Artwork option) =
                 // Typing and status updates share the same globe until an image arrives.
                 let changed = picture.IsSome || data.IsSome
@@ -159,9 +186,8 @@ type WebsiteIconPicker(fetch:Uri -> CancellationToken -> Async<WebsiteIcons.Artw
                     buttons.Head.Checked <- true
                     let both = (variants()).IsSome
                     let editing = data |> Option.exists(fun art -> art.direct)
-                    let height = if editing then 262 else 104
-                    layout.RowStyles.[1].Height <- float32(px height)
-                    form.ClientSize <- Size(px 462,px (120+height))
+                    resultHeight <- if editing then 262 else 104
+                    resizePicker()
                     detail.Visible <- not both && not editing
                     crop.SetImage(data)
                     choices.Visible <- both
@@ -185,7 +211,8 @@ type WebsiteIconPicker(fetch:Uri -> CancellationToken -> Async<WebsiteIcons.Artw
             input.TextChanged.Add(fun _ ->
                 stop()
                 if picture.IsSome || status.Text<>hint then display hint None
-                else get.Enabled <- not(String.IsNullOrWhiteSpace input.Text))
+                else get.Enabled <- not(String.IsNullOrWhiteSpace input.Text)
+                resizePicker())
             let mutable sourceName = ""
             let pasteAddress (text:string) =
                 // The manual parser accepts single host names. Do not send arbitrary pasted words.
@@ -194,7 +221,7 @@ type WebsiteIconPicker(fetch:Uri -> CancellationToken -> Async<WebsiteIcons.Artw
                                 (uri.Host.Contains(".") || text.Contains("://") || text.StartsWith("//",StringComparison.Ordinal)) ->
                     stop()
                     input.Text <- text
-                    input.SelectionStart <- input.TextLength
+                    if input.GetLineFromCharIndex(input.TextLength)<4 then input.SelectionStart <- input.TextLength
                     get.Enabled <- true
                     get.PerformClick()
                     true
@@ -302,7 +329,7 @@ type WebsiteIconPicker(fetch:Uri -> CancellationToken -> Async<WebsiteIcons.Artw
                 | None -> Alert.show AlertKind.Error title (tr Strings.TabMenu.iconSaveFailed))
             cancel.Click.Add(fun _ -> form.Close())
             ThemeBinding.watch form (fun () -> SettingsUi.apply form; crop.Invalidate())
-            form.Shown.Add(fun _ -> input.Focus() |> ignore)
+            form.Shown.Add(fun _ -> resizePicker(); input.Focus() |> ignore)
             form.Disposed.Add(fun _ ->
                 stop()
                 clearPreview())
