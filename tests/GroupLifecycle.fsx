@@ -408,10 +408,12 @@ let main() =
                     check (popup.Visible && (item Strings.TabMenu.stackByApp).Checked && (item Strings.TabMenu.unstack).Enabled)
                           "Stack by app closed the submenu or failed to refresh its actions"
                     (item Strings.TabMenu.unstack).PerformClick()
-                    check (popup.Visible && not (item Strings.TabMenu.unstack).Enabled)
-                          "Dissolving the only stack left stale menu actions"
-                    check (popup.Visible && not (item Strings.TabMenu.stackByApp).Checked)
-                          "Dissolve left Stack by app checked"
+                    check (not popup.Visible) "Dissolving the stack kept the menu open")
+                pumpUntil "Dissolve did not separate the two tabs" (fun () -> count()=2)
+                stackMenu a (fun item ->
+                    let popup = (item Strings.TabMenu.stackByApp).Owner
+                    check (not (item Strings.TabMenu.unstack).Enabled && not (item Strings.TabMenu.stackByApp).Checked)
+                          "Dissolve left stale actions when the menu reopened"
                     (item Strings.TabMenu.stackByApp).PerformClick()
                     check (popup.Visible && (item Strings.TabMenu.unstack).Enabled)
                           "Rechecking Stack by app did not restore the only stack")
@@ -553,7 +555,9 @@ let main() =
                     check (not (item Strings.TabMenu.addSelectedToStack).Enabled && not (item Strings.TabMenu.removeSelectedFromStack).Enabled)
                         "Multi-select offered single-tab actions or a missing stack"
                     saveMenu "selection" (selected.Owner :?> ToolStripDropDown)
-                    selected.PerformClick())
+                    let popup = selected.Owner
+                    selected.PerformClick()
+                    check (not popup.Visible) "Stack selected kept the menu open")
                 pumpUntil "A manual stack did not fold or selection was left active" (fun () -> count()=1)
                 use third = new Form(Text="Third",ShowInTaskbar=false,Size=first.Size)
                 third.Show()
@@ -852,11 +856,17 @@ let main() =
                            add.DropDownItems.[0].Text.Contains("Reports && notes")) "The stack destination showed a count or lost its escaped title"
                     let icons = add.DropDownItems.[0].Image
                     check (not (isNull icons) && icons.Width=icons.Height) "Same-app stack showed duplicate icons"
-                    add.DropDownItems.[0].PerformClick())
+                    let popup = add.Owner
+                    add.DropDownItems.[0].PerformClick()
+                    check (not popup.Visible) "Adding a tab kept the stack submenu open")
                 pumpUntil "Add to stack did not add the third tab" (fun () -> count()=1 && run (fun g -> g.ts.stackMembers(Tab c) |> List.length = 3))
                 run (fun g -> g.tabActivate(Tab c,true))
                 pumpUntil "Switching a manual stack opened it" (fun () -> count()=1 && visible()=c)
-                stackMenu c (fun item -> (item Strings.TabMenu.removeFromStack).PerformClick())
+                stackMenu c (fun item ->
+                    let remove = item Strings.TabMenu.removeFromStack
+                    let popup = remove.Owner
+                    remove.PerformClick()
+                    check (not popup.Visible) "Removing a tab kept the menu open")
                 pumpUntil "Remove from stack changed the other members" (fun () ->
                     count()=2 && run (fun g -> g.ts.stackGroups=[List.map Tab order]))
                 (fixture :> IGroup).removeWindow c

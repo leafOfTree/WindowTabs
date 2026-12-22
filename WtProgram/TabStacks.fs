@@ -338,7 +338,11 @@ module internal StackMenu =
         setStyle: StackStyle -> unit
     }
 
-    let itemsFor whole (source:Source) tab (targets:Tab list) =
+    let private build live whole (source:Source) tab (targets:Tab list) =
+        // Only the live strip can refresh settings in place. Membership commands close normally.
+        let setting checkedNow =
+            let flags = if checkedNow then List2([MenuFlags.MF_CHECKED]) else List2()
+            if live then flags.append(MenuItemFlags.staysOpen) else flags
         let disabled text = CmiRegular {text=text;image=None;flags=List2([MenuFlags.MF_GRAYED]);click=ignore}
         let item text image operation =
             if not (source.canEdit operation) then disabled text else
@@ -375,15 +379,16 @@ module internal StackMenu =
         let sameStack = targets |> List.forall(fun t -> List.contains t members)
         [ yield CmiRegular {
               text=tr Strings.TabMenu.stackByApp; image=None
-              flags=if source.byApp then List2([MenuFlags.MF_CHECKED]) else List2()
+              flags=setting source.byApp
               click=source.toggleByApp }
           let checkedApp = source.canEdit (UnstackApp tab)
           let label = tr Strings.TabMenu.stackThisApp
-          if checkedApp then
+          let appOperation = if checkedApp then UnstackApp tab else StackApp tab
+          if checkedApp || source.canEdit appOperation then
               yield CmiRegular {
-                  text=label; image=None; flags=List2([MenuFlags.MF_CHECKED])
-                  click=fun () -> source.edit (UnstackApp tab) }
-          else yield item label None (StackApp tab)
+                  text=label; image=None; flags=setting checkedApp
+                  click=fun () -> source.edit appOperation }
+          else yield disabled label
           if not whole then yield item (tr Strings.TabMenu.stackSelected) None (StackSelected targets)
           yield CmiSeparator
           yield add
@@ -402,12 +407,9 @@ module internal StackMenu =
                   if style=FollowStackSetting then yield CmiSeparator
                   yield CmiRegular {
                       text=tr label; image=None
-                      flags=if style=selected then List2([MenuFlags.MF_CHECKED]) else List2()
+                      flags=setting (style=selected)
                       click=fun () -> source.setStyle style }
           | _ -> () ]
 
-    /// Only the live strip rebuilds its submenu after each choice.
-    let items source tab targets =
-        itemsFor false source tab targets |> List.map(function
-            | CmiRegular entry -> CmiRegular {entry with flags=entry.flags.append(MenuItemFlags.staysOpen)}
-            | item -> item)
+    let itemsFor whole source tab targets = build false whole source tab targets
+    let items source tab targets = build true false source tab targets
