@@ -34,6 +34,7 @@ type NumberLeaderState() =
 /// Keep releases paired with swallowed presses even if focus or modifiers change.
 type NumericShortcutCapture() =
     let pressed = Collections.Generic.HashSet<int>()
+    member _.reset() = pressed.Clear()
     member _.held key = pressed.Contains key
     member _.handle(msg, key, target:int option) =
         if msg=WindowMessages.WM_KEYUP || msg=WindowMessages.WM_SYSKEYUP then
@@ -63,6 +64,7 @@ type PendingActivation() =
 /// Keep a dismissal's repeats and release from reaching the window beneath it.
 type EmptyPaneEscape() =
     let mutable taken = false
+    member _.reset() = taken <- false
     /// `close` says whether there was anything to dismiss.
     member _.handle(msg:int, key:int, modified:bool, close:unit -> bool) =
         if key<>0x1B then false
@@ -114,6 +116,11 @@ type ShortcutKeys(cancelDrag:unit -> bool, closeEmptyPane:unit -> bool) =
     let pass = { swallow=false; activate=None; maskAlt=false; leaderEnded=false }
     member _.leader = leaderState
     member _.activation = pending
+    member _.reset() =
+        leaderState.cancel()
+        numericCapture.reset()
+        leaderCapture.reset()
+        emptyPaneEscape.reset()
     member _.handle(key:ShortcutKey) =
         let leader,activation = leaderState,pending
         let down = key.msg=WindowMessages.WM_KEYDOWN || key.msg=WindowMessages.WM_SYSKEYDOWN
@@ -351,7 +358,16 @@ type InputManagerPlugin(msgSet:Set2<Int32>) as this =
     member this.registerKeyboardLLHook() =
         let rawKeys = ShortcutRecording.rawKeys
         rawKeys.reset()
-        owned.Own(OS.setSingleWinEvent WinEvent.EVENT_SYSTEM_DESKTOPSWITCH (fun _ -> rawKeys.reset(); keySources.reset(); mappedModifiers.reset())) |> ignore
+        let mutable generation = 0
+        let reset() =
+            generation <- generation+1
+            rawKeys.reset()
+            keySources.reset()
+            mappedModifiers.reset()
+            menuEscape.reset()
+            keys.reset()
+            this.cancelLeader()
+        owned.Own(OS.setSingleWinEvent WinEvent.EVENT_SYSTEM_DESKTOPSWITCH (fun _ -> reset())) |> ignore
         let resolve (data:KBDLLHOOKSTRUCT) =
             let vk = data.vkCode
             match gestures with
@@ -367,12 +383,16 @@ type InputManagerPlugin(msgSet:Set2<Int32>) as this =
             (match (keySources.capture data.flags).previous data.vkCode with
              | Some taken -> taken
              | None -> (resolve data).IsSome)
-        kbHook <- OS.registerKeyboardLLHook <| fun(key, data) ->
-            if data.flags &&& LlKeyboardHookFlags.LLKHF_INJECTED = 0 then
-                RuntimeMetrics.keyboardDelay.record data.time Environment.TickCount
+        let handleKey (key:IntPtr, data:KBDLLHOOKSTRUCT) =
             let msg = int key
             let down = msg=WindowMessages.WM_KEYDOWN || msg=WindowMessages.WM_SYSKEYDOWN
             let up = msg=WindowMessages.WM_KEYUP || msg=WindowMessages.WM_SYSKEYUP
+            let modifier = SettingsShortcut.isModifier (enum<System.Windows.Forms.Keys> data.vkCode)
+            let injected = data.flags &&& LlKeyboardHookFlags.LLKHF_INJECTED<>0
+            if not injected then
+                let now = Environment.TickCount
+                RuntimeMetrics.keyboardDelay.record data.time now
+                if modifier && up then RuntimeMetrics.modifierReleaseDelay.record data.time now
             let capture() =
                 let ctrl,alt,shift,win = SettingsShortcut.hookModifiers data
                 let taken = ShortcutRecording.tryCaptureRaw(data.vkCode,ctrl,alt,shift,win)
@@ -385,24 +405,29 @@ type InputManagerPlugin(msgSet:Set2<Int32>) as this =
                 | Some(action,hwnd,maskMenu) ->
                     if maskMenu then AltMenuMask.send()
                     let fromAutoHotkey = KeyGestureRouting.hasAutoHotkeySendMarker data
-                    (InvokerService.invoker :> IDispatcher).Post(fun () -> GestureActionRunner.runMapped fromAutoHotkey action hwnd)
+                    let version = generation
+                    (InvokerService.invoker :> IDispatcher).Post(fun () ->
+                        if version=generation then GestureActionRunner.runMapped fromAutoHotkey action hwnd)
                     true
             let canMap = KeyGestureRouting.accepts data
             let keyGestures = keySources.capture data.flags
-            if canMap && (up || down) then mappedModifiers.observe(data.vkCode,up)
-            if data.dwExtraInfo=unativeint KeyGestureRouting.restoreModifierMarker then
-                if mappedModifiers.shouldRestore data.vkCode then None else Some 1
-            elif data.dwExtraInfo = unativeint AltMenuMask.marker || KeyGestureRouting.isRemappedKey data then None
+            if modifier && mappedModifiers.suppressRestore(data,up) then
+                if down then RuntimeMetrics.skippedModifierRestore()
+                Some 1
+            elif data.dwExtraInfo=unativeint KeyGestureRouting.restoreModifierMarker ||
+                 data.dwExtraInfo=unativeint AltMenuMask.marker || KeyGestureRouting.isRemappedKey data then None
             elif data.vkCode=VirtualKeyCodes.VK_ESCAPE &&
                  (let ctrl,alt,shift,win = SettingsShortcut.hookModifiers data
                   menuEscape.handle(msg,data.vkCode,ctrl || alt || shift || win,OpenMenus.dismissLatest)) then Some 1
             elif canMap && keyGestures.previous data.vkCode=Some true then
                 keyGestures.take(data.vkCode,down,up,remap) |> ignore
                 Some 1
-            elif rawKeys.take(data.vkCode,down,up,capture,injected=(data.flags &&& LlKeyboardHookFlags.LLKHF_INJECTED<>0)) then
+            elif rawKeys.take(data.vkCode,down,up,capture,injected=injected) then
                 if canMap && up then keyGestures.take(data.vkCode,false,true,remap) |> ignore
                 Some 1
-            elif canMap && keyGestures.take(data.vkCode,down,up,remap) then Some 1
+            // The leader can react to a press, but never needs an app lookup on modifier release.
+            elif modifier && (up || not leader.active) then None
+            elif canMap && not modifier && keyGestures.take(data.vkCode,down,up,remap) then Some 1
             // A box recording keeps the rest from the app's own key handling.
             elif ShortcutRecording.isActive() then None
             // A full-screen game keeps its keys, Ctrl+1 to 9 among them.
@@ -449,6 +474,7 @@ type InputManagerPlugin(msgSet:Set2<Int32>) as this =
                         finally keys.activation.completed())
             if DebugLog.enabled && outcome.swallow then DebugLog.writef "Key %d handled by the keyboard hook" data.vkCode
             if outcome.swallow then Some 1 else None
+        kbHook <- OS.registerKeyboardLLHook(handleKey,onReset=reset)
 
     interface IStartupInputPlugin
 

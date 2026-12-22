@@ -89,15 +89,6 @@ type KeyGestureSources() =
     member _.capture flags = if flags &&& LlKeyboardHookFlags.LLKHF_INJECTED=0 then physical else simulated
     member _.reset() = physical.reset(); simulated.reset()
 
-/// Modifier releases from the original keyboard stream can already be queued ahead of SendInput.
-type MappedModifiers() =
-    let released = Collections.Generic.HashSet<int>()
-    member _.reset() = released.Clear()
-    member _.observe(vk,up) =
-        if (vk>=0xA0 && vk<=0xA5) || vk=0x5B || vk=0x5C then
-            if up then released.Add vk |> ignore else released.Remove vk |> ignore
-    member _.shouldRestore vk = not (released.Contains vk)
-
 /// An earlier task-switcher hook can defer its Alt chords to a configured key gesture.
 module KeyGestureRouting =
     let restoreModifierMarker = 0x575452
@@ -116,6 +107,30 @@ module KeyGestureRouting =
         not (isRemappedKey data) && data.dwExtraInfo<>unativeint AltMenuMask.marker && data.dwExtraInfo<>unativeint restoreModifierMarker &&
         data.flags &&& LlKeyboardHookFlags.LLKHF_LOWER_IL_INJECTED=0
     let mutable claims : (KBDLLHOOKSTRUCT -> bool) = fun _ -> false
+
+/// A release may be queued ahead of the gesture's SendInput batch. Only our own temporary
+/// releases are invisible here. Even a remapper that bypasses bindings can release Ctrl.
+type MappedModifiers() =
+    let held = Collections.Generic.HashSet<int>()
+    member _.reset() = held.Clear()
+    member _.suppressRestore(data:KBDLLHOOKSTRUCT,up) =
+        // A remapper can use VK_CONTROL where the physical key used VK_LCONTROL.
+        let extended = data.flags &&& LlKeyboardHookFlags.LLKHF_EXTENDED<>0
+        let vk =
+            match data.vkCode with
+            | VirtualKeyCodes.VK_CONTROL -> if extended then VirtualKeyCodes.VK_RCONTROL else VirtualKeyCodes.VK_LCONTROL
+            | VirtualKeyCodes.VK_MENU -> if extended then VirtualKeyCodes.VK_RMENU else VirtualKeyCodes.VK_LMENU
+            | VirtualKeyCodes.VK_SHIFT -> if data.scanCode=0x36 then VirtualKeyCodes.VK_RSHIFT else VirtualKeyCodes.VK_LSHIFT
+            | other -> other
+        let injected = data.flags &&& LlKeyboardHookFlags.LLKHF_INJECTED<>0
+        if injected && data.dwExtraInfo=unativeint KeyGestureRouting.restoreModifierMarker then
+            // Only a live hook that still sees this side held may cancel the
+            // paired release. Physical releases always take the branch below.
+            if up then held.Contains vk else not (held.Contains vk)
+        else
+            if not injected || data.dwExtraInfo<>unativeint AltMenuMask.marker then
+                if up then held.Remove vk |> ignore else held.Add vk |> ignore
+            false
 
 /// Shortcuts use the hotkey control's encoding: virtual key in the low byte,
 /// HOTKEYF_* modifier flags in the high byte.
@@ -215,14 +230,14 @@ type ShortcutConflictCapture(owner:Control, refused:Keys -> unit) as this =
     let mutable active = true
     let captured = Collections.Generic.HashSet<int>()
     let hook =
-        OS().registerKeyboardLLHook(fun (message,data) ->
+        OS().registerKeyboardLLHook((fun (message,data) ->
             let ctrl,alt,shift,win = SettingsShortcut.hookModifiers data
             let keys = enum<Keys> data.vkCode
                        ||| (if ctrl then Keys.Control else Keys.None)
                        ||| (if shift then Keys.Shift else Keys.None)
                        ||| (if alt then Keys.Alt else Keys.None)
             if win then None
-            elif this.Handle(message.ToInt32(),keys) then Some 1 else None)
+            elif this.Handle(message.ToInt32(),keys) then Some 1 else None), onReset=captured.Clear)
 
     /// The same event path is exercised with a real competing registration on the test desktop.
     member _.Handle(message:int, keys:Keys) =

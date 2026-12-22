@@ -1874,8 +1874,9 @@ type TaskSwitchAction(windows:List2<TaskWindowItem>, style:string, ?backward:boo
 
     member _.hintKey(key:int) =
         if finished || labels.Length=0 then false
-        // A tap-to-Escape remapper needs the original CapsLock press and release.
-        elif key=int Keys.CapsLock then false
+        // A repeated modifier may already be down in Windows. Never claim its release.
+        // A tap-to-Escape remapper also needs both edges of CapsLock.
+        elif SettingsShortcut.isModifier (enum<Keys> key) || key=int Keys.CapsLock then false
         elif key=int Keys.Escape then
             labels <- [||]
             prefix <- ""
@@ -1890,7 +1891,7 @@ type TaskSwitchAction(windows:List2<TaskWindowItem>, style:string, ?backward:boo
                     prefix <- next
                     form.showHints (labels |> Array.map(fun label -> if label.StartsWith(next,StringComparison.Ordinal) then label.Substring(next.Length) else ""))
                 | _ -> ())
-            key<>int Keys.Menu && key<>int Keys.LMenu && key<>int Keys.RMenu
+            true
 
     member _.browsingWithoutAlt = stayOpen && labels.Length=0 && not searching
     member _.releaseAlt() =
@@ -1948,29 +1949,61 @@ type TaskSwitchAction(windows:List2<TaskWindowItem>, style:string, ?backward:boo
 
     member this.ended = endedEvent.Publish
 
-/// Own Q through its matching key-up so repeats cannot open a second search.
-type SwitchSearchChord() =
-    let mutable held = false
-    member _.Held = held
-    member _.Handle(message,key,altDown,enter:unit -> unit) =
-        if key<>int Keys.Q then None
-        elif held then
-            if message=WindowMessages.WM_KEYUP || message=WindowMessages.WM_SYSKEYUP then held <- false
-            Some 1
-        elif altDown && (message=WindowMessages.WM_SYSKEYDOWN || message=WindowMessages.WM_KEYDOWN) then
-            held <- true
-            enter()
-            Some 1
-        else None
+/// The popup can close on a press. Keep only its matching releases, including
+/// when a remapper sends the same key while the physical key is still down.
+type SwitchShortcutKeys(switcher:TaskSwitchAction, hintKeys:unit -> string) =
+    let held = Collections.Generic.HashSet<struct (int * bool)>()
+    let mutable ended = false
+    do switcher.ended.Add(fun () -> ended <- true)
+    let claim vk alt =
+        let browse = switcher.browsingWithoutAlt
+        if switcher.hintKey vk then true
+        elif not (alt || browse) then false
+        else
+            match enum<Keys> vk with
+            | Keys.F -> switcher.enterHints(hintKeys())
+            | Keys.G -> switcher.toggleGroup()
+            | Keys.T -> switcher.toggleGroup(target=true)
+            | Keys.Q -> switcher.toggleSearch(); true
+            | Keys.Escape when browse -> switcher.switchEnd(true); true
+            | Keys.Enter when browse -> switcher.switchEnd(false); true
+            | key -> browse && switcher.moveArrow key
+    member _.Finished = ended && held.Count=0
+    member _.Handle(message,vk,flags) =
+        let key = struct (vk,flags &&& LlKeyboardHookFlags.LLKHF_INJECTED<>0)
+        if SettingsShortcut.isModifier (enum<Keys> vk) then None
+        elif message=WindowMessages.WM_KEYUP || message=WindowMessages.WM_SYSKEYUP then
+            if held.Remove key then Some 1 else None
+        elif held.Contains key then Some 1
+        elif ended then None
+        else
+            // Reserve before activation so the close handler waits for this release.
+            held.Add key |> ignore
+            if claim vk (flags &&& LlKeyboardHookFlags.LLKHF_ALTDOWN<>0) then Some 1
+            else held.Remove key |> ignore; None
 
 /// Keep rendering outside the low-level hook while preserving rapid press/release order.
 type SwitchInputQueue() =
     let control = new Control()
     let mutable disposed = false
+    let mutable awaitingRelease = false
+    let mutable generation = 0
     do control.CreateControl()
+    member _.Reset() =
+        generation <- generation+1
+        awaitingRelease <- false
     member _.Post(action:unit -> unit) =
         if not disposed then
-            control.BeginInvoke(Action(fun () -> if not disposed then action())) |> ignore
+            let version = generation
+            control.BeginInvoke(Action(fun () -> if not disposed && version=generation then action())) |> ignore
+    // Alt can already be up before the first queued Tab has created the switcher.
+    member this.PostSwitch action =
+        awaitingRelease <- true
+        this.Post action
+    member this.ReleaseAlt action =
+        if awaitingRelease then
+            awaitingRelease <- false
+            this.Post action
     interface IDisposable with
         member _.Dispose() =
             disposed <- true
@@ -1990,37 +2023,13 @@ type TaskSwitcher(settings:Settings, desktop:ITaskSwitchDesktop, ?search:IntPtr 
     // Install when the switcher opens, ahead of shortcut hooks already running.
     let watchSearchChord (switcher:TaskSwitchAction) =
         removeSearchHook()
-        let chord = SwitchSearchChord()
-        let held = Collections.Generic.HashSet<int>()
-        let mutable ended = false
+        let shortcuts = SwitchShortcutKeys(switcher,fun () -> settings.settings.numberLeaderKeys)
+        let releaseHook() = if shortcuts.Finished then removeSearchHook()
         searchHook <- Some(os.registerKeyboardLLHook(fun (message,key) ->
-            let msg,vk = int message,key.vkCode
-            let up = msg=WindowMessages.WM_KEYUP || msg=WindowMessages.WM_SYSKEYUP
-            let alt = (key.flags &&& LlKeyboardHookFlags.LLKHF_ALTDOWN)<>0
-            // Reserve the press before activation: closing the popup must keep the hook for key-up.
-            let result =
-                if held.Contains vk then
-                    if up then held.Remove vk |> ignore
-                    Some 1
-                elif not ended && not up then
-                    held.Add vk |> ignore
-                    if switcher.hintKey vk || ((alt || switcher.browsingWithoutAlt) && vk=int Keys.F && switcher.enterHints(settings.settings.numberLeaderKeys)) then Some 1
-                    elif (alt || switcher.browsingWithoutAlt) && vk=int Keys.G && switcher.toggleGroup() then Some 1
-                    elif (alt || switcher.browsingWithoutAlt) && vk=int Keys.T && switcher.toggleGroup(target=true) then Some 1
-                    elif switcher.browsingWithoutAlt && vk=int Keys.Escape then switcher.switchEnd(true); Some 1
-                    elif switcher.browsingWithoutAlt && vk=int Keys.Enter then switcher.switchEnd(false); Some 1
-                    elif switcher.browsingWithoutAlt && vk=int Keys.Q then switcher.enterSearch(); Some 1
-                    elif switcher.browsingWithoutAlt && switcher.moveArrow(enum<Keys> vk) then Some 1
-                    else
-                        held.Remove vk |> ignore
-                        chord.Handle(msg,vk,alt,switcher.toggleSearch)
-                elif ended && not chord.Held then None
-                else chord.Handle(msg,vk,alt,switcher.toggleSearch)
-            if ended && not chord.Held && held.Count=0 then removeSearchHook()
+            let result = shortcuts.Handle(int message,key.vkCode,key.flags)
+            releaseHook()
             result))
-        switcher.ended.Add(fun () ->
-            ended <- true
-            if not chord.Held && held.Count=0 then removeSearchHook())
+        switcher.ended.Add releaseHook
     let doTaskSwitch forward =
         match switcherCell.value with
         | None ->
@@ -2042,41 +2051,37 @@ type TaskSwitcher(settings:Settings, desktop:ITaskSwitchDesktop, ?search:IntPtr 
         | Some switcher ->
             if forward then switcher.switchPrev() else switcher.switchNext()
 
-    let hook = os.registerKeyboardLLHook <| fun(wParam:IntPtr, hookStruct) ->
-        let wParam = int(wParam)
-        let isAltReleased() =
-            (Set2(List2([
-                WindowMessages.WM_KEYDOWN
-                WindowMessages.WM_KEYUP
-                WindowMessages.WM_SYSKEYDOWN
-                WindowMessages.WM_SYSKEYUP])).contains(wParam)) &&
-            (hookStruct.flags &&& LlKeyboardHookFlags.LLKHF_ALTDOWN) = 0
+    let releaseAlt() = switcherCell.value.iter(fun switcher -> switcher.releaseAlt())
 
-        let isAltCmd(key) =
-            wParam = WindowMessages.WM_SYSKEYDOWN &&
-            (hookStruct.flags &&& LlKeyboardHookFlags.LLKHF_ALTDOWN) <> 0 &&
-            (hookStruct.flags &&& LlKeyboardHookFlags.KF_UP) = 0 &&
-            (hookStruct.vkCode = key)
+    let reset() =
+        // Alt may have been released during the gap. Discard the old selection.
+        inputQueue.Reset()
+        removeSearchHook()
+        switcherCell.value.iter(fun switcher -> switcher.switchEnd(true))
 
+    let handleKey (wParam:IntPtr, hookStruct:KBDLLHOOKSTRUCT) =
+        let alt = hookStruct.flags &&& LlKeyboardHookFlags.LLKHF_ALTDOWN <> 0
         if ShortcutRecording.routesToRecorder hookStruct.vkCode hookStruct.flags then None
-        elif isAltCmd(hookStruct.vkCode) && KeyGestureRouting.claims hookStruct then None
-        elif isAltReleased() then
-            inputQueue.Post(fun () -> switcherCell.value.iter(fun switcher -> switcher.releaseAlt()))
+        elif not alt then
+            inputQueue.ReleaseAlt releaseAlt
             None
-        elif isAltCmd(VirtualKeyCodes.VK_TAB) then
+        elif int wParam<>WindowMessages.WM_SYSKEYDOWN || hookStruct.flags &&& LlKeyboardHookFlags.LLKHF_UP<>0 then None
+        elif KeyGestureRouting.claims hookStruct then None
+        elif hookStruct.vkCode=VirtualKeyCodes.VK_TAB then
             let prev = not(Win32Helper.IsKeyPressed(VirtualKeyCodes.VK_SHIFT))
-            inputQueue.Post(fun () -> doTaskSwitch prev)
+            inputQueue.PostSwitch(fun () -> doTaskSwitch prev)
             Some(1)
-        elif isAltCmd(hookStruct.vkCode) && switcherCell.value.IsSome &&
+        elif switcherCell.value.IsSome &&
              List.contains (enum<Keys> hookStruct.vkCode) [Keys.Left;Keys.Right;Keys.Up;Keys.Down] then
             let key = enum<Keys> hookStruct.vkCode
             inputQueue.Post(fun () -> switcherCell.value.iter(fun switcher -> switcher.moveArrow key |> ignore))
             Some(1)
-        elif isAltCmd(VirtualKeyCodes.VK_ESCAPE) then
+        elif hookStruct.vkCode=VirtualKeyCodes.VK_ESCAPE then
             inputQueue.Post(fun () -> switcherCell.value.iter(fun switcher -> switcher.switchEnd(true)))
             None
         else
             None
+    let hook = os.registerKeyboardLLHook(handleKey,onReset=reset)
     
     member this.windows =
         let windowsInZorder = os.windowsInZorder.where(fun w -> 

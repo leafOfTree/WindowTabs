@@ -1029,7 +1029,17 @@ let main() =
             // Modifiers alone keep the leader waiting for its key.
             keys.leader.arm w1 at
             check (passed (keys.handle(key down 0x10)) && keys.leader.active) "Shift ended the leader before its key"
+            for vk in [VirtualKeyCodes.VK_CONTROL;VirtualKeyCodes.VK_LCONTROL;VirtualKeyCodes.VK_RCONTROL] do
+                check (passed (keys.handle(key down vk)) && passed (keys.handle(ctrl up vk)) &&
+                       passed (keys.handle(ctrl sysUp vk)) && keys.leader.active)
+                      "The number leader needed a Ctrl release or consumed it"
             keys.leader.cancel()
+            keys.handle(ctrl down 0x32) |> ignore
+            keys.activation.completed()
+            keys.leader.arm w1 at
+            keys.reset()
+            check (not keys.leader.active && passed (keys.handle(key up 0x32)))
+                  "Hook recovery left a leader armed or stole the next number release"
         // Dropping on tabs reaches Explorer late bound: no interop assembly ships, and a window
         // that is not an Explorer folder is simply no target.
         check (typeof<OleDropTarget>.Assembly.GetReferencedAssemblies() |> Array.forall(fun name -> not (name.Name.StartsWith("Interop."))))

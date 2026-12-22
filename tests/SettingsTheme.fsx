@@ -1340,22 +1340,36 @@ let main() =
                 check (activated.[activated.Count-1]=5n) "Hint did not activate its window after Alt was released"
                 activated.RemoveAt(activated.Count-1)
                 let cancelHints = TaskSwitchAction(List2([TaskWindowItem(1n,None)]),"Icons",view=view,activate=activated.Add)
-                check (cancelHints.enterHints("123")) "The switcher did not show hints"
+                let down,up = Bemo.WindowMessages.WM_KEYDOWN,Bemo.WindowMessages.WM_KEYUP
+                let alt,injected = LlKeyboardHookFlags.LLKHF_ALTDOWN,LlKeyboardHookFlags.LLKHF_INJECTED
+                let hints = SwitchShortcutKeys(cancelHints,fun () -> "123")
+                let ctrl = int Keys.LControlKey
+                check (hints.Handle(down,ctrl,0)=None && hints.Handle(WindowMessages.WM_SYSKEYDOWN,int Keys.F,alt)=Some 1)
+                      "The switcher took Ctrl or did not show hints"
+                // Windows may already have seen the first press. Taking a repeat would also
+                // take the release, even if the switcher closed before it arrived.
+                for modifier in [Keys.LControlKey;Keys.RControlKey;Keys.ControlKey;Keys.LShiftKey;Keys.RShiftKey;Keys.ShiftKey
+                                 Keys.LMenu;Keys.RMenu;Keys.Menu;Keys.LWin;Keys.RWin] do
+                    check (not (cancelHints.hintKey(int modifier)) && hints.Handle(down,int modifier,alt)=None &&
+                           hints.Handle(down,int modifier,injected)=None && hints.Handle(up,int modifier,injected)=None)
+                          (sprintf "Hints took %A and its eventual release" modifier)
                 cancelHints.releaseAlt()
                 check (not (cancelHints.hintKey(int Keys.CapsLock)) && not cancelHints.browsingWithoutAlt)
                     "CapsLock must reach the remapper before its Escape cancels hints"
                 check (cancelHints.hintKey(int Keys.Escape) && cancelHints.browsingWithoutAlt && cancelHints.enterHints("123") && Seq.toList activated=[2n])
                       "Esc in hint mode should leave the current window active"
                 cancelHints.switchEnd(true)
+                check (not hints.Finished && hints.Handle(up,ctrl,0)=None && hints.Handle(up,int Keys.F,injected)=None &&
+                       hints.Handle(WindowMessages.WM_SYSKEYUP,int Keys.F,0)=Some 1 && hints.Finished)
+                      "After closing, the switcher must pass Ctrl up and wait only for the original F release"
                 let browse = TaskSwitchAction(List2([TaskWindowItem(1n,None);TaskWindowItem(2n,None)]),"List",view=view,activate=activated.Add,search=(fun () -> fun _ -> [{window=TaskWindowItem(3n,None);title="Matched";highlights=[]}]))
                 let rowsBeforeSearch = replacedSearchRows
-                let chord = SwitchSearchChord()
-                let key message vk alt = chord.Handle(message,int vk,alt,browse.toggleSearch)
-                let down,up = Bemo.WindowMessages.WM_KEYDOWN,Bemo.WindowMessages.WM_KEYUP
+                let chord = SwitchShortcutKeys(browse,fun () -> "123")
+                let key message vk altDown = chord.Handle(message,int vk,if altDown then alt else 0)
                 check ((key down Keys.Q false).IsNone && (key down Keys.Space true).IsNone) "Search intercepted an unrelated key"
                 check (key down Keys.Q true=Some 1 && key down Keys.Q true=Some 1 && key up Keys.Q false=Some 1)
                       "A competing hotkey could receive the mapped Q press, repeat or release"
-                check (not chord.Held && (key down Keys.Q false).IsNone) "Typing Q after the shortcut remained intercepted"
+                check ((key down Keys.Q false).IsNone) "Typing Q after the shortcut remained intercepted"
                 check (replacedSearchRows=rowsBeforeSearch && browse.selectedHwnd=2n) "Entering search rebuilt the stack or reset its selection"
                 filterRows ""
                 check (browse.selectedHwnd=2n) "Empty search moved the selection to the first card"
@@ -1904,11 +1918,25 @@ let main() =
                     switcher.hide()
                 use queuedInput = new SwitchInputQueue()
                 let orderedInput = ResizeArray<int>()
-                queuedInput.Post(fun () -> orderedInput.Add 1)
-                queuedInput.Post(fun () -> orderedInput.Add 2)
+                let release() = orderedInput.Add 0
+                for _ in 1..100 do queuedInput.ReleaseAlt release
+                queuedInput.PostSwitch(fun () -> orderedInput.Add 1)
+                queuedInput.PostSwitch(fun () -> orderedInput.Add 2)
+                queuedInput.Post(fun () -> orderedInput.Add 3)
+                for _ in 1..100 do queuedInput.ReleaseAlt release
+                queuedInput.PostSwitch(fun () -> orderedInput.Add 4)
+                queuedInput.ReleaseAlt release
                 check (orderedInput.Count=0) "Switcher input ran inside the keyboard callback"
                 Application.DoEvents()
-                check (Seq.toList orderedInput=[1;2]) "Switcher input lost rapid press/release ordering"
+                check (Seq.toList orderedInput=[1;2;3;0;4;0]) "Alt releases piled up or rapid switches lost their order"
+                orderedInput.Clear()
+                queuedInput.PostSwitch(fun () -> orderedInput.Add 5)
+                queuedInput.Reset()
+                queuedInput.ReleaseAlt release
+                queuedInput.PostSwitch(fun () -> orderedInput.Add 6)
+                queuedInput.ReleaseAlt release
+                Application.DoEvents()
+                check (Seq.toList orderedInput=[6;0]) "Hook recovery replayed a stale Alt+Tab or lost the next one"
                 let atomicCards = TaskSwitchIconView(items 2,magic=true)
                 let atomicView = atomicCards :> ITaskSwitchView
                 try

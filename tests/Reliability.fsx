@@ -26,6 +26,154 @@ type SyncCallWindow(onMessage:unit -> unit) =
     override this.WndProc(m:System.Windows.Forms.Message byref) =
         if m.Msg = 0x8001 then onMessage() else base.WndProc(&m)
 
+let keyboardRecovery() =
+    let callbacks = ResizeArray<KeyboardHookCallback>()
+    let removed = ResizeArray<int>()
+    let delays = ResizeArray<int>()
+    let resets = ResizeArray<int>()
+    let calls = ResizeArray<int>()
+    let mutable refuse = -1
+    let mutable time = Int32.MaxValue-60
+    let advance ms = time <- time+ms
+    let install callback =
+        let id = callbacks.Count
+        callbacks.Add callback
+        if id=refuse then None
+        else Some {new IDisposable with member _.Dispose() = removed.Add id}
+    use chain = new KeyboardHookChain(install,delays.Add,fun () -> time)
+    let key id = callbacks.[id](nativeint WindowMessages.WM_KEYDOWN,KBDLLHOOKSTRUCT())
+    let mutable take = false
+    let mutable stall = false
+    let dispatch id _ =
+        calls.Add id
+        if stall then
+            advance 1100
+            chain.Activity(time)
+            check (chain.Check().IsNone) "Recovery re-entered a keyboard callback"
+        if take then Some 1 else None
+    use input = chain.Register(dispatch 0,fun () -> resets.Add 0)
+    use switcher = chain.Register(dispatch 1,fun () -> resets.Add 1)
+    advance 5000
+    check (chain.Check().IsNone && delays.Count=0) "Idle time reset the hooks"
+    take <- true
+    check (key 1=Some 1) "The front hook did not take its key"
+    chain.Activity(time)
+    check (chain.Check().IsNone && delays.Count=0) "Taking a key made the older hook look dead"
+    take <- false
+    advance 500
+    chain.Activity(time-500)
+    check (chain.Check().IsNone && delays.Count=0) "A queued notification reset a healthy hook"
+    chain.Activity(time)
+    key 1 |> ignore
+    key 0 |> ignore
+    check (chain.Check().IsNone) "A late callback renewed a healthy chain"
+    // Only the older hook stops getting events. Both must return in their original order.
+    advance 500
+    key 1 |> ignore
+    chain.Activity(time)
+    check (chain.Check()=Some true && Seq.toList removed=[0;1] && Seq.toList resets=[0;1])
+          "One missing hook did not recover the chain"
+    calls.Clear()
+    for id in [1;0;3;2] do key id |> ignore
+    check (Seq.toList calls=[1;0]) "Replaced hooks ran a shortcut twice or reversed its priority"
+    advance 200
+    chain.Activity(time)
+    check (Seq.last delays=1800 && callbacks.Count=4) "A second stall was lost or bypassed the cooldown"
+    advance 1800
+    // A partial installation must roll back without dropping the live hooks.
+    refuse <- 5
+    check (chain.Check()=Some false && Seq.last removed=4 && Seq.last delays=500 && resets.Count=2)
+          "Failed replacement removed a working hook or did not schedule a retry"
+    calls.Clear()
+    key 3 |> ignore
+    check (Seq.toList calls=[1] && chain.Check()=Some true) "The retry lost an existing subscription"
+    calls.Clear()
+    for id in [5;4;7;6] do key id |> ignore
+    check (Seq.toList calls=[1;0]) "A discarded replacement came back after a retry"
+    switcher.Dispose()
+    stall <- true
+    key 6 |> ignore
+    stall <- false
+    check (chain.Check()=Some true && Seq.last resets=0 && callbacks.Count=9)
+          "A timed-out callback did not recover or revived a disabled switcher"
+    advance 2500
+    chain.Activity(time)
+    input.Dispose()
+    check (chain.Check().IsNone && chain.Count=0 && Seq.sort removed |> Seq.toList = [0;1;2;3;4;6;7;8])
+          "Shutdown leaked hooks or ran a pending reinstall"
+
+    // Closing a switcher during reset removes its transient hook from the new chain.
+    let mutable popup = None
+    let close() = popup |> Option.iter(fun (hook:IDisposable) -> hook.Dispose())
+    use parent = chain.Register(dispatch 0,close)
+    use temporary = chain.Register(dispatch 1,fun () -> failwith "Reset a closed switcher")
+    popup <- Some temporary
+    advance 2500
+    chain.Activity(time)
+    check (chain.Check()=Some true && chain.Count=1 && Seq.last removed=12)
+          "Closing a switcher during recovery leaked its temporary keyboard hook"
+    advance 2500
+    let delayed flags =
+        let data = KBDLLHOOKSTRUCT(flags=flags,time=time-1100)
+        callbacks.[11](nativeint WindowMessages.WM_KEYDOWN,data) |> ignore
+    delayed LlKeyboardHookFlags.LLKHF_INJECTED
+    check (chain.Check().IsNone) "An injected timestamp made a healthy hook look late"
+    delayed 0
+    check (chain.Check()=Some true) "A slow message pump escaped detection when the callback itself was fast"
+
+    let attempts = ResizeArray<int>()
+    use failed = new KeyboardHookChain((fun _ -> None),attempts.Add,fun () -> time)
+    use disabled = failed.Register((fun _ -> None),ignore)
+    for _ in 1..3 do failed.Check() |> ignore
+    check (Seq.toList attempts=[50;500;1000]) "An unavailable keyboard hook caused an unbounded retry"
+    advance 3000
+    failed.Activity(time)
+    check (Seq.last attempts=50) "New input could not retry a failed installation"
+
+/// Post a notification to this process's message-only window. No keyboard input
+/// is sent to Windows or to applications on the user's input desktop.
+let nativeKeyboardRecovery() =
+    let target() =
+        let ok,hwnd = KeyboardActivityWindow.TryGetTarget()
+        check ok "Could not read this process's raw input registration"
+        Option.ofNullable hwnd
+    check ((target()).IsNone) "An earlier keyboard activity window was still registered"
+    let mutable resets = 0
+    let register() = OS().registerKeyboardLLHook((fun _ -> None),onReset=(fun () -> resets <- resets+1))
+    let waitFor count =
+        let watch = Diagnostics.Stopwatch.StartNew()
+        while resets<count && watch.ElapsedMilliseconds<3000L do
+            Windows.Forms.Application.DoEvents()
+            Thread.Sleep(5)
+    let before = KeyboardHooks.counts()
+    use first = register()
+    let hwnd = target() |> Option.defaultWith(fun () -> failwith "No keyboard activity window")
+    use second = register()
+    use other = new KeyboardActivityWindow(Action<int> ignore)
+    check (not other.Registered && target()=Some hwnd) "Another listener stole the activity window"
+    Thread.Sleep(80)
+    for _ in 1..3 do
+        check (WinUserApi.PostMessage(hwnd,WindowMessages.WM_INPUT,1n,0n)) "Could not post a keyboard activity notification"
+    waitFor 2
+    check (resets=2 && KeyboardHooks.counts()=(fst before+1L,snd before))
+          "Missed keyboard notifications did not trigger one native reinstallation"
+    second.Dispose()
+    check (target()=Some hwnd) "Removing one hook stopped recovery for another"
+    first.Dispose()
+    check ((target()).IsNone && not (WinUserApi.IsWindow hwnd)) "Keyboard activity window survived its last hook"
+
+    // With the raw input slot taken, a blocked message pump is the fallback signal.
+    use foreign = new KeyboardActivityWindow(Action<int> ignore)
+    check foreign.Registered "Could not claim the vacant raw keyboard registration"
+    use fallback = register()
+    check (target()=Some foreign.Handle) "The fallback took over an existing raw keyboard registration"
+    Thread.Sleep(1100)
+    waitFor 3
+    check (resets=3 && KeyboardHooks.counts()=(fst before+2L,snd before))
+          "The fallback did not recover after the message pump stalled"
+    fallback.Dispose()
+    check (target()=Some foreign.Handle) "Closing the fallback removed another listener"
+
 let main() =
     let lookup = OS()
     let first = lookup.windowFromHwnd 123n
@@ -336,6 +484,8 @@ let main() =
     (scope :> IDisposable).Dispose()
     (scope :> IDisposable).Dispose()
     check (Seq.toList events=[3;2;1] && errors.Count=1) "Cleanup did not complete once in reverse order"
+    keyboardRecovery()
+    nativeKeyboardRecovery()
     let keyboardHook = OS().registerKeyboardLLHook(fun _ -> None)
     keyboardHook.Dispose()
     keyboardHook.Dispose()
@@ -912,9 +1062,20 @@ let main() =
     check (totals.["maxMs"].Value<int>()=1001 && totals.["over100ms"].Value<int>()=5 &&
            totals.["over300ms"].Value<int>()=3 && totals.["over1000ms"].Value<int>()=1)
           "Input delay thresholds or tick wraparound changed"
+    RuntimeMetrics.modifierReleaseDelay.record 11 315
+    RuntimeMetrics.skippedModifierRestore()
+    RuntimeMetrics.partialShortcutSend()
+    RuntimeMetrics.failedShortcutRelease()
     let report = RuntimeDiagnostics.report (JObject.Parse("""{"licenseKey":"SECRET","workspaces":[{"title":"SECRET"}],"path":"SECRET","runAtStartup":true,"alignment":"SECRET"}""")) 0 0
-    check (["mouse";"keyboard"] |> List.forall(fun key -> not(isNull report.["inputDelay"].[key].["maxMs"])))
+    let delays = report.["inputDelay"]
+    check (not (isNull delays.["keyboardHookRecoveries"]) && not (isNull delays.["keyboardHookRecoveryFailures"]))
+          "Troubleshooting report omitted keyboard hook recovery counts"
+    check (["mouse";"keyboard"] |> List.forall(fun key -> not(isNull delays.[key].["maxMs"])))
           "Troubleshooting report omitted input delays"
+    check (delays.["modifierRelease"].["over300ms"].Value<int>()=1 &&
+           delays.["skippedModifierRestores"].Value<int>()=1 && delays.["partialShortcutSends"].Value<int>()=1 &&
+           delays.["failedShortcutReleases"].Value<int>()=1)
+          "The report did not distinguish delayed modifier releases from gesture recovery"
     check (not(report.ToString().Contains("SECRET"))) "Diagnostic report leaked private data"
     // Tab text stays readable on every tab colour: kept where it reads well, otherwise taken
     // darker or lighter just enough, keeping some of its own colour.

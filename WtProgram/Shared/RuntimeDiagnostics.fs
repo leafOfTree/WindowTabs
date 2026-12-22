@@ -84,6 +84,20 @@ module RuntimeMetrics =
 
     let mouseDelay = InputDelay()
     let keyboardDelay = InputDelay()
+    let modifierReleaseDelay = InputDelay()
+    let mutable private skippedRestores = 0L
+    let mutable private shortSends = 0L
+    let mutable private failedReleases = 0L
+    let skippedModifierRestore() = skippedRestores <- skippedRestores+1L
+    let partialShortcutSend() = shortSends <- shortSends+1L
+    let failedShortcutRelease() = failedReleases <- failedReleases+1L
+    let inputSummary() =
+        let recoveries,failures = KeyboardHooks.counts()
+        JObject(JProperty("mouse",mouseDelay.summary()),JProperty("keyboard",keyboardDelay.summary()),
+                JProperty("keyboardHookRecoveries",recoveries),JProperty("keyboardHookRecoveryFailures",failures),
+                JProperty("modifierRelease",modifierReleaseDelay.summary()),
+                JProperty("skippedModifierRestores",skippedRestores),JProperty("partialShortcutSends",shortSends),
+                JProperty("failedShortcutReleases",failedReleases))
 
 /// What the Support page charts, in its order.
 type ResourceMetric =
@@ -499,7 +513,6 @@ module RuntimeDiagnostics =
         // How they moved over the day kept: a leak climbs, a busy moment peaks and falls back.
         // Empty unless the charts are switched on.
         result.["resourceHistory"] <- ResourceMonitor.summary()
-        result.["inputDelay"] <- JObject(JProperty("mouse",RuntimeMetrics.mouseDelay.summary()),
-                                        JProperty("keyboard",RuntimeMetrics.keyboardDelay.summary()))
+        result.["inputDelay"] <- RuntimeMetrics.inputSummary()
         result.["scans"] <- JObject(JProperty("count",scans),JProperty("lastMs",Math.Round(last,1)),JProperty("maxMs",Math.Round(maximum,1)))
         result
