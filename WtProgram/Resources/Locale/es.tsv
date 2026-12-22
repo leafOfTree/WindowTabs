@@ -1231,7 +1231,7 @@ MouseGestures.editCustomCommand	Editar comando personalizado
 MouseGestures.customCommandsEmpty	Aún no hay comandos personalizados.
 AppRules.differentPermissions	Permisos distintos
 AppRules.permissionGuide	Puedes agrupar las aplicaciones marcadas con «Permisos distintos». Para combinar iconos en la barra de tareas, ejecuta WindowTabs y todas las aplicaciones del grupo con los mismos permisos. Usa permisos estándar siempre que sea posible.
-AppRules.permissionHint	Puedes agrupar aplicaciones con permisos distintos, pero algunos atajos de teclado podrían no funcionar. Para combinar iconos en la barra de tareas, ejecuta WindowTabs y todas las aplicaciones del grupo con los mismos permisos.
+AppRules.permissionHint	Si los permisos son distintos, Windows puede gestionar atajos como Alt+Tab. Para combinar iconos en la barra de tareas, ejecuta WindowTabs y todas las aplicaciones del grupo con los mismos permisos.
 AppRules.deleteRule	Eliminar
 AppRules.groupingRules	Grupos de varias aplicaciones
 AppRules.applications	Aplicaciones

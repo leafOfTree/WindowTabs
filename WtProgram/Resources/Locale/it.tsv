@@ -1231,7 +1231,7 @@ MouseGestures.editCustomCommand	Modifica comando personalizzato
 MouseGestures.customCommandsEmpty	Non hai ancora aggiunto comandi personalizzati.
 AppRules.differentPermissions	Autorizzazioni diverse
 AppRules.permissionGuide	Puoi raggruppare le app contrassegnate con “Autorizzazioni diverse”. Per combinare le icone della barra delle applicazioni, esegui WindowTabs e le app del gruppo con le stesse autorizzazioni. Usa autorizzazioni standard quando possibile.
-AppRules.permissionHint	Puoi raggruppare app con autorizzazioni diverse, ma alcune scorciatoie da tastiera potrebbero non funzionare. Per combinare le icone della barra delle applicazioni, esegui WindowTabs e tutte le app del gruppo con le stesse autorizzazioni.
+AppRules.permissionHint	Se le autorizzazioni sono diverse, Windows potrebbe gestire scorciatoie come Alt+Tab. Per combinare le icone della barra delle applicazioni, esegui WindowTabs e tutte le app del gruppo con le stesse autorizzazioni.
 AppRules.deleteRule	Elimina
 AppRules.groupingRules	Gruppi con più app
 AppRules.applications	App

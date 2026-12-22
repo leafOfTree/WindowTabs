@@ -1231,7 +1231,7 @@ MouseGestures.editCustomCommand	Modifier une commande personnalisée
 MouseGestures.customCommandsEmpty	Aucune commande personnalisée pour le moment.
 AppRules.differentPermissions	Droits différents
 AppRules.permissionGuide	Vous pouvez regrouper les applications marquées « Droits différents ». Pour combiner les icônes de la barre des tâches, lancez WindowTabs et les applications du groupe avec les mêmes droits. Privilégiez les droits standard.
-AppRules.permissionHint	Vous pouvez regrouper des applications ayant des droits différents, mais certains raccourcis clavier risquent de ne pas fonctionner. Pour combiner les icônes de la barre des tâches, lancez WindowTabs et toutes les applications du groupe avec les mêmes droits.
+AppRules.permissionHint	Si les droits diffèrent, Windows peut prendre en charge les raccourcis comme Alt+Tab. Pour combiner les icônes de la barre des tâches, lancez WindowTabs et toutes les applications du groupe avec les mêmes droits.
 AppRules.deleteRule	Supprimer
 AppRules.groupingRules	Groupes multi-applications
 AppRules.applications	Applications

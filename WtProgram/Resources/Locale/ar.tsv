@@ -1231,7 +1231,7 @@ MouseGestures.editCustomCommand	تعديل أمر مخصص
 MouseGestures.customCommandsEmpty	لم تُضف أي أوامر مخصصة بعد.
 AppRules.differentPermissions	أذونات مختلفة
 AppRules.permissionGuide	يمكنك تجميع التطبيقات المميزة بعبارة «أذونات مختلفة». لدمج أيقونات شريط المهام، شغّل WindowTabs وجميع تطبيقات المجموعة بالأذونات نفسها. استخدم الأذونات العادية إن أمكن.
-AppRules.permissionHint	يمكنك تجميع التطبيقات ذات الأذونات المختلفة، لكن بعض اختصارات لوحة المفاتيح قد لا تعمل. لدمج أيقونات شريط المهام، شغّل WindowTabs وجميع تطبيقات المجموعة بالأذونات نفسها.
+AppRules.permissionHint	عند اختلاف الأذونات، قد يتولى Windows معالجة اختصارات مثل Alt+Tab. لدمج أيقونات شريط المهام، شغّل WindowTabs وجميع تطبيقات المجموعة بالأذونات نفسها.
 AppRules.deleteRule	حذف
 AppRules.groupingRules	مجموعات تضم تطبيقات مختلفة
 AppRules.applications	التطبيقات

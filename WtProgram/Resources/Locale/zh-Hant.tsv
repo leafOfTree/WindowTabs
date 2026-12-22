@@ -1231,7 +1231,7 @@ MouseGestures.editCustomCommand	編輯自訂命令
 MouseGestures.customCommandsEmpty	尚未新增自訂命令。
 AppRules.differentPermissions	權限不同
 AppRules.permissionGuide	標有「權限不同」的應用程式仍可在下方加入群組。若要合併工作列圖示，請讓 WindowTabs 和群組內所有應用程式以相同權限執行。建議優先使用一般權限。
-AppRules.permissionHint	權限不同仍可分組，但部分快速鍵可能無法使用。 WindowTabs 與群組內的程式權限相同，才能合併工作列圖示。
+AppRules.permissionHint	權限不同時，Alt+Tab 等快速鍵可能由系統處理。 合併工作列圖示需統一執行權限。
 AppRules.deleteRule	刪除
 AppRules.groupingRules	跨應用程式群組
 AppRules.applications	應用程式

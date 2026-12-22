@@ -1231,7 +1231,7 @@ MouseGestures.editCustomCommand	Змінити власну команду
 MouseGestures.customCommandsEmpty	Власних команд ще немає.
 AppRules.differentPermissions	Різні дозволи
 AppRules.permissionGuide	Програми з позначкою «Різні дозволи» можна групувати. Щоб об’єднати піктограми на панелі завдань, запустіть WindowTabs і всі програми групи з однаковими дозволами. За можливості використовуйте звичайні права.
-AppRules.permissionHint	Програми з різними дозволами можна групувати, але деякі сполучення клавіш можуть не працювати. Щоб об’єднати піктограми на панелі завдань, запустіть WindowTabs і всі програми групи з однаковими дозволами.
+AppRules.permissionHint	Якщо дозволи різні, сполучення клавіш на зразок Alt+Tab може обробляти Windows. Щоб об’єднати піктограми на панелі завдань, запустіть WindowTabs і всі програми групи з однаковими дозволами.
 AppRules.deleteRule	Видалити
 AppRules.groupingRules	Групи з різних програм
 AppRules.applications	Програми

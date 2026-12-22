@@ -1231,7 +1231,7 @@ MouseGestures.editCustomCommand	แก้ไขคำสั่งที่กำ
 MouseGestures.customCommandsEmpty	ยังไม่มีคำสั่งที่กำหนดเอง
 AppRules.differentPermissions	สิทธิ์ต่างกัน
 AppRules.permissionGuide	คุณยังจัดกลุ่มแอปที่ระบุว่า “สิทธิ์ต่างกัน” ได้ หากต้องการรวมไอคอนบนแถบงาน ให้เรียกใช้ WindowTabs และทุกแอปในกลุ่มด้วยสิทธิ์ระดับเดียวกัน ใช้สิทธิ์มาตรฐานหากทำได้
-AppRules.permissionHint	แอปที่มีสิทธิ์ต่างกันยังจัดกลุ่มได้ แต่แป้นพิมพ์ลัดบางรายการอาจไม่ทำงาน หากต้องการรวมไอคอนบนแถบงาน ให้เรียกใช้ WindowTabs และทุกแอปในกลุ่มด้วยสิทธิ์ระดับเดียวกัน
+AppRules.permissionHint	หากสิทธิ์ต่างกัน Windows อาจจัดการแป้นพิมพ์ลัด เช่น Alt+Tab หากต้องการรวมไอคอนบนแถบงาน ให้เรียกใช้ WindowTabs และทุกแอปในกลุ่มด้วยสิทธิ์ระดับเดียวกัน
 AppRules.deleteRule	ลบ
 AppRules.groupingRules	กลุ่มที่รวมหลายแอป
 AppRules.applications	แอป

@@ -1231,7 +1231,7 @@ MouseGestures.editCustomCommand	Eigen opdracht bewerken
 MouseGestures.customCommandsEmpty	Nog geen eigen opdrachten toegevoegd.
 AppRules.differentPermissions	Andere machtigingen
 AppRules.permissionGuide	Apps met de melding ‘Andere machtigingen’ kunnen nog steeds worden gegroepeerd. Voer WindowTabs en alle apps in de groep met dezelfde rechten uit om taakbalkpictogrammen te combineren. Gebruik zo mogelijk standaardrechten.
-AppRules.permissionHint	Je kunt apps met verschillende rechten groeperen, maar sommige sneltoetsen werken dan mogelijk niet. Voer WindowTabs en alle apps in de groep met dezelfde rechten uit om taakbalkpictogrammen te combineren.
+AppRules.permissionHint	Bij verschillende rechten kan Windows sneltoetsen zoals Alt+Tab afhandelen. Voer WindowTabs en alle apps in de groep met dezelfde rechten uit om taakbalkpictogrammen te combineren.
 AppRules.deleteRule	Verwijderen
 AppRules.groupingRules	Groepen met meerdere apps
 AppRules.applications	Apps
