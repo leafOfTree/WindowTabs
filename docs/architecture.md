@@ -260,6 +260,61 @@ popup and tracks pending mode changes so a hint typed immediately after F
 stays in order. Closing the popup invalidates pending actions. Hint selection
 leaves modifiers and CapsLock alone.
 
+All four styles use a topmost popup that leaves the original window active
+while cycling. Activating the popup mid-chord can route subsequent Tab presses
+to the Windows switcher. Q shows the search field immediately. It takes focus
+after Alt is released so the original window finishes the chord. The popup
+clears `WS_EX_NOACTIVATE` while editing. The popup handles Tab and Shift+Tab
+before dialog focus traversal. A fresh Alt press restores the original
+foreground window so the switcher can consume the rest of the chord.
+Alt+Tab and Alt+Shift+Tab cycle through search results and releasing Alt
+activates the selected result. Plain Tab and Shift+Tab keep the editor open.
+Esc or Alt+Q restores the pre-search selection
+in latched browsing. A second Esc cancels the switch.
+Keyboard hook recovery discards pending
+Alt navigation but keeps inline search open with its text and focus intact.
+A foreground event
+for a different window cancels the switch. Esc cancels without also running
+Windows' Alt+Esc. With switcher shortcuts enabled, Space, moving onto the
+wheel, scrolling over it or clicking its hub keeps the wheel open after
+Alt release without opening search. Initial pointer jitter under five
+logical pixels on both axes is ignored.
+While visible, the wheel observes mouse button presses with a low-level
+hook. It passes each press through and posts a screen point to the UI
+queue. Presses outside both the disk and the visible tabs cancel the
+switch even when the original foreground window retains focus.
+G toggles the original
+window's group and A toggles the selected window's group. The target list
+changes immediately, so the user can press Tab or release Alt during the
+transition. The icon and list views fade a snapshot of their own controls
+over the new contents. Magic cards slide in the direction of the change.
+
+The radial wheel uses the same switch order and group setting. Icons share
+one radius that grows with the number of entries. The wheel scales to the
+work area and pages when the icons would get too small. The radius stays
+fixed across pages and selections. Each tab has rounded corners, with 4 logical
+pixels between tabs and 5 between rings. Picking follows the raised tab shape.
+The focused layer uses the full accent colour. The other layer uses a soft
+tint. Pointing at a tab gives it the stronger highlight.
+The optional background transparency leaves icons and
+text opaque and is ignored in high contrast.
+
+A collapsed group's fan follows its WindowTabs tab order, including tabs
+from the same app. Picking a member with the pointer or the mouse wheel
+overrides the target for this switch only. Scrolling over a tab resets the pointer
+movement threshold and suspends hover on the tile under the pointer until
+it leaves that tile. Explicit clicks still select the clicked item.
+Outside search, Up enters the
+selected fan and Down restores its parent. Repeating either key stays on
+the requested layer. Left and Right wrap within that layer. Tab normally
+cycles the main ring. A keeps that ring in place and focuses the existing fan.
+Tab and Shift+Tab wrap through the group's members, paging the fan as needed.
+The next A restores the parent selection. Dwelling over another application
+also returns to the main ring. When changing apps, the old tabs retract before
+the new ones unfold. Only the incoming tabs accept input. Hints label the active layer.
+Search opens above the heading in the hub without moving the wheel or hiding
+the fan. Filtering preserves the radius and only expands matching group members.
+
 ## Taskbar recovery and remembered layouts
 
 Ordinary groups reclaim each window's taskbar button when it joins, including

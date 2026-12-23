@@ -402,10 +402,13 @@ Settings.replaceAltTab.caption	Usa WindowTabs per Alt+Tab
 Settings.replaceAltTab.description	Sostituisce il selettore di finestre di Windows.
 Settings.replaceAltTab.keywords	selettore di finestre cambio attività
 Settings.switcherStyle.caption	Stile del selettore di finestre
-Settings.switcherStyle.description	Orizzontale (icone), Verticale (elenco) o Carte magiche.
+Settings.switcherStyle.description	Orizzontale (icone), Verticale (elenco), Carte magiche o Ruota.
 Settings.switcherStyle.keywords	layout disposizione vista
+Settings.translucentWheel.caption	Sfondo in vetro satinato per la ruota
+Settings.translucentWheel.description	Sfoca le finestre dietro la ruota e le sue schede all’apertura.
+Settings.translucentWheel.keywords	Alt+Tab opacità opaco trasparente
 Settings.switcherShortcuts.caption	Usa le scorciatoie del selettore di finestre
-Settings.switcherShortcuts.description	Premi Q per cercare o F per mostrare i tasti di selezione delle finestre. G mostra il gruppo della finestra di partenza e T quello della finestra selezionata. Premi di nuovo G o T per tornare indietro.
+Settings.switcherShortcuts.description	Premi Q per cercare o F per mostrare i tasti di selezione delle finestre. G mostra il gruppo della finestra di partenza e A quello della finestra selezionata. Premi di nuovo G o A per tornare indietro.
 Settings.switcherShortcuts.keywords	Alt+Tab
 Settings.groupWindowsInSwitcher.caption	Raggruppa le finestre in Alt+Tab
 Settings.groupWindowsInSwitcher.description	Ogni gruppo appare come un’unica voce, con la stessa icona della barra delle applicazioni.
@@ -633,6 +636,7 @@ Appearance.tabBar	Barra delle schede
 Appearance.colorPreset	Combinazione di colori
 Appearance.custom	Personalizzata
 Appearance.switcherMagic	Carte magiche
+Appearance.switcherWheel	Ruota
 Appearance.switcherHorizontal	Orizzontale
 Appearance.switcherVertical	Verticale
 Appearance.tabStyles.0	Unite

@@ -402,10 +402,13 @@ Settings.replaceAltTab.caption	ใช้ WindowTabs สำหรับ Alt+Tab
 Settings.replaceAltTab.description	ใช้แทนตัวสลับหน้าต่างเริ่มต้นของ Windows
 Settings.replaceAltTab.keywords	ตัวสลับงาน ตัวสลับหน้าต่าง
 Settings.switcherStyle.caption	รูปแบบตัวสลับหน้าต่าง
-Settings.switcherStyle.description	ไอคอนแนวนอน รายการแนวตั้ง หรือการ์ด Magic
+Settings.switcherStyle.description	ไอคอนแนวนอน รายการแนวตั้ง การ์ด Magic หรือวงล้อ
 Settings.switcherStyle.keywords	เค้าโครง รูปแบบ
+Settings.translucentWheel.caption	พื้นหลังวงล้อแบบกระจกฝ้า
+Settings.translucentWheel.description	เบลอหน้าต่างที่อยู่หลังวงล้อและแท็บเมื่อเปิดวงล้อ
+Settings.translucentWheel.keywords	Alt+Tab ความโปร่งใส ทึบแสง
 Settings.switcherShortcuts.caption	ใช้แป้นพิมพ์ลัดของตัวสลับหน้าต่าง
-Settings.switcherShortcuts.description	กด Q เพื่อค้นหา, F เพื่อแสดงปุ่มเลือกหน้าต่าง, G สำหรับกลุ่มของหน้าต่างเริ่มต้น หรือ T สำหรับกลุ่มของหน้าต่างที่เลือก กด G หรือ T อีกครั้งเพื่อย้อนกลับ
+Settings.switcherShortcuts.description	กด Q เพื่อค้นหา, F เพื่อแสดงปุ่มเลือกหน้าต่าง, G สำหรับกลุ่มของหน้าต่างเริ่มต้น หรือ A สำหรับกลุ่มของหน้าต่างที่เลือก กด G หรือ A อีกครั้งเพื่อย้อนกลับ
 Settings.switcherShortcuts.keywords	Alt+Tab
 Settings.groupWindowsInSwitcher.caption	จัดกลุ่มหน้าต่างใน Alt+Tab
 Settings.groupWindowsInSwitcher.description	แต่ละกลุ่มจะแสดงเป็นหนึ่งรายการ โดยใช้ไอคอนเดียวกับปุ่มบนแถบงาน
@@ -633,6 +636,7 @@ Appearance.tabBar	แถบแท็บ
 Appearance.colorPreset	ชุดสีสำเร็จรูป
 Appearance.custom	กำหนดเอง
 Appearance.switcherMagic	การ์ด Magic
+Appearance.switcherWheel	วงล้อ
 Appearance.switcherHorizontal	แนวนอน
 Appearance.switcherVertical	แนวตั้ง
 Appearance.tabStyles.0	ติดกัน

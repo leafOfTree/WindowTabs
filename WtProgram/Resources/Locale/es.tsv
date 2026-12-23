@@ -402,10 +402,13 @@ Settings.replaceAltTab.caption	Usar WindowTabs para Alt+Tab
 Settings.replaceAltTab.description	Sustituye el selector de ventanas de Windows.
 Settings.replaceAltTab.keywords	selector de ventanas cambio de tareas
 Settings.switcherStyle.caption	Estilo del selector de ventanas
-Settings.switcherStyle.description	Horizontal (iconos), Vertical (lista) o Cartas mágicas.
+Settings.switcherStyle.description	Horizontal (iconos), Vertical (lista), Cartas mágicas o Rueda radial.
 Settings.switcherStyle.keywords	diseño vista layout
+Settings.translucentWheel.caption	Fondo de vidrio esmerilado para la rueda
+Settings.translucentWheel.description	Difuminar las ventanas detrás de la rueda y sus pestañas al abrirla.
+Settings.translucentWheel.keywords	Alt+Tab opacidad sólido transparente
 Settings.switcherShortcuts.caption	Usar los atajos del selector de ventanas
-Settings.switcherShortcuts.description	Pulsa Q para buscar, F para mostrar las teclas de selección de ventana, G para el grupo de la ventana inicial o T para el de la ventana seleccionada. Vuelve a pulsar G o T para regresar.
+Settings.switcherShortcuts.description	Pulsa Q para buscar, F para mostrar las teclas de selección de ventana, G para el grupo de la ventana inicial o A para el de la ventana seleccionada. Vuelve a pulsar G o A para regresar.
 Settings.switcherShortcuts.keywords	Alt+Tab
 Settings.groupWindowsInSwitcher.caption	Agrupar ventanas en Alt+Tab
 Settings.groupWindowsInSwitcher.description	Cada grupo aparece como un único elemento con el mismo icono que en la barra de tareas.
@@ -633,6 +636,7 @@ Appearance.tabBar	Barra de pestañas
 Appearance.colorPreset	Preajuste de colores
 Appearance.custom	Personalizado
 Appearance.switcherMagic	Cartas mágicas
+Appearance.switcherWheel	Rueda radial
 Appearance.switcherHorizontal	Horizontal
 Appearance.switcherVertical	Vertical
 Appearance.tabStyles.0	Unidas

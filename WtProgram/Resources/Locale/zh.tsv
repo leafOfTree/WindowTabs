@@ -402,10 +402,13 @@ Settings.replaceAltTab.caption	按 Alt+Tab 时使用 WindowTabs 窗口切换器
 Settings.replaceAltTab.description	替换 Windows 自带的窗口切换器。
 Settings.replaceAltTab.keywords	任务切换
 Settings.switcherStyle.caption	切换器样式
-Settings.switcherStyle.description	横向图标、纵向列表或 Magic 卡牌。
+Settings.switcherStyle.description	横向图标、纵向列表、Magic 卡牌或轮盘。
 Settings.switcherStyle.keywords	布局
+Settings.translucentWheel.caption	轮盘磨砂玻璃背景
+Settings.translucentWheel.description	打开轮盘时，模糊轮盘和标签背后的窗口。
+Settings.translucentWheel.keywords	Alt+Tab 透明度 实心 实色 不透明 切换器 磨砂 玻璃 模糊 半透明
 Settings.switcherShortcuts.caption	使用切换器快捷键
-Settings.switcherShortcuts.description	按 Q 搜索，按 F 显示窗口选择键。按 G 查看打开切换器时所在的分组，按 T 查看当前选中窗口的分组。再按 G 或 T 返回。
+Settings.switcherShortcuts.description	按 Q 搜索，按 F 显示窗口选择键。按 G 查看打开切换器时所在的分组，按 A 查看当前选中窗口的分组。再按 G 或 A 返回。
 Settings.switcherShortcuts.keywords	Alt+Tab
 Settings.groupWindowsInSwitcher.caption	在 Alt+Tab 中按分组显示
 Settings.groupWindowsInSwitcher.description	每个分组只显示一项，图标与任务栏按钮相同。
@@ -633,6 +636,7 @@ Appearance.tabBar	标签栏
 Appearance.colorPreset	配色预设
 Appearance.custom	自定义
 Appearance.switcherMagic	Magic 卡牌
+Appearance.switcherWheel	轮盘
 Appearance.switcherHorizontal	横向
 Appearance.switcherVertical	纵向
 Appearance.tabStyles.0	连排

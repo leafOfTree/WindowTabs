@@ -402,10 +402,13 @@ Settings.replaceAltTab.caption	Dùng WindowTabs cho Alt+Tab
 Settings.replaceAltTab.description	Thay thế bộ chuyển cửa sổ mặc định của Windows.
 Settings.replaceAltTab.keywords	bộ chuyển tác vụ bộ chuyển cửa sổ
 Settings.switcherStyle.caption	Kiểu bộ chuyển cửa sổ
-Settings.switcherStyle.description	Ngang (biểu tượng), Dọc (danh sách) hoặc Thẻ Magic.
+Settings.switcherStyle.description	Ngang (biểu tượng), Dọc (danh sách), Thẻ Magic hoặc Vòng tròn.
 Settings.switcherStyle.keywords	bố cục giao diện layout
+Settings.translucentWheel.caption	Nền kính mờ cho vòng xoay
+Settings.translucentWheel.description	Làm mờ các cửa sổ phía sau vòng xoay và các thẻ khi mở vòng xoay.
+Settings.translucentWheel.keywords	Alt+Tab độ mờ đục trong suốt
 Settings.switcherShortcuts.caption	Dùng phím tắt của bộ chuyển cửa sổ
-Settings.switcherShortcuts.description	Nhấn Q để tìm kiếm, F để hiện phím chọn cửa sổ, G để mở nhóm của cửa sổ ban đầu, hoặc T cho nhóm của cửa sổ đang chọn. Nhấn G hoặc T lần nữa để quay lại.
+Settings.switcherShortcuts.description	Nhấn Q để tìm kiếm, F để hiện phím chọn cửa sổ, G để mở nhóm của cửa sổ ban đầu, hoặc A cho nhóm của cửa sổ đang chọn. Nhấn G hoặc A lần nữa để quay lại.
 Settings.switcherShortcuts.keywords	Alt+Tab
 Settings.groupWindowsInSwitcher.caption	Nhóm cửa sổ trong Alt+Tab
 Settings.groupWindowsInSwitcher.description	Mỗi nhóm hiển thị như một mục duy nhất, dùng chung biểu tượng với nút trên thanh tác vụ.
@@ -633,6 +636,7 @@ Appearance.tabBar	Thanh thẻ
 Appearance.colorPreset	Bộ màu định sẵn
 Appearance.custom	Tùy chỉnh
 Appearance.switcherMagic	Thẻ Magic
+Appearance.switcherWheel	Vòng tròn
 Appearance.switcherHorizontal	Ngang
 Appearance.switcherVertical	Dọc
 Appearance.tabStyles.0	Liền nhau

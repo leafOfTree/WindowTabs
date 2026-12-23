@@ -43,6 +43,17 @@ type HelperWindow(title:string) =
     override this.WndProc(message:Message byref) = if message.Msg<>0x2E0 then base.WndProc(&message)
 
 let main() =
+    let origin = PopupOrigin()
+    let left = Rectangle(-2560,0,2560,1440)
+    let right = Rectangle(0,0,2560,1440)
+    let locate hwnd = if hwnd=1n then Some left elif hwnd=2n then Some right else None
+    let resolve hwnd = origin.Resolve(hwnd,locate)
+    check (resolve 0n=(0n,None)) "A first launch invented a foreground window"
+    check (resolve 1n=(1n,Some left) && resolve 0n=(1n,Some left) && resolve 3n=(1n,Some left))
+          "A missing foreground window or hidden popup moved the palette to the primary screen"
+    check (origin.Resolve(0n,fun _ -> None)=(0n,Some left)) "A closed window remained a command target"
+    check (resolve 2n=(2n,Some right)) "The search ignored a real switch to the other monitor"
+
     let issues = ResizeArray<string>()
     let note ok (message:string) = if not ok then issues.Add message
     /// A command that throws is a finding too; where it threw is kept for the log.
@@ -1781,10 +1792,14 @@ let main() =
         palette.Show()
         pump 100
         note (palette.Scope=ActionScope) "The palette did not open on the actions"
-        for query in ["vertical";"switcher vertical";"纵向"] do
+        for query in ["vertical";"switcher vertical";"纵向";"radial wheel";"切换器 轮盘";"alt tab";"Alt+Tab";"alttab";"alt tab 样式"] do
             palette.Query <- query
             note (palette.Results |> List.exists(fun entry -> entry.title=tr Strings.Settings.switcherStyle.caption))
                  (sprintf "The unselected switcher style was missing for %s" query)
+        for query in ["frosted glass";"轮盘 磨砂";"translucent wheel";"轮盘 半透明";"轮盘 实心"] do
+            palette.Query <- query
+            note (palette.Results |> List.exists(fun entry -> entry.title=tr Strings.Settings.translucentWheel.caption))
+                 (sprintf "The wheel background setting was missing for %s" query)
         for query in ["bottom";"底部";"下部"] do
             palette.Query <- query
             note (palette.Results |> List.exists(fun entry -> entry.title=tr Strings.Settings.tabPosition.caption))

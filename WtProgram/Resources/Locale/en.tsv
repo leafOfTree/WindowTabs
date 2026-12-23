@@ -402,10 +402,13 @@ Settings.replaceAltTab.caption	Use WindowTabs for Alt+Tab
 Settings.replaceAltTab.description	Replaces the Windows switcher.
 Settings.replaceAltTab.keywords	task switcher
 Settings.switcherStyle.caption	Switcher style
-Settings.switcherStyle.description	Horizontal icons, Vertical lists or Magic cards.
-Settings.switcherStyle.keywords	layout
+Settings.switcherStyle.description	Horizontal, Vertical, Magic cards or Wheel.
+Settings.switcherStyle.keywords	layout radial wheel Alt+Tab Alt Tab AltTab
+Settings.translucentWheel.caption	Frosted glass wheel background
+Settings.translucentWheel.description	Blur the windows behind the wheel and its tabs when it opens.
+Settings.translucentWheel.keywords	Alt+Tab opacity solid transparent translucent wheel glass blur
 Settings.switcherShortcuts.caption	Use switcher shortcuts
-Settings.switcherShortcuts.description	Q searches. F shows keys. G toggles your group, T the selected one.
+Settings.switcherShortcuts.description	Q searches. F shows keys. G toggles your group, A the selected one.
 Settings.switcherShortcuts.keywords	Alt+Tab
 Settings.groupWindowsInSwitcher.caption	Group windows in Alt+Tab
 Settings.groupWindowsInSwitcher.description	Each group appears once, with its taskbar icon.
@@ -633,6 +636,7 @@ Appearance.tabBar	Tab bar
 Appearance.colorPreset	Color preset
 Appearance.custom	Custom
 Appearance.switcherMagic	Magic cards
+Appearance.switcherWheel	Wheel
 Appearance.switcherHorizontal	Horizontal
 Appearance.switcherVertical	Vertical
 Appearance.tabStyles.0	Joined

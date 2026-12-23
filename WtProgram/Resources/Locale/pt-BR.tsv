@@ -402,10 +402,13 @@ Settings.replaceAltTab.caption	Usar o WindowTabs para Alt+Tab
 Settings.replaceAltTab.description	Substitui o alternador de janelas do Windows.
 Settings.replaceAltTab.keywords	alternador de janelas alternador de tarefas
 Settings.switcherStyle.caption	Estilo do alternador de janelas
-Settings.switcherStyle.description	Horizontal (ícones), Vertical (lista) ou Cartões mágicos.
+Settings.switcherStyle.description	Horizontal (ícones), Vertical (lista), Cartões mágicos ou Roda radial.
 Settings.switcherStyle.keywords	layout visualização estilo
+Settings.translucentWheel.caption	Fundo de vidro fosco para a roda
+Settings.translucentWheel.description	Desfoque as janelas atrás da roda e das abas ao abrir a roda.
+Settings.translucentWheel.keywords	Alt+Tab opacidade sólido transparente
 Settings.switcherShortcuts.caption	Usar atalhos do alternador de janelas
-Settings.switcherShortcuts.description	Pressione Q para pesquisar ou F para mostrar as teclas de seleção de janelas. G mostra o grupo da janela inicial e T mostra o da janela selecionada. Pressione G ou T de novo para voltar.
+Settings.switcherShortcuts.description	Pressione Q para pesquisar ou F para mostrar as teclas de seleção de janelas. G mostra o grupo da janela inicial e A mostra o da janela selecionada. Pressione G ou A de novo para voltar.
 Settings.switcherShortcuts.keywords	Alt+Tab
 Settings.groupWindowsInSwitcher.caption	Agrupar janelas no Alt+Tab
 Settings.groupWindowsInSwitcher.description	Cada grupo aparece como um único item, com o mesmo ícone da barra de tarefas.
@@ -633,6 +636,7 @@ Appearance.tabBar	Barra de abas
 Appearance.colorPreset	Predefinição de cores
 Appearance.custom	Personalizada
 Appearance.switcherMagic	Cartões mágicos
+Appearance.switcherWheel	Roda radial
 Appearance.switcherHorizontal	Horizontal
 Appearance.switcherVertical	Vertical
 Appearance.tabStyles.0	Unidas

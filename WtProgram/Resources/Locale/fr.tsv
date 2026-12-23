@@ -402,10 +402,13 @@ Settings.replaceAltTab.caption	Utiliser WindowTabs pour Alt+Tab
 Settings.replaceAltTab.description	Remplace le sélecteur de fenêtres de Windows.
 Settings.replaceAltTab.keywords	sélecteur de fenêtres changement de tâche
 Settings.switcherStyle.caption	Style du sélecteur de fenêtres
-Settings.switcherStyle.description	Horizontal (icônes), Vertical (liste) ou Cartes magiques.
+Settings.switcherStyle.description	Horizontal (icônes), Vertical (liste), Cartes magiques ou Roue.
 Settings.switcherStyle.keywords	disposition affichage layout
+Settings.translucentWheel.caption	Fond en verre dépoli pour la roue
+Settings.translucentWheel.description	Flouter les fenêtres derrière la roue et ses onglets à l’ouverture.
+Settings.translucentWheel.keywords	Alt+Tab opacité opaque transparent
 Settings.switcherShortcuts.caption	Utiliser les raccourcis du sélecteur de fenêtres
-Settings.switcherShortcuts.description	Appuyez sur Q pour rechercher ou sur F pour afficher les touches de sélection des fenêtres. G affiche le groupe de la fenêtre de départ et T celui de la fenêtre sélectionnée. Appuyez de nouveau sur G ou T pour revenir.
+Settings.switcherShortcuts.description	Appuyez sur Q pour rechercher ou sur F pour afficher les touches de sélection des fenêtres. G affiche le groupe de la fenêtre de départ et A celui de la fenêtre sélectionnée. Appuyez de nouveau sur G ou A pour revenir.
 Settings.switcherShortcuts.keywords	Alt+Tab
 Settings.groupWindowsInSwitcher.caption	Grouper les fenêtres dans Alt+Tab
 Settings.groupWindowsInSwitcher.description	Chaque groupe apparaît sous la forme d’un seul élément avec la même icône que dans la barre des tâches.
@@ -633,6 +636,7 @@ Appearance.tabBar	Barre d’onglets
 Appearance.colorPreset	Préréglage de couleurs
 Appearance.custom	Personnalisé
 Appearance.switcherMagic	Cartes magiques
+Appearance.switcherWheel	Roue
 Appearance.switcherHorizontal	Horizontal
 Appearance.switcherVertical	Vertical
 Appearance.tabStyles.0	Accolés

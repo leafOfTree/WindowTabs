@@ -402,10 +402,13 @@ Settings.replaceAltTab.caption	Alt+Tab için WindowTabs kullan
 Settings.replaceAltTab.description	Windows’un yerleşik pencere değiştiricisinin yerini alır.
 Settings.replaceAltTab.keywords	görev değiştirici pencere değiştirici
 Settings.switcherStyle.caption	Pencere değiştiricinin görünümü
-Settings.switcherStyle.description	Yatay simgeler, Dikey liste veya Sihirli kartlar.
+Settings.switcherStyle.description	Yatay simgeler, Dikey liste, Sihirli kartlar veya Seçim çarkı.
 Settings.switcherStyle.keywords	düzen görünüm
+Settings.translucentWheel.caption	Buzlu cam çark arka planı
+Settings.translucentWheel.description	Çark açıldığında çarkın ve sekmelerin arkasındaki pencereleri bulanıklaştır.
+Settings.translucentWheel.keywords	Alt+Tab saydamlık opak düz
 Settings.switcherShortcuts.caption	Pencere değiştirici kısayollarını kullan
-Settings.switcherShortcuts.description	Aramak için Q, pencere seçim tuşlarını göstermek için F, başlangıç penceresinin grubu için G veya seçili pencerenin grubu için T tuşuna basın. Geri dönmek için G veya T tuşuna tekrar basın.
+Settings.switcherShortcuts.description	Aramak için Q, pencere seçim tuşlarını göstermek için F, başlangıç penceresinin grubu için G veya seçili pencerenin grubu için A tuşuna basın. Geri dönmek için G veya A tuşuna tekrar basın.
 Settings.switcherShortcuts.keywords	Alt+Tab
 Settings.groupWindowsInSwitcher.caption	Alt+Tab içinde pencereleri grupla
 Settings.groupWindowsInSwitcher.description	Her grup, görev çubuğu düğmesindeki simgeyle tek bir öğe olarak görünür.
@@ -633,6 +636,7 @@ Appearance.tabBar	Sekme çubuğu
 Appearance.colorPreset	Renk önayarı
 Appearance.custom	Özel
 Appearance.switcherMagic	Sihirli kartlar
+Appearance.switcherWheel	Seçim çarkı
 Appearance.switcherHorizontal	Yatay
 Appearance.switcherVertical	Dikey
 Appearance.tabStyles.0	Birleşik

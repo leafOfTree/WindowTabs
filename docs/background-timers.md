@@ -44,6 +44,29 @@ without overriding an application AppID. Explorer-only groups have no badge time
 
 ## Visible UI and input
 
+- The [Alt+Tab switcher](../WtProgram/TaskSwitch.fs) fades the previous icon grid
+  or list every 15 ms for 165 ms when entering or leaving a group. Changing
+  direction restarts the fade from the visible frame. Finishing the fade,
+  opening search or hints, or hiding the popup releases the timer and bitmap.
+  Magic cards use their existing animation tick for a 180 ms slide. Group
+  transitions respect the Windows menu animation and high contrast settings.
+
+- The [Alt+Tab wheel](../WtProgram/TaskSwitch.fs) uses one 15 ms animation timer
+  for a new selection (135 ms) and for moving focus between the application
+  ring and its tabs (165 ms). Changing applications retracts the previous
+  tabs in 90 ms and expands the next ones in 150 ms for keyboard,
+  pointer and scroll wheel navigation alike.
+  Opening search stops current motion. Pointer navigation can restart it
+  during search, but typing replaces results immediately. The timer stops
+  when motion finishes. While the wheel is visible, a 32 ms check
+  catches pointer moves missed by the layered window. Alt release checks
+  the pointer once more before committing a keyboard selection. Repeated positions
+  do no work. Crossing an icon on the way to the tabs or back from the tab
+  layer allows 60 ms before selecting it. Leaving that icon or using the
+  keyboard cancels the pending choice. The search caret
+  blinks at the Windows caret interval only while searching. Closing the wheel
+  disposes all four timers.
+
 - [Diagnostics](../WtProgram/ManagerViewService/Views/DiagnosticsView.fs) reads live
   resources and estimates the memory breakdown when the overview appears and once per
   second while shown. Visible trends and advanced diagnostics share that update.

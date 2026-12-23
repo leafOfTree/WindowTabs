@@ -402,10 +402,13 @@ Settings.replaceAltTab.caption	WindowTabs für Alt+Tab verwenden
 Settings.replaceAltTab.description	Ersetzt den Fensterwechsler von Windows.
 Settings.replaceAltTab.keywords	Fensterwechsler Taskwechsler Aufgabenwechsel
 Settings.switcherStyle.caption	Darstellung des Fensterwechslers
-Settings.switcherStyle.description	Horizontal (Symbole), Vertikal (Liste) oder Magische Karten.
+Settings.switcherStyle.description	Horizontal (Symbole), Vertikal (Liste), Magische Karten oder Auswahlrad.
 Settings.switcherStyle.keywords	Layout Anordnung Ansicht
+Settings.translucentWheel.caption	Milchglashintergrund für das Rad
+Settings.translucentWheel.description	Beim Öffnen die Fenster hinter dem Rad und seinen Tabs weichzeichnen.
+Settings.translucentWheel.keywords	Alt+Tab Deckkraft undurchsichtig transparent
 Settings.switcherShortcuts.caption	Tastenkürzel des Fensterwechslers verwenden
-Settings.switcherShortcuts.description	Mit Q suchen Sie, mit F zeigen Sie die Tasten zur Fensterauswahl an. G zeigt die Gruppe des Ausgangsfensters, T die des ausgewählten Fensters. Drücken Sie erneut G oder T, um zurückzukehren.
+Settings.switcherShortcuts.description	Mit Q suchen Sie, mit F zeigen Sie die Tasten zur Fensterauswahl an. G zeigt die Gruppe des Ausgangsfensters, A die des ausgewählten Fensters. Drücken Sie erneut G oder A, um zurückzukehren.
 Settings.switcherShortcuts.keywords	Alt+Tab
 Settings.groupWindowsInSwitcher.caption	Fenster in Alt+Tab gruppieren
 Settings.groupWindowsInSwitcher.description	Jede Gruppe erscheint als einzelner Eintrag mit demselben Symbol wie in der Taskleiste.
@@ -633,6 +636,7 @@ Appearance.tabBar	Tableiste
 Appearance.colorPreset	Farbvorlage
 Appearance.custom	Benutzerdefiniert
 Appearance.switcherMagic	Magische Karten
+Appearance.switcherWheel	Auswahlrad
 Appearance.switcherHorizontal	Horizontal
 Appearance.switcherVertical	Vertikal
 Appearance.tabStyles.0	Verbunden

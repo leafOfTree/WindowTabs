@@ -95,6 +95,7 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
     let mutable startupInputReady = false
     let tabSearchCell = Cell.create(None:TabSearchForm option)
     let groupEditorCell = Cell.create(None:GroupEditorForm option)
+    let popupOrigin = PopupOrigin()
     /// What was typed when each box last closed, offered again, selected, the next time it opens.
     let mutable lastWindowQuery = ""
     let mutable lastGroupQuery = ""
@@ -1112,6 +1113,7 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
     member this.receive message =
         match message with
         | WinEvent(hwnd,WinEvent.EVENT_SYSTEM_FOREGROUND) ->
+            taskSwitchCell.value.iter(fun (switcher:TaskSwitcher) -> switcher.foregroundChanged hwnd)
             if isSubscribed.Contains hwnd then lastActivated.[hwnd] <- Stopwatch.GetTimestamp()
             this.holdHotKeys()
         | WinEvent(hwnd, evt) -> refreshQueue.RequestWindow(hwnd)
@@ -1194,8 +1196,10 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
                     let eligible = groups |> List.filter(List.exists fronts.Contains) |> List.concat |> Set.ofList |> Set.union fronts
                     let name hwnd = windowNameOverride.tryFind(hwnd).bind(id)
                     let entries = TabSearch.tabs name original groups |> List.filter(fun entry -> eligible.Contains entry.hwnd && entry.desktop="")
-                    TabSearch.switcherResults entries
-                taskSwitchCell.set(Some(new TaskSwitcher(settingsManager, tsDesktop,search=search,highlight=TabSearch.highlights)))
+                    if settingsManager.settings.switcherStyle="Wheel" then
+                        entries |> List.map(fun entry -> TabSearch.wheelEntry (name entry.hwnd) entry) |> TabSearch.switcherResults
+                    else TabSearch.switcherResults entries
+                taskSwitchCell.set(Some(new TaskSwitcher(settingsManager, tsDesktop,search=search,highlight=TabSearch.highlights,popupOrigin=popupOrigin)))
         else
             taskSwitchCell.value.iter <| fun s -> (s :> IDisposable).Dispose()
             taskSwitchCell.set(None)
@@ -1440,7 +1444,11 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
     /// else Switch groups or the command palette on that scope.
     member private this.openPalette(scope:PaletteScope option, ?groupTarget:IntPtr*IGroup, ?saveTemplate:bool) : TabSearchForm =
         let saving = defaultArg saveTemplate false
-        let active = groupTarget |> Option.map fst |> Option.defaultWith WinUserApi.GetForegroundWindow
+        // Capture the window and its monitor together before building the command and window lists.
+        let active,screen =
+            match groupTarget with
+            | Some(hwnd,_) -> hwnd,Screen.FromHandle hwnd
+            | None -> popupOrigin.Current()
         let mutable activeGroupId = IntPtr.Zero
         let search =
             match scope with
@@ -1518,7 +1526,7 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
                         | key -> { entry with keys=[key.ToLowerInvariant()] })
                 TabSearchForm(entries,group,settings=(settingsManager :> ISettings),pick=this.activateWindow,
                               ?fixedGroup=(groupTarget |> Option.map(fun (_,g) -> g.hwnd)),
-                              ?screen=(groupTarget |> Option.map(fun (hwnd,_) -> Screen.FromHandle hwnd)),
+                              screen=screen,
                               windowShortcut=windowShortcut,windowShortcutText=windowShortcutText)
             | Some GroupScope ->
                 let snapshots = this.groupSnapshots()
@@ -1628,10 +1636,10 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
                           { detail=TabSearch.source entry; switch=None; swatch=None; shortcut=shortcut; dropdown=false; small=false })
                       concealed=(fun _ -> false)
                       hideOnChoose=true }
-                TabSearchForm([],[],settings=(settingsManager :> ISettings),pick=this.activateWindow,pages=[page],scope=GroupScope,windows=false)
+                TabSearchForm([],[],settings=(settingsManager :> ISettings),pick=this.activateWindow,screen=screen,pages=[page],scope=GroupScope,windows=false)
             | Some wanted ->
                 let pages = [CommandPalette.actionsPage active]
-                let palette = TabSearchForm([],[],settings=(settingsManager :> ISettings),pick=this.activateWindow,pages=pages,scope=wanted,windows=false)
+                let palette = TabSearchForm([],[],settings=(settingsManager :> ISettings),pick=this.activateWindow,screen=screen,pages=pages,scope=wanted,windows=false)
                 // The group's own choices, read on its thread, shown beside their commands once in.
                 match this.desktop.groups.tryFind(fun group -> group.windows.contains((=)active)) with
                 | Some(:? GroupInfo as info) ->

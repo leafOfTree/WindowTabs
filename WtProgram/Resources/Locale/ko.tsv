@@ -402,10 +402,13 @@ Settings.replaceAltTab.caption	Alt+Tab에 WindowTabs 사용
 Settings.replaceAltTab.description	Windows 작업 전환을 대체합니다.
 Settings.replaceAltTab.keywords	작업 전환 창 전환
 Settings.switcherStyle.caption	작업 전환 스타일
-Settings.switcherStyle.description	가로 아이콘, 세로 목록 또는 Magic 카드
+Settings.switcherStyle.description	가로 아이콘, 세로 목록, Magic 카드 또는 원형 휠
 Settings.switcherStyle.keywords	레이아웃 모양
+Settings.translucentWheel.caption	휠의 반투명 유리 배경
+Settings.translucentWheel.description	휠을 열 때 휠과 탭 뒤의 창을 흐리게 표시합니다.
+Settings.translucentWheel.keywords	Alt+Tab 투명도 불투명 단색
 Settings.switcherShortcuts.caption	작업 전환 단축키 사용
-Settings.switcherShortcuts.description	Q로 검색하고 F로 창 선택 키를 표시합니다. G는 시작 창의 그룹, T는 선택한 창의 그룹을 엽니다. G 또는 T를 다시 누르면 돌아갑니다.
+Settings.switcherShortcuts.description	Q로 검색하고 F로 창 선택 키를 표시합니다. G는 시작 창의 그룹, A는 선택한 창의 그룹을 엽니다. G 또는 A를 다시 누르면 돌아갑니다.
 Settings.switcherShortcuts.keywords	Alt+Tab
 Settings.groupWindowsInSwitcher.caption	Alt+Tab에서 창 그룹화
 Settings.groupWindowsInSwitcher.description	각 그룹을 항목 하나로 표시하며 작업 표시줄 단추와 같은 아이콘을 사용합니다.
@@ -633,6 +636,7 @@ Appearance.tabBar	탭 표시줄
 Appearance.colorPreset	색 프리셋
 Appearance.custom	사용자 지정
 Appearance.switcherMagic	Magic 카드
+Appearance.switcherWheel	원형 휠
 Appearance.switcherHorizontal	가로
 Appearance.switcherVertical	세로
 Appearance.tabStyles.0	연결형

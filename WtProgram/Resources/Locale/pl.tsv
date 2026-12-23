@@ -402,10 +402,13 @@ Settings.replaceAltTab.caption	Używaj WindowTabs do obsługi Alt+Tab
 Settings.replaceAltTab.description	Zastępuje domyślny przełącznik okien systemu Windows.
 Settings.replaceAltTab.keywords	przełącznik zadań przełącznik okien
 Settings.switcherStyle.caption	Wygląd przełącznika okien
-Settings.switcherStyle.description	Poziomy (ikony), Pionowy (lista) lub Magiczne karty.
+Settings.switcherStyle.description	Poziomy (ikony), Pionowy (lista), Magiczne karty lub Koło wyboru.
 Settings.switcherStyle.keywords	układ widok
+Settings.translucentWheel.caption	Tło koła z matowego szkła
+Settings.translucentWheel.description	Rozmyj okna za kołem i jego kartami podczas otwierania.
+Settings.translucentWheel.keywords	Alt+Tab przezroczystość krycie nieprzezroczyste
 Settings.switcherShortcuts.caption	Używaj skrótów przełącznika okien
-Settings.switcherShortcuts.description	Naciśnij Q, aby wyszukać, F, aby pokazać klawisze wyboru okien, G dla grupy okna początkowego lub T dla grupy wybranego okna. Naciśnij G lub T ponownie, aby wrócić.
+Settings.switcherShortcuts.description	Naciśnij Q, aby wyszukać, F, aby pokazać klawisze wyboru okien, G dla grupy okna początkowego lub A dla grupy wybranego okna. Naciśnij G lub A ponownie, aby wrócić.
 Settings.switcherShortcuts.keywords	Alt+Tab
 Settings.groupWindowsInSwitcher.caption	Grupuj okna w Alt+Tab
 Settings.groupWindowsInSwitcher.description	Każda grupa wyświetla się jako jeden element z tą samą ikoną co na pasku zadań.
@@ -633,6 +636,7 @@ Appearance.tabBar	Pasek kart
 Appearance.colorPreset	Zestaw kolorów
 Appearance.custom	Niestandardowy
 Appearance.switcherMagic	Magiczne karty
+Appearance.switcherWheel	Koło wyboru
 Appearance.switcherHorizontal	Poziomy
 Appearance.switcherVertical	Pionowy
 Appearance.tabStyles.0	Połączone

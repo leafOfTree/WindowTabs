@@ -47,7 +47,797 @@ let referenceSwitcherShadow dpi width height =
                 pixels.[(y*w+x)*4+3] <- byte (Math.Round(48.0 * exp(-d*d/(2.0*sigma*sigma)) * fade))
     pixels
 
+let checkWheelLayout() =
+    let area = Size(1920,1040)
+    let monitor = Rectangle(-1920,0,1920,1080)
+    let work = Rectangle(monitor.Location,area)
+    check (SwitcherArea.choose monitor Rectangle.Empty=monitor && SwitcherArea.choose monitor work=work)
+          "A missing work area should use the same monitor's bounds"
+    let size n = (SwitchWheel.layout 96 area n 0 3).size
+    check (size 2<size 6 && size 6<size 12 && size 12<size 20) "The wheel did not grow with the window count"
+    let sample n = SwitchWheel.layout 96 area n 1 3
+    let twelve,nineteen,thirty = sample 12,sample 19,sample 30
+    check (twelve.size=676 && nineteen.size=872 && nineteen.slots.Length=19 && nineteen.slots.[1].angle=0.0 &&
+           nineteen.radius*nineteen.scale>twelve.radius*twelve.scale && thirty.slots.Length=30 &&
+           thirty.radius*thirty.scale>nineteen.radius*nineteen.scale)
+          "A larger window list should grow the single ring and keep the opening selection at the top"
+    for dpi,work in [96,area;144,Size(1366,720);192,Size(1200,1800);240,Size(3840,2070)] do
+        for count in [0;1;2;3;7;12;13;19;20;24;29;30;31;34;54;60;130] do
+            let first = SwitchWheel.layout dpi work count 0 3
+            if count=19 then check (SwitchWheel.pages first=1) "Nineteen windows should fit on a single ring"
+            let seen = ResizeArray<int>()
+            for i in 0..first.pageSize..max 0 (count-1) do
+                let layout = SwitchWheel.layout dpi work count i 3
+                check (layout.size<=min work.Width work.Height && layout.size=first.size && layout.radius=first.radius)
+                      (sprintf "Wheel left %A or jumped while paging at %d dpi (%d items, %d to %d)" work dpi count first.size layout.size)
+                check (layout.radius=(layout.hub+layout.rim)/2.0 && layout.rim-layout.hub<=124.0 &&
+                       (if count>=12 then layout.rim-layout.hub=124.0 else layout.rim-layout.hub<124.0))
+                      "The application icons are not centred in the adaptive ring"
+                let tiles,_ = SwitchWheel.fan layout i 3 0
+                check (tiles |> Array.forall(fun tile -> tile.outer-layout.rim=100.0 && tile.inner-layout.rim=5.0))
+                      "The tab ring should include its gap within 100px"
+                let pick = SwitchWheel.hit layout [||]
+                check (pick (Point(layout.size/2,layout.size/2))=None && pick Point.Empty=None) "The wheel hub or a transparent corner selected a window"
+                for a,b in Array.pairwise layout.slots do
+                    check (abs (b.angle-a.angle-Math.PI*2.0/float layout.slots.Length)<1e-8)
+                          "Wheel icons should be evenly spaced clockwise around one circle"
+                for slot in layout.slots do
+                    let point = SwitchWheel.point layout slot.angle layout.radius
+                    check (pick point=Some(SwitchWheel.Icon slot.index)) "A wheel icon selected another window"
+                    seen.Add slot.index
+                    for other in layout.slots do
+                        if slot.index<>other.index then
+                            let at = SwitchWheel.point layout other.angle layout.radius
+                            check (float(max (abs(point.X-at.X)) (abs(point.Y-at.Y)))>=56.0*layout.scale-1.0)
+                                  (sprintf "Expanded wheel icon overlaps a neighbour at %d dpi with %d items" dpi count)
+            check (List.ofSeq seen=[0..count-1]) "Wheel pages lost or repeated a window"
+    use pattern = new Bitmap(twelve.size,twelve.size)
+    use patternG = Graphics.FromImage(pattern)
+    patternG.Clear(Color.Black)
+    for x in twelve.size/2..2..twelve.size-1 do
+        patternG.FillRectangle(Brushes.White,x,0,1,twelve.size)
+    use glass = SwitchWheel.frost false twelve pattern
+    use frosted = new Bitmap(twelve.size,twelve.size)
+    use frostedG = Graphics.FromImage(frosted)
+    let mid = twelve.size/2
+    frostedG.TranslateTransform(float32 mid,float32 mid)
+    frostedG.FillRectangle(glass,-mid,-mid,twelve.size,twelve.size)
+    let sample x = int (frosted.GetPixel(x,mid).R)
+    check (sample 80>=180 && sample (mid+80)>sample 80+20 &&
+           abs(sample (mid+80)-sample (mid+81))<5) "Light glass became grey on black or retained sharp stripes"
+    patternG.Clear(Color.White)
+    use darkGlass = SwitchWheel.frost true twelve pattern
+    frostedG.FillRectangle(darkGlass,-mid,-mid,twelve.size,twelve.size)
+    check (sample 80<=180 && sample 80>140) "Dark glass lost its brightness limit on white"
+    let compact = SwitchWheel.layout 144 (Size(1536,830)) 60 1 3
+    let last = SwitchWheel.pageTarget compact 1 -1
+    let searchPage = SwitchWheel.filtered compact compact.count last
+    check (searchPage.size=compact.size && searchPage.radius=compact.radius &&
+           searchPage.slots |> Array.exists(fun slot -> slot.index=last))
+          "Paging through an empty query moved the wheel or left the target off screen"
+    check (SwitchWheel.pages compact>1 && SwitchWheel.pageTarget compact 1 1=compact.pageSize+1 &&
+           last>=compact.pageSize && SwitchWheel.pageTarget compact last 1=1)
+          "Wheel pages did not preserve the selected position or wrap at the end"
+    let x,y = SwitchWheel.pageArrow compact
+    let pageArrow = Point(compact.size/2+int(x*compact.scale),compact.size/2+int(y*compact.scale))
+    check (SwitchWheel.hit compact [||] pageArrow=Some(SwitchWheel.Page 1)) "The wheel's next page arrow missed its target"
+    for work in [area;Size(1024,560)] do
+        let layout = SwitchWheel.layout 96 work 12 0 50
+        let _,pages = SwitchWheel.fan layout 0 50 0
+        let members = ResizeArray<int>()
+        for page in 0..pages-1 do
+            let sectors,_ = SwitchWheel.fan layout 0 50 page
+            let midway = SwitchWheel.revealTabs layout.rim 0.5 sectors
+            check ((SwitchWheel.revealTabs layout.rim 0.0 sectors).Length=0 &&
+                   SwitchWheel.revealTabs layout.rim 1.0 sectors=sectors &&
+                   Array.forall2 (fun (a:SwitchWheel.Sector) (b:SwitchWheel.Sector) ->
+                       a.angle=b.angle && b.inner>layout.rim && b.outer<a.outer && b.outer>b.inner) sectors midway)
+                  "Unfolding tabs moved sideways, crossed the rim or lost their final position"
+            let pick = SwitchWheel.hit layout sectors
+            for tile in sectors do
+                let center = SwitchWheel.point layout tile.angle ((tile.inner+tile.outer)/2.0)
+                if tile.memberIndex<0 then check (pick center=Some SwitchWheel.More) "No way to reach the next fan page"
+                else
+                    check (pick center=Some(SwitchWheel.Member tile.memberIndex)) "A fan caption is not clickable"
+                    check (SwitchWheel.memberPage layout 50 tile.memberIndex=page) "The selected member would open on the wrong fan page"
+                    members.Add tile.memberIndex
+        check (List.ofSeq members=[0..49]) "Some group members were unreachable"
+
+let checkWheelZoom() =
+    // An off-axis slot has a fractional centre. A symmetric icon exposes sampling drift.
+    use icon = new Bitmap(64,64)
+    use brush = Graphics.FromImage(icon)
+    brush.Clear(Color.Black)
+    brush.FillEllipse(Brushes.White,12,12,40,40)
+    for dpi in [96;144] do
+        let layout = SwitchWheel.layout dpi (Size(1920,1040)) 19 0 0
+        let center = SwitchWheel.point layout layout.slots.[2].angle layout.radius
+        let extent = int (21.0*layout.scale)
+        use frame = new Bitmap(layout.size,layout.size)
+        use g = Graphics.FromImage(frame)
+        let centrePixels title marks top bottom =
+            g.Clear(Color.Transparent)
+            SwitchWheel.draw g layout [||]
+                { selected=2; hovered=None; activeMember= -1; progress=1.f; glass=None
+                  inFan=false; tabFocus=0.f; previousMember= -1; icon=(fun _ -> None); hints=[||]
+                  memberTitle=(fun _ -> ""); memberIcon=(fun _ -> None); layerShortcut=false
+                  name="Browser"; title=title; highlights=marks; nameHighlights=[] }
+            let mid = layout.size/2
+            [| for y in top..bottom do
+                   for x in -100..100 do yield frame.GetPixel(mid+x,mid+y).ToArgb() |]
+        let longTitle = String.replicate 20 "Issue " + "WindowTabs"
+        check (centrePixels "Browser" [] -45 -16 = centrePixels longTitle [] -45 -16)
+              "The app heading moved when the subtitle appeared"
+        check (centrePixels longTitle [] 0 44 <> centrePixels longTitle [longTitle.Length-10,6] 0 44)
+              "A search hit hidden at the end of a long title was not displayed"
+        let sample progress =
+            g.Clear(Color.Transparent)
+            SwitchWheel.draw g layout [||]
+                { selected=2; hovered=None; activeMember= -1; progress=progress; glass=None
+                  inFan=false; tabFocus=0.f; previousMember= -1; icon=(fun _ -> Some icon); hints=[||]
+                  memberTitle=(fun _ -> ""); memberIcon=(fun _ -> None); layerShortcut=false
+                  name=""; title=""; highlights=[]; nameHighlights=[] }
+            let mutable x,y,weight = 0.,0.,0.
+            for dx in -extent..extent do
+                for dy in -extent..extent do
+                    let w = float (frame.GetPixel(center.X+dx,center.Y+dy).R)
+                    x <- x+w*float dx
+                    y <- y+w*float dy
+                    weight <- weight+w
+            x/weight,y/weight
+        let frames = [for i in 0..9 -> sample (1.f-(1.f-float32 i/9.f)**3.f)]
+        for axis in [fst;snd] do
+            let values = List.map axis frames
+            check (List.max values-List.min values<0.25) (sprintf "Wheel icon shifted during zoom at %d DPI: %A" dpi frames)
+
+let checkWheelView() =
+    let window text = new Form(Text=text,ShowInTaskbar=false,StartPosition=FormStartPosition.Manual,Location=Point(-20000,-20000))
+    use first = window "First"
+    use front = window "Same title"
+    use other = window "Same title"
+    use third = window "Third tab"
+    let file = @"C:\repo\WindowTabs\CLAUDE.md"
+    let entry = TabSearch.create third.Handle file file "neovide" |> TabSearch.wheelEntry None
+    check (not (TabSearch.matches "WINDOWTABS" entry) && TabSearch.matches "claude" entry &&
+           TabSearch.matches "neovide" entry) "Wheel search matched a hidden folder or lost the tab or app name"
+    use last = window "Last"
+    let item (form:Form) = TaskWindowItem(form.Handle,None)
+    let windows = List2([item first;TaskWindowItem(front.Handle,Some(GroupOfApps []));item last])
+    let members hwnd =
+        if hwnd=front.Handle || hwnd=other.Handle || hwnd=third.Handle then [item other;item front;item third] else []
+    let reverse = TaskSwitchAction(windows,"Wheel",backward=true,activate=(fun _ -> failwith "Escape activated a window"),groupWindows=members)
+    try
+        let openWheel = Application.OpenForms |> Seq.cast<Form> |> Seq.exists(fun form -> form.AccessibleName=tr Strings.Appearance.switcherWheel)
+        check (openWheel && reverse.selectedHwnd=last.Handle) "The Wheel setting did not open on the reverse Alt+Tab target"
+    finally reverse.switchEnd(true)
+    let leftMonitor = Rectangle(-2560,0,2560,1380)
+    let resumedWheel = TaskSwitchWheelView(windows,groupWindows=members,workArea=leftMonitor)
+    let resumed = TaskSwitchAction(windows,"Wheel",view=resumedWheel,activate=ignore,groupWindows=members,
+                                   origin=front.Handle,startInGroup=true)
+    try
+        check (leftMonitor.Contains((resumedWheel :> ITaskSwitchView).inputControl.Bounds)) "The wheel left its captured monitor"
+        check (resumedWheel.InFan && resumedWheel.Layout.count=windows.length && resumedWheel.Fan.Length=3 &&
+               resumed.selectedHwnd=third.Handle) "The remembered group opened without its application ring or advanced twice"
+    finally resumed.switchEnd(true)
+    // Release before the first MouseMove or timer tick, without moving the real pointer.
+    let mutable cursor = Point(-20000,-20000)
+    let fastWheel = TaskSwitchWheelView(windows,groupWindows=members,pointerPosition=(fun () -> cursor))
+    let fastView = fastWheel :> ITaskSwitchView
+    let mutable committed = false
+    let fast = TaskSwitchAction(windows,"Wheel",view=fastWheel,activate=(fun _ -> committed <- true))
+    try
+        let slot = fastWheel.Layout.slots.[1]
+        cursor <- fastView.inputControl.PointToScreen(SwitchWheel.point fastWheel.Layout slot.angle fastWheel.Layout.radius)
+        fast.releaseAlt()
+        check (not committed && fast.browsingWithoutAlt && fastView.inputControl.Visible)
+              "Alt release before the first mouse event dismissed the wheel"
+    finally fast.switchEnd(true)
+    let runWheel shortcuts translucent checkAction =
+        let wheel = TaskSwitchWheelView(windows,groupWindows=members,?translucent=translucent,pointerPosition=(fun () -> Point(-20000,-20000)))
+        let view = wheel :> ITaskSwitchView
+        let activated = ResizeArray<IntPtr>()
+        let activate hwnd =
+            check view.inputControl.IsDisposed "Wheel activated before closing"
+            activated.Add hwnd
+        let action = TaskSwitchAction(windows,"Wheel",view=view,activate=activate,groupWindows=members,shortcutsEnabled=shortcuts,
+                                      groupMembers=set [front.Handle;other.Handle;third.Handle],
+                                      search=(fun () ->
+                                          let search = TabSearch.switcherResults [
+                                              TabSearch.create third.Handle "Third tab" "Third tab" "Test"
+                                              TabSearch.create other.Handle "Other" "Other" "Test"]
+                                          let file = {window=item third; title="CLAUDE.md"; highlights=[]}
+                                          let app = {window=item first; title="Claude"; highlights=[]}
+                                          function
+                                          | "claud" -> [file;app]
+                                          | "claude" -> [app;file]
+                                          | query -> search query))
+        try
+            check (action.selectedHwnd=front.Handle && wheel.Fan.Length=3) "First paint omitted the selected group's fan"
+            let point index =
+                let tile = wheel.Fan.[index]
+                SwitchWheel.point wheel.Layout tile.angle ((tile.inner+tile.outer)/2.0)
+            let host = view.inputControl
+            let native (point:Point) =
+                let screen = host.PointToScreen point
+                WinUserApi.WindowFromPoint(Pt(screen.X,screen.Y).POINT)
+            check (native (point 0)=host.Handle && native Point.Empty<>host.Handle)
+                  "The layered wheel did not receive input over its fan or intercepted a transparent corner"
+            let send event (p:Point) =
+                let args = MouseEventArgs(MouseButtons.Left,1,p.X,p.Y,(if event="OnMouseWheel" then -120 else 0))
+                typeof<Control>.GetMethod(event,Reflection.BindingFlags.NonPublic ||| Reflection.BindingFlags.Instance).Invoke(view.inputControl,[|box args|]) |> ignore
+            checkAction action wheel activated point send
+        finally action.switchEnd(true)
+    let run shortcuts = runWheel shortcuts None
+    let settle() =
+        let watch = Diagnostics.Stopwatch.StartNew()
+        while watch.ElapsedMilliseconds<300L do
+            Application.DoEvents()
+            Threading.Thread.Sleep(8)
+    run true (fun action wheel activated _ send ->
+        let move i =
+            let slot = wheel.Layout.slots.[i]
+            send "OnMouseMove" (SwitchWheel.point wheel.Layout slot.angle wheel.Layout.radius)
+        check (action.toggleGroup(target=true)) "Could not focus the tab layer"
+        for index,hwnd in [2,last.Handle;0,first.Handle;1,front.Handle;0,first.Handle] do
+            move index
+            if index=1 && SystemInformation.IsMenuAnimationEnabled && not SystemInformation.HighContrast then
+                let tile = wheel.Fan.[1]
+                let tip = SwitchWheel.point wheel.Layout tile.angle (tile.outer-12.0)
+                check (wheel.HitAt tip=None) "Hover exposed the entire fan before it expanded"
+            settle()
+            check (not wheel.InFan && action.selectedHwnd=hwnd) "Hovering stopped following the application ring"
+            if index=1 then
+                let tile = wheel.Fan.[1]
+                let tip = SwitchWheel.point wheel.Layout tile.angle (tile.outer-12.0)
+                check (wheel.HitAt tip=Some(SwitchWheel.Member 1)) "Hover did not finish expanding the fan"
+            use image = wheel.Render()
+            for slot in wheel.Layout.slots do
+                let p = SwitchWheel.point wheel.Layout slot.angle (wheel.Layout.radius+32.0)
+                let palette = SettingsColors.current()
+                let expected = if slot.index=index then palette.accent else palette.surface
+                check (sameColor expected (image.GetPixel(p.X,p.Y))) "Hover did not move the application highlight"
+        action.switchPrev()
+        action.switchPrev()
+        action.switchNext()
+        settle()
+        check (action.selectedHwnd=front.Handle && wheel.Fan.Length=3) "Rapid Tab left the wrong fan open"
+        action.releaseAlt()
+        check (action.browsingWithoutAlt && activated.Count=0) "Moving over an app did not hold the wheel open"
+        action.switchEnd(false)
+        check (List.ofSeq activated=[front.Handle]) "A retiring fan changed the activation target")
+    let pixel (wheel:TaskSwitchWheelView) (frame:Bitmap) angle radius =
+        let p = SwitchWheel.point wheel.Layout angle radius
+        frame.GetPixel(p.X,p.Y)
+    let crossToThird (wheel:TaskSwitchWheelView) (point:int -> Point) send =
+        let slot = wheel.Layout.slots.[1]
+        let start = SwitchWheel.point wheel.Layout slot.angle wheel.Layout.radius
+        let finish = point 2
+        let part a b = a+(b-a)*65/100
+        let crossing = Point(part start.X finish.X,part start.Y finish.Y)
+        check (wheel.HitAt crossing=None) "The path to a tab crossed a blank but clickable area"
+        send "OnMouseMove" start
+        send "OnMouseMove" crossing
+        check (wheel.Fan.Length=3) "Moving diagonally toward a tab dismissed its fan"
+    run true (fun action wheel activated point send ->
+        use frame = wheel.Render()
+        check (frame.GetPixel(0,0).A=0uy && frame.GetPixel(frame.Width/2,frame.Height/2).A>180uy) "Wheel did not have a transparent surround and a readable hub"
+        let p = SettingsColors.current()
+        let color = pixel wheel frame
+        let active = wheel.Fan.[1]
+        check (sameColor p.surface (color 0.0 (wheel.Layout.radius+44.0)) &&
+               sameColor p.accent (color 0.0 (wheel.Layout.radius+33.0)))
+              "The focused app lost its accent"
+        if not SystemInformation.HighContrast then
+            let preview = color active.angle (active.inner+12.0)
+            check (not (sameColor preview p.surface) &&
+                   TextContrast.ratio p.text preview >= TextContrast.minimum &&
+                   TextContrast.ratio p.text preview > TextContrast.ratio p.text (SwitchWheel.previewColor p))
+                  "The preview tab should be tinted but easier to read than the icon highlight"
+        let middle = (active.inner+active.outer)/2.0
+        let edge = active.angle-active.sweep/2.0
+        for angle,radius in [edge,middle; active.angle,active.inner-2.5; edge+3.0/active.outer,active.outer-1.0] do
+            check ((color angle radius).A<150uy && (wheel.HitAt (SwitchWheel.point wheel.Layout angle radius)).IsNone)
+                  "The space between rounded tabs or the ring was filled or clickable"
+        send "OnMouseMove" (point 0)
+        check (action.selectedHwnd=other.Handle) "A same-title fan selection used the group front"
+        use hovered = wheel.Render()
+        let target = wheel.Fan.[0]
+        check (sameColor p.accent (pixel wheel hovered target.angle (target.inner+12.0))) "Hover did not emphasize the pointed tab"
+        let seam = SwitchWheel.point wheel.Layout edge middle
+        send "OnMouseMove" seam
+        check (action.selectedHwnd=other.Handle && (wheel.HitAt seam).IsNone) "Crossing a gap cleared hover or made it clickable"
+        send "OnMouseMove" (point 1)
+        check (action.selectedHwnd=front.Handle) "Hover did not resume on the adjacent tab"
+        send "OnMouseMove" seam
+        check (action.selectedHwnd=front.Handle) "Crossing the gap backwards lost hover"
+        send "OnMouseMove" (point 0)
+        send "OnMouseMove" (SwitchWheel.point wheel.Layout (target.angle-target.sweep/2.0) middle)
+        check (action.selectedHwnd=front.Handle) "Hover stuck beyond the open end of the fan"
+        action.switchPrev()
+        check (action.selectedHwnd=last.Handle && wheel.Fan.Length=0) "Tab retained a stale selection from a fan"
+        action.switchNext()
+        check (action.toggleGroup(target=true) && wheel.InFan && wheel.Fan.Length=3) "Group scope lost the selected group's tabs"
+        check (action.toggleGroup() && not wheel.InFan && wheel.Fan.Length=3) "Leaving group scope lost the fan"
+        check (action.enterHints "123" && wheel.Fan.Length=0) "The fan covered shortcut hints"
+        action.hintKey(int Keys.Escape) |> ignore
+        crossToThird wheel point send
+        send "OnMouseMove" (point 2)
+        action.releaseAlt()
+        check (action.browsingWithoutAlt && activated.Count=0) "Pointer movement did not hold the wheel open"
+        send "OnMouseClick" (point 2)
+        check (List.ofSeq activated=[third.Handle]) "Click did not activate the hovered member")
+    run false (fun action wheel activated point send ->
+        crossToThird wheel point send
+        action.releaseAlt()
+        check (List.ofSeq activated=[front.Handle]) "Crossing blank space selected a neighbouring icon on Alt release")
+    run true (fun action wheel activated _ send ->
+        let layout = wheel.Layout
+        let slot = layout.slots.[2]
+        let center = SwitchWheel.point layout slot.angle layout.radius
+        let beside offset = Point(center.X+int(offset*layout.scale),center.Y)
+        check (wheel.HitAt (beside 40.0)=None) "Blank space beside an icon was clickable"
+        send "OnMouseClick" (beside 40.0)
+        check (activated.Count=0) "Clicking blank space activated a window"
+        send "OnMouseMove" (beside 40.0)
+        settle()
+        check (action.selectedHwnd=front.Handle && wheel.Fan.Length=3) "Icon padding triggered a hover switch"
+        send "OnMouseMove" (beside 22.0)
+        settle()
+        check (action.selectedHwnd=last.Handle && activated.Count=0) "Moving onto the icon did not select it"
+        let edge = beside 34.0
+        check (wheel.HitAt edge=Some(SwitchWheel.Icon 2)) "The highlighted padding was not clickable"
+        send "OnMouseClick" edge
+        check (List.ofSeq activated=[last.Handle]) "Clicking the highlight missed the selected app")
+    run false (fun action _ activated point send ->
+        send "OnMouseClick" (point 0)
+        action.releaseAlt()
+        check (List.ofSeq activated=[other.Handle]) "Clicking a member with switcher shortcuts off did not select it exactly once")
+    runWheel false (Some true) (fun action wheel activated _ _ ->
+        use frame = wheel.Render()
+        let background = pixel wheel frame 0.0 (wheel.Layout.radius+44.0)
+        check (background.A=255uy) "The glass wheel leaked sharp desktop pixels"
+        if not SystemInformation.HighContrast then
+            let selected = pixel wheel frame 0.0 (wheel.Layout.radius+33.0)
+            // An accent can share the surface's red channel and still stand out.
+            let over desktop (c:Color) =
+                let luma = (213*int c.R+715*int c.G+72*int c.B)/1000
+                (luma*int c.A+desktop*(255-int c.A))/255
+            for desktop in [0;255] do
+                check (abs (over desktop background-over desktop selected)>15)
+                      (sprintf "The glass wheel lost its highlight over %d: %A on %A" desktop selected background)
+        check (action.moveArrow Keys.Up && wheel.InFan && action.selectedHwnd=front.Handle) "Up did not enter the highlighted group with shortcuts off"
+        check (action.moveArrow Keys.Up && wheel.InFan && action.selectedHwnd=front.Handle) "Repeated Up left the group"
+        check (action.moveArrow Keys.Left && action.selectedHwnd=other.Handle) "Left did not select the previous tab"
+        check (action.moveArrow Keys.Left && action.selectedHwnd=third.Handle) "Left did not wrap within the group"
+        check (action.moveArrow Keys.Right && action.selectedHwnd=other.Handle) "Right did not wrap within the group"
+        action.releaseAlt()
+        check (List.ofSeq activated=[other.Handle]) "Alt release did not commit the tab selected by the arrows")
+    run true (fun action wheel activated point send ->
+        send "OnMouseMove" (point 1)
+        send "OnMouseWheel" (point 1)
+        check (action.selectedHwnd=third.Handle) "Scrolling over a tab left the selected group"
+        let start = point 1
+        for offset in [1;2;10] do
+            send "OnMouseMove" (Point(start.X+offset,start.Y))
+            check (action.selectedHwnd=third.Handle) "Pointer drift reclaimed the tab under the wheel"
+        send "OnMouseMove" (point 0)
+        check (action.selectedHwnd=other.Handle) "Moving to a different tab did not resume hover"
+        send "OnMouseMove" start
+        check (action.selectedHwnd=front.Handle) "Returning to the original tab left hover locked"
+        check (action.moveArrow Keys.Right && action.selectedHwnd=last.Handle && wheel.Fan.Length=0) "Right did not leave a tab selection"
+        check (action.moveArrow Keys.Right && action.selectedHwnd<>last.Handle) "Right stalled at the last app"
+        check (action.moveArrow Keys.Left && action.selectedHwnd=last.Handle) "Left did not wrap to the last app"
+        check (action.moveArrow Keys.Up && not wheel.InFan && action.selectedHwnd=last.Handle) "Up on a single window moved the selection"
+        check (action.moveArrow Keys.Left && action.moveArrow Keys.Up && wheel.InFan) "Up did not enter the selected application's group"
+        action.switchPrev()
+        check (action.selectedHwnd=third.Handle) "Tab left the group entered with Up"
+        check (action.moveArrow Keys.Down && not wheel.InFan && action.selectedHwnd=front.Handle) "Down did not restore the selected app"
+        check (action.moveArrow Keys.Down && action.selectedHwnd=front.Handle) "Repeated Down moved the app selection"
+        action.switchEnd(true)
+        check (activated.Count=0) "Cancel after a tab choice activated a window")
+    run true (fun action wheel activated point send ->
+        check (action.toggleGroup(target=true)) "Could not focus the outer ring for scrolling"
+        let start = point 1
+        send "OnMouseMove" start
+        send "OnMouseWheel" start
+        send "OnMouseMove" (Point(start.X+1,start.Y))
+        check (action.selectedHwnd=third.Handle) "A small movement undid scrolling in the focused outer ring"
+        send "OnMouseWheel" start
+        send "OnMouseMove" (Point(start.X+9,start.Y))
+        check (action.selectedHwnd=other.Handle) "Repeated scrolling lost the wrapped tab"
+        send "OnMouseClick" start
+        check (List.ofSeq activated=[front.Handle]) "The scroll guard blocked an explicit click")
+    let tap (keys:SwitchShortcutKeys) (key:Keys) =
+        let press = keys.Handle(WindowMessages.WM_SYSKEYDOWN,int key,LlKeyboardHookFlags.LLKHF_ALTDOWN)
+        let release = keys.Handle(WindowMessages.WM_SYSKEYUP,int key,LlKeyboardHookFlags.LLKHF_UP)
+        check (press=release) (sprintf "The wheel split the press and release of %A" key)
+        press.IsSome
+    run true (fun action wheel activated _ _ ->
+        use queue = new SwitchInputQueue()
+        let keys = SwitchShortcutKeys(action,(fun () -> "123"),queue)
+        let bounds() = (wheel :> ITaskSwitchView).inputControl.Bounds
+        let geometry() = wheel.Layout,wheel.Fan,bounds()
+        let before = geometry()
+        use original = wheel.Render()
+        check (not (tap keys Keys.T || tap keys Keys.Oemtilde)) "The wheel still intercepted the old group shortcuts"
+        check (tap keys Keys.A) "The wheel passed the selected group shortcut"
+        Application.DoEvents()
+        check (wheel.InFan && geometry()=before && action.selectedHwnd=front.Handle) "A replaced or moved the application ring"
+        use nested = wheel.Render()
+        let active = wheel.Fan.[1]
+        let fill frame = pixel wheel frame active.angle (active.inner+12.0)
+        let lifted = SwitchWheel.liftTabs wheel.Fan 1 -1 1.f 1.f
+        check (lifted.[1].inner-active.inner=9.0 && lifted.[1].outer-active.outer=9.0 && lifted.[0]=wheel.Fan.[0])
+              "Focusing the tab layer did not raise just the selected tab"
+        if not SystemInformation.HighContrast then
+            check (sameColor (SettingsColors.current()).accent (fill nested) && not (sameColor (fill original) (fill nested)))
+                  "Focusing the outer layer did not strengthen the theme tint"
+            check (sameColor (SwitchWheel.previewColor (SettingsColors.current())) (pixel wheel nested 0.0 (wheel.Layout.radius+30.0)))
+                  "The app did not soften when the tab layer took focus"
+        action.switchPrev()
+        check (action.selectedHwnd=third.Handle && geometry()=before) "Tab moved the ring or left the group after A"
+        action.switchPrev()
+        check (action.selectedHwnd=other.Handle) "Tab did not wrap inside the group"
+        action.switchNext()
+        check (action.selectedHwnd=third.Handle) "Shift+Tab did not wrap inside the group"
+        check (tap keys Keys.A) "The wheel passed A inside the selected group"
+        Application.DoEvents()
+        check (not wheel.InFan && geometry()=before && action.selectedHwnd=front.Handle) "A did not restore the application ring"
+        action.switchPrev()
+        check (not (tap keys Keys.A)) "A was intercepted for an ungrouped window"
+        action.releaseAlt()
+        check (List.ofSeq activated=[last.Handle]) "Returning from the group changed the order of Alt+Tab")
+    run true (fun action wheel activated _ _ ->
+        use queue = new SwitchInputQueue()
+        let keys = SwitchShortcutKeys(action,(fun () -> "123"),queue)
+        check (tap keys Keys.A && tap keys Keys.A && tap keys Keys.A) "Rapid A presses escaped the wheel"
+        Application.DoEvents()
+        check wheel.InFan "Rapid A presses left the wheel on the wrong layer"
+        action.switchPrev()
+        action.releaseAlt()
+        check (List.ofSeq activated=[third.Handle]) "Alt release during the transition missed the tab")
+    run true (fun action wheel activated _ _ ->
+        let before = wheel.Layout,wheel.Fan
+        check (action.toggleGroup(target=true)) "Could not enter the outer tabs"
+        action.switchNext()
+        check (action.enterHints "123" && wheel.InFan && (wheel.Layout,wheel.Fan)=before) "Tab hints hid the active ring"
+        action.hintKey(int Keys.Escape) |> ignore
+        action.toggleSearch()
+        Application.DoEvents()
+        check (wheel.InFan && (wheel.Layout,wheel.Fan)=before && action.selectedHwnd=other.Handle)
+              "Opening search moved the ring or hid the active outer tabs"
+        action.toggleSearch()
+        Application.DoEvents()
+        check (wheel.InFan && (wheel.Layout,wheel.Fan)=before && action.selectedHwnd=other.Handle) "Leaving search lost the active ring or tab"
+        action.switchEnd(true)
+        check (activated.Count=0) "Cancelling the outer tabs activated a window")
+    run true (fun action wheel activated point send ->
+        send "OnMouseMove" (point 0)
+        check (action.toggleGroup(target=true) && action.selectedHwnd=other.Handle) "A discarded the tab already under the pointer"
+        let slot = wheel.Layout.slots.[2]
+        send "OnMouseMove" (SwitchWheel.point wheel.Layout slot.angle wheel.Layout.radius)
+        check (wheel.InFan && action.selectedHwnd=other.Handle) "Crossing the application ring displaced the active outer tab"
+        check (action.enterHints "123" && action.hintKey(int Keys.D3)) "Outer tab hints did not accept a choice"
+        check (List.ofSeq activated=[third.Handle]) "A tab hint targeted the inner application ring")
+    run true (fun action _ activated _ _ ->
+        use queue = new SwitchInputQueue()
+        let keys = SwitchShortcutKeys(action,(fun () -> "ABC"),queue)
+        check (tap keys Keys.F && tap keys Keys.A) "A hint was lost before the wheel drew its labels"
+        Application.DoEvents()
+        check (List.ofSeq activated=[first.Handle]) "A entered a group instead of picking the window labelled A")
+    run true (fun action _ activated _ send ->
+        send "OnMouseMove" Point.Empty
+        action.releaseAlt()
+        check (List.ofSeq activated=[front.Handle]) "Movement outside the ring held the wheel open")
+    for outside in [Point.Empty; Point(-40,-40)] do
+        run true (fun action wheel activated point send ->
+            let host = (wheel :> ITaskSwitchView).inputControl
+            let post = wheel.GetType().GetMethod("PostPress",Reflection.BindingFlags.NonPublic ||| Reflection.BindingFlags.Instance ||| Reflection.BindingFlags.Public)
+            let press p = post.Invoke(wheel,[|box (host.PointToScreen p)|]) |> ignore
+            let center = Point(wheel.Layout.size/2,wheel.Layout.size/2)
+            send "OnMouseClick" center
+            action.releaseAlt()
+            press center
+            press (point 0)
+            let icon = wheel.Layout.slots.[1]
+            press (SwitchWheel.point wheel.Layout icon.angle wheel.Layout.radius)
+            Application.DoEvents()
+            check (host.Visible && activated.Count=0) "A press inside the wheel cancelled browsing"
+            press outside
+            check (host.Visible) "Outside press dismissed the popup inside the hook"
+            Application.DoEvents()
+            check (host.IsDisposed && activated.Count=0) "An outside press failed to cancel mouse mode")
+    run true (fun action wheel activated point send ->
+        use queue = new SwitchInputQueue()
+        let keys = SwitchShortcutKeys(action,(fun () -> "ABC"),queue)
+        check (tap keys Keys.Space) "Space passed through to the window menu"
+        Application.DoEvents()
+        action.releaseAlt()
+        check (action.browsingWithoutAlt && activated.Count=0) "Space failed to keep the switcher open"
+        send "OnMouseClick" (point 2)
+        check (List.ofSeq activated=[third.Handle]) "Mouse mode did not commit the clicked tab")
+    run true (fun action wheel activated _ send ->
+        send "OnMouseClick" (Point(wheel.Layout.size/2,wheel.Layout.size/2))
+        action.releaseAlt()
+        check (action.browsingWithoutAlt && activated.Count=0) "Clicking the hub did not keep the wheel open"
+        action.switchEnd(true))
+    run true (fun action wheel activated _ send ->
+        use queue = new SwitchInputQueue()
+        let keys = SwitchShortcutKeys(action,(fun () -> "ABC"),queue)
+        let before = wheel.Layout,wheel.Fan
+        let bounds = (wheel :> ITaskSwitchView).inputControl.Bounds
+        use beforeSearch = wheel.Render()
+        let plainA() =
+            let down = keys.Handle(WindowMessages.WM_KEYDOWN,int Keys.A,0)
+            let up = keys.Handle(WindowMessages.WM_KEYUP,int Keys.A,LlKeyboardHookFlags.LLKHF_UP)
+            down.IsNone && up.IsNone
+        check (tap keys Keys.Q && plainA()) "The pending wheel search lost A to the group shortcut"
+        Application.DoEvents()
+        action.releaseAlt()
+        settle()
+        let host = (wheel :> ITaskSwitchView).inputControl
+        check (host.Bounds=bounds && (wheel.Layout,wheel.Fan)=before) "Q moved the wheel or collapsed its tabs"
+        use duringSearch = wheel.Render()
+        // Compare the painted heading and title, not just the popup bounds.
+        let cx,cy = host.Width/2,host.Height/2
+        let half = int (wheel.Layout.hub*wheel.Layout.scale*0.65)
+        let band = int (wheel.Layout.scale*19.0)
+        for y in cy-band..cy+band do
+            for x in cx-half..cx+half do
+                check (sameColor (beforeSearch.GetPixel(x,y)) (duringSearch.GetPixel(x,y)))
+                      "Opening search shifted the wheel heading or title"
+        check (host.Visible && host.ContainsFocus && activated.Count=0) "Alt release dismissed wheel search or lost the editor"
+        let noActivate() = WinUserApi.GetWindowLong(host.Handle,WindowLongFieldOffset.GWL_EXSTYLE).ToInt32() &&& WindowsExtendedStyles.WS_EX_NOACTIVATE<>0
+        check (not(noActivate())) "The search editor was still hosted by a non-activating popup"
+        check (plainA()) "The wheel intercepted A while searching"
+        check (tap keys Keys.A) "Search passed Alt+A to the application"
+        Application.DoEvents()
+        check wheel.InFan "Alt+A failed to enter the outer ring during search"
+        check (tap keys Keys.A) "Search passed the return shortcut"
+        Application.DoEvents()
+        check (not wheel.InFan) "Alt+A failed to leave the outer ring during search"
+        let rec editor (c:Control) =
+            if c :? TextBox then Some c else c.Controls |> Seq.cast<Control> |> Seq.tryPick editor
+        let input = editor host |> Option.get
+        if SystemInformation.IsMenuAnimationEnabled && not SystemInformation.HighContrast then
+            // Render() draws the settled state. Inspect the actual layered-window frames instead.
+            let field = wheel.GetType().GetField("frame",Reflection.BindingFlags.NonPublic ||| Reflection.BindingFlags.Instance)
+            let tile = wheel.Fan.[1]
+            let visible() =
+                let frame = field.GetValue(wheel) :?> Bitmap
+                let filled radius = (pixel wheel frame tile.angle radius).A>160uy
+                filled (tile.inner+10.0),filled (tile.outer-15.0)
+            let sample event =
+                let slot = wheel.Layout.slots.[1]
+                send event (SwitchWheel.point wheel.Layout slot.angle wheel.Layout.radius)
+                let states = ResizeArray<_>()
+                let clock = Diagnostics.Stopwatch.StartNew()
+                while clock.ElapsedMilliseconds<310L do
+                    states.Add(visible())
+                    Application.DoEvents()
+                    Threading.Thread.Sleep(5)
+                states |> Seq.distinct |> Seq.toList
+            let closing = sample "OnMouseWheel"
+            let opening = sample "OnMouseMove"
+            printfn "Search fan frames (near rim, tip): closing %A, opening %A" closing opening
+            check (closing=[true,true;true,false;false,false] && opening=List.rev closing)
+                  "Mouse navigation in search skipped the partial fan frames"
+            check (input.Focused && action.selectedHwnd=front.Handle) "Mouse navigation lost the search editor or selection"
+        check (host.Controls.[0].Bottom<=host.Height/2-SwitchWheel.searchInset wheel.Layout host.Controls.[0].Height)
+              "The search box covered the centre heading"
+        for c in "abz" do
+            WinUserApi.SendMessage(input.Handle,WindowMessages.WM_CHAR,nativeint(int c),1n) |> ignore
+            Application.DoEvents()
+            check (host.Visible && input.Focused && activated.Count=0) "Typing into wheel search closed the switcher"
+            check (host.Bounds=bounds && wheel.Layout.radius=(fst before).radius) "Filtering resized the wheel"
+            if c<>'z' then check (action.selectedHwnd=third.Handle && wheel.Fan.Length=1) "Wheel search expanded non-matching tabs"
+            else check (wheel.Fan.Length=0) "An empty search result kept unrelated tabs visible"
+        check (input.Text="abz") "Wheel search lost typed characters"
+        input.Text <- "ab"
+        check (action.selectedHwnd=third.Handle) "Wheel search failed to recover from no results"
+        input.Text <- ""
+        check ((wheel.Layout,wheel.Fan)=before) "Clearing the query did not restore the original ring"
+        let command keys =
+            let methodInfo = host.GetType().GetMethod("ProcessCmdKey",Reflection.BindingFlags.Public ||| Reflection.BindingFlags.NonPublic ||| Reflection.BindingFlags.Instance)
+            let msg = Message.Create(host.Handle,WindowMessages.WM_KEYDOWN,IntPtr.Zero,IntPtr.Zero)
+            check (methodInfo.Invoke(host,[|box msg; box keys|]) :?> bool) (sprintf "Popup ignored %A" keys)
+            Application.DoEvents()
+        // Keep the editor event independent of modifiers held on the interactive desktop.
+        let arrow key =
+            let handler = typeof<Control>.GetMethod("OnKeyDown",Reflection.BindingFlags.Instance ||| Reflection.BindingFlags.NonPublic)
+            let args = KeyEventArgs(key)
+            handler.Invoke(input,[|box args|]) |> ignore
+            check args.SuppressKeyPress "The search editor did not handle an arrow key"
+            Application.DoEvents()
+        arrow Keys.Up
+        arrow Keys.Up
+        check (wheel.InFan && action.selectedHwnd=front.Handle)
+              (sprintf "Repeated Up changed the search selection: outer=%b selected=%A expected=%A" wheel.InFan action.selectedHwnd front.Handle)
+        arrow Keys.Left
+        check (wheel.InFan && action.selectedHwnd=other.Handle) "Left did not navigate search tabs"
+        arrow Keys.Right
+        check (wheel.InFan && action.selectedHwnd=front.Handle) "Right left the search fan"
+        arrow Keys.Down
+        arrow Keys.Down
+        check (not wheel.InFan && action.selectedHwnd=front.Handle) "Repeated Down moved to another search result"
+        input.Text <- "ab"
+        arrow Keys.Up
+        check (wheel.InFan && wheel.Fan.Length=1 && action.selectedHwnd=third.Handle) "Up lost filtered tabs"
+        arrow Keys.Down
+        check (not wheel.InFan && input.Text="ab" && input.Focused) "Down lost the search query or editor"
+        command (Keys.Alt ||| Keys.A)
+        check (wheel.InFan && wheel.Fan.Length=1 && input.Text="ab" && input.Focused) "Alt+A lost filtered tabs or the editor"
+        command Keys.Tab
+        check (action.selectedHwnd=third.Handle) "Outer Tab escaped the filtered results"
+        command (Keys.Alt ||| Keys.A)
+        check (not wheel.InFan && input.Text="ab") "Returning to search cleared the query"
+        input.Text <- ""
+        let start = action.selectedHwnd
+        command Keys.Tab
+        check (action.selectedHwnd<>start && input.Focused) "Tab did not cycle search results in the editor"
+        command (Keys.Shift ||| Keys.Tab)
+        check (action.selectedHwnd=start) "Shift+Tab did not restore the previous search result"
+        input.Text <- "ab"
+        command (Keys.Alt ||| Keys.Q)
+        Application.DoEvents()
+        check (noActivate() && action.browsingWithoutAlt && input.IsDisposed) "Alt+Q did not leave a populated search"
+        let restored = action.selectedHwnd
+        command Keys.Tab
+        check (action.selectedHwnd<>restored && activated.Count=0) "Tab failed in browse mode after search"
+        action.enterSearch()
+        settle()
+        let next = editor host |> Option.get
+        let original = action.selectedHwnd
+        next.Text <- "ab"
+        next.Text <- "claud"
+        check (action.selectedHwnd=third.Handle && wheel.Fan.Length=1) "The file result lost its group"
+        let angle = wheel.Fan.[0].angle
+        next.Text <- "claude"
+        check (wheel.Layout.count=2 && action.selectedHwnd=third.Handle && wheel.Fan.[0].angle<>angle)
+              "The wheel ignored the new search ranking or lost the selected file"
+        next.Text <- "Test"
+        let result = action.selectedHwnd
+        check (wheel.Layout.count=1 && wheel.Fan.Length=2) "Search duplicated a group or lost a matching tab"
+        command (Keys.Alt ||| Keys.Tab)
+        check (action.selectedHwnd=result) "Inner Alt+Tab cycled between members of one group"
+        command (Keys.Alt ||| Keys.A)
+        command (Keys.Alt ||| Keys.Tab)
+        check (next.Text="Test" && action.selectedHwnd<>result && wheel.Fan.Length=2 && action.selectedHwnd<>front.Handle)
+              "Outer Alt+Tab escaped filtered results"
+        command (Keys.Alt ||| Keys.Shift ||| Keys.Tab)
+        check (action.selectedHwnd=result && next.Text="Test") "Alt+Shift+Tab did not reverse within results"
+        command (Keys.Alt ||| Keys.A)
+        check (wheel.Layout.count=1 && wheel.Fan.Length=2) "Returning to the inner ring lost filtered tabs"
+        next.Text <- "abz"
+        command (Keys.Alt ||| Keys.Tab)
+        action.releaseAlt()
+        check (next.Text="abz" && wheel.Fan.Length=0 && host.Visible) "Alt+Tab left an empty search"
+        command Keys.Escape
+        check (next.IsDisposed && action.browsingWithoutAlt && action.selectedHwnd=original && host.Visible)
+              "Esc did not restore the original selection"
+        command Keys.Escape
+        check (activated.Count=0 && host.IsDisposed) "Second Esc did not cancel browsing")
+    run true (fun action wheel activated _ send ->
+        let tile = wheel.Fan.[0]
+        let radius = tile.outer-18.0
+        let corner = SwitchWheel.point wheel.Layout (tile.angle-tile.sweep/2.0+19.0/radius) radius
+        check (wheel.HitAt corner=Some(SwitchWheel.Member 0)) "The former close target did not select its tab"
+        send "OnMouseDown" corner
+        send "OnMouseClick" corner
+        Application.DoEvents()
+        action.releaseAlt()
+        check (not other.IsDisposed && List.ofSeq activated=[other.Handle]) "A corner click closed a tab or selected the wrong one")
+
+/// Drive the registered switcher callback, including the handoff after the first
+/// paint. Calling switchPrev directly misses a second Tab escaping to Windows.
+let checkSwitcherKeys (settings:Settings) =
+    let window text =
+        let form = new Form(Text=text,StartPosition=FormStartPosition.Manual,Location=Point(-20000,-20000))
+        form.Show()
+        form
+    use first = window "First window"
+    use second = window "Second window"
+    use third = window "Third window"
+    let activated = ResizeArray<nativeint>()
+    let desktop = { new ITaskSwitchDesktop with
+                        member _.groups = List2()
+                        member _.activate hwnd = activated.Add hwnd }
+    let api = settings :> ISettings
+    use switcher = new TaskSwitcher(settings,desktop,search=(fun _ -> fun _ -> []))
+    let run style shortcuts injected cancel =
+        api.setValue("switcherStyle",box style)
+        api.setValue("switcherShortcuts",box shortcuts)
+        Application.DoEvents()
+        // A hidden desktop cannot always grant foreground activation to Form.Activate.
+        WinUserApi.SetActiveWindow third.Handle
+        let original = WinUserApi.GetActiveWindow()
+        check (original=third.Handle) "The Alt+Tab fixture could not activate the original window"
+        let items = switcher.windows.list |> List.map(fun (TaskWindowItem(hwnd,_)) -> hwnd)
+        check (items.Length>=3) "The repeated Alt+Tab fixture needs three windows"
+        let send msg (vk:Keys) flags = switcher.Handle(msg,KBDLLHOOKSTRUCT(vkCode=int vk,flags=(flags ||| injected)))
+        let alt,up = LlKeyboardHookFlags.LLKHF_ALTDOWN,LlKeyboardHookFlags.LLKHF_UP
+        let tap vk =
+            check (send WindowMessages.WM_SYSKEYDOWN vk alt=Some 1) (sprintf "Alt+%A press escaped to Windows" vk)
+            check (send WindowMessages.WM_SYSKEYUP vk (alt ||| up)=Some 1) (sprintf "Alt+%A release escaped to Windows" vk)
+            Application.DoEvents()
+        let existing = Application.OpenForms |> Seq.cast<Form> |> List.ofSeq
+        activated.Clear()
+        tap Keys.Tab
+        let popup =
+            Application.OpenForms |> Seq.cast<Form>
+            |> Seq.tryFind(fun f -> f.Visible && not (List.contains f existing))
+            |> Option.defaultWith(fun () -> failwithf "First Tab did not open %s" style)
+        let active = WinUserApi.GetActiveWindow()
+        check (active=original) (sprintf "%s took focus on first Tab (%A -> %A, popup %A)" style original active popup.Handle)
+        let styles = WinUserApi.GetWindowLong(popup.Handle,WindowLongFieldOffset.GWL_EXSTYLE).ToInt32()
+        check (styles &&& WindowsExtendedStyles.WS_EX_TOPMOST<>0) (style+" lost its position above other windows")
+        let mouse = WinUserApi.SendMessage(popup.Handle,WindowMessages.WM_MOUSEACTIVATE,IntPtr.Zero,IntPtr.Zero)
+        check (mouse=nativeint MouseActivateReturnCodes.MA_NOACTIVATE) (style+" would take focus on click")
+        let presses = 8
+        for i in 2..presses do
+            tap Keys.Tab
+            check (popup.Visible && not popup.IsDisposed && activated.Count=0) (sprintf "%s exited on Tab %d" style i)
+            check (WinUserApi.GetActiveWindow()=original) (sprintf "%s changed focus on Tab %d" style i)
+        if cancel then tap Keys.Escape
+        check (send WindowMessages.WM_SYSKEYUP Keys.LMenu up=None) "The switcher swallowed Alt-up"
+        Application.DoEvents()
+        check (popup.IsDisposed && List.ofSeq activated=(if cancel then [] else [items.[presses%items.Length]]))
+              (style+" did not commit the selected window exactly once on Alt-up or Escape failed to cancel")
+        check (send WindowMessages.WM_SYSKEYDOWN Keys.Escape alt=None && send WindowMessages.WM_SYSKEYUP Keys.Escape (alt ||| up)=None)
+              "Alt+Esc outside the switcher was intercepted"
+    for style in ["Icons";"List";"Magic";"Wheel"] do
+        run style true 0 false
+        run style true LlKeyboardHookFlags.LLKHF_INJECTED true
+        run style false 0 false
+    // Exercise the registered recovery callback without timing out a real keyboard hook.
+    api.setValue("switcherShortcuts",box true)
+    let flags = Reflection.BindingFlags.Instance ||| Reflection.BindingFlags.NonPublic ||| Reflection.BindingFlags.Public
+    let current = typeof<TaskSwitcher>.GetField("switcherCell",flags).GetValue(switcher) :?> Cell<TaskSwitchAction option>
+    let reset() = typeof<TaskSwitcher>.GetMethod("reset",flags).Invoke(switcher,[||]) |> ignore
+    let key message vk flags =
+        switcher.Handle(message,KBDLLHOOKSTRUCT(vkCode=int vk,flags=flags)) |> ignore
+        Application.DoEvents()
+    let openSwitcher() =
+        key WindowMessages.WM_SYSKEYDOWN Keys.Tab LlKeyboardHookFlags.LLKHF_ALTDOWN
+        key WindowMessages.WM_SYSKEYUP Keys.Tab (LlKeyboardHookFlags.LLKHF_ALTDOWN ||| LlKeyboardHookFlags.LLKHF_UP)
+        current.value.Value
+    activated.Clear()
+    openSwitcher() |> ignore
+    reset()
+    check (current.value.IsNone && activated.Count=0) "Recovery retained a stale Alt chord"
+    for down,up in [WindowMessages.WM_SYSKEYDOWN,WindowMessages.WM_SYSKEYUP; WindowMessages.WM_KEYDOWN,WindowMessages.WM_KEYUP] do
+        activated.Clear()
+        let active = openSwitcher()
+        active.enterSearch()
+        key WindowMessages.WM_SYSKEYUP Keys.LMenu LlKeyboardHookFlags.LLKHF_UP
+        reset()
+        Application.DoEvents()
+        check (current.value=Some active && activated.Count=0) "Hook recovery closed the focused search editor"
+        let before = active.selectedHwnd
+        let tab msg flags =
+            check (switcher.Handle(msg,KBDLLHOOKSTRUCT(vkCode=int Keys.Tab,flags=flags))=Some 1)
+                  "Alt+Tab escaped to the native switcher from search"
+        tab down LlKeyboardHookFlags.LLKHF_ALTDOWN
+        tab up (LlKeyboardHookFlags.LLKHF_ALTDOWN ||| LlKeyboardHookFlags.LLKHF_UP)
+        Application.DoEvents()
+        check (current.value=Some active && active.selectedHwnd<>before && activated.Count=0)
+              "Alt+Tab from search did not advance inside the same popup"
+        let chosen = active.selectedHwnd
+        key WindowMessages.WM_SYSKEYUP Keys.LMenu LlKeyboardHookFlags.LLKHF_UP
+        check (current.value.IsNone && List.ofSeq activated=[chosen]) "Alt release did not activate the selected search result"
+    let browsing = openSwitcher()
+    browsing.enterSearch()
+    key WindowMessages.WM_SYSKEYUP Keys.LMenu LlKeyboardHookFlags.LLKHF_UP
+    let original = browsing.selectedHwnd
+    key WindowMessages.WM_SYSKEYDOWN Keys.Escape LlKeyboardHookFlags.LLKHF_ALTDOWN
+    key WindowMessages.WM_SYSKEYUP Keys.Escape LlKeyboardHookFlags.LLKHF_UP
+    check (browsing.browsingWithoutAlt && browsing.selectedHwnd=original) "Esc did not return to browsing through the hook"
+    browsing.switchEnd(true)
+    api.setValue("switcherStyle",box "Icons")
+    api.setValue("switcherShortcuts",box true)
+
 let main() =
+    checkWheelLayout()
     // The dropdown halo exists; its exact shape is a matter of looks.
     check (SettingsPopupShadowPixels.create 96 180 340 |> Array.exists(fun value -> value>0uy)) "Dropdown halo is missing"
     // The halo's inside follows the popup's corners: around a 6px corner the pixel two in from the
@@ -72,8 +862,11 @@ let main() =
     try
         use settings = new Settings(true,saveDelay=0)
         let api = settings :> ISettings
+        checkSwitcherKeys settings
+        checkWheelZoom()
         for mode in ["dark";"light";"dark"] do
             api.setValue("tabThemeMode",box mode)
+            checkWheelView()
             check (obj.ReferenceEquals(regenerated,TaskSwitchShadowCache.get 96 320 180)) "Theme changes invalidated theme-independent shadow pixels"
             let palette = SettingsColors.current()
             let list = TaskSwitchListControl(List2()) :> ITaskSwitchListControl
@@ -359,6 +1152,6 @@ let main() =
         check notice.waitingTitles.IsEmpty "An ordinary notice waited behind another ordinary one"
         notice.hideNow()
         check (not notice.Visible) "A notice taken away at once stayed visible"
-        printfn "PASS: dark/light popup themes before visibility, composited HWNDs, repeated show/hide rendering and the notice's place, kinds and close button."
+        printfn "PASS: radial switcher layout, layer switching and member selection, dark/light popup themes, composited HWNDs, repeated show/hide rendering and the notice's place, kinds and close button."
     finally Environment.CurrentDirectory <- original
 TestInit.run main

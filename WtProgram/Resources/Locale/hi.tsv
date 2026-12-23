@@ -402,10 +402,13 @@ Settings.replaceAltTab.caption	Alt+Tab के लिए WindowTabs इस्त�
 Settings.replaceAltTab.description	Windows के डिफ़ॉल्ट विंडो स्विचर की जगह लेता है।
 Settings.replaceAltTab.keywords	टास्क स्विचर विंडो स्विचर
 Settings.switcherStyle.caption	विंडो स्विचर की शैली
-Settings.switcherStyle.description	क्षैतिज आइकन, लंबवत सूची या मैजिक कार्ड।
+Settings.switcherStyle.description	क्षैतिज आइकन, लंबवत सूची, मैजिक कार्ड या रेडियल व्हील।
 Settings.switcherStyle.keywords	लेआउट रूपरेखा
+Settings.translucentWheel.caption	व्हील के लिए धुंधले काँच की पृष्ठभूमि
+Settings.translucentWheel.description	व्हील खोलते समय उसके और उसके टैब के पीछे की विंडो धुंधली करें।
+Settings.translucentWheel.keywords	Alt+Tab अपारदर्शी पारदर्शिता
 Settings.switcherShortcuts.caption	विंडो स्विचर के शॉर्टकट इस्तेमाल करें
-Settings.switcherShortcuts.description	खोजने के लिए Q, विंडो चयन कुंजियाँ दिखाने के लिए F, शुरुआती विंडो के समूह के लिए G, या चयनित विंडो के समूह के लिए T दबाएँ। वापस जाने के लिए फिर से G या T दबाएँ।
+Settings.switcherShortcuts.description	खोजने के लिए Q, विंडो चयन कुंजियाँ दिखाने के लिए F, शुरुआती विंडो के समूह के लिए G, या चयनित विंडो के समूह के लिए A दबाएँ। वापस जाने के लिए फिर से G या A दबाएँ।
 Settings.switcherShortcuts.keywords	Alt+Tab
 Settings.groupWindowsInSwitcher.caption	Alt+Tab में विंडो को समूहों में दिखाएँ
 Settings.groupWindowsInSwitcher.description	प्रत्येक समूह एक आइटम के रूप में दिखता है, उसी आइकन के साथ जो उसके टास्कबार बटन पर होता है।
@@ -633,6 +636,7 @@ Appearance.tabBar	टैब बार
 Appearance.colorPreset	रंग प्रीसेट
 Appearance.custom	कस्टम
 Appearance.switcherMagic	मैजिक कार्ड
+Appearance.switcherWheel	रेडियल व्हील
 Appearance.switcherHorizontal	क्षैतिज
 Appearance.switcherVertical	लंबवत
 Appearance.tabStyles.0	जुड़े हुए

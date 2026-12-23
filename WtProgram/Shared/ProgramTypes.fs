@@ -52,6 +52,7 @@ type SettingsRec = {
     enableTabbingByDefault: bool
     replaceAltTab: bool
     switcherShortcuts: bool
+    translucentWheel: bool
     groupWindowsInSwitcher: bool
     enableCtrlNumberHotKey: bool
     enableNumberLeader: bool

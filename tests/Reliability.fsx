@@ -1331,6 +1331,7 @@ let main() =
                            Strings.Settings.switcherStyle.description,Strings.Appearance.switcherHorizontal
                            Strings.Settings.switcherStyle.description,Strings.Appearance.switcherVertical
                            Strings.Settings.switcherStyle.description,Strings.Appearance.switcherMagic
+                           Strings.Settings.switcherStyle.description,Strings.Appearance.switcherWheel
                            Strings.Appearance.colorsByCoding,Strings.Settings.byWindow
                            Strings.Appearance.colorsByCoding,Strings.Settings.byApp
                            Strings.Appearance.colorsByCoding,Strings.Settings.fill
@@ -1354,7 +1355,7 @@ let main() =
             check (text.Contains "F1" && text.Contains "F24" && text.Contains "Alt" && text.Contains("+Tab")=inList)
                   ("Shortcut hints must distinguish list keys from global shortcuts: "+code)
         let shortcuts = Localization.plain Strings.Settings.switcherShortcuts.description
-        for key in ['Q';'F';'G';'T'] do
+        for key in ['Q';'F';'G';'A'] do
             check (shortcuts.Contains(string key)) (sprintf "%s switcher help omitted %c" code key)
         let iconParts = (Localization.plain Strings.TabMenu.taskbarIconFiles).Split('|')
         check (iconParts.Length=4 && iconParts.[1]="*.ico;*.png;*.jpg;*.jpeg;*.bmp;*.gif;*.exe;*.dll" && iconParts.[3]="*.*"

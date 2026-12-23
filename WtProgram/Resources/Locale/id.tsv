@@ -402,10 +402,13 @@ Settings.replaceAltTab.caption	Gunakan WindowTabs untuk Alt+Tab
 Settings.replaceAltTab.description	Menggantikan pengalih jendela bawaan Windows.
 Settings.replaceAltTab.keywords	pengalih tugas pengalih jendela
 Settings.switcherStyle.caption	Gaya pengalih jendela
-Settings.switcherStyle.description	Horizontal (ikon), Vertikal (daftar), atau Kartu ajaib.
+Settings.switcherStyle.description	Horizontal (ikon), Vertikal (daftar), Kartu ajaib, atau Roda radial.
 Settings.switcherStyle.keywords	tata letak tampilan layout
+Settings.translucentWheel.caption	Latar kaca buram untuk roda
+Settings.translucentWheel.description	Buramkan jendela di belakang roda dan tabnya saat roda dibuka.
+Settings.translucentWheel.keywords	Alt+Tab transparansi opasitas solid
 Settings.switcherShortcuts.caption	Gunakan pintasan pengalih jendela
-Settings.switcherShortcuts.description	Tekan Q untuk mencari, F untuk menampilkan tombol pilih jendela, G untuk grup jendela awal, atau T untuk grup jendela yang dipilih. Tekan G atau T lagi untuk kembali.
+Settings.switcherShortcuts.description	Tekan Q untuk mencari, F untuk menampilkan tombol pilih jendela, G untuk grup jendela awal, atau A untuk grup jendela yang dipilih. Tekan G atau A lagi untuk kembali.
 Settings.switcherShortcuts.keywords	Alt+Tab
 Settings.groupWindowsInSwitcher.caption	Kelompokkan jendela di Alt+Tab
 Settings.groupWindowsInSwitcher.description	Setiap grup tampil sebagai satu item dengan ikon yang sama seperti tombol bilah tugasnya.
@@ -633,6 +636,7 @@ Appearance.tabBar	Bilah tab
 Appearance.colorPreset	Prasetel warna
 Appearance.custom	Kustom
 Appearance.switcherMagic	Kartu ajaib
+Appearance.switcherWheel	Roda radial
 Appearance.switcherHorizontal	Horizontal
 Appearance.switcherVertical	Vertikal
 Appearance.tabStyles.0	Tersambung

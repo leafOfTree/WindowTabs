@@ -768,6 +768,9 @@ module Strings =
         let switcherStyle = { caption=loc "Settings.switcherStyle.caption"
                               description=loc "Settings.switcherStyle.description"
                               keywords=loc "Settings.switcherStyle.keywords" }
+        let translucentWheel = { caption=loc "Settings.translucentWheel.caption"
+                                 description=loc "Settings.translucentWheel.description"
+                                 keywords=loc "Settings.translucentWheel.keywords" }
         let switcherShortcuts = { caption=loc "Settings.switcherShortcuts.caption"
                                   description=loc "Settings.switcherShortcuts.description"
                                   keywords=loc "Settings.switcherShortcuts.keywords" }
@@ -1259,6 +1262,7 @@ module Strings =
         let custom = loc "Appearance.custom"
         /// Switcher styles: large icons in a row, or window titles in a column.
         let switcherMagic = loc "Appearance.switcherMagic"
+        let switcherWheel = loc "Appearance.switcherWheel"
         let switcherHorizontal = loc "Appearance.switcherHorizontal"
         let switcherVertical = loc "Appearance.switcherVertical"
         /// Tab styles, in TabStyle.names order.

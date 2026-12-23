@@ -402,10 +402,13 @@ Settings.replaceAltTab.caption	WindowTabs gebruiken voor Alt+Tab
 Settings.replaceAltTab.description	Vervangt de vensterwisselaar van Windows.
 Settings.replaceAltTab.keywords	taakwisselaar vensterwisselaar
 Settings.switcherStyle.caption	Stijl van de vensterwisselaar
-Settings.switcherStyle.description	Horizontaal (pictogrammen), Verticaal (lijst) of Magische kaarten.
+Settings.switcherStyle.description	Horizontaal (pictogrammen), Verticaal (lijst), Magische kaarten of Keuzewiel.
 Settings.switcherStyle.keywords	indeling weergave layout
+Settings.translucentWheel.caption	Matglazen achtergrond voor het wiel
+Settings.translucentWheel.description	Vervaag de vensters achter het wiel en de tabbladen bij het openen.
+Settings.translucentWheel.keywords	Alt+Tab transparantie ondoorzichtig
 Settings.switcherShortcuts.caption	Sneltoetsen voor de vensterwisselaar gebruiken
-Settings.switcherShortcuts.description	Druk op Q om te zoeken of op F om de toetsen voor het kiezen van een venster te zien. G toont de groep van het oorspronkelijke venster en T die van het geselecteerde venster. Druk nogmaals op G of T om terug te gaan.
+Settings.switcherShortcuts.description	Druk op Q om te zoeken of op F om de toetsen voor het kiezen van een venster te zien. G toont de groep van het oorspronkelijke venster en A die van het geselecteerde venster. Druk nogmaals op G of A om terug te gaan.
 Settings.switcherShortcuts.keywords	Alt+Tab
 Settings.groupWindowsInSwitcher.caption	Vensters groeperen in Alt+Tab
 Settings.groupWindowsInSwitcher.description	Elke groep verschijnt als één item met hetzelfde pictogram als op de taakbalk.
@@ -633,6 +636,7 @@ Appearance.tabBar	Tabbladbalk
 Appearance.colorPreset	Kleurvoorinstelling
 Appearance.custom	Aangepast
 Appearance.switcherMagic	Magische kaarten
+Appearance.switcherWheel	Keuzewiel
 Appearance.switcherHorizontal	Horizontaal
 Appearance.switcherVertical	Verticaal
 Appearance.tabStyles.0	Aaneengesloten

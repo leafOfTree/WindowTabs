@@ -236,6 +236,11 @@ module TabSearch =
             let range = start,stop-start
             if text.Length=original.Length then range else SearchText.originalRange original range)
 
+    /// The wheel shows the file name, so a shared parent folder should not select every tab.
+    let wheelEntry renamed (entry:TabSearchEntry) =
+        let title = renamed |> Option.defaultWith(fun () -> WindowTitle.tabName entry.title)
+        { entry with title=title; keywords=[SearchText.key title; SearchText.key entry.program] }
+
     let switcherResults (entries:TabSearchEntry list) =
         let rows = entries |> List.map(fun entry -> TaskWindowItem(entry.hwnd,None),{entry with keywords=SearchText.key (TaskWindowDisplay.name entry.hwnd)::entry.keywords})
         fun query -> shown query rows |> List.map(fun (window,entry) ->

@@ -402,10 +402,13 @@ Settings.replaceAltTab.caption	Использовать WindowTabs для Alt+Ta
 Settings.replaceAltTab.description	Заменяет стандартный переключатель окон Windows.
 Settings.replaceAltTab.keywords	переключатель окон переключатель задач
 Settings.switcherStyle.caption	Вид переключателя окон
-Settings.switcherStyle.description	Горизонтальный ряд, Вертикальный список или Магические карты.
+Settings.switcherStyle.description	Горизонтальный ряд, Вертикальный список, Магические карты или Колесо.
 Settings.switcherStyle.keywords	макет вид отображение
+Settings.translucentWheel.caption	Матовое стекло для фона колеса
+Settings.translucentWheel.description	При открытии размывать окна за колесом и его вкладками.
+Settings.translucentWheel.keywords	Alt+Tab прозрачность сплошной непрозрачный
 Settings.switcherShortcuts.caption	Использовать сочетания клавиш переключателя окон
-Settings.switcherShortcuts.description	Нажмите Q для поиска, F для показа клавиш выбора окон, G для группы исходного окна или T для группы выбранного окна. Нажмите G или T ещё раз, чтобы вернуться.
+Settings.switcherShortcuts.description	Нажмите Q для поиска, F для показа клавиш выбора окон, G для группы исходного окна или A для группы выбранного окна. Нажмите G или A ещё раз, чтобы вернуться.
 Settings.switcherShortcuts.keywords	Alt+Tab
 Settings.groupWindowsInSwitcher.caption	Группировать окна в Alt+Tab
 Settings.groupWindowsInSwitcher.description	Каждая группа отображается как один элемент с тем же значком, что и на панели задач.
@@ -633,6 +636,7 @@ Appearance.tabBar	Панель вкладок
 Appearance.colorPreset	Цветовая схема
 Appearance.custom	Пользовательская
 Appearance.switcherMagic	Магические карты
+Appearance.switcherWheel	Колесо
 Appearance.switcherHorizontal	Горизонтальный
 Appearance.switcherVertical	Вертикальный
 Appearance.tabStyles.0	Соединённые

@@ -203,7 +203,7 @@ let main() =
                         let gap = abs(hueDegrees color-hueDegrees preview)
                         check (min gap (360.0-gap)<6.0 && shown>=min 0.06 (chroma*2.0))
                               (sprintf "The dot of %A is %A: %.0f° off its hue, chroma %.3f from %.3f" color preview (min gap (360.0-gap)) shown chroma)
-        let optionalKeys = ["combineIconsInTaskbar";"replaceAltTab";"groupWindowsInSwitcher";"enableNumberLeader";"enableHoverActivate";"tabHoverPreview";"pauseInFullScreen";"recordResources"]
+        let optionalKeys = ["combineIconsInTaskbar";"replaceAltTab";"groupWindowsInSwitcher";"translucentWheel";"enableNumberLeader";"enableHoverActivate";"tabHoverPreview";"pauseInFullScreen";"recordResources"]
         let checkMinimalDefaults() =
             for key in optionalKeys do check (api.getValue(key)=box false) (sprintf "%s must be opt-in" key)
             check (api.getValue("autoHideMode")=box "Maximized") "Auto-hide lost its existing maximized-window default"
@@ -653,6 +653,21 @@ let main() =
                 if Localization.current()="en" then
                     if page=Strings.Pages.general then
                         let previous = api.getValue("replaceAltTab")
+                        let previousStyle = api.getValue("switcherStyle")
+                        let wheelOption = controls form |> Seq.find(fun c -> c.Name="translucent-wheel")
+                        let wheelRow = wheelOption.Parent :?> SettingsRow
+                        api.setValue("replaceAltTab",box true)
+                        api.setValue("switcherStyle",box "Icons")
+                        Application.DoEvents()
+                        check wheelRow.Collapsed "The wheel transparency option was shown for icons"
+                        api.setValue("switcherStyle",box "Wheel")
+                        Application.DoEvents()
+                        check (not wheelRow.Collapsed) "The wheel transparency option was hidden for the wheel"
+                        checkCompactNotes ["translucent-wheel"]
+                        api.setValue("replaceAltTab",box false)
+                        Application.DoEvents()
+                        check wheelRow.Collapsed "Wheel transparency remained visible after disabling Alt+Tab"
+                        api.setValue("switcherStyle",previousStyle)
                         api.setValue("replaceAltTab",box true)
                         Application.DoEvents()
                         checkCompactNotes ["tab-alignment";"auto-hide-style";"title-bar-drop";"switcher-style";"switcher-shortcuts"]
@@ -1208,7 +1223,7 @@ let main() =
         // own column alone, and ending a switch twice is harmless.
         do
             // Capture the selection at Show, not after startup has already repainted it.
-            for style in ["Icons";"List"] do
+            for style in ["Icons";"List";"Magic";"Wheel"] do
                 for count in [0;1;2;3] do
                     for backward in [false;true] do
                         use input = new Control()
@@ -1286,13 +1301,13 @@ let main() =
                 grouped.releaseAlt()
                 check (activated.[activated.Count-1]=3n) "Alt release did not activate the selected group member"
                 activated.RemoveAt(activated.Count-1)
-                for style in ["List";"Icons";"Magic"] do
+                for style in ["List";"Icons";"Magic";"Wheel"] do
                     let targetGroup = TaskSwitchAction(List2([TaskWindowItem(1n,None);TaskWindowItem(2n,None)]),style,view=view,activate=ignore,origin=1n,
                         groupWindows=(fun hwnd -> if hwnd=2n then [TaskWindowItem(2n,None);TaskWindowItem(4n,None)] else []))
-                    check (targetGroup.toggleGroup(target=true) && targetGroup.selectedHwnd=2n) "T did not enter the selected target's group"
+                    check (targetGroup.toggleGroup(target=true) && targetGroup.selectedHwnd=2n) "A did not enter the selected target's group"
                     targetGroup.switchPrev()
                     check (targetGroup.selectedHwnd=4n) "Target group did not expose its other windows"
-                    check (targetGroup.toggleGroup(target=true) && targetGroup.selectedHwnd=2n) "T did not return to the parent selection"
+                    check (targetGroup.toggleGroup(target=true) && targetGroup.selectedHwnd=2n) "A did not return to the parent selection"
                     check (not(targetGroup.toggleGroup())) "G incorrectly used the selected target instead of the original window"
                     targetGroup.switchEnd(true)
                 let mutable remembered = true
@@ -1324,13 +1339,13 @@ let main() =
                 before.switchEnd(true)
                 let disabled = openSwitcher false
                 check (not shownGroupScope && not remembered && disabled.selectedHwnd=2n) "Disabled shortcuts kept the previous group"
-                check (not (disabled.toggleGroup()) && not (disabled.toggleGroup(target=true))) "G or T entered a group with shortcuts disabled"
+                check (not (disabled.toggleGroup()) && not (disabled.toggleGroup(target=true))) "G or A entered a group with shortcuts disabled"
                 check (not (disabled.enterHints("123"))) "F entered hint mode with shortcuts disabled"
                 disabled.enterSearch()
                 disabled.releaseAlt()
                 check (chosen=2n) "Q trapped Alt+Tab in search with shortcuts disabled"
                 let restored = openSwitcher true
-                check (not shownGroupScope && restored.toggleGroup(target=true)) "Re-enabling shortcuts restored a stale group or lost T"
+                check (not shownGroupScope && restored.toggleGroup(target=true)) "Re-enabling shortcuts restored a stale group or lost A"
                 restored.switchEnd(true)
                 let follow = TaskSwitchAction(List2([for i in 1..5 -> TaskWindowItem(nativeint i,None)]),"List",view=view,activate=activated.Add)
                 check (follow.enterHints("AS")) "F did not enter hint mode"
@@ -1389,12 +1404,14 @@ let main() =
                 let groups = TaskSwitchAction(pair,"List",view=view,activate=activated.Add,origin=1n,groupMembers=set [1n;2n],
                                   groupWindows=(fun hwnd -> lookups.Add hwnd; pair.list))
                 let scopeKeys = SwitchShortcutKeys(groups,(fun () -> "123"),shortcutQueue)
-                for vk in [Keys.G;Keys.G;Keys.T;Keys.T] do
+                check (scopeKeys.Handle(down,int Keys.T,alt)=None && scopeKeys.Handle(up,int Keys.T,0)=None)
+                      "The switcher still took over T after moving the group shortcut to A"
+                for vk in [Keys.G;Keys.G;Keys.A;Keys.A] do
                     check (scopeKeys.Handle(down,int vk,alt)=Some 1 && scopeKeys.Handle(up,int vk,0)=Some 1)
                           "The switcher passed a group shortcut"
                 check (lookups.Count=0) "A group was queried inside the hook"
                 Application.DoEvents()
-                check (Seq.toList lookups=[1n;2n] && not shownGroupScope) "Queued G and T used the wrong group or order"
+                check (Seq.toList lookups=[1n;2n] && not shownGroupScope) "Queued G and A used the wrong group or order"
                 scopeKeys.Handle(down,int Keys.G,alt) |> ignore
                 groups.switchEnd(true)
                 Application.DoEvents()
@@ -1402,7 +1419,7 @@ let main() =
                       "A closed popup ran queued work or leaked its final release"
                 // Only one of the two anchors belongs to a group. Either key must
                 // still leave that group before the queued entry has been drawn.
-                for origin,target,enter,leave in [1n,2n,Keys.G,Keys.T;2n,1n,Keys.T,Keys.G] do
+                for origin,target,enter,leave in [1n,2n,Keys.G,Keys.A;2n,1n,Keys.A,Keys.G] do
                     let items = List2([TaskWindowItem(origin,None);TaskWindowItem(target,None)])
                     let mixed = TaskSwitchAction(items,"List",view=view,activate=ignore,origin=origin,groupMembers=set [1n;3n],
                                   groupWindows=(fun hwnd -> if hwnd=1n then [TaskWindowItem(1n,None);TaskWindowItem(3n,None)] else []))
@@ -1412,9 +1429,9 @@ let main() =
                         let release = bindings.Handle(up,int key,0)
                         check (press=release) "Mixed group navigation split a press and its release"
                         press.IsSome
-                    check (not (tap leave) && tap enter && tap leave) "A quick G/T pair used stale group membership"
+                    check (not (tap leave) && tap enter && tap leave) "A quick G/A pair used stale group membership"
                     Application.DoEvents()
-                    check (not shownGroupScope && mixed.selectedHwnd=target) "A quick G/T pair stayed in group scope"
+                    check (not shownGroupScope && mixed.selectedHwnd=target) "A quick G/A pair stayed in group scope"
                     mixed.switchEnd(true)
                 let browse = TaskSwitchAction(pair,"List",view=view,activate=activated.Add,search=(fun () -> fun _ -> [{window=TaskWindowItem(3n,None);title="Matched";highlights=[]}]))
                 let rowsBeforeSearch = replacedSearchRows
@@ -1447,12 +1464,14 @@ let main() =
                 browse.switchEnd(false)
                 check (Seq.toList activated=[2n;3n]) "Enter activated a stale browsing selection"
             do
-                let control = TaskSwitchListControl(List2())
+                let area = Rectangle(-2560,0,2560,1380)
+                let control = TaskSwitchListControl(List2(),workArea=area)
                 let tree = (control :> ITaskSwitchListControl).control :?> SettingsTreeList
                 for index in 1..3 do tree.Roots.Add(TreeListItem(sprintf "Window %d" index))
                 tree.Rebuild()
-                let switcher = TaskSwitchForm(control)
+                let switcher = TaskSwitchForm(control,workArea=area)
                 use switcherForm = Control.FromHandle(switcher.hwnd) :?> Form
+                check (area.Contains switcherForm.Bounds) "Alt+Tab ignored the captured monitor while building its list"
                 let bounds = (tree.RowBounds tree.Roots.[0]).Value
                 check (tree.Left+bounds.Left=switcherForm.ClientSize.Width-tree.Left-bounds.Right)
                       "The vertical switcher's rows have uneven side padding"
@@ -1488,10 +1507,30 @@ let main() =
                 check (Seq.toList duplicateTargets=[windows.[1].Handle]) "Same-title windows were not selected by their distinct handles"
                 List.iter2(fun (window:Form) title -> window.Text <- title) windows originalTitles
                 let items count = List2([ for index in 0..count-1 -> TaskWindowItem(windows.[index%windows.Length].Handle,(if index=1 then Some(GroupOfApps []) else None)) ])
-                for style in ["Icons";"List";"Magic"] do
+                for style in ["Icons";"List";"Magic";"Wheel"] do
                     let browsing = items 2
+                    let members hwnd =
+                        if hwnd=windows.[1].Handle then [TaskWindowItem(hwnd,None);TaskWindowItem(windows.[2].Handle,None)]
+                        else []
+                    let grouped = TaskSwitchAction(browsing,style,groupWindows=members,activate=ignore)
+                    try
+                        use queue = new SwitchInputQueue()
+                        let keys = SwitchShortcutKeys(grouped,(fun () -> "ABC"),queue)
+                        let pressA() =
+                            check (keys.Handle(Bemo.WindowMessages.WM_SYSKEYDOWN,int Keys.A,LlKeyboardHookFlags.LLKHF_ALTDOWN)=Some 1 &&
+                                   keys.Handle(Bemo.WindowMessages.WM_SYSKEYUP,int Keys.A,LlKeyboardHookFlags.LLKHF_UP)=Some 1)
+                                  (style+" did not handle both edges of A")
+                            Application.DoEvents()
+                        pressA()
+                        grouped.switchPrev()
+                        check (grouped.selectedHwnd=windows.[2].Handle) (style+" did not cycle inside the selected group after A")
+                        pressA()
+                        grouped.switchPrev()
+                        check (grouped.selectedHwnd=windows.[0].Handle) (style+" did not return to all windows after A")
+                    finally grouped.switchEnd(true)
                     let view =
                         if style="List" then TaskSwitchForm(TaskSwitchListControl(browsing),search=ignore) :> ITaskSwitchView
+                        elif style="Wheel" then TaskSwitchWheelView(browsing) :> ITaskSwitchView
                         else TaskSwitchIconView(browsing,search=ignore,magic=(style="Magic")) :> ITaskSwitchView
                     let entries = windows |> List.map(fun w -> { TabSearch.create w.Handle w.Text w.Text "" with group=1 })
                     let search() = TabSearch.switcherResults entries
@@ -1511,6 +1550,7 @@ let main() =
                         if style="List" then
                             check (searchBounds.Height=(snd before).Height+Dpi.scale 28) "Search header stole space from the window rows"
                         let input = controls host |> Seq.pick(function :? TextBox as t -> Some t | _ -> None)
+                        check input.Focused (style+" did not give its search field keyboard focus")
                         check (host.PointToClient(input.PointToScreen(Point.Empty)).Y < host.ClientSize.Height/2) "The search field was not above the windows"
                         let field = input.Parent
                         let left = host.PointToClient(field.PointToScreen(Point.Empty)).X
@@ -1520,10 +1560,12 @@ let main() =
                             let row = (list.RowBounds list.Roots.[0]).Value
                             check (left=list.Left+row.Left+Dpi.scale 2 && abs (field.Width-(row.Width-Dpi.scale 4))<=1)
                                   (sprintf "Search divider (%d,%d) should align with row (%d,%d)" left field.Width (list.Left+row.Left+Dpi.scale 2) (row.Width-Dpi.scale 4))
-                        for key,index in [Keys.Down,1;Keys.Up,0;Keys.Right,1;Keys.Left,0] do
+                        // Wheel Up/Down switch rings. This view has no group members.
+                        let downIndex = if style="Wheel" then 0 else 1
+                        for key,index in [Keys.Down,downIndex;Keys.Up,0;Keys.Right,1;Keys.Left,0] do
                             let args = KeyEventArgs(key)
                             typeof<Control>.GetMethod("OnKeyDown",Reflection.BindingFlags.Instance ||| Reflection.BindingFlags.NonPublic).Invoke(input,[|box args|]) |> ignore
-                            check (args.SuppressKeyPress && action.selectedHwnd=windows.[index].Handle) "An arrow in the search box did not move the selection"
+                            check (args.SuppressKeyPress && action.selectedHwnd=windows.[index].Handle) (sprintf "%s search selection was wrong after %A" style key)
                         check (action.selectedHwnd=windows.[0].Handle) "An empty search should keep the browsing selection"
                         input.Text <- "absent"
                         input.Text <- "Studio"
@@ -1797,7 +1839,9 @@ let main() =
                     let smallCrop = MagicCardLayout.previewSource (Size(100,80)) (Size(240,300))
                     check (smallCrop.Width<=100.0f && smallCrop.Height<=80.0f && abs(smallCrop.Width/smallCrop.Height-0.8f)<0.001f) "Magic preview distorts small windows or reads outside their bounds"
                     check (SettingsCatalog.normalizeChoice "switcherStyle" "Magic"="Magic") "Magic style is not persisted"
-                    check ((SettingsCatalog.choiceLabels "switcher-style").Length=3) "Magic style is missing from shared choices"
+                    check (SettingsCatalog.normalizeChoice "switcherStyle" "Wheel"="Wheel" &&
+                           (SettingsCatalog.choiceLabels "switcher-style").[3]=Strings.Appearance.switcherWheel)
+                          "Radial wheel is missing from the saved switcher choices"
                     magicView.select 11
                     use image = magicCards.Render()
                     let picks = [for y in 0..10..image.Height-1 do for x in 0..10..image.Width-1 do match magicCards.IndexAt(Point(x,y)) with Some i -> yield i | _ -> ()]
@@ -1946,6 +1990,7 @@ let main() =
                     Application.DoEvents()
                     listControl.select 59
                     Application.DoEvents()
+                    check (not listForm.ContainsFocus) "Moving between list columns took keyboard focus before Alt-up"
                     // Both styles paint; how they look is left to the eye.
                     let painted =
                         try
@@ -2039,6 +2084,33 @@ let main() =
                     replace 2
                     check (resizing.Size.Height=small) "Icon switcher did not shrink back to its group"
                 finally resizingView.hide()
+                let animated = TaskSwitchIconView(items 2)
+                let animatedView = animated :> ITaskSwitchView
+                let accepted = ResizeArray<IntPtr>()
+                let group = [for i in 0..5 -> TaskWindowItem(windows.[(i+1)%windows.Length].Handle,None)]
+                let action = TaskSwitchAction(items 2,"Icons",view=animatedView,groupWindows=(fun _ -> group),activate=accepted.Add)
+                try
+                    let panel = animatedView.inputControl
+                    let original = panel.Bounds
+                    let toggle() = check (action.toggleGroup(target=true)) "Could not toggle the animated icon group"
+                    toggle()
+                    check (animated.Size.Height>original.Height) "Group did not need another row"
+                    if SystemInformation.IsMenuAnimationEnabled && not SystemInformation.HighContrast then
+                        check (panel.Bounds=original) "The icon panel jumped to its new bounds before the first animation frame"
+                    action.switchPrev()
+                    check (action.selectedHwnd=windows.[2].Handle) "A pending resize delayed the first Tab"
+                    settleSwitcherResize()
+                    check (panel.Size=animated.Size) "The icon transition stopped short of the new rows"
+                    toggle()
+                    toggle()
+                    toggle()
+                    settleSwitcherResize()
+                    check (panel.Bounds=original) "Reversing A mid-transition left the popup at an intermediate size"
+                    toggle()
+                    action.switchPrev()
+                    action.releaseAlt()
+                    check (panel.IsDisposed && Seq.toList accepted=[windows.[2].Handle]) "Releasing Alt during the resize did not commit exactly once"
+                finally action.switchEnd(true)
                 // The pointer finds each icon, left to right, and nothing in the title area.
                 let middle = Dpi.scale 20+Dpi.scale 48
                 let found = [ for x in 0..three.Size.Width-1 -> three.IndexAt(Point(x,middle)) ] |> List.choose id |> List.distinct

@@ -402,10 +402,13 @@ Settings.replaceAltTab.caption	使用 WindowTabs 處理 Alt+Tab
 Settings.replaceAltTab.description	取代 Windows 內建的視窗切換器。
 Settings.replaceAltTab.keywords	工作切換 視窗切換
 Settings.switcherStyle.caption	切換器樣式
-Settings.switcherStyle.description	橫向圖示、縱向清單或 Magic 卡牌。
+Settings.switcherStyle.description	橫向圖示、縱向清單、Magic 卡牌或輪盤。
 Settings.switcherStyle.keywords	版面配置 佈局
+Settings.translucentWheel.caption	輪盤霧面玻璃背景
+Settings.translucentWheel.description	開啟輪盤時，模糊輪盤和分頁背後的視窗。
+Settings.translucentWheel.keywords	Alt+Tab 透明度 實心 實色 不透明 切換器 霧面 玻璃 模糊 半透明
 Settings.switcherShortcuts.caption	使用視窗切換器快速鍵
-Settings.switcherShortcuts.description	按 Q 搜尋，按 F 顯示視窗選擇鍵。按 G 查看開啟切換器時所在的群組，按 T 查看目前選取視窗的群組。再按 G 或 T 即可返回。
+Settings.switcherShortcuts.description	按 Q 搜尋，按 F 顯示視窗選擇鍵。按 G 查看開啟切換器時所在的群組，按 A 查看目前選取視窗的群組。再按 G 或 A 即可返回。
 Settings.switcherShortcuts.keywords	Alt+Tab
 Settings.groupWindowsInSwitcher.caption	在 Alt+Tab 中依群組顯示視窗
 Settings.groupWindowsInSwitcher.description	每個群組只顯示一項，圖示與工作列按鈕相同。
@@ -633,6 +636,7 @@ Appearance.tabBar	分頁列
 Appearance.colorPreset	配色預設
 Appearance.custom	自訂
 Appearance.switcherMagic	Magic 卡牌
+Appearance.switcherWheel	輪盤
 Appearance.switcherHorizontal	橫向
 Appearance.switcherVertical	縱向
 Appearance.tabStyles.0	相連

@@ -155,6 +155,29 @@ number switching for an individual app from its tab's right-click menu.
 rests on it, a leader key to pick tabs (Alt + F, then the displayed selection key), automatic
 tab colors, and an Alt+Tab replacement.
 
+Turn on **Use WindowTabs for Alt+Tab** in **Settings → General** and choose a
+**Switcher style**. Hold **Alt** and press **Tab** to cycle. Release **Alt** to
+switch or press **Esc** to cancel. With **Use switcher shortcuts** on, every
+style uses **A** to enter the selected window's group and **G** for the group
+you started in. Press **Tab** to cycle through the group's tabs and **A** or
+**G** to return to all windows.
+
+Choose **Wheel** for the **Radial Window Switcher**. With **Use switcher shortcuts**
+on, move the pointer onto the wheel before releasing **Alt** to keep it open.
+Scrolling on the wheel, clicking
+its centre or pressing **Space** does the same. Click a window or tab to
+switch. Click outside the wheel or press **Esc** to cancel.
+
+The wheel arranges icons on one ring that grows with the window
+count and uses pages if it runs out of screen space. With **Group windows in
+Alt+Tab** on, tabs fan out from the selected group. Keep holding **Alt**
+and press **A** to focus those tabs without moving the ring. Press **Tab**
+or **Shift+Tab** to cycle them, then release **Alt** to switch or press
+**A** to return to the ring. **↑** enters the selected group and **↓** returns
+to its app. **←** and **→** cycle through the current layer. You can also
+point to a tab and scroll. The background is solid by
+default. Turn on **Frosted glass wheel background** to blur the desktop behind the wheel and its tabs when it opens.
+
 Drag files onto a tab and pause to bring that window forward. On a **File Explorer**
 tab, let go to drop them into its folder as Explorer would: Ctrl copies, Shift moves,
 right-drag asks, and **Ctrl + Z** in Explorer undoes it.

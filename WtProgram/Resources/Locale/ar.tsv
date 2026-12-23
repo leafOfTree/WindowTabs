@@ -402,10 +402,13 @@ Settings.replaceAltTab.caption	استخدام WindowTabs عند الضغط عل�
 Settings.replaceAltTab.description	يحل محل مبدّل النوافذ في Windows.
 Settings.replaceAltTab.keywords	مبدّل المهام
 Settings.switcherStyle.caption	نمط المبدّل
-Settings.switcherStyle.description	أفقي (أيقونات) أو رأسي (قائمة) أو بطاقات Magic.
+Settings.switcherStyle.description	أفقي (أيقونات) أو رأسي (قائمة) أو بطاقات Magic أو عجلة دائرية.
 Settings.switcherStyle.keywords	التخطيط
+Settings.translucentWheel.caption	خلفية زجاج مصنفر للعجلة
+Settings.translucentWheel.description	تمويه النوافذ خلف العجلة وعلامات التبويب عند فتحها.
+Settings.translucentWheel.keywords	Alt+Tab شفافية معتم
 Settings.switcherShortcuts.caption	استخدام اختصارات المبدّل
-Settings.switcherShortcuts.description	اضغط على Q للبحث أو على F لعرض مفاتيح اختيار النوافذ. يعرض G مجموعة النافذة التي بدأت منها، ويعرض T مجموعة النافذة المحددة. اضغط على G أو T مجددًا للعودة.
+Settings.switcherShortcuts.description	اضغط على Q للبحث أو على F لعرض مفاتيح اختيار النوافذ. يعرض G مجموعة النافذة التي بدأت منها، ويعرض A مجموعة النافذة المحددة. اضغط على G أو A مجددًا للعودة.
 Settings.switcherShortcuts.keywords	Alt+Tab
 Settings.groupWindowsInSwitcher.caption	تجميع النوافذ في Alt+Tab
 Settings.groupWindowsInSwitcher.description	تظهر كل مجموعة كعنصر واحد بالأيقونة نفسها التي يحملها زر شريط المهام.
@@ -633,6 +636,7 @@ Appearance.tabBar	شريط علامات التبويب
 Appearance.colorPreset	مجموعة ألوان جاهزة
 Appearance.custom	مخصص
 Appearance.switcherMagic	بطاقات Magic
+Appearance.switcherWheel	عجلة دائرية
 Appearance.switcherHorizontal	أفقي
 Appearance.switcherVertical	رأسي
 Appearance.tabStyles.0	متصل
