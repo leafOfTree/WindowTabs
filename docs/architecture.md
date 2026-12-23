@@ -445,17 +445,14 @@ subsequent input hooks or window reconciliation off the main STA.
 Initialization calls the owner-thread refresh directly; posting through the public
 service adapter would return before discovery and install hooks too early.
 
-Windows can silently remove a slow low-level keyboard hook. The main STA shares
-one message-only window across its keyboard hooks. It uses the posting time of
-keyboard `WM_INPUT` notifications to check for missing callbacks, without reading
-the raw input packets or sending probe keys. When a hook consumes a key, the
-older hooks are expected to miss that event. Only an actual callback can clear
-an earlier suspicion about a hook. A callback taking a second also requests a
-check. For physical input this includes time spent waiting for the message
-loop. Physical presses already a second late pass through without starting
-actions. Releases still clear captures. If another component owns
-the process's raw keyboard registration, it keeps it and the fallback checks for
-delays in the message loop. See [background timers](background-timers.md).
+Windows can silently remove a slow low-level keyboard hook. Each STA with
+keyboard hooks checks its message loop every 500 ms. A gap of at least one
+second schedules a recovery check for hooks without a recent callback.
+Callbacks that take a second or receive physical input delayed by a second
+also request a check. Stale presses pass through without starting actions.
+Releases still clear captures. A fresh callback clears suspicion for that hook.
+WindowTabs does not register for raw keyboard input. A silent removal without
+an observed delay may go undetected. See [background timers](background-timers.md).
 
 Recovery runs outside the callback. New registrations are installed in the
 original order and become active together. A failed attempt releases only the

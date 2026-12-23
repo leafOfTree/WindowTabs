@@ -48,7 +48,7 @@ let keyboardRecovery() =
         calls.Add id
         if stall then
             advance 1100
-            chain.Activity(time)
+            chain.PumpStalled()
             check (chain.Check().IsNone) "Recovery re-entered a keyboard callback"
         if take then Some 1 else None
     use input = chain.Register(dispatch 0,fun () -> resets.Add 0)
@@ -57,20 +57,18 @@ let keyboardRecovery() =
     check (chain.Check().IsNone && delays.Count=0) "Idle time reset the hooks"
     take <- true
     check (key 1=Some 1) "The front hook did not take its key"
-    chain.Activity(time)
+    chain.PumpStalled()
     check (chain.Check().IsNone && delays.Count=0) "Taking a key made the older hook look dead"
     take <- false
-    advance 500
-    chain.Activity(time-500)
-    check (chain.Check().IsNone && delays.Count=0) "A queued notification reset a healthy hook"
-    chain.Activity(time)
+    advance 1100
+    chain.PumpStalled()
     key 1 |> ignore
     key 0 |> ignore
     check (chain.Check().IsNone) "A late callback renewed a healthy chain"
     // Only the older hook stops getting events. Both must return in their original order.
     advance 500
     key 1 |> ignore
-    chain.Activity(time)
+    chain.PumpStalled()
     // The switcher takes Tab during the grace period. That explains this
     // event only, not the missing input-manager callback for the prior key.
     take <- true
@@ -84,7 +82,7 @@ let keyboardRecovery() =
     for id in [1;0;3;2] do key id |> ignore
     check (Seq.toList calls=[1;0]) "Replaced hooks ran a shortcut twice or reversed its priority"
     advance 200
-    chain.Activity(time)
+    chain.PumpStalled()
     check (Seq.last delays=1800 && callbacks.Count=4) "A second stall was lost or bypassed the cooldown"
     advance 1800
     // A partial installation must roll back without dropping the live hooks.
@@ -104,7 +102,7 @@ let keyboardRecovery() =
     check (chain.Check()=Some true && Seq.last resets=0 && callbacks.Count=9)
           "A timed-out callback did not recover or revived a disabled switcher"
     advance 2500
-    chain.Activity(time)
+    chain.PumpStalled()
     input.Dispose()
     check (chain.Check().IsNone && chain.Count=0 && Seq.sort removed |> Seq.toList = [0;1;2;3;4;6;7;8])
           "Shutdown leaked hooks or ran a pending reinstall"
@@ -116,7 +114,7 @@ let keyboardRecovery() =
     use temporary = chain.Register(dispatch 1,fun () -> failwith "Reset a closed switcher")
     popup <- Some temporary
     advance 2500
-    chain.Activity(time)
+    chain.PumpStalled()
     check (chain.Check()=Some true && chain.Count=1 && Seq.last removed=12)
           "Closing a switcher during recovery leaked its temporary keyboard hook"
     advance 2500
@@ -139,52 +137,29 @@ let keyboardRecovery() =
     for _ in 1..3 do failed.Check() |> ignore
     check (Seq.toList attempts=[50;500;1000]) "An unavailable keyboard hook caused an unbounded retry"
     advance 3000
-    failed.Activity(time)
+    failed.PumpStalled()
     check (Seq.last attempts=50) "New input could not retry a failed installation"
 
-/// Post a notification to this process's message-only window. No keyboard input
-/// is sent to Windows or to applications on the user's input desktop.
+/// Exercise the shared timer without sending any keyboard input.
 let nativeKeyboardRecovery() =
-    let target() =
-        let ok,hwnd = KeyboardActivityWindow.TryGetTarget()
-        check ok "Could not read this process's raw input registration"
-        Option.ofNullable hwnd
-    check ((target()).IsNone) "An earlier keyboard activity window was still registered"
     let mutable resets = 0
     let register() = OS().registerKeyboardLLHook((fun _ -> None),onReset=(fun () -> resets <- resets+1))
-    let waitFor count =
+    let blockAndWait count =
+        Thread.Sleep(1100)
         let watch = Diagnostics.Stopwatch.StartNew()
-        while resets<count && watch.ElapsedMilliseconds<3000L do
+        while resets<count && watch.ElapsedMilliseconds<3500L do
             Windows.Forms.Application.DoEvents()
             Thread.Sleep(5)
     let before = KeyboardHooks.counts()
     use first = register()
-    let hwnd = target() |> Option.defaultWith(fun () -> failwith "No keyboard activity window")
     use second = register()
-    use other = new KeyboardActivityWindow(Action<int> ignore)
-    check (not other.Registered && target()=Some hwnd) "Another listener stole the activity window"
-    Thread.Sleep(80)
-    for _ in 1..3 do
-        check (WinUserApi.PostMessage(hwnd,WindowMessages.WM_INPUT,1n,0n)) "Could not post a keyboard activity notification"
-    waitFor 2
+    blockAndWait 2
     check (resets=2 && KeyboardHooks.counts()=(fst before+1L,snd before))
-          "Missed keyboard notifications did not trigger one native reinstallation"
+          "A blocked message loop did not recover both keyboard hooks together"
     second.Dispose()
-    check (target()=Some hwnd) "Removing one hook stopped recovery for another"
-    first.Dispose()
-    check ((target()).IsNone && not (WinUserApi.IsWindow hwnd)) "Keyboard activity window survived its last hook"
-
-    // With the raw input slot taken, a blocked message pump is the fallback signal.
-    use foreign = new KeyboardActivityWindow(Action<int> ignore)
-    check foreign.Registered "Could not claim the vacant raw keyboard registration"
-    use fallback = register()
-    check (target()=Some foreign.Handle) "The fallback took over an existing raw keyboard registration"
-    Thread.Sleep(1100)
-    waitFor 3
+    blockAndWait 3
     check (resets=3 && KeyboardHooks.counts()=(fst before+2L,snd before))
-          "The fallback did not recover after the message pump stalled"
-    fallback.Dispose()
-    check (target()=Some foreign.Handle) "Closing the fallback removed another listener"
+          "Recovery revived a disposed hook or missed the remaining one"
 
 let main() =
     let lookup = OS()

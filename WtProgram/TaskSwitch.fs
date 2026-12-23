@@ -6,6 +6,37 @@ open System.Windows.Forms
 open Bemo.Win32
 open Bemo.Win32.Forms
 
+/// Closing a popup can leave Windows without a foreground window until the next activation.
+type PopupOrigin() =
+    let mutable previous = IntPtr.Zero
+    let mutable bounds : Rectangle option = None
+    member _.Resolve(hwnd:IntPtr, tryBounds:IntPtr -> Rectangle option) =
+        let locate window = if window=IntPtr.Zero then None else tryBounds window
+        match locate hwnd with
+        | Some area ->
+            previous <- hwnd
+            bounds <- Some area
+            hwnd,bounds
+        | None ->
+            match locate previous with
+            | Some area ->
+                bounds <- Some area
+                previous,bounds
+            | None ->
+                previous <- IntPtr.Zero
+                IntPtr.Zero,bounds
+
+    member this.Current() =
+        let locate hwnd =
+            if WinUserApi.IsWindowVisible hwnd && WinUserApi.MonitorFromWindow(hwnd,MonitorFlags.MONITOR_DEFAULTTONULL)<>IntPtr.Zero then
+                Some (Screen.FromHandle(hwnd).Bounds)
+            else None
+        let hwnd,bounds = this.Resolve(WinUserApi.GetForegroundWindow(),locate)
+        hwnd,(bounds |> Option.map Screen.FromRectangle |> Option.defaultWith(fun () -> Screen.PrimaryScreen))
+
+    static member WorkingArea(area:Rectangle option) =
+        area |> Option.defaultWith(fun () -> Screen.FromHandle(WinUserApi.GetForegroundWindow()).WorkingArea)
+
 /// CPU-generated alpha pixels are independent of owner handles and theme.
 /// Keep at most four layouts / 8 MiB; each helper owns its native bitmap.
 module TaskSwitchShadowCache =
@@ -233,9 +264,9 @@ module private TaskWindowItems =
 
 /// The vertical switcher: windows listed by title. When more than fit in most of the screen's
 /// height, they fill further columns side by side (column by column), so all stay in view.
-type TaskSwitchListControl(windows:List2<TaskWindowItem>) =
+type TaskSwitchListControl(windows:List2<TaskWindowItem>, ?workArea:Rectangle) =
     let rowHeight = 52
-    let area = Screen.FromHandle(WinUserApi.GetForegroundWindow()).WorkingArea
+    let area = PopupOrigin.WorkingArea workArea
     // The form's padding on each side.
     let inset = Dpi.scale 24
     let cache = Collections.Generic.Dictionary<TaskWindowItem,TreeListItem>()
@@ -380,7 +411,8 @@ module private SwitchGroupIndicator =
         finally
             g.Restore(state)
 
-type TaskSwitchForm(control:ITaskSwitchListControl, ?search:unit -> unit) =
+type TaskSwitchForm(control:ITaskSwitchListControl, ?search:unit -> unit, ?workArea:Rectangle) =
+    let area = PopupOrigin.WorkingArea workArea
     let mutable shadow : TaskSwitchShadow option = None
     let mutable startInput = fun _ _ -> ignore
     let mutable stopInput : unit -> unit = ignore
@@ -407,7 +439,6 @@ type TaskSwitchForm(control:ITaskSwitchListControl, ?search:unit -> unit) =
         let palette = SettingsColors.current()
         f.BackColor <- palette.surface
         f.ForeColor <- palette.text
-        let area = Screen.FromHandle(WinUserApi.GetForegroundWindow()).WorkingArea
         let padding = Dpi.scale 12
         // Tall enough for every window, so each is one glance away; only more windows than
         // most of the screen can hold scroll.
@@ -475,7 +506,6 @@ type TaskSwitchForm(control:ITaskSwitchListControl, ?search:unit -> unit) =
         form.Disposed.Add(fun _ -> resizeTimer.Dispose())
     let resize enteringSearch =
         if enteringSearch || not searching then
-            let area = Screen.FromHandle(form.Handle).WorkingArea
             let limit = if searching then area.Height-Dpi.scale 32 else area.Height*85/100
             let height = min limit (max (Dpi.scale 120) (control.contentHeight+Dpi.scale 24+(if groupScope then Dpi.scale 24 else 0)+(if searching then SwitchSearchField.height() else 0)))
             let target = Rectangle(form.Left,area.Top+(area.Height-height)/2,form.Width,height)
@@ -743,7 +773,7 @@ module MagicCardPlay =
             timer.Start()
         with _ -> overlay.Dispose()
 
-type TaskSwitchIconView(windows:List2<TaskWindowItem>, ?search:unit -> unit, ?magic:bool, ?highlight:(string -> string -> (int*int) list)) =
+type TaskSwitchIconView(windows:List2<TaskWindowItem>, ?workArea:Rectangle, ?search:unit -> unit, ?magic:bool, ?highlight:(string -> string -> (int*int) list)) =
     let highlight = defaultArg highlight (fun _ _ -> [])
     let mutable query = ""
     let magic = defaultArg magic false && not SystemInformation.HighContrast
@@ -827,7 +857,7 @@ type TaskSwitchIconView(windows:List2<TaskWindowItem>, ?search:unit -> unit, ?ma
     let mutable groupScope = false
     let mutable hints : string array = [||]
     let iconSize = Dpi.scale 64
-    let area = Screen.FromHandle(WinUserApi.GetForegroundWindow()).WorkingArea
+    let area = PopupOrigin.WorkingArea workArea
     // Short displays need a smaller preview to leave the other rows' icons visible.
     let compact = magic && windows.length>12 && area.Height<Dpi.scale 800
     let cell = if magic then min (Dpi.scale (if compact then 176 else 240)) (area.Width/3) else Dpi.scale 96
@@ -1702,10 +1732,11 @@ type internal SwitchKeyMode = Switching | Hints | Search | Browse
 
 type TaskSwitchAction(windows:List2<TaskWindowItem>, style:string, ?backward:bool, ?view:ITaskSwitchView,
                       ?activate:IntPtr -> unit, ?search:unit -> (string -> SwitchSearchResult list),
-                      ?groupWindows:IntPtr -> TaskWindowItem list, ?origin:IntPtr, ?startInGroup:bool,
+                      ?groupWindows:IntPtr -> TaskWindowItem list, ?origin:IntPtr, ?workArea:Rectangle, ?startInGroup:bool,
                       ?scopeChanged:bool -> unit, ?highlight:(string -> string -> (int*int) list),
                       ?shortcutsEnabled:bool, ?groupMembers:Set<IntPtr>) as this =
-    let origin = defaultArg origin (WinUserApi.GetForegroundWindow())
+    let origin = origin |> Option.defaultWith WinUserApi.GetForegroundWindow
+    let area = workArea |> Option.defaultWith(fun () -> Screen.FromHandle(origin).WorkingArea)
     let shortcutsEnabled = defaultArg shortcutsEnabled true
     let startInGroup = defaultArg startInGroup false
     let search = if shortcutsEnabled then search else None
@@ -1725,8 +1756,8 @@ type TaskSwitchAction(windows:List2<TaskWindowItem>, style:string, ?backward:boo
     let form : ITaskSwitchView =
         match view with
         | Some view -> view
-        | None when style="List" -> TaskSwitchForm(TaskSwitchListControl(windows),?search=requestSearch) :> ITaskSwitchView
-        | None -> TaskSwitchIconView(windows,?search=requestSearch,magic=(style="Magic"),?highlight=highlight) :> ITaskSwitchView
+        | None when style="List" -> TaskSwitchForm(TaskSwitchListControl(windows,workArea=area),?search=requestSearch,workArea=area) :> ITaskSwitchView
+        | None -> TaskSwitchIconView(windows,workArea=area,?search=requestSearch,magic=(style="Magic"),?highlight=highlight) :> ITaskSwitchView
     let endedEvent = Event<_>()
     let mutable finished = false
 
@@ -2074,7 +2105,8 @@ type SwitchShortcutKeys(switcher:TaskSwitchAction, hintKeys:unit -> string, queu
                 claim vk (flags &&& LlKeyboardHookFlags.LLKHF_ALTDOWN<>0)
             if (held.capture flags).take(vk,down,up,firstPress) then Some 1 else None
 
-type TaskSwitcher(settings:Settings, desktop:ITaskSwitchDesktop, ?search:IntPtr * List2<TaskWindowItem> -> (string -> SwitchSearchResult list), ?highlight:(string -> string -> (int*int) list)) as this=
+type TaskSwitcher(settings:Settings, desktop:ITaskSwitchDesktop, ?popupOrigin:PopupOrigin, ?search:IntPtr * List2<TaskWindowItem> -> (string -> SwitchSearchResult list), ?highlight:(string -> string -> (int*int) list)) as this=
+    let popupOrigin = popupOrigin |> Option.defaultWith PopupOrigin
     let os = OS()
     let Cell = CellScope()
     let inputQueue = new SwitchInputQueue()
@@ -2098,7 +2130,8 @@ type TaskSwitcher(settings:Settings, desktop:ITaskSwitchDesktop, ?search:IntPtr 
     let doTaskSwitch forward =
         match switcherCell.value with
         | None ->
-            let original = WinUserApi.GetForegroundWindow()
+            let original,screen = popupOrigin.Current()
+            let area = screen.WorkingArea
             let windows = this.windows
             let shortcuts = settings.settings.switcherShortcuts
             // The hook only needs membership. Resolve current tab order on the UI queue.
@@ -2113,7 +2146,7 @@ type TaskSwitcher(settings:Settings, desktop:ITaskSwitchDesktop, ?search:IntPtr 
                     |> Set.ofList
             let openSearch = search |> Option.map(fun load -> fun () -> load(original,windows))
             let switcher = TaskSwitchAction(windows,settings.settings.switcherStyle,backward=not forward,activate=desktop.activate,
-                ?search=openSearch,?highlight=highlight,origin=original,shortcutsEnabled=shortcuts,
+                ?search=openSearch,?highlight=highlight,origin=original,workArea=area,shortcutsEnabled=shortcuts,
                 startInGroup=groupScope,scopeChanged=(fun value -> groupScope <- value),groupMembers=groupMembers,
                 groupWindows=(fun hwnd ->
                     desktop.groups.tryFind(fun group -> group.windows.contains hwnd)

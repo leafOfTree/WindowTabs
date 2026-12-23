@@ -1447,12 +1447,14 @@ let main() =
                 browse.switchEnd(false)
                 check (Seq.toList activated=[2n;3n]) "Enter activated a stale browsing selection"
             do
-                let control = TaskSwitchListControl(List2())
+                let area = Rectangle(-2560,0,2560,1380)
+                let control = TaskSwitchListControl(List2(),workArea=area)
                 let tree = (control :> ITaskSwitchListControl).control :?> SettingsTreeList
                 for index in 1..3 do tree.Roots.Add(TreeListItem(sprintf "Window %d" index))
                 tree.Rebuild()
-                let switcher = TaskSwitchForm(control)
+                let switcher = TaskSwitchForm(control,workArea=area)
                 use switcherForm = Control.FromHandle(switcher.hwnd) :?> Form
+                check (area.Contains switcherForm.Bounds) "Alt+Tab ignored the captured monitor while building its list"
                 let bounds = (tree.RowBounds tree.Roots.[0]).Value
                 check (tree.Left+bounds.Left=switcherForm.ClientSize.Width-tree.Left-bounds.Right)
                       "The vertical switcher's rows have uneven side padding"
