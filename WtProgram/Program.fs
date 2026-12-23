@@ -82,7 +82,7 @@ module DiscoveryEvents =
         [WinEvent.EVENT_OBJECT_SHOW;WinEvent.EVENT_OBJECT_HIDE;WinEvent.EVENT_OBJECT_UNCLOAKED] @
         (if fullScreen then [WinEvent.EVENT_OBJECT_LOCATIONCHANGE] else [])
 
-type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
+type Program(lifetime:LifetimeScope, ?settings:Settings, ?readMergeDesktop:IntPtr -> Guid option) as this =
     let version = AssemblyInfo.informationalVersion
     let isStandAlone = System.Diagnostics.Debugger.IsAttached 
 
@@ -221,6 +221,9 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
     let settling = Dictionary<IntPtr,DateTime * GroupInfo>()
     /// The program and title each grouped window was last recorded with: a window still open whose
     /// title changed is no longer known by the old one.
+    // Only a previously recorded live member can reclaim a title after a collision.
+    let mutable titleOwners = Map.empty<RememberedMember,IntPtr * int>
+    let mutable uniqueSince = Map.empty<RememberedMember,DateTime>
     let recordedAs = Dictionary<IntPtr,RememberedMember>()
     /// Checks settling titles once a second, only while there are any.
     let settleTimer = lifetime.Own(new System.Windows.Forms.Timer(Interval=1000))
@@ -251,10 +254,17 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
                                                         rediscover=refreshQueue.RequestWindow))
     let groupTemplates = lifetime.Own(new GroupTemplateLauncher(launches))
     /// Automatic groups of one app that have come to share a desktop are looked for at most once a second.
+    let mergeDesktops = DesktopLookup(defaultArg readMergeDesktop VirtualDesktop.readMergeDesktop,
+                            (fun work -> ThreadPool.QueueUserWorkItem(WaitCallback(fun _ -> work())) |> ignore),notifyRefresh=true)
+    let mergePending = HashSet<IntPtr>()
+    let mutable mergeRetryUntil = DateTime.MinValue
     let mutable mergeAfterDrag = false
     let mergeSoon = lifetime.Own(new CoalescedAction(1000, fun () ->
         if Services.desktop.isDragging then mergeAfterDrag <- true
-        else this.mergeAutoGroups()))
+        else this.mergeAutoGroups true))
+    let checkNewMembership() =
+        mergeRetryUntil <- DateTime.UtcNow.AddSeconds(10.0)
+        mergeSoon.Request()
     let mutable recordingShortcut = false
     /// The shell sees a window go full screen a moment after it does, so an event is followed by
     /// a few checks over the next two seconds rather than one; nothing runs between events.
@@ -276,8 +286,10 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
             invoker.asyncInvoke(fun () ->
                 if awaitingDesktop.ContainsKey hwnd then this.updateChangedWindows [|hwnd|]
                 else refreshQueue.RequestWindow hwnd))) |> ignore
-        lifetime.Own(VirtualDesktop.mergingReady.Subscribe(fun _ ->
-            invoker.asyncInvoke(fun () -> mergeSoon.Request()))) |> ignore
+        lifetime.Own(mergeDesktops.Ready.Subscribe(fun hwnd ->
+            invoker.asyncInvoke(fun () ->
+                if mergePending.Remove hwnd && mergePending.Count=0 && not inShutdown.value then
+                    this.mergeAutoGroups false))) |> ignore
         Services.registerLocal launches
         Desktop(this :> IDesktopNotification, Services.settings, invoker :> IDispatcher).ignore
         lifetime.Own({new IDisposable with
@@ -651,14 +663,48 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
             | _ -> ()
             current |> Option.iter(fun now -> recordedAs.[hwnd] <- now)
             current
-        let seen =
+        let observed =
             this.desktop.groups.list |> List.choose(fun group ->
                 match group with
                 | :? GroupInfo as info when not info.isExited && not info.isRetiring ->
-                    Some(info,group.windows.list |> List.filter(fun hwnd -> not(settling.ContainsKey hwnd || info.isTemporaryTab hwnd)) |> List.choose recorded)
+                    let members = group.windows.list |> List.choose(fun hwnd ->
+                        if not (WinUserApi.IsWindow hwnd) then None else
+                        let eligible = not (settling.ContainsKey hwnd || info.isTemporaryTab hwnd)
+                        (if eligible then recorded hwnd else this.rememberedMember hwnd)
+                        |> Option.map(fun m -> hwnd,m,eligible))
+                    Some(info,members)
                 | _ -> None)
-        let duplicates = RememberedGroups.shared (seen |> List.collect snd)
+        let seen = observed |> List.map(fun (info,members) ->
+            info,members |> List.choose(fun (_,m,eligible) -> if eligible then Some m else None))
+        let byTitle =
+            observed |> List.collect snd |> List.distinctBy (fun (hwnd,_,_) -> hwnd)
+            |> List.groupBy (fun (_,m,_) -> m) |> Map.ofList
+        let duplicates = byTitle |> Map.toList |> List.choose(function m,_::_::_ -> Some m | _ -> None)
         let learned = this.learnShared duplicates || sharedUnsaved
+        let now = DateTime.UtcNow
+        let mutable pending = Map.empty
+        let stable = initialDiscoveryComplete && awaitingDesktop.Count=0 && not this.desktop.isDragging && not sessionEnding && not inShutdown.value
+        let previous = sharedTitles
+        let mutable owners = Map.empty
+        for info,members in observed do
+            if this.isHandMade info then
+                for hwnd,m,eligible in members do
+                    let owner = hwnd,info.group.groupToken
+                    if eligible && (not (List.contains m sharedTitles) || titleOwners.TryFind m=Some owner) then
+                        owners <- Map.add m owner owners
+        titleOwners <- owners
+        sharedTitles <- sharedTitles |> List.filter(fun m ->
+            match byTitle.TryFind m,titleOwners.TryFind m with
+            | Some [hwnd,_,true],Some(original,_) when stable && hwnd=original ->
+                match uniqueSince.TryFind m with
+                | Some since when now-since>=TimeSpan.FromMilliseconds(500.0) -> false
+                | since ->
+                    pending <- Map.add m (defaultArg since now) pending
+                    true
+            | _ -> true)
+        uniqueSince <- pending
+        if not pending.IsEmpty then rememberSoon.Request()
+        let learned = learned || previous<>sharedTitles
         sharedUnsaved <- false
         if learned then settingsManager.sharedTitles <- sharedTitles
         let inView =
@@ -719,6 +765,8 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
             closedByHand.Add((m,DateTime.UtcNow))
             forgetSoon.Request()
         | _ -> ()
+        titleOwners <- titleOwners |> Map.filter(fun _ (owner,_) -> owner<>hwnd)
+        if not sharedTitles.IsEmpty && not inShutdown.value then rememberSoon.Request()
         recordedAs.Remove hwnd |> ignore
 
     member private this.forgetClosed() =
@@ -792,7 +840,7 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
             sessionMembers.[group.hwnd] <- members
             sessionSoon.Request()
         match group with
-        | :? GroupInfo as info when this.isHandMade info ->
+        | :? GroupInfo as info when this.isHandMade info || not titleOwners.IsEmpty && not sharedTitles.IsEmpty ->
             rememberSoon.Request()
         | _ -> ()
 
@@ -897,7 +945,7 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
                             let afterApp = this.prepareJoin(window,source,target)
                             (target :?> GroupInfo).addAfterDetaching(info,window.hwnd,?afterApp=afterApp))
                     if not info.awaitsGroupingDesktop then newAutoWindows.Remove window.hwnd |> ignore
-                else mergeSoon.Request()
+                else checkNewMembership()
 
     /// What keeps the group of a window recognisable for its taskbar picture: a named group's id,
     /// a group made by hand's token, else the one app of an automatic group, so each of that
@@ -924,7 +972,7 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
     /// desktops (closing a desktop moves its windows to the next one) can leave two such groups on
     /// one desktop; the smaller joins the larger. Checked a moment after windows change, one
     /// merge at a time.
-    member private this.mergeAutoGroups() =
+    member private this.mergeAutoGroups refresh =
         let appOf (group:GroupInfo) =
             let windows = (group :> IGroup).windows.list
             match group.ruleGroupId with
@@ -937,25 +985,39 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
         let auto =
             this.desktop.groups.list |> List.choose(function
                 | :? GroupInfo as group when
-                    this.mayRegroup group && not group.awaitsGroupingDesktop && (group :> IGroup).windows.count>0 &&
-                    (appOf group).IsSome -> Some group
+                    this.mayRegroup group && (group :> IGroup).windows.count>0 ->
+                    appOf group |> Option.map(fun key -> key,group)
                 | _ -> None)
-        let shared = auto |> List.countBy appOf |> List.exists(fun (_,count) -> count>1)
-        if shared then
+            |> List.groupBy fst
+            |> List.collect(fun (_,groups) -> if groups.Length>1 then groups |> List.map snd else [])
+        mergePending.Clear()
+        if this.desktop.isDragging then
+            mergeAfterDrag <- true
+        elif not auto.IsEmpty && not inShutdown.value then
             // A group is where its front tab is, as Windows reports it now: a desktop remembered or
             // guessed from the one in view merged groups from different desktops.
             let zorders = os.windowZorders
             let desktopOf (group:GroupInfo) =
-                (group :> IGroup).windows.list
-                |> List.minBy(fun hwnd -> zorders.tryFind(hwnd).def(Int32.MaxValue))
-                |> VirtualDesktop.mergingDesktopId
+                let hwnd = (group :> IGroup).windows.list |> List.minBy(fun hwnd -> zorders.tryFind(hwnd).def(Int32.MaxValue))
+                if refresh then
+                    mergeDesktops.TryGet hwnd |> ignore
+                    if mergeDesktops.IsPending hwnd then mergePending.Add hwnd |> ignore
+                mergeDesktops.Confirmed hwnd
             let desktops = auto |> List.map(fun group -> group,desktopOf group) |> dict
             let size (group:GroupInfo) = (group :> IGroup).windows.count
-            auto |> List.tryPick(fun group ->
+            let pair = auto |> List.tryPick(fun group ->
                 AutoGroup.mergePair size appOf (fun other -> desktops.[other]) group (auto |> List.filter(fun other -> not (obj.ReferenceEquals(other,group)))))
-            |> Option.iter(fun (keep,leave) ->
+            match pair with
+            | Some(keep,leave) ->
+                mergePending.Clear()
+                keep.awaitsGroupingDesktop <- false
+                leave.awaitsGroupingDesktop <- false
                 for hwnd in (leave :> IGroup).windows.list do keep.addAfterDetaching(leave,hwnd)
-                mergeSoon.Request())
+                mergeSoon.Request()
+            | None when DateTime.UtcNow < mergeRetryUntil && desktops.Values |> Seq.exists Option.isNone ->
+                // Explorer can return unknown repeatedly without another window event.
+                if mergePending.Count=0 then mergeSoon.Request()
+            | None -> ()
 
     /// Auto-grouping waits, up to a second, for a new window to be placed on a virtual desktop,
     /// or it would match groups on every desktop.
@@ -1100,6 +1162,7 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
         isDroppedAndAwaitingGrouping.map(fun s -> s.remove hwnd)
         let withDelay = not isDropped && target.IsNone && delayTabExeNames.contains(window.pid.exeName)
         (group :?> GroupInfo).addWindow(hwnd,withDelay,?afterApp=afterApp)
+        if source=GroupingPolicy.Automatic || (group :?> GroupInfo).ruleGroupId.IsSome then checkNewMembership()
         let canSettle =
             match source with
             | GroupingPolicy.Independent | GroupingPolicy.Rule _ | GroupingPolicy.Automatic -> this.mayRegroup (group :?> GroupInfo)
@@ -1155,6 +1218,8 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
         OffScreenHiding.forget hwnd
         Commands.forgetChoiceHistory hwnd
         VirtualDesktop.forget hwnd
+        mergeDesktops.Forget hwnd
+        if mergePending.Remove hwnd then mergeSoon.Request()
         awaitingDesktop.Remove hwnd |> ignore
 
     /// A full scan lets go of windows that closed with no word from the shell or an event since.
@@ -2060,6 +2125,7 @@ type Program(lifetime:LifetimeScope, ?settings:Settings) as this =
                                 ((this :> IProgram).autoGroupingForApp path).effective) then
                                 group.removeWindow hwnd
                 this.refresh()
+                checkNewMembership()
         member x.suspendTabMonitoring() = 
             isTabMonitoringSuspendedCell.map(fun depth -> depth+1)
 

@@ -2,13 +2,19 @@ namespace Bemo
 open System
 
 /// One outstanding shell query per window; callers never wait for its native call.
-type DesktopLookup(read:IntPtr -> Guid option, schedule:(unit -> unit) -> unit, ?now:unit -> DateTime) =
+type DesktopLookup(read:IntPtr -> Guid option, schedule:(unit -> unit) -> unit, ?now:unit -> DateTime, ?notifyRefresh:bool) =
     let clock = defaultArg now (fun () -> DateTime.UtcNow)
     let gate = obj()
     let entries = Collections.Generic.Dictionary<IntPtr,obj * (Guid option * DateTime) option>()
     let pending = Collections.Generic.HashSet<IntPtr>()
     let ready = Event<IntPtr>()
     member _.Ready = ready.Publish
+    member _.IsPending hwnd = lock gate (fun () -> pending.Contains hwnd)
+    /// A merge must not act on the stale answer returned while a refresh is in flight.
+    member _.Confirmed hwnd = lock gate (fun () ->
+        match entries.TryGetValue hwnd with
+        | true,(_,Some(answer,at)) when not (pending.Contains hwnd) && clock()-at < TimeSpan.FromSeconds(1.0) -> answer
+        | _ -> None)
     member _.TryGet hwnd =
         let answer,work = lock gate (fun () ->
             let token,saved =
@@ -29,7 +35,7 @@ type DesktopLookup(read:IntPtr -> Guid option, schedule:(unit -> unit) -> unit, 
                 | true,(current,previous) when obj.ReferenceEquals(current,token) ->
                     pending.Remove hwnd |> ignore
                     entries.[hwnd] <- token,Some(result,clock())
-                    previous |> Option.forall(fun (answer,_) -> answer<>result)
+                    defaultArg notifyRefresh false || (previous |> Option.forall(fun (answer,_) -> answer<>result))
                 | _ -> false)
             if changed then ready.Trigger hwnd))
         answer
@@ -105,13 +111,9 @@ module VirtualDesktop =
     let resolveMergeDesktop direct owner visible =
         resolveGroupingDesktop direct owner (fun () -> None) visible
 
-    let private merging = DesktopLookup((fun hwnd ->
+    let readMergeDesktop hwnd =
         resolveMergeDesktop (fun () -> current hwnd) (fun () -> ownerDesktop hwnd)
-            (fun () -> match WindowCloaking.TryGetVisibleDesktopId hwnd with true,id -> Some id | _ -> None)),
-        fun work -> Threading.ThreadPool.QueueUserWorkItem(Threading.WaitCallback(fun _ -> work())) |> ignore)
-
-    let mergingReady = merging.Ready
-    let mergingDesktopId hwnd = merging.TryGet hwnd |> Option.flatten
+            (fun () -> match WindowCloaking.TryGetVisibleDesktopId hwnd with true,id -> Some id | _ -> None)
 
     let private grouping = DesktopLookup(readGrouping,fun work ->
         Threading.ThreadPool.QueueUserWorkItem(Threading.WaitCallback(fun _ -> work())) |> ignore)
@@ -155,6 +157,5 @@ module VirtualDesktop =
 
     let forget (hwnd:IntPtr) =
         WindowCloaking.Forget hwnd
-        merging.Forget hwnd
         grouping.Forget hwnd
         lastDesktop.TryRemove(hwnd) |> ignore
