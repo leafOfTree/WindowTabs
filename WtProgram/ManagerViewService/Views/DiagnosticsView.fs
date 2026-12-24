@@ -156,6 +156,7 @@ type ResourceOverview() as this =
     /// rebuilds the page and moving to another DPI changes the font.
     let mutable measuredFont : Font = null
     let mutable minimumWidth = 0
+    let mutable figuresMinimum = 0
     let twoColumnWidth() =
         let font = SettingsUi.rowFont()
         if not (obj.ReferenceEquals(measuredFont,font)) then
@@ -165,6 +166,7 @@ type ResourceOverview() as this =
             let memory = memoryLabels |> List.map (fst >> measure) |> List.max
             let other = figures |> List.map(fun (_,caption,_) -> measure caption) |> List.max
             let reserved = Dpi.scale labelLeft+Dpi.scale percentWidth+Dpi.scale valueWidth
+            figuresMinimum <- max (Dpi.scale 140) (other+Dpi.scale 16)
             let column = max (Dpi.scale 300) (max (memory+reserved) (other+Dpi.scale 100))
             minimumWidth <- 2*column+Dpi.scale columnGap
             measuredFont <- font
@@ -307,7 +309,8 @@ type ResourceOverview() as this =
         let width = this.ClientSize.Width-2*inset
         let height = this.ClientSize.Height-2*inset
         let two = twoColumns width
-        let memoryWidth = if two then (width-Dpi.scale columnGap)/2 else width
+        let columns = width-Dpi.scale columnGap
+        let memoryWidth = if two then columns-max figuresMinimum (columns/3) else width
         let text (s:string) font color (bounds:Rectangle) right =
             TextRenderer.DrawText(g,s,font,bounds,color,flags ||| (if right then TextFormatFlags.Right else TextFormatFlags.Left))
         let found = ResizeArray<Rectangle * LocalizedText>()

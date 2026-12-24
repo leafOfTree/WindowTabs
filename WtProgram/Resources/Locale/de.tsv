@@ -402,10 +402,16 @@ Settings.replaceAltTab.caption	WindowTabs für Alt+Tab verwenden
 Settings.replaceAltTab.description	Ersetzt den Fensterwechsler von Windows.
 Settings.replaceAltTab.keywords	Fensterwechsler Taskwechsler Aufgabenwechsel
 Settings.switcherStyle.caption	Darstellung des Fensterwechslers
-Settings.switcherStyle.description	Horizontal (Symbole), Vertikal (Liste) oder Magische Karten.
+Settings.switcherStyle.description	Horizontal, Vertikal, Auswahlrad, Magische Karten.
 Settings.switcherStyle.keywords	Layout Anordnung Ansicht
+Settings.wheelTabLayout.caption	Tabanordnung am Rad
+Settings.wheelTabLayout.description	Tabs um das Rad oder in Spalten daneben anzeigen.
+Settings.wheelTabLayout.keywords	Alt+Tab wheel outer ring tabs layout
+Settings.translucentWheel.caption	Milchglashintergrund
+Settings.translucentWheel.description	Den Desktop hinter dem Fensterwechsler beim Öffnen weichzeichnen.
+Settings.translucentWheel.keywords	Alt+Tab Deckkraft undurchsichtig transparent
 Settings.switcherShortcuts.caption	Tastenkürzel des Fensterwechslers verwenden
-Settings.switcherShortcuts.description	Mit Q suchen Sie, mit F zeigen Sie die Tasten zur Fensterauswahl an. G zeigt die Gruppe des Ausgangsfensters, T die des ausgewählten Fensters. Drücken Sie erneut G oder T, um zurückzukehren.
+Settings.switcherShortcuts.description	Mit Q suchen Sie, mit F zeigen Sie die Tasten zur Fensterauswahl an. G zeigt die Gruppe des Ausgangsfensters, A die des ausgewählten Fensters. Drücken Sie erneut G oder A, um zurückzukehren.
 Settings.switcherShortcuts.keywords	Alt+Tab
 Settings.groupWindowsInSwitcher.caption	Fenster in Alt+Tab gruppieren
 Settings.groupWindowsInSwitcher.description	Jede Gruppe erscheint als einzelner Eintrag mit demselben Symbol wie in der Taskleiste.
@@ -633,6 +639,9 @@ Appearance.tabBar	Tableiste
 Appearance.colorPreset	Farbvorlage
 Appearance.custom	Benutzerdefiniert
 Appearance.switcherMagic	Magische Karten
+Appearance.wheelArc	Bogen
+Appearance.wheelCards	Horizontale Karten
+Appearance.switcherWheel	Auswahlrad
 Appearance.switcherHorizontal	Horizontal
 Appearance.switcherVertical	Vertikal
 Appearance.tabStyles.0	Verbunden
@@ -703,6 +712,9 @@ Commands.splitEnd.description	Kehrt zur Tabansicht zurück, in der jeweils nur e
 Commands.splitFocusOther.caption	Zum nächsten Bereich wechseln
 Commands.splitFocusOther.description	Wechselt der Reihe nach durch die Bereiche und blendet ausgeblendete Bereiche wieder ein.
 Commands.tabWords	Tab
+Commands.openSwitcher.caption	Fensterwechsler öffnen
+Commands.openSwitcher.description	Zur Auswahl mit der Maus geöffnet lassen.
+Commands.openSwitcher.keywords	Alt+Tab Alt Tab
 Commands.renameTab.caption	Tab umbenennen
 Commands.renameTab.description	Ändert den Namen des aktiven Tabs. Lassen Sie das Feld leer, um wieder den Fenstertitel zu verwenden.
 Commands.resetTabName.caption	Tabnamen zurücksetzen
@@ -1152,7 +1164,8 @@ MouseGestures.undo	Rückgängig
 MouseGestures.showDesktop	Desktop ein- oder ausblenden
 MouseGestures.taskManager	Task-Manager
 MouseGestures.taskView	Taskansicht
-MouseGestures.edgeOrCorner	Rand oder Ecke
+MouseGestures.edgeOrCorner	Maus oder Bildschirm
+MouseGestures.globalMiddleHint	Ersetzt den normalen Mittelklick, etwa zum Öffnen von Links oder Schließen von Tabs. Belegte Bildschirmränder haben Vorrang.
 MouseGestures.middleClick	Mittelklick
 MouseGestures.cornerDwell	Aktive Ecke
 MouseGestures.pickScreenPosition	Wählen Sie eine Position am Rand der Bildschirmgrafik.
@@ -1382,7 +1395,7 @@ Diagnostics.tabPicturesMeaning	Geschätzter Speicherbedarf der Fensterbilder, di
 Diagnostics.compiledCodeMeaning	Code, den .NET zur Laufzeit von WindowTabs für diesen Prozessor kompiliert.
 Diagnostics.libraryDataMeaning	Beschreibbare Daten der von WindowTabs geladenen Windows- und .NET-Bibliotheken.
 Diagnostics.threadStacksMeaning	Speicher, den jeder Thread für Funktionsaufrufe und lokale Variablen nutzt.
-Diagnostics.otherMemoryMeaning	Speicher, der keiner Kategorie zugeordnet werden konnte.
+Diagnostics.otherMemoryMeaning	Nicht zugeordnet, z. B. Grafikpuffer und Laufzeitdaten.
 Diagnostics.cpuMeaning	Mittlerer Anteil der gesamten CPU-Leistung, den WindowTabs im Messzeitraum nutzt.
 Diagnostics.physicalMemoryMeaning	Arbeitsspeicher, den WindowTabs gerade nutzt. Der Balken zeigt die geschätzte Aufteilung.
 Diagnostics.threadsMeaning	Jede Gruppe hat einen eigenen Thread. Für weitere Aufgaben nutzt WindowTabs andere Threads.

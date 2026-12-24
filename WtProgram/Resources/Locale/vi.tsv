@@ -402,10 +402,16 @@ Settings.replaceAltTab.caption	Dùng WindowTabs cho Alt+Tab
 Settings.replaceAltTab.description	Thay thế bộ chuyển cửa sổ mặc định của Windows.
 Settings.replaceAltTab.keywords	bộ chuyển tác vụ bộ chuyển cửa sổ
 Settings.switcherStyle.caption	Kiểu bộ chuyển cửa sổ
-Settings.switcherStyle.description	Ngang (biểu tượng), Dọc (danh sách) hoặc Thẻ Magic.
+Settings.switcherStyle.description	Ngang, Dọc, Vòng tròn, Thẻ Magic.
 Settings.switcherStyle.keywords	bố cục giao diện layout
+Settings.wheelTabLayout.caption	Bố cục thẻ vòng tròn
+Settings.wheelTabLayout.description	Hiện các thẻ quanh vòng tròn hoặc theo cột bên cạnh.
+Settings.wheelTabLayout.keywords	Alt+Tab wheel outer ring tabs layout
+Settings.translucentWheel.caption	Nền kính mờ
+Settings.translucentWheel.description	Làm mờ màn hình nền phía sau trình chuyển cửa sổ khi mở.
+Settings.translucentWheel.keywords	Alt+Tab độ mờ đục trong suốt
 Settings.switcherShortcuts.caption	Dùng phím tắt của bộ chuyển cửa sổ
-Settings.switcherShortcuts.description	Nhấn Q để tìm kiếm, F để hiện phím chọn cửa sổ, G để mở nhóm của cửa sổ ban đầu, hoặc T cho nhóm của cửa sổ đang chọn. Nhấn G hoặc T lần nữa để quay lại.
+Settings.switcherShortcuts.description	Nhấn Q để tìm kiếm, F để hiện phím chọn cửa sổ, G để mở nhóm của cửa sổ ban đầu, hoặc A cho nhóm của cửa sổ đang chọn. Nhấn G hoặc A lần nữa để quay lại.
 Settings.switcherShortcuts.keywords	Alt+Tab
 Settings.groupWindowsInSwitcher.caption	Nhóm cửa sổ trong Alt+Tab
 Settings.groupWindowsInSwitcher.description	Mỗi nhóm hiển thị như một mục duy nhất, dùng chung biểu tượng với nút trên thanh tác vụ.
@@ -633,6 +639,9 @@ Appearance.tabBar	Thanh thẻ
 Appearance.colorPreset	Bộ màu định sẵn
 Appearance.custom	Tùy chỉnh
 Appearance.switcherMagic	Thẻ Magic
+Appearance.wheelArc	Vòng cung
+Appearance.wheelCards	Thẻ ngang
+Appearance.switcherWheel	Vòng tròn
 Appearance.switcherHorizontal	Ngang
 Appearance.switcherVertical	Dọc
 Appearance.tabStyles.0	Liền nhau
@@ -703,6 +712,9 @@ Commands.splitEnd.description	Trở về chế độ thẻ để chỉ hiển th
 Commands.splitFocusOther.caption	Chuyển sang ngăn tiếp theo
 Commands.splitFocusOther.description	Chuyển lần lượt qua các ngăn và hiện lại các ngăn đang ẩn.
 Commands.tabWords	thẻ
+Commands.openSwitcher.caption	Mở trình chuyển cửa sổ
+Commands.openSwitcher.description	Giữ trình chuyển cửa sổ mở để chọn bằng chuột.
+Commands.openSwitcher.keywords	Alt+Tab Alt Tab
 Commands.renameTab.caption	Đổi tên thẻ
 Commands.renameTab.description	Đổi tên thẻ hiện tại. Để trống nếu bạn muốn dùng lại tiêu đề cửa sổ.
 Commands.resetTabName.caption	Đặt lại tên thẻ
@@ -1152,7 +1164,8 @@ MouseGestures.undo	Hoàn tác
 MouseGestures.showDesktop	Hiện hoặc ẩn màn hình nền
 MouseGestures.taskManager	Trình quản lý tác vụ
 MouseGestures.taskView	Chế độ xem tác vụ
-MouseGestures.edgeOrCorner	Cạnh hoặc góc
+MouseGestures.edgeOrCorner	Chuột hoặc màn hình
+MouseGestures.globalMiddleHint	Thay thế thao tác nhấp chuột giữa để mở liên kết hoặc đóng thẻ. Ưu tiên thao tác đã gán ở cạnh màn hình.
 MouseGestures.middleClick	Nhấp chuột giữa
 MouseGestures.cornerDwell	Góc kích hoạt
 MouseGestures.pickScreenPosition	Chọn một vị trí trên đường viền mô phỏng màn hình.
@@ -1382,7 +1395,7 @@ Diagnostics.tabPicturesMeaning	Ước tính lượng bộ nhớ dùng để lưu
 Diagnostics.compiledCodeMeaning	Mã mà .NET biên dịch cho bộ xử lý này khi WindowTabs chạy.
 Diagnostics.libraryDataMeaning	Dữ liệu có thể ghi trong các thư viện Windows và .NET mà WindowTabs đã tải.
 Diagnostics.threadStacksMeaning	Bộ nhớ mỗi luồng dùng để gọi hàm và lưu các biến cục bộ.
-Diagnostics.otherMemoryMeaning	Bộ nhớ không thể xếp vào các mục trên.
+Diagnostics.otherMemoryMeaning	Bộ nhớ chưa phân loại có thể gồm bộ đệm đồ họa và dữ liệu thời gian chạy.
 Diagnostics.cpuMeaning	Tỷ lệ sử dụng CPU trung bình của WindowTabs trên tất cả các bộ xử lý trong kỳ lấy mẫu.
 Diagnostics.physicalMemoryMeaning	Lượng RAM WindowTabs đang dùng. Thanh hiển thị mức phân bổ ước tính theo từng mục.
 Diagnostics.threadsMeaning	Mỗi nhóm có một luồng riêng. WindowTabs còn dùng các luồng khác cho những tác vụ khác.

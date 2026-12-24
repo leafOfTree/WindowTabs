@@ -80,7 +80,9 @@ type private ScreenGestureIndicator() =
 
 /// The mouse hook wakes the main STA timer. Only a dwell or flash needs more
 /// frames after the pointer stops moving.
-type MouseTriggerInput(?pointerSource:unit -> Point, ?runScreen:GestureAction -> IntPtr -> unit) =
+type MouseTriggerInput(?pointerSource:unit -> Point, ?runScreen:GestureAction -> IntPtr -> unit, ?allowMiddle:int * int * IntPtr -> bool) =
+    let allowed = defaultArg allowMiddle (fun _ -> true)
+    let mutable globalPress : (GestureAction * IntPtr * Point) option = None
     let pointer = defaultArg pointerSource (fun () -> Cursor.Position)
     let runScreen = defaultArg runScreen GestureActionRunner.runScreen
     let mutable hotCornerDelay = Services.settings.getValue("hotCornerDelay") :?> int
@@ -180,17 +182,32 @@ type MouseTriggerInput(?pointerSource:unit -> Point, ?runScreen:GestureAction ->
 
     /// Whether edge scrolling should inspect wheel messages right now.
     member _.handlesWheel = table.edges |> Map.exists(fun _ binding -> binding.up.IsSome || binding.down.IsSome)
-    member _.handlesMiddle = table.edges |> Map.exists(fun _ binding -> binding.middle.IsSome)
-    member _.middlePending = middle.pending
+    member _.handlesMiddle = table.globalMiddle.IsSome || table.edges |> Map.exists(fun _ binding -> binding.middle.IsSome)
+    member _.middlePending = middle.pending || globalPress.IsSome
     member _.middleDown(x,y) =
         let target = middleTarget x y
         target |> Option.iter(fun ((edge,_),(displays,_,_)) -> buffer.claim displays x y edge)
-        middle.down(target |> Option.map fst)
+        if middle.down(target |> Option.map fst) then true else
+        match table.globalMiddle with
+        | Some action when not (FullScreenPause.isPaused() || Services.desktop.isDragging) ->
+            let target = GestureTargets.foreground()
+            if not (allowed(x,y,target)) then false else
+            globalPress <- Some(action,target,Point(x,y))
+            true
+        | _ -> false
     member _.middleUp(x,y) =
-        let target = middleTarget x y
-        match middle.up(target |> Option.map fst),target with
-        | Some action,Some(_, (displays,scale,band)) -> postEdge x y displays scale band action
-        | _ -> buffer.reset()
+        match globalPress with
+        | Some(action,expected,start) ->
+            globalPress <- None
+            let drag = SystemInformation.DragSize
+            if abs(x-start.X)<=drag.Width/2 && abs(y-start.Y)<=drag.Height/2 &&
+               table.globalMiddle=Some action && not (FullScreenPause.isPaused() || Services.desktop.isDragging) then
+                post(fun () -> runScreen action expected)
+        | None ->
+            let target = middleTarget x y
+            match middle.up(target |> Option.map fst),target with
+            | Some action,Some(_, (displays,scale,band)) -> postEdge x y displays scale band action
+            | _ -> buffer.reset()
 
     /// Handles a low-level WM_MOUSEWHEEL event; returns true when consumed by an outer edge action.
     member _.handleWheel(x:int, y:int, mouseData:int) =

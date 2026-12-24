@@ -17,6 +17,10 @@ type GesturePress =
     | Cancelled
 
 module GestureTargets =
+    let allowsMiddle table pathFor root target =
+        let eligible hwnd = hwnd=IntPtr.Zero || MouseGestures.enabledFor table (pathFor hwnd)
+        eligible root && (root=target || eligible target)
+
     /// Whether one of WindowTabs' own windows takes gestures, by its styles: one with a title bar
     /// that can be activated, as Settings, where someone who has just turned gestures on tries
     /// them; not a tab strip, menu, popup or the hint, which have none or never take the focus.
@@ -423,6 +427,10 @@ type MouseGestureInput(pathFor:IntPtr -> string) =
                 true
             | _ -> false
         else false
+
+    member _.allowsGlobalMiddle(x,y,target) =
+        let root = WinUserApi.GetAncestor(WinUserApi.WindowFromPoint(POINT(x,y)),GetAncestorConstants.GA_ROOT)
+        GestureTargets.allowsMiddle table pathFor root target
 
     member _.HasKeyTriggers = enabled && not triggers.IsEmpty
     member _.keyBinding code hwnd =

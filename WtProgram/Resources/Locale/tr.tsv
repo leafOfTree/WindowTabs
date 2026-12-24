@@ -402,10 +402,16 @@ Settings.replaceAltTab.caption	Alt+Tab için WindowTabs kullan
 Settings.replaceAltTab.description	Windows’un yerleşik pencere değiştiricisinin yerini alır.
 Settings.replaceAltTab.keywords	görev değiştirici pencere değiştirici
 Settings.switcherStyle.caption	Pencere değiştiricinin görünümü
-Settings.switcherStyle.description	Yatay simgeler, Dikey liste veya Sihirli kartlar.
+Settings.switcherStyle.description	Yatay, Dikey, Seçim çarkı, Sihirli kartlar.
 Settings.switcherStyle.keywords	düzen görünüm
+Settings.wheelTabLayout.caption	Çark sekme düzeni
+Settings.wheelTabLayout.description	Sekmeleri çarkın çevresinde veya yanında sütunlar halinde göster.
+Settings.wheelTabLayout.keywords	Alt+Tab wheel outer ring tabs layout
+Settings.translucentWheel.caption	Buzlu cam arka plan
+Settings.translucentWheel.description	Pencere değiştirici açıldığında arkasındaki masaüstünü bulanıklaştır.
+Settings.translucentWheel.keywords	Alt+Tab saydamlık opak düz
 Settings.switcherShortcuts.caption	Pencere değiştirici kısayollarını kullan
-Settings.switcherShortcuts.description	Aramak için Q, pencere seçim tuşlarını göstermek için F, başlangıç penceresinin grubu için G veya seçili pencerenin grubu için T tuşuna basın. Geri dönmek için G veya T tuşuna tekrar basın.
+Settings.switcherShortcuts.description	Aramak için Q, pencere seçim tuşlarını göstermek için F, başlangıç penceresinin grubu için G veya seçili pencerenin grubu için A tuşuna basın. Geri dönmek için G veya A tuşuna tekrar basın.
 Settings.switcherShortcuts.keywords	Alt+Tab
 Settings.groupWindowsInSwitcher.caption	Alt+Tab içinde pencereleri grupla
 Settings.groupWindowsInSwitcher.description	Her grup, görev çubuğu düğmesindeki simgeyle tek bir öğe olarak görünür.
@@ -633,6 +639,9 @@ Appearance.tabBar	Sekme çubuğu
 Appearance.colorPreset	Renk önayarı
 Appearance.custom	Özel
 Appearance.switcherMagic	Sihirli kartlar
+Appearance.wheelArc	Yay
+Appearance.wheelCards	Yatay kartlar
+Appearance.switcherWheel	Seçim çarkı
 Appearance.switcherHorizontal	Yatay
 Appearance.switcherVertical	Dikey
 Appearance.tabStyles.0	Birleşik
@@ -703,6 +712,9 @@ Commands.splitEnd.description	Bir kerede tek pencere gösteren sekme görünüm�
 Commands.splitFocusOther.caption	Sonraki bölmeye geç
 Commands.splitFocusOther.description	Bölmeler arasında sırayla geçiş yapar ve gizli bölmeleri geri getirir.
 Commands.tabWords	sekme
+Commands.openSwitcher.caption	Pencere değiştiriciyi aç
+Commands.openSwitcher.description	Fareyle seçim yapmak için değiştiriciyi açık tut.
+Commands.openSwitcher.keywords	Alt+Tab Alt Tab
 Commands.renameTab.caption	Sekmeyi yeniden adlandır
 Commands.renameTab.description	Etkin sekmenin adını değiştirir. Pencere başlığını yeniden kullanmak için alanı boş bırakın.
 Commands.resetTabName.caption	Sekme adını sıfırla
@@ -1152,7 +1164,8 @@ MouseGestures.undo	Geri al
 MouseGestures.showDesktop	Masaüstünü göster veya gizle
 MouseGestures.taskManager	Görev Yöneticisi
 MouseGestures.taskView	Görev görünümü
-MouseGestures.edgeOrCorner	Kenar veya köşe
+MouseGestures.edgeOrCorner	Fare veya ekran
+MouseGestures.globalMiddleHint	Bağlantıları açma ve sekmeleri kapatma dahil normal orta tıklamanın yerini alır. Atanmış ekran kenarları önceliklidir.
 MouseGestures.middleClick	Orta tıklama
 MouseGestures.cornerDwell	Etkin köşe
 MouseGestures.pickScreenPosition	Ekran çiziminin kenarında bir konum seçin.
@@ -1382,7 +1395,7 @@ Diagnostics.tabPicturesMeaning	Sekme önizlemeleri için kaydedilen pencere gör
 Diagnostics.compiledCodeMeaning	WindowTabs çalışırken .NET’in bu işlemci için derlediği kod.
 Diagnostics.libraryDataMeaning	WindowTabs’in yüklediği Windows ve .NET kitaplıklarındaki yazılabilir veriler.
 Diagnostics.threadStacksMeaning	Her iş parçacığının işlev çağrıları ve yerel değişkenler için kullandığı bellek.
-Diagnostics.otherMemoryMeaning	Yukarıdaki kategorilere atanamayan bellek.
+Diagnostics.otherMemoryMeaning	Sınıflandırılmamış bellek, örneğin grafik arabellekleri ve çalışma zamanı verileri.
 Diagnostics.cpuMeaning	Ölçüm süresince WindowTabs’in kullandığı toplam işlemci kapasitesinin ortalama yüzdesi.
 Diagnostics.physicalMemoryMeaning	WindowTabs tarafından şu anda kullanılan RAM. Çubuk, kullanımın tahmini dağılımını gösterir.
 Diagnostics.threadsMeaning	Her grubun kendi iş parçacığı vardır. WindowTabs diğer işler için ek iş parçacıkları kullanır.

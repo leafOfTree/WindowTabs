@@ -402,10 +402,16 @@ Settings.replaceAltTab.caption	Використовувати WindowTabs для 
 Settings.replaceAltTab.description	Замінює стандартний перемикач вікон Windows.
 Settings.replaceAltTab.keywords	перемикач завдань перемикач вікон
 Settings.switcherStyle.caption	Вигляд перемикача вікон
-Settings.switcherStyle.description	Горизонтальний ряд, Вертикальний список або Магічні картки.
+Settings.switcherStyle.description	Горизонтальний, Вертикальний, Колесо, Магічні картки.
 Settings.switcherStyle.keywords	макет вигляд відображення
+Settings.wheelTabLayout.caption	Вкладки колеса
+Settings.wheelTabLayout.description	Показувати вкладки навколо колеса або стовпцями збоку.
+Settings.wheelTabLayout.keywords	Alt+Tab wheel outer ring tabs layout
+Settings.translucentWheel.caption	Тло з матового скла
+Settings.translucentWheel.description	Розмивати робочий стіл за перемикачем вікон під час відкриття.
+Settings.translucentWheel.keywords	Alt+Tab прозорість суцільний непрозорий
 Settings.switcherShortcuts.caption	Використовувати сполучення клавіш перемикача вікон
-Settings.switcherShortcuts.description	Натисніть Q для пошуку, F для показу клавіш вибору вікон, G для групи початкового вікна або T для групи вибраного вікна. Натисніть G або T ще раз, щоб повернутися.
+Settings.switcherShortcuts.description	Натисніть Q для пошуку, F для показу клавіш вибору вікон, G для групи початкового вікна або A для групи вибраного вікна. Натисніть G або A ще раз, щоб повернутися.
 Settings.switcherShortcuts.keywords	Alt+Tab
 Settings.groupWindowsInSwitcher.caption	Групувати вікна в Alt+Tab
 Settings.groupWindowsInSwitcher.description	Кожна група відображається як один елемент із тією самою піктограмою, що й на панелі завдань.
@@ -633,6 +639,9 @@ Appearance.tabBar	Панель вкладок
 Appearance.colorPreset	Набір кольорів
 Appearance.custom	Власний
 Appearance.switcherMagic	Магічні картки
+Appearance.wheelArc	Дуга
+Appearance.wheelCards	Горизонтальні картки
+Appearance.switcherWheel	Колесо
 Appearance.switcherHorizontal	Горизонтальний
 Appearance.switcherVertical	Вертикальний
 Appearance.tabStyles.0	З’єднані
@@ -703,6 +712,9 @@ Commands.splitEnd.description	Повертає режим вкладок, у я�
 Commands.splitFocusOther.caption	Перейти до наступної панелі
 Commands.splitFocusOther.description	Перемикає панелі по колу, повертаючи приховані панелі.
 Commands.tabWords	вкладка
+Commands.openSwitcher.caption	Відкрити перемикач вікон
+Commands.openSwitcher.description	Залишити перемикач відкритим для вибору вікна мишею.
+Commands.openSwitcher.keywords	Alt+Tab Alt Tab
 Commands.renameTab.caption	Перейменувати вкладку
 Commands.renameTab.description	Змінює назву активної вкладки. Залиште поле порожнім, щоб знову використовувати заголовок вікна.
 Commands.resetTabName.caption	Скинути назву вкладки
@@ -1152,7 +1164,8 @@ MouseGestures.undo	Скасувати
 MouseGestures.showDesktop	Показати або приховати робочий стіл
 MouseGestures.taskManager	Диспетчер завдань
 MouseGestures.taskView	Подання завдань
-MouseGestures.edgeOrCorner	Край або кут
+MouseGestures.edgeOrCorner	Миша або екран
+MouseGestures.globalMiddleHint	Замінює звичайне клацання середньою кнопкою, зокрема відкриття посилань і закриття вкладок. Краї екрана мають пріоритет.
 MouseGestures.middleClick	Клацання середньою кнопкою
 MouseGestures.cornerDwell	Активний кут
 MouseGestures.pickScreenPosition	Виберіть місце на контурі екрана.
@@ -1382,7 +1395,7 @@ Diagnostics.tabPicturesMeaning	Орієнтовний обсяг пам’яті
 Diagnostics.compiledCodeMeaning	Код, який .NET компілює для цього процесора під час роботи WindowTabs.
 Diagnostics.libraryDataMeaning	Змінювані дані бібліотек Windows і .NET, які завантажила програма WindowTabs.
 Diagnostics.threadStacksMeaning	Пам’ять кожного потоку для викликів функцій і зберігання локальних змінних.
-Diagnostics.otherMemoryMeaning	Пам’ять, яку не вдалося віднести до наведених категорій.
+Diagnostics.otherMemoryMeaning	Інша пам’ять, наприклад графічні буфери та дані середовища виконання.
 Diagnostics.cpuMeaning	Середнє навантаження від WindowTabs на всі логічні процесори за час вимірювання.
 Diagnostics.physicalMemoryMeaning	Оперативна пам’ять, яку зараз використовує WindowTabs. Смуга показує її орієнтовний розподіл.
 Diagnostics.threadsMeaning	Кожна група має власний потік. Для інших завдань WindowTabs використовує додаткові потоки.

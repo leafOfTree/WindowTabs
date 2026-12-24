@@ -67,7 +67,9 @@ module SettingsCatalog =
         { id="use-windowtabs-for-alt-tab"; page=GeneralSettings; text=Strings.Settings.replaceAltTab; binding=Toggle("replaceAltTab",false,false) }
         { id="group-windows-in-the-switcher"; page=GeneralSettings; text=Strings.Settings.groupWindowsInSwitcher; binding=Toggle("groupWindowsInSwitcher",false,false) }
         { id="switcher-shortcuts"; page=GeneralSettings; text=Strings.Settings.switcherShortcuts; binding=Toggle("switcherShortcuts",true,true) }
-        { id="switcher-style"; page=GeneralSettings; text=Strings.Settings.switcherStyle; binding=Choice("switcherStyle",["Icons";"List";"Magic"],"Icons") }
+        { id="switcher-style"; page=GeneralSettings; text=Strings.Settings.switcherStyle; binding=Choice("switcherStyle",["Icons";"List";"Wheel";"Magic"],"Icons") }
+        { id="wheel-tab-layout"; page=GeneralSettings; text=Strings.Settings.wheelTabLayout; binding=Choice("wheelTabLayout",["Arc";"Cards"],"Arc") }
+        { id="translucent-wheel"; page=GeneralSettings; text=Strings.Settings.translucentWheel; binding=Toggle("translucentWheel",false,false) }
         { id="pause-in-full-screen"; page=HotKeySettings; text=Strings.Settings.pauseInFullScreen; binding=Toggle("pauseInFullScreen",false,false) }
         { id="next-tab"; page=HotKeySettings; text=Strings.Settings.nextTab; binding=Shortcut("nextTab",3623) }
         { id="previous-tab"; page=HotKeySettings; text=Strings.Settings.previousTab; binding=Shortcut("prevTab",3621) }
@@ -195,7 +197,8 @@ module SettingsCatalog =
         | "auto-hide-style" -> [Strings.Settings.keepStrip;Strings.Settings.hideFully]
         | "hide-single-tab" -> [Strings.Settings.followAutoHide;Strings.Settings.keepStrip;Strings.Settings.hideFully]
         | "title-bar-drop" -> [Strings.Common.always;Strings.TitleBarDrop.holdShift;Strings.TitleBarDrop.holdCtrl;Strings.TitleBarDrop.off]
-        | "switcher-style" -> [Strings.Appearance.switcherHorizontal;Strings.Appearance.switcherVertical;Strings.Appearance.switcherMagic]
+        | "switcher-style" -> [Strings.Appearance.switcherHorizontal;Strings.Appearance.switcherVertical;Strings.Appearance.switcherWheel;Strings.Appearance.switcherMagic]
+        | "wheel-tab-layout" -> [Strings.Appearance.wheelArc;Strings.Appearance.wheelCards]
         | "number-shortcut" -> [Strings.Settings.numberShortcutCtrl;Strings.Settings.numberShortcutAlt]
         | "tabStyle" -> List.ofArray Strings.Appearance.tabStyles
         | "active-tab-indicator" -> Strings.Settings.indicatorStyles
@@ -223,7 +226,8 @@ module SettingsCatalog =
         | "unified-background" -> Some "tab-bar-mode"
         | "number-leader" | "leader-keys" -> Some "enable-number-leader"
         | "auto-hide-style" | "show-tabs-on-switch" -> Some "auto-hide-tabs"
-        | "group-windows-in-the-switcher" -> Some "use-windowtabs-for-alt-tab"
+        | "wheel-tab-layout" | "translucent-wheel" -> Some "switcher-style"
+        | "switcher-style" | "group-windows-in-the-switcher" | "switcher-shortcuts" -> Some "use-windowtabs-for-alt-tab"
         | "freehandSimilarity" | "hotCornerDelay" -> Some "add-gesture"
         | _ -> None
     let toggleKey id = match (find id).binding with Toggle(key,_,_) -> key | _ -> invalidArg "id" "Not a toggle"

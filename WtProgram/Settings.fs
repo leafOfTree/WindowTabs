@@ -227,6 +227,7 @@ type Settings(isStandAlone, ?saveDelay:int) as this =
                         combineIconsInTaskbar = settingsJson.getBool("combineIconsInTaskbar").def(SettingsCatalog.toggleDefault "combineIconsInTaskbar" hasExistingSettings)
                         replaceAltTab = settingsJson.getBool("replaceAltTab").def(SettingsCatalog.toggleDefault "replaceAltTab" hasExistingSettings)
                         switcherShortcuts = settingsJson.getBool("switcherShortcuts").def(SettingsCatalog.toggleDefault "switcherShortcuts" hasExistingSettings)
+                        translucentWheel = settingsJson.getBool("translucentWheel").def(SettingsCatalog.toggleDefault "translucentWheel" hasExistingSettings)
                         groupWindowsInSwitcher = settingsJson.getBool("groupWindowsInSwitcher").def(SettingsCatalog.toggleDefault "groupWindowsInSwitcher" hasExistingSettings)
                         enableCtrlNumberHotKey = settingsJson.getBool("enableCtrlNumberHotKey").def(SettingsCatalog.toggleDefault "enableCtrlNumberHotKey" hasExistingSettings)
                         enableNumberLeader = settingsJson.getBool("enableNumberLeader").def(SettingsCatalog.toggleDefault "enableNumberLeader" hasExistingSettings)
@@ -303,6 +304,7 @@ type Settings(isStandAlone, ?saveDelay:int) as this =
                         tabColumnWidth = settingsJson.getInt32("tabColumnWidth").def(SettingsCatalog.columnWidthDefault) |> between SettingsCatalog.columnWidthRange
                         tabOpacity = settingsJson.getInt32("tabOpacity").def(SettingsCatalog.opacityDefault) |> between SettingsCatalog.opacityRange
                         switcherStyle = settingsJson.getString("switcherStyle").def(SettingsCatalog.choiceDefault "switcherStyle") |> SettingsCatalog.normalizeChoice "switcherStyle"
+                        wheelTabLayout = settingsJson.getString("wheelTabLayout").def(SettingsCatalog.choiceDefault "wheelTabLayout") |> SettingsCatalog.normalizeChoice "wheelTabLayout"
                         language = settingsJson.getString("language").def(SettingsCatalog.choiceDefault "language") |> SettingsCatalog.normalizeChoice "language"
                         appearance = {
                             geometry = geometry
@@ -342,6 +344,7 @@ type Settings(isStandAlone, ?saveDelay:int) as this =
             settingsJson.setString("version", settings.version)
             settingsJson.setString("alignment", settings.alignment)
             settingsJson.setString("switcherStyle", settings.switcherStyle)
+            settingsJson.setString("wheelTabLayout", settings.wheelTabLayout)
             settingsJson.setString("language", settings.language)
             settingsJson.setString("tabThemeMode", ThemeMode.serialize settings.appearance.mode)
             settingsJson.setBool("tabUseCustomColors", settings.appearance.useCustomColors)
@@ -368,6 +371,7 @@ type Settings(isStandAlone, ?saveDelay:int) as this =
             settingsJson.setBool("combineIconsInTaskbar", settings.combineIconsInTaskbar)
             settingsJson.setBool("replaceAltTab", settings.replaceAltTab)
             settingsJson.setBool("switcherShortcuts", settings.switcherShortcuts)
+            settingsJson.setBool("translucentWheel", settings.translucentWheel)
             settingsJson.setBool("groupWindowsInSwitcher", settings.groupWindowsInSwitcher)
             settingsJson.setString("tabSearchScope", settings.tabSearchScope)
             settingsJson.setBool("enableCtrlNumberHotKey", settings.enableCtrlNumberHotKey)
@@ -481,7 +485,7 @@ type Settings(isStandAlone, ?saveDelay:int) as this =
             let api = x :> ISettings
             let value = if key="tabSearchScope" then box(SettingsCatalog.normalizeTabSearchScope (unbox value)) else value
             let value = if key="numberLeaderKeys" then box(NumberLeaderKeys.normalize (unbox value)) else value
-            let value = if key="alignment" || key="language" || key="autoHideMode" || key="autoHideStyle" || key="singleTabMode" || key="titleBarDrop" || key="switcherStyle" || key="numberHotKeyModifier" || key="tabColorStyle" || key="tabColorMode" || key="tabPosition" || key="sessionRestore" || key="tabAddButton" || key="activeTabIndicator" || key="tabCloseButton" || key="tabTextWeight" || key="tabStacking" || key="tabBarMode" || key="unifiedBackground" then box(SettingsCatalog.normalizeChoice key (unbox value)) else value
+            let value = if key="alignment" || key="language" || key="autoHideMode" || key="autoHideStyle" || key="singleTabMode" || key="titleBarDrop" || key="switcherStyle" || key="wheelTabLayout" || key="numberHotKeyModifier" || key="tabColorStyle" || key="tabColorMode" || key="tabPosition" || key="sessionRestore" || key="tabAddButton" || key="activeTabIndicator" || key="tabCloseButton" || key="tabTextWeight" || key="tabStacking" || key="tabBarMode" || key="unifiedBackground" then box(SettingsCatalog.normalizeChoice key (unbox value)) else value
             let value = if key="tabColumnWidth" then box(between SettingsCatalog.columnWidthRange (unbox<int> value)) else value
             let value = if key="tabOpacity" then box(between SettingsCatalog.opacityRange (unbox<int> value)) else value
             let value = if key="freehandSimilarity" then box(between SettingsCatalog.freehandSimilarityRange (unbox<int> value)) else value

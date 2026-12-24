@@ -402,10 +402,16 @@ Settings.replaceAltTab.caption	Gunakan WindowTabs untuk Alt+Tab
 Settings.replaceAltTab.description	Menggantikan pengalih jendela bawaan Windows.
 Settings.replaceAltTab.keywords	pengalih tugas pengalih jendela
 Settings.switcherStyle.caption	Gaya pengalih jendela
-Settings.switcherStyle.description	Horizontal (ikon), Vertikal (daftar), atau Kartu ajaib.
+Settings.switcherStyle.description	Horizontal, Vertikal, Roda radial, Kartu ajaib.
 Settings.switcherStyle.keywords	tata letak tampilan layout
+Settings.wheelTabLayout.caption	Tata letak tab roda
+Settings.wheelTabLayout.description	Tampilkan tab di sekeliling roda atau dalam kolom di sampingnya.
+Settings.wheelTabLayout.keywords	Alt+Tab wheel outer ring tabs layout
+Settings.translucentWheel.caption	Latar belakang kaca buram
+Settings.translucentWheel.description	Buramkan desktop di belakang pengalih jendela saat dibuka.
+Settings.translucentWheel.keywords	Alt+Tab transparansi opasitas solid
 Settings.switcherShortcuts.caption	Gunakan pintasan pengalih jendela
-Settings.switcherShortcuts.description	Tekan Q untuk mencari, F untuk menampilkan tombol pilih jendela, G untuk grup jendela awal, atau T untuk grup jendela yang dipilih. Tekan G atau T lagi untuk kembali.
+Settings.switcherShortcuts.description	Tekan Q untuk mencari, F untuk menampilkan tombol pilih jendela, G untuk grup jendela awal, atau A untuk grup jendela yang dipilih. Tekan G atau A lagi untuk kembali.
 Settings.switcherShortcuts.keywords	Alt+Tab
 Settings.groupWindowsInSwitcher.caption	Kelompokkan jendela di Alt+Tab
 Settings.groupWindowsInSwitcher.description	Setiap grup tampil sebagai satu item dengan ikon yang sama seperti tombol bilah tugasnya.
@@ -633,6 +639,9 @@ Appearance.tabBar	Bilah tab
 Appearance.colorPreset	Prasetel warna
 Appearance.custom	Kustom
 Appearance.switcherMagic	Kartu ajaib
+Appearance.wheelArc	Busur
+Appearance.wheelCards	Kartu horizontal
+Appearance.switcherWheel	Roda radial
 Appearance.switcherHorizontal	Horizontal
 Appearance.switcherVertical	Vertikal
 Appearance.tabStyles.0	Tersambung
@@ -703,6 +712,9 @@ Commands.splitEnd.description	Kembali ke tampilan tab untuk menampilkan satu jen
 Commands.splitFocusOther.caption	Beralih ke panel berikutnya
 Commands.splitFocusOther.description	Berpindah antarpanel secara bergantian dan menampilkan kembali panel yang tersembunyi.
 Commands.tabWords	tab
+Commands.openSwitcher.caption	Buka pengalih jendela
+Commands.openSwitcher.description	Biarkan pengalih terbuka untuk memilih dengan mouse.
+Commands.openSwitcher.keywords	Alt+Tab Alt Tab
 Commands.renameTab.caption	Ubah nama tab
 Commands.renameTab.description	Mengubah nama tab aktif. Kosongkan kolom untuk kembali menggunakan judul jendela.
 Commands.resetTabName.caption	Atur ulang nama tab
@@ -1152,7 +1164,8 @@ MouseGestures.undo	Urungkan
 MouseGestures.showDesktop	Tampilkan atau sembunyikan desktop
 MouseGestures.taskManager	Pengelola Tugas
 MouseGestures.taskView	Tampilan tugas
-MouseGestures.edgeOrCorner	Tepi atau sudut
+MouseGestures.edgeOrCorner	Mouse atau layar
+MouseGestures.globalMiddleHint	Menggantikan klik tengah untuk membuka tautan atau menutup tab. Tepi layar yang diatur diutamakan.
 MouseGestures.middleClick	Klik tengah
 MouseGestures.cornerDwell	Sudut aktif
 MouseGestures.pickScreenPosition	Pilih posisi pada garis tepi gambar layar.
@@ -1382,7 +1395,7 @@ Diagnostics.tabPicturesMeaning	Perkiraan memori yang digunakan untuk menyimpan g
 Diagnostics.compiledCodeMeaning	Kode yang dikompilasi .NET untuk prosesor ini saat WindowTabs berjalan.
 Diagnostics.libraryDataMeaning	Data yang dapat diubah dalam pustaka Windows dan .NET yang dimuat oleh WindowTabs.
 Diagnostics.threadStacksMeaning	Memori yang digunakan tiap thread untuk pemanggilan fungsi dan variabel lokal.
-Diagnostics.otherMemoryMeaning	Memori yang tidak dapat dimasukkan ke kategori di atas.
+Diagnostics.otherMemoryMeaning	Memori tanpa kategori dapat mencakup buffer grafis dan data runtime.
 Diagnostics.cpuMeaning	Rata-rata persentase kapasitas total CPU yang digunakan WindowTabs selama pengukuran.
 Diagnostics.physicalMemoryMeaning	RAM yang digunakan WindowTabs saat ini. Bilah menunjukkan perkiraan pembagiannya.
 Diagnostics.threadsMeaning	Setiap grup memiliki thread sendiri. WindowTabs memakai thread lain untuk tugas lainnya.

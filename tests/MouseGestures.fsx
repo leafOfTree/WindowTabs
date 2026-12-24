@@ -281,6 +281,9 @@ let table() =
     check (MouseGestures.resolve start "CHROME.EXE" "DR"=Some close) "An app's binding did not override everything's for the same gesture"
     check (MouseGestures.resolve start chrome "UR"=Some { samples=[]; gesture="UR"; action=GestureCommand "next-tab" }) "An app lost the gestures every app has"
     check (MouseGestures.resolve start editor "UR"=None && not (MouseGestures.enabledFor start editor)) "An app switched off still had gestures"
+    let permitted = GestureTargets.allowsMiddle start (fun h -> if h=1n then chrome else editor)
+    check (permitted 1n 1n && not (permitted 1n 2n) && not (permitted 2n 1n))
+          "Middle click bypassed the foreground or pointer app exclusion"
     check (MouseGestures.resolve start @"C:\other.exe" "U"=Some { samples=[]; gesture="U"; action=GestureCommand "search-tabs" }) "An unlisted app lacked everything's gestures"
     check ((MouseGestures.overrides start close).IsSome && (MouseGestures.overrides start back).IsNone) "Overrides were not told apart"
     let source = MouseGestures.keyId (SettingsShortcut.encode Keys.F8)
@@ -1138,7 +1141,7 @@ let main() =
               "The palette cannot reach the gestures, their switch or their page"
         // Each edge's scroll and each corner is set from the palette, as on the page.
         let triggers() = api.getValue("mouseTriggers") :?> MouseTriggerTable
-        check ([for edge in ["top";"bottom";"left";"right"] do for way in ["up";"down";"middle"] -> "edge-"+edge+"-"+way] @ ["corner-top-left";"corner-top-right";"corner-bottom-left";"corner-bottom-right"]
+        check ([for edge in ["top";"bottom";"left";"right"] do for way in ["up";"down";"middle"] -> "edge-"+edge+"-"+way] @ ["corner-top-left";"corner-top-right";"corner-bottom-left";"corner-bottom-right";"global-middle-click"]
                |> List.forall(fun id -> (Commands.find id) |> Option.exists(fun command -> command.listed && command.chooses)))
               "The palette cannot set every screen edge's scroll and every corner"
         let corner = (Commands.find "corner-top-left").Value
@@ -1207,6 +1210,41 @@ let main() =
         MouseGestureRules.save (MouseGestures.addApp (MouseGestureRules.table()) @"C:\Windows\explorer.exe" MouseGesturePresets.explorer)
         api.setValue("enableMouseGestures",box true)
         try cancelling() finally api.setValue("enableMouseGestures",box false)
+        do
+            let screen = Screen.AllScreens |> Array.minBy(fun s -> s.Bounds.Left,s.Bounds.Top)
+            let x,y = screen.Bounds.Left+100,screen.Bounds.Top+100
+            let mutable allow = true
+            let mutable fired = []
+            let fire action _ = fired <- action::fired
+            use input = new MouseTriggerInput(runScreen=fire,allowMiddle=(fun _ -> allow))
+            let bind slot value = api.setValue("mouseTriggers",box (MouseTriggers.setAction (triggers()) slot value))
+            check (not input.handlesMiddle && not(input.middleDown(x,y))) "Unbound middle click was swallowed"
+            let action = GestureCommand "open-window-switcher"
+            bind GlobalMiddleClick (Some action)
+            check (MouseTriggers.read (MouseTriggers.write (triggers()))=triggers()) "Global middle binding did not persist"
+            check (input.handlesMiddle && input.middleDown(x,y) && input.middlePending && fired.IsEmpty) "Global middle press failed"
+            input.middleUp(x,y)
+            pump 30
+            check (fired=[action] && not input.middlePending && not (cornerTimer input).Enabled) "Global middle click failed"
+            allow <- false
+            check (not(input.middleDown(x,y))) "Excluded app lost its middle click"
+            allow <- true
+            check (input.middleDown(x,y)) "Middle press after exclusion failed"
+            input.middleUp(x+80,y)
+            let edge = EdgeInput(EdgeLeft,MiddleClick)
+            let specific = GestureCommand "next-tab"
+            bind edge (Some specific)
+            check (input.middleDown(screen.Bounds.Left,y)) "Missed middle edge"
+            input.middleUp(screen.Bounds.Left,y)
+            pump 30
+            check (fired=[specific;action]) "Drag fired or edge lost priority"
+            bind edge None
+            check (input.middleDown(x,y)) "Middle click failed before removal"
+            bind GlobalMiddleClick None
+            check input.middlePending "Removing a binding leaked its release"
+            input.middleUp(x,y)
+            pump 30
+            check (not input.handlesMiddle && fired=[specific;action]) "Removed global binding stayed active"
         // Simulate one move, then leave the pointer stationary throughout the dwell and flash.
         do
             let screen = Screen.AllScreens |> Array.minBy(fun s -> s.Bounds.Left,s.Bounds.Top)
@@ -1390,6 +1428,9 @@ let main() =
                 let gap (upper:Control) (lower:Control) =
                     lower.PointToScreen(Point.Empty).Y - upper.RectangleToScreen(upper.ClientRectangle).Bottom
                 let edgeType = field d "screen-edge"
+                radio d "screen-global-middle"
+                check (not monitor.Visible) "Global middle click still asked for a screen position"
+                radio d "screen-edge"
                 check (gap (field d "gesture-mode-screen") edgeType >= Dpi.scale 18 && gap edgeType monitor >= Dpi.scale 18)
                       "The edge and corner choices crowded the trigger types or monitor outline"
                 check ((target 1 0).Top=0 && (target 0 1).Left=0 && (target 2 1).Right=monitor.ClientSize.Width &&

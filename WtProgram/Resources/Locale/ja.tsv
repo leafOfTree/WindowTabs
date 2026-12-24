@@ -402,10 +402,16 @@ Settings.replaceAltTab.caption	Alt+Tab に WindowTabs を使う
 Settings.replaceAltTab.description	Windows 標準のウィンドウ切り替えを置き換えます。
 Settings.replaceAltTab.keywords	タスク切り替え
 Settings.switcherStyle.caption	スイッチャーの表示
-Settings.switcherStyle.description	横並びのアイコン、縦並びのリスト、または Magic カード。
+Settings.switcherStyle.description	横, 縦, ホイール, Magic カード.
 Settings.switcherStyle.keywords	レイアウト
+Settings.wheelTabLayout.caption	ホイールのタブ配置
+Settings.wheelTabLayout.description	タブをホイールの周囲または横に列で表示します。
+Settings.wheelTabLayout.keywords	Alt+Tab wheel outer ring tabs layout
+Settings.translucentWheel.caption	すりガラスの背景
+Settings.translucentWheel.description	ウィンドウ切り替え画面を開いたときに背後のデスクトップをぼかします。
+Settings.translucentWheel.keywords	Alt+Tab 不透明度 透明 単色
 Settings.switcherShortcuts.caption	ウィンドウ切り替えのショートカットを使う
-Settings.switcherShortcuts.description	Q で検索、F で選択キーを表示、G で開始時のウィンドウのグループ、T で選択中のウィンドウのグループを表示します。G または T を再度押すと戻ります。
+Settings.switcherShortcuts.description	Q で検索、F で選択キーを表示、G で開始時のウィンドウのグループ、A で選択中のウィンドウのグループを表示します。G または A を再度押すと戻ります。
 Settings.switcherShortcuts.keywords	Alt+Tab
 Settings.groupWindowsInSwitcher.caption	Alt+Tab でウィンドウをグループごとに表示
 Settings.groupWindowsInSwitcher.description	グループごとに 1 項目として表示し、タスクバーのボタンと同じアイコンを使います。
@@ -633,6 +639,9 @@ Appearance.tabBar	タブバー
 Appearance.colorPreset	配色プリセット
 Appearance.custom	カスタム
 Appearance.switcherMagic	Magic カード
+Appearance.wheelArc	円弧
+Appearance.wheelCards	横長カード
+Appearance.switcherWheel	ホイール
 Appearance.switcherHorizontal	横
 Appearance.switcherVertical	縦
 Appearance.tabStyles.0	連結型
@@ -703,6 +712,9 @@ Commands.splitEnd.description	タブ表示に戻し、ウィンドウを一度�
 Commands.splitFocusOther.caption	次のペインにフォーカス
 Commands.splitFocusOther.description	次のペインに移動します。分割表示が隠れている場合は再表示します。
 Commands.tabWords	タブ
+Commands.openSwitcher.caption	ウィンドウ切り替え画面を開く
+Commands.openSwitcher.description	マウスで選択できるように開いたままにします。
+Commands.openSwitcher.keywords	Alt+Tab Alt Tab
 Commands.renameTab.caption	タブの名前を変更
 Commands.renameTab.description	現在のタブの名前を変更します。空欄にすると、再びウィンドウのタイトルが表示されます。
 Commands.resetTabName.caption	タブ名をリセット
@@ -1152,7 +1164,8 @@ MouseGestures.undo	元に戻す
 MouseGestures.showDesktop	デスクトップの表示を切り替える
 MouseGestures.taskManager	タスク マネージャー
 MouseGestures.taskView	タスク ビュー
-MouseGestures.edgeOrCorner	画面の端または隅
+MouseGestures.edgeOrCorner	マウスまたは画面
+MouseGestures.globalMiddleHint	リンクを開く、タブを閉じるなどの通常の中クリック操作を置き換えます。画面端の割り当てが優先されます。
 MouseGestures.middleClick	中クリック
 MouseGestures.cornerDwell	ホットコーナー
 MouseGestures.pickScreenPosition	画面の図の外枠から位置を選択してください。
@@ -1382,7 +1395,7 @@ Diagnostics.tabPicturesMeaning	タブのプレビュー用に保存したウィ�
 Diagnostics.compiledCodeMeaning	WindowTabs の実行中に .NET がこのプロセッサ向けにコンパイルしたコードです。
 Diagnostics.libraryDataMeaning	WindowTabs が読み込んだ Windows と .NET のライブラリ内の書き込み可能なデータです。
 Diagnostics.threadStacksMeaning	各スレッドが関数の呼び出しやローカル変数の保存に使うメモリです。
-Diagnostics.otherMemoryMeaning	上記の項目に分類できなかったメモリです。
+Diagnostics.otherMemoryMeaning	未分類のメモリには描画バッファやランタイムのデータなどが含まれます。
 Diagnostics.cpuMeaning	測定期間中に WindowTabs が使用した CPU の割合です。全論理プロセッサの平均を示します。
 Diagnostics.physicalMemoryMeaning	WindowTabs が現在使っている RAM の量です。棒グラフは用途別の推定値を示します。
 Diagnostics.threadsMeaning	グループごとに専用のスレッドがあり、ほかの処理にも別のスレッドを使います。

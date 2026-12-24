@@ -497,7 +497,8 @@ type InputManagerPlugin(msgSet:Set2<Int32>) as this =
             owned.Own(Services.settings.notifyValue "numberLeaderKeys" (fun value -> leaderKeys <- unbox value; this.cancelLeader())) |> ignore
             owned.Own(Services.settings.notifyValue "hotKeys" (fun _ -> leaderCode <- Services.program.getHotKey "numberLeader"; this.cancelLeader())) |> ignore
             gestures <- Some(new MouseGestureInput(pathFor))
-            triggers <- Some(new MouseTriggerInput())
+            let allowed point = gestures |> Option.forall(fun input -> input.allowsGlobalMiddle point)
+            triggers <- Some(new MouseTriggerInput(allowMiddle=allowed))
             this.registerMouseLLHook()
             this.registerKeyboardLLHook()
             owned.Own(NumberLeaderRequest.toggle.Publish.Subscribe(fun() -> this.toggleLeader())) |> ignore

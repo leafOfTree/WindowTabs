@@ -402,10 +402,16 @@ Settings.replaceAltTab.caption	ใช้ WindowTabs สำหรับ Alt+Tab
 Settings.replaceAltTab.description	ใช้แทนตัวสลับหน้าต่างเริ่มต้นของ Windows
 Settings.replaceAltTab.keywords	ตัวสลับงาน ตัวสลับหน้าต่าง
 Settings.switcherStyle.caption	รูปแบบตัวสลับหน้าต่าง
-Settings.switcherStyle.description	ไอคอนแนวนอน รายการแนวตั้ง หรือการ์ด Magic
+Settings.switcherStyle.description	แนวนอน, แนวตั้ง, วงล้อ, การ์ด Magic.
 Settings.switcherStyle.keywords	เค้าโครง รูปแบบ
+Settings.wheelTabLayout.caption	เค้าโครงแท็บวงล้อ
+Settings.wheelTabLayout.description	แสดงแท็บรอบวงล้อหรือเป็นคอลัมน์ด้านข้าง
+Settings.wheelTabLayout.keywords	Alt+Tab wheel outer ring tabs layout
+Settings.translucentWheel.caption	พื้นหลังกระจกฝ้า
+Settings.translucentWheel.description	เบลอเดสก์ท็อปด้านหลังตัวสลับหน้าต่างเมื่อเปิดใช้งาน
+Settings.translucentWheel.keywords	Alt+Tab ความโปร่งใส ทึบแสง
 Settings.switcherShortcuts.caption	ใช้แป้นพิมพ์ลัดของตัวสลับหน้าต่าง
-Settings.switcherShortcuts.description	กด Q เพื่อค้นหา, F เพื่อแสดงปุ่มเลือกหน้าต่าง, G สำหรับกลุ่มของหน้าต่างเริ่มต้น หรือ T สำหรับกลุ่มของหน้าต่างที่เลือก กด G หรือ T อีกครั้งเพื่อย้อนกลับ
+Settings.switcherShortcuts.description	กด Q เพื่อค้นหา, F เพื่อแสดงปุ่มเลือกหน้าต่าง, G สำหรับกลุ่มของหน้าต่างเริ่มต้น หรือ A สำหรับกลุ่มของหน้าต่างที่เลือก กด G หรือ A อีกครั้งเพื่อย้อนกลับ
 Settings.switcherShortcuts.keywords	Alt+Tab
 Settings.groupWindowsInSwitcher.caption	จัดกลุ่มหน้าต่างใน Alt+Tab
 Settings.groupWindowsInSwitcher.description	แต่ละกลุ่มจะแสดงเป็นหนึ่งรายการ โดยใช้ไอคอนเดียวกับปุ่มบนแถบงาน
@@ -633,6 +639,9 @@ Appearance.tabBar	แถบแท็บ
 Appearance.colorPreset	ชุดสีสำเร็จรูป
 Appearance.custom	กำหนดเอง
 Appearance.switcherMagic	การ์ด Magic
+Appearance.wheelArc	ส่วนโค้ง
+Appearance.wheelCards	การ์ดแนวนอน
+Appearance.switcherWheel	วงล้อ
 Appearance.switcherHorizontal	แนวนอน
 Appearance.switcherVertical	แนวตั้ง
 Appearance.tabStyles.0	ติดกัน
@@ -703,6 +712,9 @@ Commands.splitEnd.description	กลับไปใช้มุมมองแ�
 Commands.splitFocusOther.caption	สลับไปยังบานหน้าต่างถัดไป
 Commands.splitFocusOther.description	สลับวนตามบานหน้าต่างทั้งหมด และแสดงบานหน้าต่างที่ซ่อนอยู่กลับมา
 Commands.tabWords	แท็บ
+Commands.openSwitcher.caption	เปิดตัวสลับหน้าต่าง
+Commands.openSwitcher.description	เปิดตัวสลับค้างไว้เพื่อเลือกด้วยเมาส์
+Commands.openSwitcher.keywords	Alt+Tab Alt Tab
 Commands.renameTab.caption	เปลี่ยนชื่อแท็บ
 Commands.renameTab.description	เปลี่ยนชื่อแท็บปัจจุบัน เว้นว่างไว้เพื่อกลับไปใช้ชื่อหน้าต่าง
 Commands.resetTabName.caption	รีเซ็ตชื่อแท็บ
@@ -1152,7 +1164,8 @@ MouseGestures.undo	เลิกทำ
 MouseGestures.showDesktop	แสดงหรือซ่อนเดสก์ท็อป
 MouseGestures.taskManager	ตัวจัดการงาน
 MouseGestures.taskView	มุมมองงาน
-MouseGestures.edgeOrCorner	ขอบหรือมุม
+MouseGestures.edgeOrCorner	เมาส์หรือหน้าจอ
+MouseGestures.globalMiddleHint	แทนที่การคลิกกลางเพื่อเปิดลิงก์หรือปิดแท็บ การตั้งค่าที่ขอบหน้าจอมีลำดับความสำคัญสูงกว่า
 MouseGestures.middleClick	คลิกปุ่มกลาง
 MouseGestures.cornerDwell	มุมด่วน
 MouseGestures.pickScreenPosition	เลือกตำแหน่งบนเส้นขอบของภาพหน้าจอจำลอง
@@ -1382,7 +1395,7 @@ Diagnostics.tabPicturesMeaning	ค่าประมาณของหน่ว�
 Diagnostics.compiledCodeMeaning	โค้ดที่ .NET คอมไพล์สำหรับตัวประมวลผลนี้ขณะ WindowTabs ทำงาน
 Diagnostics.libraryDataMeaning	ข้อมูลที่เขียนได้ของไลบรารี Windows และ .NET ที่ WindowTabs โหลดไว้
 Diagnostics.threadStacksMeaning	หน่วยความจำที่แต่ละเธรดใช้เรียกฟังก์ชันและเก็บตัวแปรภายใน
-Diagnostics.otherMemoryMeaning	หน่วยความจำที่ไม่สามารถจัดอยู่ในหมวดหมู่ข้างต้นได้
+Diagnostics.otherMemoryMeaning	หน่วยความจำที่ไม่ได้จัดหมวดหมู่อาจรวมบัฟเฟอร์กราฟิกและข้อมูลรันไทม์
 Diagnostics.cpuMeaning	เปอร์เซ็นต์เฉลี่ยของกำลังประมวลผลทั้งหมดที่ WindowTabs ใช้ในช่วงเก็บตัวอย่าง
 Diagnostics.physicalMemoryMeaning	RAM ที่ WindowTabs ใช้อยู่ในขณะนี้ แถบแสดงสัดส่วนการใช้งานโดยประมาณ
 Diagnostics.threadsMeaning	แต่ละกลุ่มมีเธรดของตัวเอง และ WindowTabs ใช้เธรดเพิ่มเติมสำหรับงานอื่น

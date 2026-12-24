@@ -267,6 +267,69 @@ popup and tracks pending mode changes so a hint typed immediately after F
 stays in order. Closing the popup invalidates pending actions. Hint selection
 leaves modifiers and CapsLock alone.
 
+All four styles use a topmost popup that leaves the original window active
+while cycling. Activating the popup mid-chord can route subsequent Tab presses
+to the Windows switcher. Q shows the search field immediately. It takes focus
+after Alt is released so the original window finishes the chord. The popup
+clears `WS_EX_NOACTIVATE` while editing. The popup handles Tab and Shift+Tab
+before dialog focus traversal. A fresh Alt press restores the original
+foreground window so the switcher can consume the rest of the chord.
+When Alt+Tab replacement is off, a mouse-opened switcher leaves Alt+Tab
+to Windows. Its temporary hooks keep ownership of keys they already captured
+until release, including repeats after the popup closes. Ctrl and Windows
+modifiers leave new presses available to other handlers, including AltGr input.
+With replacement enabled, Alt+Tab and Alt+Shift+Tab cycle through search results and releasing Alt
+activates the selected result. Plain Tab and Shift+Tab keep the editor open.
+Magic Cards applies pending search text before navigation or activation.
+Esc or Alt+Q restores the pre-search rows and selection together
+in latched browsing. A second Esc cancels the switch.
+Keyboard hook recovery discards pending
+Alt navigation but keeps inline search open with its text and focus intact.
+A foreground event
+for a different window cancels the switch. Esc cancels without also running
+Windows' Alt+Esc. With switcher shortcuts enabled, Space, moving onto the
+wheel, scrolling over it or clicking its hub keeps the wheel open after
+Alt release without opening search. Initial pointer jitter under five
+logical pixels on both axes is ignored.
+While visible, the wheel observes mouse button presses with a low-level
+hook. It passes each press through and posts a screen point to the UI
+queue. Presses outside both the disk and the visible tabs cancel the
+switch even when the original foreground window retains focus.
+The same hook posts wheel notches over the wheel surface directly to the
+popup and consumes them only if posting succeeds. This works independently
+of the system setting for scrolling inactive windows.
+G toggles the original
+window's group and A toggles the selected window's group. The target list
+changes immediately, so the user can press Tab or release Alt during the
+transition. The icon and list views fade a snapshot of their own controls
+over the new contents. Magic cards slide in the direction of the change.
+
+The radial wheel uses the same switch order and group setting. Icons share
+one radius that grows with the number of entries. The wheel scales to the
+work area and pages when the icons would get too small. The radius stays
+fixed across pages and selections. Each tab has rounded corners, with 4 logical
+pixels between tabs and 5 between rings. Picking follows the raised tab shape.
+The focused layer uses the full accent colour. The other layer uses a soft
+tint. Pointing at a tab gives it the stronger highlight.
+The optional background transparency leaves icons and
+text opaque and is ignored in high contrast.
+
+A collapsed group's fan follows its WindowTabs tab order, including tabs
+from the same app. Picking a member with the pointer or the mouse wheel
+overrides the target for this switch only. Scrolling over a tab resets the pointer
+movement threshold and suspends hover on the tile under the pointer until
+it leaves that tile. Explicit clicks still select the clicked item.
+Outside search, Up enters the
+selected fan and Down restores its parent. Repeating either key stays on
+the requested layer. Left and Right wrap within that layer. Tab normally
+cycles the main ring. A keeps that ring in place and focuses the existing fan.
+Tab and Shift+Tab wrap through the group's members, paging the fan as needed.
+The next A restores the parent selection. Dwelling over another application
+also returns to the main ring. When changing apps, the old tabs retract before
+the new ones unfold. Only the incoming tabs accept input. Hints label the active layer.
+Search opens above the heading in the hub without moving the wheel or hiding
+the fan. Filtering preserves the radius and only expands matching group members.
+
 ## Taskbar recovery and remembered layouts
 
 Ordinary groups reclaim each window's taskbar button when it joins, including
@@ -452,17 +515,14 @@ subsequent input hooks or window reconciliation off the main STA.
 Initialization calls the owner-thread refresh directly; posting through the public
 service adapter would return before discovery and install hooks too early.
 
-Windows can silently remove a slow low-level keyboard hook. The main STA shares
-one message-only window across its keyboard hooks. It uses the posting time of
-keyboard `WM_INPUT` notifications to check for missing callbacks, without reading
-the raw input packets or sending probe keys. When a hook consumes a key, the
-older hooks are expected to miss that event. Only an actual callback can clear
-an earlier suspicion about a hook. A callback taking a second also requests a
-check. For physical input this includes time spent waiting for the message
-loop. Physical presses already a second late pass through without starting
-actions. Releases still clear captures. If another component owns
-the process's raw keyboard registration, it keeps it and the fallback checks for
-delays in the message loop. See [background timers](background-timers.md).
+Windows can silently remove a slow low-level keyboard hook. Each STA with
+keyboard hooks checks its message loop every 500 ms. A gap of at least one
+second schedules a recovery check for hooks without a recent callback.
+Callbacks that take a second or receive physical input delayed by a second
+also request a check. Stale presses pass through without starting actions.
+Releases still clear captures. A fresh callback clears suspicion for that hook.
+WindowTabs does not register for raw keyboard input. A silent removal without
+an observed delay may go undetected. See [background timers](background-timers.md).
 
 Recovery runs outside the callback. New registrations are installed in the
 original order and become active together. A failed attempt releases only the

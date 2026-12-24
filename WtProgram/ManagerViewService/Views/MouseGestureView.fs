@@ -332,6 +332,9 @@ type private ScreenGesturePicker(width:int, initial:ScreenGestureSlot option) as
         new SettingsRadio(Name=key,Text=tr caption,AutoSize=true,UseMnemonic=false,Margin=Padding(0,0,Dpi.scale 12,0))
     let edge = radio "screen-edge" Strings.Settings.screenEdge.caption
     let corner = radio "screen-hot-corner" Strings.MouseGestures.cornerDwell
+    let anywhere = radio "screen-global-middle" Strings.MouseGestures.middleClick
+    let warning = new Label(Text=tr Strings.MouseGestures.globalMiddleHint,Tag="muted",AutoSize=true,
+                            MaximumSize=Size(width,0),UseMnemonic=false,Margin=Padding(0,Dpi.scale 12,0,0))
     let up = radio "screen-scroll-up" Strings.MouseGestures.scrollUp
     let down = radio "screen-scroll-down" Strings.MouseGestures.scrollDown
     let middle = radio "screen-middle-click" Strings.MouseGestures.middleClick
@@ -352,7 +355,8 @@ type private ScreenGesturePicker(width:int, initial:ScreenGestureSlot option) as
         HotCorner CornerBottomLeft,Strings.MouseGestures.cornerBottomLeft,0,2
         HotCorner CornerBottomRight,Strings.MouseGestures.cornerBottomRight,2,2 ]
     let slot() =
-        if corner.Checked then selectedCorner |> Option.map HotCorner
+        if anywhere.Checked then Some GlobalMiddleClick
+        elif corner.Checked then selectedCorner |> Option.map HotCorner
         else selectedEdge |> Option.map(fun e -> EdgeInput(e,if middle.Checked then MiddleClick elif down.Checked then ScrollDown else ScrollUp))
     let targets = locations |> List.map(fun (position,label,x,y) ->
         let button = SettingsUi.button (tr label)
@@ -371,9 +375,12 @@ type private ScreenGesturePicker(width:int, initial:ScreenGestureSlot option) as
                 match position with
                 | EdgeInput(e,_) -> not corner.Checked,selectedEdge=Some e
                 | HotCorner c -> corner.Checked,selectedCorner=Some c
+                | GlobalMiddleClick -> false,false
             button.Visible <- visible
             button.Kind <- if selected then SettingsButtonKind.Primary else SettingsButtonKind.Standard
-        ways.Visible <- not corner.Checked && selectedEdge.IsSome
+        warning.Visible <- anywhere.Checked
+        monitor.Visible <- not anywhere.Checked
+        ways.Visible <- edge.Checked && selectedEdge.IsSome
         prompt.Visible <- (slot()).IsNone
         changed.Trigger()
     do
@@ -387,7 +394,7 @@ type private ScreenGesturePicker(width:int, initial:ScreenGestureSlot option) as
             e.Graphics.SmoothingMode <- SmoothingMode.AntiAlias
             e.Graphics.DrawPath(pen,outline))
         let types = group()
-        types.Controls.AddRange [|edge;corner|]
+        types.Controls.AddRange [|edge;corner;anywhere|]
         ways.Controls.AddRange [|up;down;middle|]
         let inputSlot = new Panel(Margin=ways.Margin)
         let fitInputs() = inputSlot.Size <- Size(width,max (prompt.GetPreferredSize(Size(width,0)).Height) (up.GetPreferredSize(Size.Empty).Height+up.Margin.Vertical))
@@ -395,19 +402,23 @@ type private ScreenGesturePicker(width:int, initial:ScreenGestureSlot option) as
         up.FontChanged.Add(fun _ -> fitInputs())
         fitInputs()
         inputSlot.Controls.AddRange [|ways :> Control;prompt :> Control|]
-        for control in [types :> Control;monitor :> Control;inputSlot :> Control] do this.Controls.Add(control)
+        for control in [types :> Control;monitor :> Control;inputSlot :> Control;warning :> Control] do this.Controls.Add(control)
         for position,button in targets do
             button.Click.Add(fun _ ->
                 match position with
                 | EdgeInput(e,_) when selectedEdge<>Some e -> selectedEdge <- Some e; sync()
                 | HotCorner c when selectedCorner<>Some c -> selectedCorner <- Some c; sync()
                 | _ -> ())
-        match initial with Some(HotCorner _) -> corner.Checked <- true | _ -> edge.Checked <- true
+        match initial with
+        | Some GlobalMiddleClick -> anywhere.Checked <- true
+        | Some(HotCorner _) -> corner.Checked <- true
+        | _ -> edge.Checked <- true
         match initial with
         | Some(EdgeInput(_,ScrollDown)) -> down.Checked <- true
         | Some(EdgeInput(_,MiddleClick)) -> middle.Checked <- true
         | _ -> up.Checked <- true
-        corner.CheckedChanged.Add(fun _ -> sync())
+        for button in [edge;corner;anywhere] do
+            button.CheckedChanged.Add(fun _ -> if button.Checked then sync())
         for input in [up;down;middle] do input.CheckedChanged.Add(fun _ -> if input.Checked then sync())
         sync()
     member _.Slot = slot()
@@ -1469,6 +1480,11 @@ module private GestureTableRow =
                 let tip,tail,wing = if input=ScrollUp then 15,24,19 else 24,15,20
                 g.DrawLine(pen,point 20 tail,point 20 tip)
                 g.DrawLines(pen,[|point 16 wing;point 20 tip;point 24 wing|])
+        | GlobalMiddleClick ->
+            let center = point 20 20
+            let radius = m 4
+            use fill = new SolidBrush(accent)
+            g.FillEllipse(fill,center.X-radius,center.Y-radius,radius*2,radius*2)
         | HotCorner corner ->
             let pt = match corner with CornerTopLeft -> tl | CornerTopRight -> tr | CornerBottomLeft -> bl | CornerBottomRight -> br
             let radius = m 3

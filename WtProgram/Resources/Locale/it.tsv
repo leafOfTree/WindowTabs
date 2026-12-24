@@ -402,10 +402,16 @@ Settings.replaceAltTab.caption	Usa WindowTabs per Alt+Tab
 Settings.replaceAltTab.description	Sostituisce il selettore di finestre di Windows.
 Settings.replaceAltTab.keywords	selettore di finestre cambio attività
 Settings.switcherStyle.caption	Stile del selettore di finestre
-Settings.switcherStyle.description	Orizzontale (icone), Verticale (elenco) o Carte magiche.
+Settings.switcherStyle.description	Orizzontale, Verticale, Ruota, Carte magiche.
 Settings.switcherStyle.keywords	layout disposizione vista
+Settings.wheelTabLayout.caption	Schede della ruota
+Settings.wheelTabLayout.description	Mostra le schede intorno alla ruota o in colonne a lato.
+Settings.wheelTabLayout.keywords	Alt+Tab wheel outer ring tabs layout
+Settings.translucentWheel.caption	Sfondo in vetro smerigliato
+Settings.translucentWheel.description	Sfoca il desktop dietro il selettore di finestre all’apertura.
+Settings.translucentWheel.keywords	Alt+Tab opacità opaco trasparente
 Settings.switcherShortcuts.caption	Usa le scorciatoie del selettore di finestre
-Settings.switcherShortcuts.description	Premi Q per cercare o F per mostrare i tasti di selezione delle finestre. G mostra il gruppo della finestra di partenza e T quello della finestra selezionata. Premi di nuovo G o T per tornare indietro.
+Settings.switcherShortcuts.description	Premi Q per cercare o F per mostrare i tasti di selezione delle finestre. G mostra il gruppo della finestra di partenza e A quello della finestra selezionata. Premi di nuovo G o A per tornare indietro.
 Settings.switcherShortcuts.keywords	Alt+Tab
 Settings.groupWindowsInSwitcher.caption	Raggruppa le finestre in Alt+Tab
 Settings.groupWindowsInSwitcher.description	Ogni gruppo appare come un’unica voce, con la stessa icona della barra delle applicazioni.
@@ -633,6 +639,9 @@ Appearance.tabBar	Barra delle schede
 Appearance.colorPreset	Combinazione di colori
 Appearance.custom	Personalizzata
 Appearance.switcherMagic	Carte magiche
+Appearance.wheelArc	Arco
+Appearance.wheelCards	Riquadri orizzontali
+Appearance.switcherWheel	Ruota
 Appearance.switcherHorizontal	Orizzontale
 Appearance.switcherVertical	Verticale
 Appearance.tabStyles.0	Unite
@@ -703,6 +712,9 @@ Commands.splitEnd.description	Torna alla vista a schede per mostrare una finestr
 Commands.splitFocusOther.caption	Passa al riquadro successivo
 Commands.splitFocusOther.description	Passa ai riquadri uno alla volta e mostra di nuovo quelli nascosti.
 Commands.tabWords	scheda
+Commands.openSwitcher.caption	Apri il selettore di finestre
+Commands.openSwitcher.description	Mantieni aperto il selettore per scegliere con il mouse.
+Commands.openSwitcher.keywords	Alt+Tab Alt Tab
 Commands.renameTab.caption	Rinomina scheda
 Commands.renameTab.description	Modifica il nome della scheda attiva. Lascia il campo vuoto per tornare a usare il titolo della finestra.
 Commands.resetTabName.caption	Ripristina il nome della scheda
@@ -1152,7 +1164,8 @@ MouseGestures.undo	Annulla
 MouseGestures.showDesktop	Mostra o nascondi il desktop
 MouseGestures.taskManager	Gestione attività
 MouseGestures.taskView	Visualizzazione attività
-MouseGestures.edgeOrCorner	Bordo o angolo
+MouseGestures.edgeOrCorner	Mouse o schermo
+MouseGestures.globalMiddleHint	Sostituisce il clic centrale per aprire link o chiudere schede. I bordi configurati hanno la precedenza.
 MouseGestures.middleClick	Clic centrale
 MouseGestures.cornerDwell	Angolo attivo
 MouseGestures.pickScreenPosition	Scegli una posizione sul contorno dello schermo.
@@ -1382,7 +1395,7 @@ Diagnostics.tabPicturesMeaning	Stima della memoria occupata dalle immagini delle
 Diagnostics.compiledCodeMeaning	Codice che .NET compila per questo processore durante l’esecuzione di WindowTabs.
 Diagnostics.libraryDataMeaning	Dati modificabili delle librerie Windows e .NET caricate da WindowTabs.
 Diagnostics.threadStacksMeaning	Memoria usata da ogni thread per le chiamate alle funzioni e le variabili locali.
-Diagnostics.otherMemoryMeaning	Memoria non attribuibile alle categorie precedenti.
+Diagnostics.otherMemoryMeaning	Memoria non classificata, ad esempio buffer grafici e dati di runtime.
 Diagnostics.cpuMeaning	Percentuale media della capacità totale della CPU usata da WindowTabs tra due rilevazioni.
 Diagnostics.physicalMemoryMeaning	RAM attualmente usata da WindowTabs. La barra mostra la ripartizione stimata.
 Diagnostics.threadsMeaning	Ogni gruppo ha un thread dedicato. WindowTabs usa altri thread per le restanti attività.

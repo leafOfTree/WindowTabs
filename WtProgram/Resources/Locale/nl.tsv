@@ -402,10 +402,16 @@ Settings.replaceAltTab.caption	WindowTabs gebruiken voor Alt+Tab
 Settings.replaceAltTab.description	Vervangt de vensterwisselaar van Windows.
 Settings.replaceAltTab.keywords	taakwisselaar vensterwisselaar
 Settings.switcherStyle.caption	Stijl van de vensterwisselaar
-Settings.switcherStyle.description	Horizontaal (pictogrammen), Verticaal (lijst) of Magische kaarten.
+Settings.switcherStyle.description	Horizontaal, Verticaal, Keuzewiel, Magische kaarten.
 Settings.switcherStyle.keywords	indeling weergave layout
+Settings.wheelTabLayout.caption	Tabindeling van het wiel
+Settings.wheelTabLayout.description	Toon tabbladen rond het wiel of in kolommen ernaast.
+Settings.wheelTabLayout.keywords	Alt+Tab wheel outer ring tabs layout
+Settings.translucentWheel.caption	Matglazen achtergrond
+Settings.translucentWheel.description	Vervaag het bureaublad achter de vensterwisselaar bij het openen.
+Settings.translucentWheel.keywords	Alt+Tab transparantie ondoorzichtig
 Settings.switcherShortcuts.caption	Sneltoetsen voor de vensterwisselaar gebruiken
-Settings.switcherShortcuts.description	Druk op Q om te zoeken of op F om de toetsen voor het kiezen van een venster te zien. G toont de groep van het oorspronkelijke venster en T die van het geselecteerde venster. Druk nogmaals op G of T om terug te gaan.
+Settings.switcherShortcuts.description	Druk op Q om te zoeken of op F om de toetsen voor het kiezen van een venster te zien. G toont de groep van het oorspronkelijke venster en A die van het geselecteerde venster. Druk nogmaals op G of A om terug te gaan.
 Settings.switcherShortcuts.keywords	Alt+Tab
 Settings.groupWindowsInSwitcher.caption	Vensters groeperen in Alt+Tab
 Settings.groupWindowsInSwitcher.description	Elke groep verschijnt als één item met hetzelfde pictogram als op de taakbalk.
@@ -633,6 +639,9 @@ Appearance.tabBar	Tabbladbalk
 Appearance.colorPreset	Kleurvoorinstelling
 Appearance.custom	Aangepast
 Appearance.switcherMagic	Magische kaarten
+Appearance.wheelArc	Boog
+Appearance.wheelCards	Horizontale kaarten
+Appearance.switcherWheel	Keuzewiel
 Appearance.switcherHorizontal	Horizontaal
 Appearance.switcherVertical	Verticaal
 Appearance.tabStyles.0	Aaneengesloten
@@ -703,6 +712,9 @@ Commands.splitEnd.description	Keert terug naar de tabbladweergave, waarin u éé
 Commands.splitFocusOther.caption	Naar het volgende deelvenster gaan
 Commands.splitFocusOther.description	Doorloopt de deelvensters en brengt verborgen deelvensters weer in beeld.
 Commands.tabWords	tabblad
+Commands.openSwitcher.caption	Vensterwisselaar openen
+Commands.openSwitcher.description	Houd de wisselaar open om met de muis te kiezen.
+Commands.openSwitcher.keywords	Alt+Tab Alt Tab
 Commands.renameTab.caption	Tabblad hernoemen
 Commands.renameTab.description	Wijzigt de naam van het actieve tabblad. Laat het veld leeg om weer de venstertitel te gebruiken.
 Commands.resetTabName.caption	Tabbladnaam herstellen
@@ -1152,7 +1164,8 @@ MouseGestures.undo	Ongedaan maken
 MouseGestures.showDesktop	Bureaublad weergeven of verbergen
 MouseGestures.taskManager	Taakbeheer
 MouseGestures.taskView	Taakweergave
-MouseGestures.edgeOrCorner	Rand of hoek
+MouseGestures.edgeOrCorner	Muis of scherm
+MouseGestures.globalMiddleHint	Vervangt de middelste muisklik, ook om links te openen of tabbladen te sluiten. Ingestelde schermranden gaan voor.
 MouseGestures.middleClick	Middelklik
 MouseGestures.cornerDwell	Actieve hoek
 MouseGestures.pickScreenPosition	Kies een positie op de omtrek van het afgebeelde scherm.
@@ -1382,7 +1395,7 @@ Diagnostics.tabPicturesMeaning	Geschat geheugengebruik van de vensterafbeeldinge
 Diagnostics.compiledCodeMeaning	Code die .NET voor deze processor compileert terwijl WindowTabs actief is.
 Diagnostics.libraryDataMeaning	Beschrijfbare gegevens van de Windows- en .NET-bibliotheken die WindowTabs laadde.
 Diagnostics.threadStacksMeaning	Geheugen dat elke thread gebruikt voor functieaanroepen en lokale variabelen.
-Diagnostics.otherMemoryMeaning	Geheugen dat niet kon worden ingedeeld in de bovenstaande categorieën.
+Diagnostics.otherMemoryMeaning	Niet-ingedeeld geheugen, zoals grafische buffers en runtimegegevens.
 Diagnostics.cpuMeaning	Gemiddeld percentage van de totale CPU-capaciteit dat WindowTabs tijdens de meting gebruikt.
 Diagnostics.physicalMemoryMeaning	RAM dat WindowTabs nu gebruikt. De balk toont de geschatte verdeling.
 Diagnostics.threadsMeaning	Elke groep heeft een eigen thread. WindowTabs gebruikt extra threads voor andere taken.

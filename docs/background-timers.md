@@ -7,7 +7,7 @@ delay a tick. A tick can also skip work, especially a network request.
 
 | Work and owner | Interval | Why it runs and what stops it |
 | --- | --- | --- |
-| [Keyboard hook fallback](../WtProgram/Shared/KeyboardHooks.fs) · one per hook-owning STA | 500 ms only if keyboard activity notifications are unavailable | A gap of at least 1 s between ticks requests a recovery check. Runs only when the first hook could not register for notifications, including when another component already owns them. Stops with the last hook. With notifications available there is no idle timer. |
+| [Keyboard hook watchdog](../WtProgram/Shared/KeyboardHooks.fs) · one per hook-owning STA | 500 ms | A gap of at least 1 s between ticks requests a recovery check. Starts with the first keyboard hook and stops with the last. |
 | [Update check](../WtProgram/ManagerViewService/UpdateDialog.fs) · one per tray plugin | First at 30 s, then every 15 min | Checks whether a release lookup is due. Automatic updates default to on. A successful lookup or cached result is good for a day, a failure delays retry by an hour. Turning updates off suppresses automatic requests but the timer still wakes until the tray plugin is disposed. |
 | [Native notification badges](../WtProgram/GroupPlugins/SuperBarPlugin.fs) · one per eligible combined button | First at 520 ms, then every 5 s | Settle temporary taskbar styles once. Request release of the proxy overlay slot so silent app badge changes reach Explorer. Stops when the last registered source leaves, membership changes or the button is disposed. |
 | [Standalone pinned outlines](../WtProgram/WindowGroup.fs) · one shared fallback | 2 s | Recover missed window events and refresh the theme. Only windows pinned without a tab strip are tracked, even while hidden or minimized. Removing the last one releases the timer and event hooks. |
@@ -24,7 +24,7 @@ without overriding an application AppID. Explorer-only groups have no badge time
 
 | Trigger | Interval and stopping condition |
 | --- | --- |
-| [Keyboard hook recovery](../WtProgram/Shared/KeyboardHooks.fs) | One shared check 50 ms after a missed callback, a callback delayed by at least 1 s (including queue time for physical keys) or an initial registration failure. A nested message loop defers the check until outside the callback. After an attempt, defer checks from new activity until at least 2 s have elapsed. Retry a failed replacement after 500 ms and 1 s. Stop on recovery, a fresh callback from each suspect hook, exhausted retries or removal of the last hook. A newer hook consuming a different key leaves the earlier check pending. |
+| [Keyboard hook recovery](../WtProgram/Shared/KeyboardHooks.fs) | One shared check 50 ms after a message-loop stall of at least 1 s, a callback delayed by at least 1 s (including queue time for physical keys) or an initial registration failure. A nested message loop defers the check until outside the callback. After an attempt, defer checks from further message-loop stalls until at least 2 s have elapsed. Retry a failed replacement after 500 ms and 1 s. Stop on recovery, a fresh callback from each suspect hook, exhausted retries or removal of the last hook. A newer hook consuming a different key leaves the earlier check pending. |
 | [Group template capture](../WtProgram/GroupTemplateLauncher.fs) | Check Explorer queries every 100 ms during a save. Stop when all finish, after 3 s or on disposal. Keep completed results and report unavailable locations. |
 | [Explorer title change](../WtProgram/Shared/WindowIconCache.fs) | Read the icon immediately and once more after 250 ms because Explorer can update it after the title. A new navigation restarts the delay for that window. Removing the entry or closing the group cancels it. |
 | [Standalone outline changes](../WtProgram/WindowGroup.fs) | Coalesce WinEvents for 16 ms. Refresh affected windows on movement, visibility, minimization or destruction. A desktop stacking change refreshes all tracked windows. |
@@ -43,6 +43,31 @@ without overriding an application AppID. Explorer-only groups have no badge time
 | [Startup tracing](performance.md#startup-stalls) | Opt-in only. [Readiness](../WtProgram/Program.fs) ticks every 20 ms until ready or the 14 s startup deadline. The [trace writer](../WtProgram/Shared/RuntimeDiagnostics.fs) flushes every 1 s and disposes itself after 16 s. |
 
 ## Visible UI and input
+
+- The [Alt+Tab switcher](../WtProgram/TaskSwitch.fs) fades the previous icon grid
+  or list every 15 ms for 165 ms when entering or leaving a group. Changing
+  direction restarts the fade from the visible frame. Finishing the fade,
+  opening search or hints, or hiding the popup releases the timer and bitmap.
+  Magic cards use their existing animation tick for a 180 ms slide. Group
+  transitions respect the Windows menu animation and high contrast settings.
+
+- The [Alt+Tab wheel](../WtProgram/TaskSwitch.fs) uses one 15 ms animation timer
+  for a new selection (135 ms) and for moving focus between the application
+  ring and its tabs (165 ms). Changing applications retracts the previous
+  tabs in 90 ms and expands the next ones in 150 ms for keyboard,
+  pointer and scroll wheel navigation alike.
+  Opening search stops current motion. Pointer navigation can restart it
+  during search, but typing replaces results immediately. The timer stops
+  when motion finishes. While the wheel is visible, a 32 ms check
+  catches pointer moves missed by the layered window. Alt release checks
+  the pointer once more before committing a keyboard selection. The same tick
+  checks each window in a single or group close request until the window disappears,
+  the wheel closes or five seconds pass. A refused close keeps the tab in place.
+  Crossing an icon on the way to the tabs or back from the tab
+  layer allows 60 ms before selecting it. Leaving that icon or using the
+  keyboard cancels the pending choice. The search caret
+  blinks at the Windows caret interval only while searching. Closing the wheel
+  disposes all four timers.
 
 - [Diagnostics](../WtProgram/ManagerViewService/Views/DiagnosticsView.fs) reads live
   resources and estimates the memory breakdown when the overview appears and once per

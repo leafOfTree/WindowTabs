@@ -313,11 +313,12 @@ module TabMetrics =
     let stripeThickness depth = min depth (Dpi.scale 2)
 
     let sideHoverTolerance = 16
+    let logicalIconSide = 16
     /// Icon side for a tab this many pixels high: 16 logical px, or less to keep a tenth of the
     /// height clear above and below it.
-    let iconSide (height:int) = max 1 (min (Dpi.scale 16) (height - 2*(max 1 (height/10))))
+    let iconSide (height:int) = max 1 (min (Dpi.scale logicalIconSide) (height - 2*(max 1 (height/10))))
     /// How much the contents have shrunk: 1 on a tab tall enough for them.
-    let scale (height:int) = float (iconSide height) / float (Dpi.scale 16)
+    let scale (height:int) = float (iconSide height) / float (Dpi.scale logicalIconSide)
     /// A logical length (padding, gap, button) shrunk with the icon.
     let scaled (height:int) (logical:int) = max 1 (int(Math.Round(float(Dpi.scale logical) * scale height)))
     let stackArrowWidth height = scaled height 19

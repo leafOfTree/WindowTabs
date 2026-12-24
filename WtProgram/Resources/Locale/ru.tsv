@@ -402,10 +402,16 @@ Settings.replaceAltTab.caption	Использовать WindowTabs для Alt+Ta
 Settings.replaceAltTab.description	Заменяет стандартный переключатель окон Windows.
 Settings.replaceAltTab.keywords	переключатель окон переключатель задач
 Settings.switcherStyle.caption	Вид переключателя окон
-Settings.switcherStyle.description	Горизонтальный ряд, Вертикальный список или Магические карты.
+Settings.switcherStyle.description	Горизонтальный, Вертикальный, Колесо, Магические карты.
 Settings.switcherStyle.keywords	макет вид отображение
+Settings.wheelTabLayout.caption	Вкладки колеса
+Settings.wheelTabLayout.description	Показывать вкладки вокруг колеса или столбцами сбоку.
+Settings.wheelTabLayout.keywords	Alt+Tab wheel outer ring tabs layout
+Settings.translucentWheel.caption	Фон из матового стекла
+Settings.translucentWheel.description	Размывать рабочий стол за переключателем окон при его открытии.
+Settings.translucentWheel.keywords	Alt+Tab прозрачность сплошной непрозрачный
 Settings.switcherShortcuts.caption	Использовать сочетания клавиш переключателя окон
-Settings.switcherShortcuts.description	Нажмите Q для поиска, F для показа клавиш выбора окон, G для группы исходного окна или T для группы выбранного окна. Нажмите G или T ещё раз, чтобы вернуться.
+Settings.switcherShortcuts.description	Нажмите Q для поиска, F для показа клавиш выбора окон, G для группы исходного окна или A для группы выбранного окна. Нажмите G или A ещё раз, чтобы вернуться.
 Settings.switcherShortcuts.keywords	Alt+Tab
 Settings.groupWindowsInSwitcher.caption	Группировать окна в Alt+Tab
 Settings.groupWindowsInSwitcher.description	Каждая группа отображается как один элемент с тем же значком, что и на панели задач.
@@ -633,6 +639,9 @@ Appearance.tabBar	Панель вкладок
 Appearance.colorPreset	Цветовая схема
 Appearance.custom	Пользовательская
 Appearance.switcherMagic	Магические карты
+Appearance.wheelArc	Дуга
+Appearance.wheelCards	Горизонтальные карточки
+Appearance.switcherWheel	Колесо
 Appearance.switcherHorizontal	Горизонтальный
 Appearance.switcherVertical	Вертикальный
 Appearance.tabStyles.0	Соединённые
@@ -703,6 +712,9 @@ Commands.splitEnd.description	Возвращает режим вкладок, в
 Commands.splitFocusOther.caption	Перейти к следующей панели
 Commands.splitFocusOther.description	Переключает панели по кругу, возвращая скрытые панели.
 Commands.tabWords	вкладка
+Commands.openSwitcher.caption	Открыть переключатель окон
+Commands.openSwitcher.description	Оставить переключатель открытым для выбора окна мышью.
+Commands.openSwitcher.keywords	Alt+Tab Alt Tab
 Commands.renameTab.caption	Переименовать вкладку
 Commands.renameTab.description	Меняет название активной вкладки. Оставьте поле пустым, чтобы снова использовать заголовок окна.
 Commands.resetTabName.caption	Сбросить название вкладки
@@ -1152,7 +1164,8 @@ MouseGestures.undo	Отменить
 MouseGestures.showDesktop	Показать или скрыть рабочий стол
 MouseGestures.taskManager	Диспетчер задач
 MouseGestures.taskView	Представление задач
-MouseGestures.edgeOrCorner	Край или угол
+MouseGestures.edgeOrCorner	Мышь или экран
+MouseGestures.globalMiddleHint	Заменяет обычный щелчок средней кнопкой, включая открытие ссылок и закрытие вкладок. Действия на краях экрана имеют приоритет.
 MouseGestures.middleClick	Щелчок средней кнопкой
 MouseGestures.cornerDwell	Активный угол
 MouseGestures.pickScreenPosition	Выберите точку на контуре экрана.
@@ -1382,7 +1395,7 @@ Diagnostics.tabPicturesMeaning	Примерный объём памяти, ко�
 Diagnostics.compiledCodeMeaning	Код, который .NET компилирует для этого процессора во время работы WindowTabs.
 Diagnostics.libraryDataMeaning	Изменяемые данные библиотек Windows и .NET, загруженных программой WindowTabs.
 Diagnostics.threadStacksMeaning	Память каждого потока для вызовов функций и хранения локальных переменных.
-Diagnostics.otherMemoryMeaning	Память, которую не удалось отнести к указанным категориям.
+Diagnostics.otherMemoryMeaning	Прочая память, например графические буферы и данные среды выполнения.
 Diagnostics.cpuMeaning	Средняя загрузка всех логических процессоров программой WindowTabs за время замера.
 Diagnostics.physicalMemoryMeaning	Объём ОЗУ, занятый WindowTabs. Полоса показывает примерное распределение.
 Diagnostics.threadsMeaning	У каждой группы свой поток. Для других задач WindowTabs использует отдельные потоки.
