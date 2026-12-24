@@ -57,6 +57,38 @@ let checkWheelLayout() =
     check (size 2<size 6 && size 6<size 12 && size 12<size 20) "The wheel did not grow with the window count"
     let sample n = SwitchWheel.layout 96 area n 1 3
     let twelve,nineteen,thirty = sample 12,sample 19,sample 30
+    let cards = SwitchWheel.withCards area 50 twelve
+    for slot in cards.slots do
+        let short,_ = SwitchWheel.fan cards slot.index 3 0
+        let middle = short.[1].card.Value
+        check (abs (float middle.Top+26.0+cos slot.angle*cards.radius)<1.0) "Short stack missed the app height"
+        let overflow,pages = SwitchWheel.fan cards slot.index (cards.cardRows+1) 0
+        check (pages=1 && overflow.Length=cards.cardRows+1) "Card overflow should use a second column before paging"
+        let first,second = overflow.[0].card.Value,(Array.last overflow).card.Value
+        check (first.Top=second.Top && abs second.X>abs first.X && (first.X<0.f)=(sin slot.angle < -0.001))
+              "Card columns opened on the wrong side or lost their alignment"
+        let local x y = Point(cards.width/2+int x,cards.size/2+int y)
+        for offset in 1..7 do
+            let rowGap = local (first.Left+40.f) (first.Bottom+float32 offset)
+            let columnGap = local ((min first.Right second.Right)+float32 offset) (first.Top+26.f)
+            for point in [rowGap;columnGap] do
+                check (SwitchWheel.betweenTabs cards overflow point && (SwitchWheel.hit cards overflow point).IsNone)
+                      "A card gutter lost hover or became clickable"
+        let tiles,pages = SwitchWheel.fan cards slot.index 50 0
+        check (pages>1 && cards.width<=area.Width && cards.size<=area.Height) "Card pages left the display"
+        for i in 1..cards.cardRows-1 do
+            let a,b = tiles.[i-1].card.Value,tiles.[i].card.Value
+            check (a.X=b.X && a.Bottom<b.Top) "Card order is not top to bottom"
+        for tile in tiles do
+            let box = tile.card.Value
+            let x = cards.width/2+int (float(box.Left+box.Width/2.f)*cards.scale)
+            let y = cards.size/2+int (float(box.Top+box.Height/2.f)*cards.scale)
+            let expected = if tile.memberIndex<0 then SwitchWheel.More else SwitchWheel.Member tile.memberIndex
+            check (SwitchWheel.hit cards tiles (Point(x,y))=Some expected) "Card click selected the wrong tab"
+            for other in tiles do
+                if other.memberIndex<>tile.memberIndex then
+                    check (not (box.IntersectsWith other.card.Value)) "Horizontal tab cards overlapped"
+        check (SwitchWheel.memberPage cards 50 (tiles.Length-1)=1) "Card keyboard navigation lost the next page"
     check (twelve.size=676 && nineteen.size=872 && nineteen.slots.Length=19 && nineteen.slots.[1].angle=0.0 &&
            nineteen.radius*nineteen.scale>twelve.radius*twelve.scale && thirty.slots.Length=30 &&
            thirty.radius*thirty.scale>nineteen.radius*nineteen.scale)
@@ -155,6 +187,36 @@ let checkWheelZoom() =
         let extent = int (21.0*layout.scale)
         use frame = new Bitmap(layout.size,layout.size)
         use g = Graphics.FromImage(frame)
+        do
+            use cache = new SwitchWheel.GlassCache()
+            use texture = SwitchWheel.frost (ThemeService.currentIsDark()) layout icon
+            use output = new Bitmap(layout.width,layout.size,Imaging.PixelFormat.Format32bppPArgb)
+            use expected = new Bitmap(layout.width,layout.size,Imaging.PixelFormat.Format32bppPArgb)
+            use target = Graphics.FromImage(output)
+            use reference = Graphics.FromImage(expected)
+            let tiles,_ = SwitchWheel.fan layout 2 3 0
+            let render cached selected fan =
+                let canvas = if cached then target else reference
+                canvas.Clear(Color.Transparent)
+                SwitchWheel.drawCached (if cached then Some cache else None) canvas layout fan
+                    { selected=selected; hovered=None; activeMember=0; progress=0.6f; glass=Some texture
+                      inFan=false; tabFocus=0.f; previousMember= -1; icon=(fun _ -> Some icon); hints=[||]
+                      memberTitle=(fun _ -> "Tab"); memberIcon=(fun _ -> None); layerShortcut=false
+                      name="Browser"; title=""; highlights=[]; nameHighlights=[] }
+            for selection,fan in [2,tiles;3,[||]] do
+                render false selection fan
+                render true selection fan
+                for y in 0..11..layout.size-1 do
+                    for x in 0..13..layout.width-1 do
+                        let a,b = expected.GetPixel(x,y),output.GetPixel(x,y)
+                        let near a b = abs(int a-int b)<=2
+                        check (near a.A b.A && (a.A<240uy || (near a.R b.R && near a.G b.G && near a.B b.B)))
+                              (sprintf "Cached glass changed at %d,%d: %A vs %A" x y a b)
+            let measure cached =
+                let clock = Diagnostics.Stopwatch.StartNew()
+                for i in 1..8 do render cached (i%4) tiles
+                clock.Elapsed.TotalMilliseconds/8.
+            printfn "Wheel glass %d DPI uncached %.2f cached %.2f ms/frame" dpi (measure false) (measure true)
         let centrePixels title marks top bottom =
             g.Clear(Color.Transparent)
             SwitchWheel.draw g layout [||]
@@ -211,6 +273,48 @@ let checkWheelView() =
         check (openWheel && reverse.selectedHwnd=last.Handle) "The Wheel setting did not open on the reverse Alt+Tab target"
     finally reverse.switchEnd(true)
     let leftMonitor = Rectangle(-2560,0,2560,1380)
+    for cards,anchor in [false,None; false,Some(Point(-1120,620)); true,Some(Point(-2559,1379)); false,Some(Point(-1,1))] do
+        let action = TaskSwitchAction(windows,"Wheel",workArea=leftMonitor,?mouseAnchor=anchor,wheelCards=cards,
+                                      groupWindows=members,activate=ignore)
+        try
+            let popup = Application.OpenForms |> Seq.cast<Form> |> Seq.find(fun f -> f.AccessibleName=tr Strings.Appearance.switcherWheel)
+            let bounds = popup.Bounds
+            check (leftMonitor.Contains bounds) "Pointer placement clipped the wheel or its tabs"
+            let center = Point(bounds.Left+bounds.Width/2,bounds.Top+bounds.Height/2)
+            match anchor with
+            | None -> check (center=Point(-1280,690)) "Keyboard wheel moved away from screen center"
+            | Some point when cards -> check (bounds.Left=leftMonitor.Left && bounds.Bottom=leftMonitor.Bottom) "Cards missed the nearest corner"
+            | Some point when point.X= -1 -> check (bounds.Right=0 && bounds.Top=0) "Arc missed the nearest corner"
+            | Some point -> check (center=point) "Mouse wheel did not open around the pointer"
+            action.switchPrev()
+            check (popup.Bounds=bounds) "Cycling moved the wheel away from its opening position"
+        finally action.switchEnd(true)
+    let cardWheel = TaskSwitchWheelView(windows,groupWindows=members,cards=true,workArea=leftMonitor,pointerPosition=(fun () -> Point(-20000,-20000)))
+    let cardAction = TaskSwitchAction(windows,"Wheel",view=cardWheel,activate=ignore,groupWindows=members)
+    try
+        let host = (cardWheel :> ITaskSwitchView).inputControl
+        let layout = cardWheel.Layout
+        let bounds = cardWheel.Fan.[1].card.Value
+        let at x y = Point(layout.width/2+int(round(float x*layout.scale)),layout.size/2+int(round(float y*layout.scale)))
+        let move (point:Point) =
+            let args = MouseEventArgs(MouseButtons.None,0,point.X,point.Y,0)
+            typeof<Control>.GetMethod("OnMouseMove",Reflection.BindingFlags.NonPublic ||| Reflection.BindingFlags.Instance).Invoke(host,[|box args|]) |> ignore
+        let outside = at (bounds.Right+3.f) (bounds.Top+26.f)
+        check (cardWheel.HitAt(outside).IsNone) "Unhovered card was already lifted"
+        move (at (bounds.Left+40.f) (bounds.Top+26.f))
+        let wait = Diagnostics.Stopwatch.StartNew()
+        while wait.ElapsedMilliseconds<200L do
+            Application.DoEvents()
+            Threading.Thread.Sleep(8)
+        check (cardWheel.HitAt(outside)=Some(SwitchWheel.Member 1)) "Hover did not lift a card from the inner layer"
+        move (at (bounds.Left+40.f) (bounds.Bottom+1.f))
+        check (cardAction.selectedHwnd=third.Handle) "Card selection flickered at the gap edge"
+        move (at 0.f 0.f)
+        check (cardAction.toggleGroup(target=true) && cardAction.selectedHwnd=front.Handle) "Cards lost the active tab"
+        for expected in [third;other;front] do
+            cardAction.switchPrev()
+            check (cardAction.selectedHwnd=expected.Handle) "Card selection skipped a tab"
+    finally cardAction.switchEnd(true)
     let resumedWheel = TaskSwitchWheelView(windows,groupWindows=members,workArea=leftMonitor)
     let scopeChanges = ResizeArray<bool>()
     let resumed = TaskSwitchAction(windows,"Wheel",view=resumedWheel,activate=ignore,groupWindows=members,
@@ -385,7 +489,10 @@ let checkWheelView() =
         send "OnMouseMove" (beside 40.0)
         settle()
         check (action.selectedHwnd=front.Handle && wheel.Fan.Length=3) "Icon padding triggered a hover switch"
-        send "OnMouseMove" (beside 22.0)
+        check (wheel.HitAt (beside 34.0)=Some(SwitchWheel.Icon 2)) "Unselected icon missed its highlight padding"
+        let corner = Point((beside 35.0).X,center.Y+int(35.0*layout.scale))
+        check (wheel.HitAt corner=None) "The empty corner outside the rounded highlight was clickable"
+        send "OnMouseMove" (beside 34.0)
         settle()
         check (action.selectedHwnd=last.Handle && activated.Count=0) "Moving onto the icon did not select it"
         let edge = beside 34.0
@@ -793,6 +900,16 @@ let checkSwitcherKeys (settings:Settings) =
         run style true 0 false
         run style true LlKeyboardHookFlags.LLKHF_INJECTED true
         run style false 0 false
+        for enabled in [false;true] do
+            api.setValue("switcherShortcuts",box enabled)
+            activated.Clear()
+            let mouse = switcher.OpenForMouse().Value
+            try
+                switcher.Handle(WindowMessages.WM_SYSKEYUP,KBDLLHOOKSTRUCT(vkCode=int Keys.LMenu,flags=LlKeyboardHookFlags.LLKHF_UP)) |> ignore
+                Application.DoEvents()
+                check (mouse.browsingWithoutAlt && activated.Count=0) (style+" did not stay open for the mouse")
+                check (obj.ReferenceEquals(mouse,switcher.OpenForMouse().Value)) (style+" reopened on repeated wheel ticks")
+            finally mouse.switchEnd(true)
     // Exercise the registered recovery callback without timing out a real keyboard hook.
     api.setValue("switcherShortcuts",box true)
     let flags = Reflection.BindingFlags.Instance ||| Reflection.BindingFlags.NonPublic ||| Reflection.BindingFlags.Public
@@ -806,6 +923,24 @@ let checkSwitcherKeys (settings:Settings) =
         key WindowMessages.WM_SYSKEYUP Keys.Tab (LlKeyboardHookFlags.LLKHF_ALTDOWN ||| LlKeyboardHookFlags.LLKHF_UP)
         current.value.Value
     activated.Clear()
+    // No message pumping between the first ordinary Alt-marked Tab and Q/F.
+    let guarded vk =
+        let send msg flags =
+            switcher.Handle(msg,KBDLLHOOKSTRUCT(vkCode=int vk,flags=flags))
+        let alt = LlKeyboardHookFlags.LLKHF_ALTDOWN
+        check (send WindowMessages.WM_KEYDOWN alt=Some 1 &&
+               send WindowMessages.WM_KEYUP (alt ||| LlKeyboardHookFlags.LLKHF_UP)=Some 1)
+              (sprintf "Alt+%A leaked through the switcher" vk)
+    for vk in [Keys.Q;Keys.F] do
+        guarded Keys.Tab
+        guarded vk
+        Application.DoEvents()
+        let active = current.value.Value
+        guarded Keys.Z
+        check (not(active.enterHints("123")))
+              "A shortcut arriving while the popup opened was lost"
+        active.switchEnd(true)
+        key WindowMessages.WM_SYSKEYUP Keys.LMenu LlKeyboardHookFlags.LLKHF_UP
     openSwitcher() |> ignore
     reset()
     check (current.value.IsNone && activated.Count=0) "Recovery retained a stale Alt chord"
@@ -871,6 +1006,22 @@ let main() =
         for mode in ["dark";"light";"dark"] do
             api.setValue("tabThemeMode",box mode)
             checkWheelView()
+            for w,h in [420,120;120,420] do
+                use source = new Bitmap(w,h)
+                use canvas = Graphics.FromImage(source)
+                canvas.Clear(Color.Red)
+                canvas.FillRectangle(Brushes.Blue,w/2,0,w-w/2,h)
+                use glass = SwitchGlass.panel (mode="dark") source
+                use output = new Bitmap(w,h)
+                use g = Graphics.FromImage(output)
+                g.FillRectangle(glass,0,0,w,h)
+                let left,right = output.GetPixel(w/8,h/2),output.GetPixel(w*7/8,h/2)
+                check (left.R>left.B && right.B>right.R) "Rectangular glass lost the desktop colours"
+                canvas.Clear(Color.FromArgb(48,48,48))
+                use flat = SwitchGlass.panel (mode="dark") source
+                g.FillRectangle(flat,0,0,w,h)
+                check (sameColor (output.GetPixel(w/4,h/4)) (output.GetPixel(w*3/4,h*3/4)))
+                      "Glass introduced diagonal bands on a flat desktop"
             check (obj.ReferenceEquals(regenerated,TaskSwitchShadowCache.get 96 320 180)) "Theme changes invalidated theme-independent shadow pixels"
             let palette = SettingsColors.current()
             let list = TaskSwitchListControl(List2()) :> ITaskSwitchListControl

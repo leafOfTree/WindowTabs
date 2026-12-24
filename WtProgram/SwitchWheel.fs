@@ -4,13 +4,71 @@ open System.Drawing
 open System.Drawing.Drawing2D
 open System.Windows.Forms
 
+module SwitchGlass =
+    /// Average desktop detail once, then reuse a screen-aligned texture as the fan moves.
+    let blur dark scale (source:Bitmap) =
+        let reduce n = max 2 (int (float n/(30.0*scale)))
+        use reduced = new Bitmap(reduce source.Width,reduce source.Height)
+        use blurred = new Bitmap(source.Width,source.Height)
+        use edges = new Imaging.ImageAttributes()
+        edges.SetWrapMode(WrapMode.TileFlipXY)
+        let resize (input:Bitmap) (output:Bitmap) mode =
+            use g = Graphics.FromImage(output)
+            g.InterpolationMode <- mode
+            g.PixelOffsetMode <- PixelOffsetMode.Half
+            g.DrawImage(input,Rectangle(Point.Empty,output.Size),0,0,input.Width,input.Height,GraphicsUnit.Pixel,edges)
+        resize source reduced InterpolationMode.HighQualityBilinear
+        // Protect text against extreme desktop colours before enlarging the blurred image.
+        for y in 0..reduced.Height-1 do
+            for x in 0..reduced.Width-1 do
+                let c = reduced.GetPixel(x,y)
+                let luma = (213*int c.R+715*int c.G+72*int c.B)/1000
+                // Compress brightness separately from colour so dark wallpaper stays luminous
+                // under light glass without washing out the hues of nearby windows.
+                let tone = if dark then min 158 luma else 184+71*luma/255
+                let channel value =
+                    let delta = int value-luma
+                    tone + delta*115/100 |> max (tone-85) |> min (tone+110) |> max 0 |> min 255
+                reduced.SetPixel(x,y,Color.FromArgb(channel c.R,channel c.G,channel c.B))
+        resize reduced blurred InterpolationMode.HighQualityBilinear
+        new TextureBrush(blurred,WrapMode.TileFlipXY)
+
+    let capture (bounds:Rectangle) create =
+        try
+            use desktop = new Bitmap(bounds.Width,bounds.Height,Imaging.PixelFormat.Format32bppRgb)
+            use g = Graphics.FromImage(desktop)
+            g.CopyFromScreen(bounds.Location,Point.Empty,bounds.Size,CopyPixelOperation.SourceCopy)
+            Some(create (ThemeService.currentIsDark()) desktop)
+        with :? System.Runtime.InteropServices.ExternalException -> None
+
+    let sheen (g:Graphics) (edge:GraphicsPath) lightGlass =
+        // A low-alpha gradient quantizes into visible bands on large, flat desktops.
+        // Keep the desktop variation and use a uniform veil at the old midpoint.
+        use veil = new SolidBrush(Color.FromArgb((if lightGlass then 85 else 24),Color.White))
+        g.FillPath(veil,edge)
+        use shade = new SolidBrush(Color.FromArgb((if lightGlass then 4 else 8),Color.Black))
+        g.FillPath(shade,edge)
+
+    let panel dark (source:Bitmap) =
+        use texture = blur dark (float (Dpi.scale 100)/100.) source
+        let bounds = RectangleF(0.f,0.f,float32 source.Width,float32 source.Height)
+        use bitmap = new Bitmap(source.Width,source.Height)
+        use g = Graphics.FromImage(bitmap)
+        g.FillRectangle(texture,bounds)
+        use tint = new SolidBrush(Color.FromArgb((if dark then 131 else 102),(SettingsColors.current()).surface))
+        g.FillRectangle(tint,bounds)
+        use edge = new GraphicsPath()
+        edge.AddRectangle(bounds)
+        sheen g edge (not dark)
+        new TextureBrush(bitmap,WrapMode.TileFlipXY)
+
 /// Drawing and picking use the same coordinates, measured clockwise from twelve o'clock.
 module SwitchWheel =
     type Slot = { index:int; angle:float }
     type Layout = {
-        size:int; scale:float; radius:float; hub:float; rim:float; slots:Slot[]
+        size:int; width:int; cardWidth:float; cardRows:int; scale:float; radius:float; hub:float; rim:float; slots:Slot[]
         count:int; pageSize:int; fanRings:int }
-    type Sector = { memberIndex:int; angle:float; sweep:float; inner:float; outer:float }
+    type Sector = { memberIndex:int; angle:float; sweep:float; inner:float; outer:float; card:RectangleF option }
     type Hit = Icon of int | Member of int | More | Page of int
 
     let private turn = Math.PI*2.0
@@ -54,7 +112,37 @@ module SwitchWheel =
             bands <- bands+1
         let outer = extent baseRadius bands
         { size=2*int(min available (ceil (scale*outer))); scale=scale; radius=radius; hub=hub; rim=rim
+          width=2*int(min available (ceil (scale*outer))); cardWidth=0.0; cardRows=0
           slots=slots count selected pageSize; count=count; pageSize=pageSize; fanRings=bands }
+
+    let private cardPitch = 60.0
+
+    /// Reserve space on both sides so changing apps never moves the wheel.
+    let withCards (area:Size) largest layout =
+        if layout.fanRings=0 then layout else
+        let rows = max 1 (int ((float area.Height/layout.scale-32.0)/cardPitch))
+        let columns = if largest>rows then 2.0 else 1.0
+        let margin = layout.rim+36.0+(columns-1.0)*8.0
+        let available = float (area.Width/2)
+        let scale = min layout.scale (available/(margin+columns*160.0))
+        let width = min 264.0 ((available/scale-margin)/columns)
+        let height = (float (min largest rows)*cardPitch+32.0)*scale
+        { layout with cardWidth=width; cardRows=rows; scale=scale
+                      size=max layout.size (2*int (ceil (height/2.0)) |> min (area.Height/2*2))
+                      width=2*int (min available (ceil ((margin+columns*width)*scale))) }
+
+    let private cardSlots layout angle count =
+        let left = sin angle < -0.001
+        let side = if left then -Math.PI/2.0 else Math.PI/2.0
+        let height = float (min count layout.cardRows)*cardPitch-8.0
+        let limit = max 0.0 (float layout.size/(2.0*layout.scale)-height/2.0-16.0)
+        let center = -cos angle*layout.radius |> max (-limit) |> min limit
+        Array.init count (fun i ->
+            let column,row = i/layout.cardRows,i%layout.cardRows
+            let edge = layout.rim+12.0+float column*(layout.cardWidth+8.0)
+            let x = if left then -edge-layout.cardWidth else edge
+            let y = center-height/2.0+float row*cardPitch
+            side,RectangleF(float32 x,float32 y,float32 layout.cardWidth,52.f))
 
     let pages layout = (layout.count+layout.pageSize-1)/layout.pageSize
     let pageTarget layout selected step =
@@ -63,8 +151,11 @@ module SwitchWheel =
         min (layout.count-1) (page*layout.pageSize+selected%layout.pageSize)
 
     let private fanRadii layout = Array.init layout.fanRings (fun i -> layout.rim+float i*depth)
+    let private capacity layout =
+        if layout.cardRows>0 then 2*layout.cardRows else fanRadii layout |> Array.sumBy sectors
+
     let memberPage layout memberCount index =
-        let room = fanRadii layout |> Array.sumBy sectors
+        let room = capacity layout
         if room>1 && memberCount>room then max 0 index/(room-1) else 0
 
     /// Long groups wrap onto successive outer arcs. On short displays one sector
@@ -73,20 +164,28 @@ module SwitchWheel =
         match layout.slots |> Array.tryFind(fun slot -> slot.index=selected) with
         | Some slot when memberCount>0 && layout.fanRings>0 ->
             let radii = fanRadii layout
-            let room = radii |> Array.sumBy sectors
+
+            let room = capacity layout
             let pages = if memberCount<=room then 1 else (memberCount+room-2)/(room-1)
             let mutable next = (page%pages)*(room-1)
             let mutable left = min room (memberCount-next+(if pages>1 then 1 else 0))
             let tiles =
-                [| for inner in radii do
-                       let n = min left (sectors inner)
-                       let sweep = turn/float(sectors inner)
-                       for i in 0..n-1 do
-                           let more = pages>1 && left=1
-                           yield { memberIndex=(if more then -1 else next); angle=slot.angle+float i*sweep
-                                   sweep=sweep; inner=inner+5.0; outer=inner+depth }
-                           next <- next+1
-                           left <- left-1 |]
+                if layout.cardWidth>0.0 then
+                    let cards = cardSlots layout slot.angle left
+                    Array.init left (fun i ->
+                        let angle,bounds = cards.[i]
+                        { memberIndex=(if pages>1 && i=left-1 then -1 else next+i)
+                          angle=angle; sweep=0.0; inner=0.0; outer=0.0; card=Some bounds })
+                else
+                    [| for inner in radii do
+                           let n = min left (sectors inner)
+                           let sweep = turn/float(sectors inner)
+                           for i in 0..n-1 do
+                               let more = pages>1 && left=1
+                               yield { memberIndex=(if more then -1 else next); angle=slot.angle+float i*sweep
+                                       sweep=sweep; inner=inner+5.0; outer=inner+depth; card=None }
+                               next <- next+1
+                               left <- left-1 |]
             tiles,pages
         | _ -> [||],1
 
@@ -97,26 +196,24 @@ module SwitchWheel =
 
     let point (layout:Layout) angle radius =
         let p = xy angle (radius*layout.scale)
-        Point(layout.size/2+int(round p.X),layout.size/2+int(round p.Y))
-
-    /// Unselected icons have 4px of tolerance around the 48px image.
-    let overIcon (layout:Layout) index (pointer:Point) =
-        let slot = layout.slots |> Array.find(fun slot -> slot.index=index)
-        let center = point layout slot.angle layout.radius
-        float (max (abs(pointer.X-center.X)) (abs(pointer.Y-center.Y))) <= 28.0*layout.scale
+        Point(layout.width/2+int(round p.X),layout.size/2+int(round p.Y))
 
     /// A straight path from a group to a distant tab can cut through other icons.
     /// Test whether the ray from the selected icon passes through a fan target.
     let towardFan layout selected (tiles:Sector[]) (point:Point) =
         let slot = layout.slots |> Array.find(fun slot -> slot.index=selected)
         let start = xy slot.angle layout.radius
-        let dx = float (point.X-layout.size/2)/layout.scale-float start.X
+        let dx = float (point.X-layout.width/2)/layout.scale-float start.X
         let dy = float (point.Y-layout.size/2)/layout.scale-float start.Y
         let length = sqrt(dx*dx+dy*dy)
         tiles |> Array.exists(fun tile ->
             let target = xy tile.angle ((tile.inner+tile.outer)/2.0)
+            let target =
+                match tile.card with
+                | Some box -> PointF(box.Left+box.Width/2.f,box.Top+box.Height/2.f)
+                | None -> target
             let x,y = float(target.X-start.X),float(target.Y-start.Y)
-            let halfWidth = tile.sweep*(tile.inner+tile.outer)/4.0
+            let halfWidth = if tile.card.IsSome then 30.0 else tile.sweep*(tile.inner+tile.outer)/4.0
             x*dx+y*dy>0.0 && abs(x*dy-y*dx)<=halfWidth*length)
 
     let private centerScale layout = max 1.0 (min 1.5 (layout.hub/90.0))
@@ -133,11 +230,11 @@ module SwitchWheel =
     let overSelection (layout:Layout) selected progress focus (pointer:Point) =
         let slot = layout.slots |> Array.find(fun slot -> slot.index=selected)
         use path = iconBacking (xy slot.angle layout.radius) (selectedRadius progress focus)
-        let local value = float32 (float (value-layout.size/2)/layout.scale)
-        path.IsVisible(local pointer.X,local pointer.Y)
+        let local size value = float32 (float (value-size/2)/layout.scale)
+        path.IsVisible(local layout.width pointer.X,local layout.size pointer.Y)
 
     /// Inset both sides by the same distance at each radius, even around a full circle.
-    let private tabPath (tile:Sector) =
+    let private arcPath (tile:Sector) =
         let path = new GraphicsPath()
         let inner,outer = tile.inner,tile.outer
         let left r = tile.angle-tile.sweep/2.0+2.0/r
@@ -161,39 +258,64 @@ module SwitchWheel =
         path.CloseFigure()
         path
 
+    let private tabPath tile =
+        match tile.card with
+        | None -> arcPath tile
+        | Some bounds -> SettingsShapes.rounded bounds (min 13.f (min bounds.Width bounds.Height/2.f))
+
     /// Keep the angular positions fixed as each band emerges from the rim.
     let revealTabs rim amount (tiles:Sector[]) =
         if amount>=1.0 then tiles
         elif amount<=0.0 then [||]
         else
             tiles |> Array.choose(fun tile ->
-                let inner = rim+(tile.inner-rim)*amount
-                let outer = rim+(tile.outer-rim)*amount
-                if outer-inner<1.0 then None else Some { tile with inner=inner; outer=outer })
+                match tile.card with
+                | Some box ->
+                    // Grow from the edge nearest the wheel, staying within the final hit box.
+                    let anchor a b = min b (max a 0.f)
+                    let t = float32 amount
+                    let x = box.Left*t+anchor box.Left box.Right*(1.f-t)
+                    let y = box.Top*t+anchor box.Top box.Bottom*(1.f-t)
+                    if box.Height*t<1.f then None
+                    else Some { tile with card=Some(RectangleF(x,y,box.Width*t,box.Height*t)) }
+                | None ->
+                    let inner = rim+(tile.inner-rim)*amount
+                    let outer = rim+(tile.outer-rim)*amount
+                    if outer-inner<1.0 then None else Some { tile with inner=inner; outer=outer })
 
     /// Only bridge shared edges for hover. The open ends and click targets stay unchanged.
     let betweenTabs (layout:Layout) (fan:Sector[]) (point:Point) =
-        let x,y = float (point.X-layout.size/2)/layout.scale,float (point.Y-layout.size/2)/layout.scale
+        let x,y = float (point.X-layout.width/2)/layout.scale,float (point.Y-layout.size/2)/layout.scale
         let r = sqrt(x*x+y*y)
         let angle = atan2 x -y
         let mutable left,right = false,false
         for tile in fan do
-            if tile.inner<=r && r<=tile.outer then
-                let delta = Math.IEEERemainder(angle-tile.angle,turn)
-                // Allow for the 2px inset and the rounded corners on each side.
-                if abs(abs delta-tile.sweep/2.0)*r<=14.0 then
-                    if delta<0.0 then left <- true else right <- true
+            match tile.card with
+            | Some bounds ->
+                // Cover the entire 8px gutter, including both rounded corners.
+                // A point inside a resting card can also be exposed by its lift.
+                if bounds.Contains(float32 x,float32 y) then
+                    left <- true
+                    right <- true
+                elif (RectangleF.Inflate(bounds,9.f,9.f)).Contains(float32 x,float32 y) then
+                    if left then right <- true else left <- true
+            | None ->
+                if tile.inner<=r && r<=tile.outer then
+                    let delta = Math.IEEERemainder(angle-tile.angle,turn)
+                    // Allow for the 2px inset and the rounded corners on each side.
+                    if abs(abs delta-tile.sweep/2.0)*r<=14.0 then
+                        if delta<0.0 then left <- true else right <- true
         left && right
 
     let hit (layout:Layout) (fan:Sector[]) (point:Point) =
-        let x,y = float (point.X-layout.size/2)/layout.scale,float (point.Y-layout.size/2)/layout.scale
+        let x,y = float (point.X-layout.width/2)/layout.scale,float (point.Y-layout.size/2)/layout.scale
         let r = sqrt(x*x+y*y)
         let angle = atan2 x -y
         let delta other = abs (Math.IEEERemainder(angle-other,turn))
         let arrowX,arrowY = pageArrow layout
         if r>layout.rim then
             fan |> Array.tryPick(fun tile ->
-                if r<tile.inner || r>tile.outer || delta tile.angle>tile.sweep/2.0 then None
+                if tile.card.IsNone && (r<tile.inner || r>tile.outer || delta tile.angle>tile.sweep/2.0) then None
                 else
                     use path = tabPath tile
                     if not(path.IsVisible(float32 x,float32 y)) then None
@@ -246,51 +368,16 @@ module SwitchWheel =
             g.DrawPath(edge,path)
         g.Restore(saved)
 
-    /// Average desktop detail once, then reuse a screen-aligned texture as the fan moves.
     let frost dark (layout:Layout) (source:Bitmap) =
-        let side = max 2 (int (float layout.size/(30.0*layout.scale)))
-        use reduced = new Bitmap(side,side)
-        use blurred = new Bitmap(layout.size,layout.size)
-        use edges = new Imaging.ImageAttributes()
-        edges.SetWrapMode(WrapMode.TileFlipXY)
-        let resize (input:Bitmap) (output:Bitmap) mode =
-            use g = Graphics.FromImage(output)
-            g.InterpolationMode <- mode
-            g.PixelOffsetMode <- PixelOffsetMode.Half
-            g.DrawImage(input,Rectangle(Point.Empty,output.Size),0,0,input.Width,input.Height,GraphicsUnit.Pixel,edges)
-        resize source reduced InterpolationMode.HighQualityBilinear
-        // Protect text against extreme desktop colours before enlarging the blurred image.
-        for y in 0..side-1 do
-            for x in 0..side-1 do
-                let c = reduced.GetPixel(x,y)
-                let luma = (213*int c.R+715*int c.G+72*int c.B)/1000
-                // Compress brightness separately from colour so dark wallpaper stays luminous
-                // under light glass without washing out the hues of nearby windows.
-                let tone = if dark then min 158 luma else 184+71*luma/255
-                let channel value =
-                    let delta = int value-luma
-                    tone + delta*115/100 |> max (tone-85) |> min (tone+110) |> max 0 |> min 255
-                reduced.SetPixel(x,y,Color.FromArgb(channel c.R,channel c.G,channel c.B))
-        resize reduced blurred InterpolationMode.HighQualityBilinear
+        let brush = SwitchGlass.blur dark layout.scale source
         use transform = new Matrix()
         let step = 1.f/float32 layout.scale
-        transform.Translate(-float32 layout.size*step/2.f,-float32 layout.size*step/2.f)
+        transform.Translate(-float32 layout.width*step/2.f,-float32 layout.size*step/2.f)
         transform.Scale(step,step)
-        let brush = new TextureBrush(blurred)
         brush.Transform <- transform
         brush
 
-    let private disk (g:Graphics) (layout:Layout) (tiles:Sector[]) (p:SettingsPalette) contrast (glass:TextureBrush option) =
-        use edge = new GraphicsPath()
-        edge.AddEllipse(square PointF.Empty (float32 layout.rim))
-        for tile in tiles do
-            use path = tabPath tile
-            edge.AddPath(path,false)
-        if not contrast then
-            let saved = g.Save()
-            g.SetClip(edge,CombineMode.Exclude)
-            shadow g edge glass.IsSome
-            g.Restore(saved)
+    let private surface (g:Graphics) (layout:Layout) (edge:GraphicsPath) (p:SettingsPalette) contrast (glass:TextureBrush option) =
         let lightGlass = glass.IsSome && not contrast && not (ThemeService.currentIsDark())
         let alpha =
             match glass with
@@ -302,17 +389,16 @@ module SwitchWheel =
         g.FillPath(bg,edge)
         if glass.IsSome && not contrast then
             let extent = float32 layout.size/(2.f*float32 layout.scale)
-            let bounds = square PointF.Empty extent
-            let bottom = if lightGlass then Color.FromArgb(10,Color.Black) else Color.FromArgb(16,Color.Black)
-            use sheen = new LinearGradientBrush(bounds,Color.FromArgb((if lightGlass then 32 else 48),Color.White),bottom,66.f)
-            g.FillPath(sheen,edge)
-            if lightGlass then
-                use shine = new LinearGradientBrush(bounds,Color.FromArgb(140,Color.White),Color.FromArgb(14,Color.White),66.f)
-                g.FillPath(shine,edge)
+            let halfWidth = float32 layout.width/(2.f*float32 layout.scale)
+            let bounds = RectangleF(-halfWidth,-extent,2.f*halfWidth,2.f*extent)
+            SwitchGlass.sheen g edge lightGlass
             use glint = new LinearGradientBrush(bounds,Color.FromArgb(78,Color.White),Color.FromArgb(10,Color.White),90.f)
             use outline = new Pen(glint,0.8f)
             g.DrawPath(outline,edge)
+
+    let private hubShadow (g:Graphics) (layout:Layout) (p:SettingsPalette) contrast glass =
         if not contrast then
+            let lightGlass = Option.isSome glass && not (ThemeService.currentIsDark())
             let radius = float32 layout.hub
             let bounds = square PointF.Empty radius
             if glass.IsSome && not lightGlass then
@@ -370,7 +456,12 @@ module SwitchWheel =
                 elif tile.memberIndex=previous then 1.f-progress
                 else 0.f
             let lift = float (focus*weight)*9.0
-            { tile with inner=tile.inner+lift; outer=tile.outer+(if tile.outer=outside then lift else 0.0) })
+            match tile.card with
+            | Some box ->
+                let offset = xy tile.angle (lift*0.6)
+                { tile with card=Some(RectangleF(box.X+offset.X,box.Y+offset.Y,box.Width,box.Height)) }
+            | None ->
+                { tile with inner=tile.inner+lift; outer=tile.outer+(if tile.outer=outside then lift else 0.0) })
 
     let previewColor (p:SettingsPalette) =
         if SystemInformation.HighContrast then p.accent
@@ -411,17 +502,31 @@ module SwitchWheel =
             let width = float32(86.0+42.0*abs(cos tile.angle)**6.0)
             let title = if index<0 then "•••" else (view.memberTitle index).Replace('\r',' ').Replace('\n',' ')
             let image = if index<0 then None else view.memberIcon index
-            let offset = if image.IsSome then side+4.f else 0.f
-            let lineCount = if g.MeasureString(title,font).Width>width then 2.f else 1.f
-            let height = lineCount*font.GetHeight(g)+1.f
-            let top = point.Y-(offset+height)/2.f
-            image |> Option.iter(fun bitmap ->
-                g.DrawImage(bitmap,RectangleF(point.X-side/2.f,top,side,side)))
-            use brush = new SolidBrush(ink)
-            g.DrawString(title,font,brush,RectangleF(point.X-width/2.f,top+offset,width,height),lines)
-            if view.inFan then
-                let corner = xy (tile.angle-tile.sweep/2.0+20.0/(tile.outer-20.0)) (tile.outer-20.0)
-                hint g p font view.hints index (corner.X-10.f) (corner.Y-10.f)
+            match tile.card with
+            | Some bounds ->
+                let y = bounds.Top+bounds.Height/2.f
+                let offset = if image.IsSome then side+10.f else 0.f
+                let hintWidth = if view.inFan && view.hints.Length>0 then 26.f else 0.f
+                image |> Option.iter(fun bitmap ->
+                    g.DrawImage(bitmap,RectangleF(bounds.Left+14.f,float32 y-side/2.f,side,side)))
+                use brush = new SolidBrush(ink)
+                lines.Alignment <- StringAlignment.Near
+                let room = bounds.Width-28.f-offset-hintWidth
+                if room>1.f then
+                    g.DrawString(title,font,brush,RectangleF(bounds.Left+14.f+offset,y-21.f,room,42.f),lines)
+                if view.inFan then hint g p font view.hints index (bounds.Right-30.f) (float32 y-10.f)
+            | None ->
+                let offset = if image.IsSome then side+4.f else 0.f
+                let lineCount = if g.MeasureString(title,font).Width>width then 2.f else 1.f
+                let height = lineCount*font.GetHeight(g)+1.f
+                let top = point.Y-(offset+height)/2.f
+                image |> Option.iter(fun bitmap ->
+                    g.DrawImage(bitmap,RectangleF(point.X-side/2.f,top,side,side)))
+                use brush = new SolidBrush(ink)
+                g.DrawString(title,font,brush,RectangleF(point.X-width/2.f,top+offset,width,height),lines)
+                if view.inFan then
+                    let corner = xy (tile.angle-tile.sweep/2.0+20.0/(tile.outer-20.0)) (tile.outer-20.0)
+                    hint g p font view.hints index (corner.X-10.f) (corner.Y-10.f)
             g.Restore(saved)
 
     let private drawIcons (g:Graphics) (layout:Layout) (view:Display) (p:SettingsPalette) contrast =
@@ -500,14 +605,40 @@ module SwitchWheel =
                 use pen = new Pen((if view.hovered=Some(Page step) then p.accentText else p.text),1.8f,LineJoin=LineJoin.Round)
                 g.DrawLines(pen,[|PointF(x-direction*2.f,y-4.f);PointF(x+direction*2.f,y);PointF(x-direction*2.f,y+4.f)|])
 
-    let draw (g:Graphics) (layout:Layout) (fan:Sector[]) (view:Display) =
-        let saved = g.Save()
+    let private setup (g:Graphics) (layout:Layout) =
         let center = float32 layout.size/2.f
-        g.TranslateTransform(center,center)
+        g.TranslateTransform(float32 layout.width/2.f,center)
         g.ScaleTransform(float32 layout.scale,float32 layout.scale)
         g.SmoothingMode <- SmoothingMode.AntiAlias
         g.InterpolationMode <- InterpolationMode.HighQualityBicubic
         g.TextRenderingHint <- Drawing.Text.TextRenderingHint.AntiAliasGridFit
+
+    /// One popup owns one desktop capture. Selection and search can change its slots
+    /// without changing the physical disk or its texture coordinates.
+    type GlassCache() =
+        let mutable image:Bitmap = null
+        let mutable key = None
+        member _.Get(layout:Layout, brush:TextureBrush, palette:SettingsPalette, render:Graphics -> unit) =
+            let next = Some(layout.width,layout.size,layout.scale,layout.rim,layout.hub,brush,
+                            palette.surface,palette.text,ThemeService.currentIsDark())
+            if key<>next then
+                key <- None
+                if not(isNull image) then image.Dispose()
+                image <- new Bitmap(layout.width,layout.size,Imaging.PixelFormat.Format32bppPArgb)
+                use bg = Graphics.FromImage(image)
+                setup bg layout
+                render bg
+                key <- next
+            image
+        interface IDisposable with
+            member _.Dispose() =
+                if not(isNull image) then image.Dispose()
+                image <- null
+                key <- None
+
+    let drawCached (cache:GlassCache option) (g:Graphics) (layout:Layout) (fan:Sector[]) (view:Display) =
+        let saved = g.Save()
+        setup g layout
         let p = SettingsColors.current()
         let contrast = SystemInformation.HighContrast
         // Tint the actual backdrop so the preview remains distinct over light and dark desktops.
@@ -516,7 +647,37 @@ module SwitchWheel =
             else previewColor p
         let p = { p with selection=preview }
         let fan = liftTabs fan view.activeMember view.previousMember view.progress view.tabFocus
-        disk g layout fan p contrast view.glass
+        use edge = new GraphicsPath()
+        edge.AddEllipse(square PointF.Empty (float32 layout.rim))
+        use tabs = new GraphicsPath()
+        for tile in fan do
+            use path = tabPath tile
+            tabs.AddPath(path,false)
+        let cached =
+            match cache,view.glass with
+            | Some store,Some brush when not contrast ->
+                let background = store.Get(layout,brush,p,fun bg ->
+                    surface bg layout edge p false view.glass
+                    hubShadow bg layout p false view.glass)
+                Some background
+            | _ -> None
+        if fan.Length>0 then edge.AddPath(tabs,false)
+        // The shadow must exclude both shapes, even as the gap opens and closes.
+        if not contrast then
+            let state = g.Save()
+            g.SetClip(edge,CombineMode.Exclude)
+            shadow g edge view.glass.IsSome
+            g.Restore(state)
+        match cached with
+        | None ->
+            surface g layout edge p contrast view.glass
+            hubShadow g layout p contrast view.glass
+        | Some background ->
+            let state = g.Save()
+            g.ResetTransform()
+            g.DrawImageUnscaled(background,0,0)
+            g.Restore(state)
+            if fan.Length>0 then surface g layout tabs p contrast view.glass
         // A title needs more contrast than the large app icon on the inner ring.
         let tabPreview =
             if contrast then p.accent
@@ -526,3 +687,5 @@ module SwitchWheel =
         drawIcons g layout view p contrast
         drawCenter g layout view p
         g.Restore(saved)
+
+    let draw g layout fan view = drawCached None g layout fan view

@@ -52,6 +52,66 @@ module SettingsBindings =
             choice
         | _ -> invalidArg "id" "Not a choice"
 
+    /// Two visible choices with native radio-button navigation and accessibility.
+    let segmentedRow table id =
+        match (SettingsCatalog.find id).binding with
+        | Choice(key,[first;second],fallback) ->
+            let captions = labels id
+            let width = captions |> Array.map(fun text -> (TextRenderer.MeasureText(text,bodyFont())).Width) |> Array.max
+            let segment = Size(max (Dpi.scale 66) (width+Dpi.scale 26),Dpi.scale 28)
+            let panel = new FlowLayoutPanel(AutoSize=true,AutoSizeMode=AutoSizeMode.GrowAndShrink,
+                                            WrapContents=false,Margin=Padding.Empty,Padding=Padding(Dpi.scale 3))
+            let paintTrack (g:Graphics) (origin:Point) =
+                let state = g.Save()
+                g.TranslateTransform(-float32 origin.X,-float32 origin.Y)
+                use baseFill = new SolidBrush(panel.BackColor)
+                g.FillRectangle(baseFill,panel.ClientRectangle)
+                let p = SettingsColors.current()
+                use track = SettingsShapes.rounded (SettingsShapes.outlineRect panel.Width panel.Height) (float32 (panel.Height-1)/2.f)
+                use fill = new SolidBrush(p.background)
+                use pen = new Pen(p.border)
+                g.SmoothingMode <- Drawing2D.SmoothingMode.AntiAlias
+                g.FillPath(fill,track)
+                g.DrawPath(pen,track)
+                g.Restore(state)
+            panel.Paint.Add(fun e -> paintTrack e.Graphics Point.Empty)
+            let values = [|first;second|]
+            let buttons = captions |> Array.mapi(fun index label ->
+                let button =
+                    { new RadioButton(UseMnemonic=false,Appearance=Appearance.Button,FlatStyle=FlatStyle.Flat,
+                                      Text=label,AccessibleName=label,Font=bodyFont(),Margin=Padding.Empty) with
+                        // A transparent radio button can replay the sibling's buffered pixels.
+                        // Repaint its own slice of the shared track on every state change.
+                        override _.OnPaintBackground(_) = ()
+                        override this.OnPaint(e) =
+                            let p = SettingsColors.current()
+                            paintTrack e.Graphics this.Location
+                            let hot = this.ClientRectangle.Contains(this.PointToClient(Cursor.Position))
+                            let bg = if this.Checked then p.accent elif hot then p.hover else p.background
+                            let ink = if this.Checked then p.onAccent else p.text
+                            if this.Checked || hot then
+                                use fill = new SolidBrush(bg)
+                                use path = SettingsShapes.rounded (SettingsShapes.outlineRect this.Width this.Height) (float32 (this.Height-1)/2.f)
+                                e.Graphics.SmoothingMode <- Drawing2D.SmoothingMode.AntiAlias
+                                e.Graphics.FillPath(fill,path)
+                            TextRenderer.DrawText(e.Graphics,this.Text,this.Font,this.ClientRectangle,ink,
+                                TextFormatFlags.HorizontalCenter ||| TextFormatFlags.VerticalCenter ||| TextFormatFlags.NoPrefix)
+                            if this.Focused && this.ShowFocusCues then
+                                ControlPaint.DrawFocusRectangle(e.Graphics,Rectangle.Inflate(this.ClientRectangle,-3,-3),ink,bg) }
+                button.Size <- segment
+                button.CheckedChanged.Add(fun _ ->
+                    if button.Checked && (Services.settings.getValue(key) :?> string) <> values.[index] then
+                        Services.settings.setValue(key,box values.[index]))
+                panel.Controls.Add button
+                button)
+            let show (value:obj) =
+                let value = match value with :? string as v when Array.contains v values -> v | _ -> fallback
+                buttons.[if value=first then 0 else 1].Checked <- true
+            show (Services.settings.getValue key)
+            follow panel key show
+            SettingsUi.settingRowControl table id panel
+        | _ -> invalidArg "id" "Expected two choices"
+
     let choiceRow table id =
         let choice = choice id
         SettingsUi.settingRow table id choice

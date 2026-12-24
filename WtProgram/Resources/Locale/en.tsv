@@ -402,11 +402,14 @@ Settings.replaceAltTab.caption	Use WindowTabs for Alt+Tab
 Settings.replaceAltTab.description	Replaces the Windows switcher.
 Settings.replaceAltTab.keywords	task switcher
 Settings.switcherStyle.caption	Switcher style
-Settings.switcherStyle.description	Horizontal, Vertical, Magic cards or Wheel.
+Settings.switcherStyle.description	Horizontal, Vertical, Wheel, Magic cards.
 Settings.switcherStyle.keywords	layout radial wheel Alt+Tab Alt Tab AltTab
-Settings.translucentWheel.caption	Frosted glass wheel background
-Settings.translucentWheel.description	Blur the windows behind the wheel and its tabs when it opens.
-Settings.translucentWheel.keywords	Alt+Tab opacity solid transparent translucent wheel glass blur
+Settings.wheelTabLayout.caption	Wheel tab layout
+Settings.wheelTabLayout.description	Show tabs around the wheel or in columns beside it.
+Settings.wheelTabLayout.keywords	Alt+Tab wheel outer ring tabs layout horizontal cards
+Settings.translucentWheel.caption	Frosted glass background
+Settings.translucentWheel.description	Blur the desktop behind the switcher when it opens.
+Settings.translucentWheel.keywords	Alt+Tab horizontal icons vertical list switcher opacity solid transparent translucent wheel glass blur
 Settings.switcherShortcuts.caption	Use switcher shortcuts
 Settings.switcherShortcuts.description	Q searches. F shows keys. G toggles your group, A the selected one.
 Settings.switcherShortcuts.keywords	Alt+Tab
@@ -636,6 +639,8 @@ Appearance.tabBar	Tab bar
 Appearance.colorPreset	Color preset
 Appearance.custom	Custom
 Appearance.switcherMagic	Magic cards
+Appearance.wheelArc	Arc
+Appearance.wheelCards	Card
 Appearance.switcherWheel	Wheel
 Appearance.switcherHorizontal	Horizontal
 Appearance.switcherVertical	Vertical
@@ -707,6 +712,9 @@ Commands.splitEnd.description	Return to tabs so you can view one window at a tim
 Commands.splitFocusOther.caption	Focus the next pane
 Commands.splitFocusOther.description	Move focus to the next pane, bringing parked panes back into view.
 Commands.tabWords	tab
+Commands.openSwitcher.caption	Open window switcher
+Commands.openSwitcher.description	Keep the switcher open for mouse selection.
+Commands.openSwitcher.keywords	Alt+Tab Alt Tab wheel gesture screen edge mouse
 Commands.renameTab.caption	Rename tab
 Commands.renameTab.description	Edit the active tab's name. Leave it blank to use the window title again.
 Commands.resetTabName.caption	Reset tab name
@@ -1156,7 +1164,8 @@ MouseGestures.undo	Undo
 MouseGestures.showDesktop	Show or hide desktop
 MouseGestures.taskManager	Task Manager
 MouseGestures.taskView	Task view
-MouseGestures.edgeOrCorner	Edge or corner
+MouseGestures.edgeOrCorner	Mouse or screen
+MouseGestures.globalMiddleHint	Binding this replaces normal middle clicks, including opening links and closing tabs. Assigned screen edges take priority.
 MouseGestures.middleClick	Middle click
 MouseGestures.cornerDwell	Hot corner
 MouseGestures.pickScreenPosition	Choose a position on the screen outline.
@@ -1386,7 +1395,7 @@ Diagnostics.tabPicturesMeaning	Estimated memory used by saved window images for 
 Diagnostics.compiledCodeMeaning	Code that .NET compiles for this processor while WindowTabs runs.
 Diagnostics.libraryDataMeaning	Writable data in the libraries loaded by WindowTabs, including Windows and .NET libraries.
 Diagnostics.threadStacksMeaning	Memory each thread uses for function calls and local variables.
-Diagnostics.otherMemoryMeaning	Memory that could not be assigned to a category.
+Diagnostics.otherMemoryMeaning	Unclassified memory may include native heaps, graphics buffers and runtime data.
 Diagnostics.cpuMeaning	Average share of total CPU capacity used by WindowTabs over the sampling interval.
 Diagnostics.physicalMemoryMeaning	RAM currently used by WindowTabs. The bar estimates how this memory is used.
 Diagnostics.threadsMeaning	Each group has its own thread. WindowTabs also uses threads for other tasks.

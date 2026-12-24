@@ -402,10 +402,13 @@ Settings.replaceAltTab.caption	Używaj WindowTabs do obsługi Alt+Tab
 Settings.replaceAltTab.description	Zastępuje domyślny przełącznik okien systemu Windows.
 Settings.replaceAltTab.keywords	przełącznik zadań przełącznik okien
 Settings.switcherStyle.caption	Wygląd przełącznika okien
-Settings.switcherStyle.description	Poziomy (ikony), Pionowy (lista), Magiczne karty lub Koło wyboru.
+Settings.switcherStyle.description	Poziomy, Pionowy, Koło wyboru, Magiczne karty.
 Settings.switcherStyle.keywords	układ widok
-Settings.translucentWheel.caption	Tło koła z matowego szkła
-Settings.translucentWheel.description	Rozmyj okna za kołem i jego kartami podczas otwierania.
+Settings.wheelTabLayout.caption	Układ kart koła
+Settings.wheelTabLayout.description	Pokaż karty wokół koła lub w kolumnach obok niego.
+Settings.wheelTabLayout.keywords	Alt+Tab wheel outer ring tabs layout
+Settings.translucentWheel.caption	Tło z matowego szkła
+Settings.translucentWheel.description	Rozmyj pulpit za przełącznikiem okien po jego otwarciu.
 Settings.translucentWheel.keywords	Alt+Tab przezroczystość krycie nieprzezroczyste
 Settings.switcherShortcuts.caption	Używaj skrótów przełącznika okien
 Settings.switcherShortcuts.description	Naciśnij Q, aby wyszukać, F, aby pokazać klawisze wyboru okien, G dla grupy okna początkowego lub A dla grupy wybranego okna. Naciśnij G lub A ponownie, aby wrócić.
@@ -636,6 +639,8 @@ Appearance.tabBar	Pasek kart
 Appearance.colorPreset	Zestaw kolorów
 Appearance.custom	Niestandardowy
 Appearance.switcherMagic	Magiczne karty
+Appearance.wheelArc	Łuk
+Appearance.wheelCards	Poziome kafelki
 Appearance.switcherWheel	Koło wyboru
 Appearance.switcherHorizontal	Poziomy
 Appearance.switcherVertical	Pionowy
@@ -707,6 +712,9 @@ Commands.splitEnd.description	Przywraca widok kart, w którym widać tylko jedno
 Commands.splitFocusOther.caption	Przejdź do następnego panelu
 Commands.splitFocusOther.description	Przechodzi kolejno przez panele, przywracając ukryte panele.
 Commands.tabWords	karta
+Commands.openSwitcher.caption	Otwórz przełącznik okien
+Commands.openSwitcher.description	Pozostaw przełącznik otwarty, aby wybrać okno myszą.
+Commands.openSwitcher.keywords	Alt+Tab Alt Tab
 Commands.renameTab.caption	Zmień nazwę karty
 Commands.renameTab.description	Zmienia nazwę aktywnej karty. Pozostaw pole puste, aby ponownie używać tytułu okna.
 Commands.resetTabName.caption	Przywróć nazwę karty
@@ -1156,7 +1164,8 @@ MouseGestures.undo	Cofnij
 MouseGestures.showDesktop	Pokaż lub ukryj pulpit
 MouseGestures.taskManager	Menedżer zadań
 MouseGestures.taskView	Widok zadań
-MouseGestures.edgeOrCorner	Krawędź lub róg
+MouseGestures.edgeOrCorner	Mysz lub ekran
+MouseGestures.globalMiddleHint	Zastępuje środkowy przycisk myszy, także przy otwieraniu linków i zamykaniu kart. Przypisane krawędzie mają pierwszeństwo.
 MouseGestures.middleClick	Kliknięcie środkowym przyciskiem
 MouseGestures.cornerDwell	Aktywny róg
 MouseGestures.pickScreenPosition	Wybierz miejsce na obrysie ekranu.
@@ -1386,7 +1395,7 @@ Diagnostics.tabPicturesMeaning	Szacowana ilość pamięci zajmowanej przez obraz
 Diagnostics.compiledCodeMeaning	Kod kompilowany przez .NET dla tego procesora podczas działania WindowTabs.
 Diagnostics.libraryDataMeaning	Zapisywalne dane bibliotek Windows i .NET załadowanych przez WindowTabs.
 Diagnostics.threadStacksMeaning	Pamięć używana przez każdy wątek do wywołań funkcji i przechowywania zmiennych lokalnych.
-Diagnostics.otherMemoryMeaning	Pamięć, której nie udało się przypisać do powyższych kategorii.
+Diagnostics.otherMemoryMeaning	Niesklasyfikowana pamięć, np. bufory graficzne i dane środowiska uruchomieniowego.
 Diagnostics.cpuMeaning	Średni procent łącznej mocy procesorów wykorzystywany przez WindowTabs w okresie pomiaru.
 Diagnostics.physicalMemoryMeaning	Pamięć RAM używana teraz przez WindowTabs. Pasek pokazuje jej szacunkowy podział.
 Diagnostics.threadsMeaning	Każda grupa ma własny wątek. Do pozostałych zadań WindowTabs używa dodatkowych wątków.

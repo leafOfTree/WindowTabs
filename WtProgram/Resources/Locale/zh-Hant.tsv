@@ -402,10 +402,13 @@ Settings.replaceAltTab.caption	使用 WindowTabs 處理 Alt+Tab
 Settings.replaceAltTab.description	取代 Windows 內建的視窗切換器。
 Settings.replaceAltTab.keywords	工作切換 視窗切換
 Settings.switcherStyle.caption	切換器樣式
-Settings.switcherStyle.description	橫向圖示、縱向清單、Magic 卡牌或輪盤。
+Settings.switcherStyle.description	橫向、縱向、輪盤、Magic 卡牌。
 Settings.switcherStyle.keywords	版面配置 佈局
-Settings.translucentWheel.caption	輪盤霧面玻璃背景
-Settings.translucentWheel.description	開啟輪盤時，模糊輪盤和分頁背後的視窗。
+Settings.wheelTabLayout.caption	輪盤分頁配置
+Settings.wheelTabLayout.description	沿輪盤排列分頁，或在應用程式所在的一側分欄顯示卡片。
+Settings.wheelTabLayout.keywords	Alt+Tab wheel outer ring tabs layout
+Settings.translucentWheel.caption	磨砂玻璃背景
+Settings.translucentWheel.description	開啟切換器時，模糊後方的桌面和視窗。
 Settings.translucentWheel.keywords	Alt+Tab 透明度 實心 實色 不透明 切換器 霧面 玻璃 模糊 半透明
 Settings.switcherShortcuts.caption	使用視窗切換器快速鍵
 Settings.switcherShortcuts.description	按 Q 搜尋，按 F 顯示視窗選擇鍵。按 G 查看開啟切換器時所在的群組，按 A 查看目前選取視窗的群組。再按 G 或 A 即可返回。
@@ -636,6 +639,8 @@ Appearance.tabBar	分頁列
 Appearance.colorPreset	配色預設
 Appearance.custom	自訂
 Appearance.switcherMagic	Magic 卡牌
+Appearance.wheelArc	圓弧
+Appearance.wheelCards	橫向卡片
 Appearance.switcherWheel	輪盤
 Appearance.switcherHorizontal	橫向
 Appearance.switcherVertical	縱向
@@ -707,6 +712,9 @@ Commands.splitEnd.description	結束分割檢視，回到一次只顯示一個�
 Commands.splitFocusOther.caption	切換到下一個窗格
 Commands.splitFocusOther.description	切換到下一個窗格。若分割檢視已收合，會先重新顯示。
 Commands.tabWords	分頁
+Commands.openSwitcher.caption	開啟視窗切換器
+Commands.openSwitcher.description	保持切換器開啟，方便用滑鼠選取視窗。
+Commands.openSwitcher.keywords	Alt+Tab Alt Tab 滑鼠 滾輪 螢幕邊緣 手勢 輪盤
 Commands.renameTab.caption	重新命名分頁
 Commands.renameTab.description	變更目前分頁的名稱。留白即可重新使用視窗標題。
 Commands.resetTabName.caption	還原分頁名稱
@@ -1156,7 +1164,8 @@ MouseGestures.undo	復原
 MouseGestures.showDesktop	顯示或隱藏桌面
 MouseGestures.taskManager	工作管理員
 MouseGestures.taskView	工作檢視
-MouseGestures.edgeOrCorner	螢幕邊緣或熱角
+MouseGestures.edgeOrCorner	滑鼠或螢幕
+MouseGestures.globalMiddleHint	綁定後將接管全域中鍵點擊，包括開啟連結和關閉分頁。已綁定的螢幕邊緣中鍵優先。
 MouseGestures.middleClick	中鍵點選
 MouseGestures.cornerDwell	螢幕熱角
 MouseGestures.pickScreenPosition	請在螢幕示意圖上選擇觸發位置。
@@ -1386,7 +1395,7 @@ Diagnostics.tabPicturesMeaning	為了預覽分頁而保留的視窗影像所佔�
 Diagnostics.compiledCodeMeaning	WindowTabs 執行時，.NET 為目前的處理器編譯的程式碼。
 Diagnostics.libraryDataMeaning	已載入的程式庫中可寫入的資料，包含 Windows 和 .NET 程式庫的資料。
 Diagnostics.threadStacksMeaning	各執行緒用於呼叫函式及儲存區域變數的記憶體。
-Diagnostics.otherMemoryMeaning	無法歸入上述類別的記憶體。
+Diagnostics.otherMemoryMeaning	未分類記憶體可能包括原生堆積、圖形緩衝區和執行階段資料。
 Diagnostics.cpuMeaning	本次取樣期間 WindowTabs 的平均 CPU 使用率，依所有邏輯處理器計算。
 Diagnostics.physicalMemoryMeaning	WindowTabs 目前使用的 RAM。長條圖顯示各用途的估計用量。
 Diagnostics.threadsMeaning	每個群組都有獨立的執行緒。WindowTabs 也會使用其他執行緒來處理其他工作。

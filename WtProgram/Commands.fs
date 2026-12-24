@@ -237,6 +237,9 @@ module SettingRows =
         | Colour -> askColor item
         | _ -> Services.managerView.showSetting item.id; Done
 
+type IWindowSwitcher =
+    abstract member OpenForMouse : unit -> unit
+
 /// Every command, in the order the palette lists them within a category. Each runs on the main
 /// thread and reaches the groups through the dispatched services, as the hotkeys always did.
 module Commands =
@@ -302,7 +305,11 @@ module Commands =
           for corner,name in corners do
             let text = { Strings.Settings.hotCorners with caption=name }
             let slot = HotCorner corner
-            yield MouseTriggers.slotId slot,text,slot ]
+            yield MouseTriggers.slotId slot,text,slot
+          let middle = { Strings.Settings.screenEdge with
+                            caption=both Strings.MouseGestures.everywhere Strings.MouseGestures.middleClick
+                            description=Strings.MouseGestures.globalMiddleHint }
+          yield MouseTriggers.slotId GlobalMiddleClick,middle,GlobalMiddleClick ]
     let private triggerOptions id title (read:MouseTriggerTable -> GestureAction option) write =
         let now = read (triggersNow())
         let save next = Services.settings.setValue("mouseTriggers",box (write (triggersNow()) next))
@@ -762,6 +769,8 @@ module Commands =
         { fromCatalog "search-tabs" TabCommands always (fun _ -> Services.program.toggleSearch None) with scope=Everywhere }
         { fromCatalog "switch-groups" TabCommands always (fun _ -> Services.program.toggleSearch (Some GroupScope)) with scope=Everywhere }
         { fromCatalog "command-palette" TabCommands always (fun _ -> Services.program.toggleSearch (Some ActionScope)) with scope=Everywhere }
+        { plain "open-window-switcher" Strings.Commands.openSwitcher TabCommands always (fun _ ->
+              Services.tryGet<IWindowSwitcher>() |> Option.iter(fun switcher -> switcher.OpenForMouse())) with scope=Everywhere }
         fromCatalog "new-tab" TabCommands hasGroup (fun hwnd -> Services.program.newTab hwnd)
         // As the tab menu's Close: the window of the tab in front, and only a tab's.
         fromCatalog "close-tab" TabCommands hasGroup (fun hwnd -> if hasGroup hwnd then OS().windowFromHwnd(hwnd).close())

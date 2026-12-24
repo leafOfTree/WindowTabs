@@ -18,6 +18,7 @@ type ScreenCorner =
 type ScreenEdgeInput = ScrollUp | ScrollDown | MiddleClick
 
 type ScreenGestureSlot =
+    | GlobalMiddleClick
     | EdgeInput of ScreenEdge * ScreenEdgeInput
     | HotCorner of ScreenCorner
 
@@ -27,6 +28,7 @@ type ScreenEdgeBinding = {
     middle: GestureAction option }
 
 type MouseTriggerTable = {
+    globalMiddle: GestureAction option
     edges: Map<ScreenEdge, ScreenEdgeBinding>
     corners: Map<ScreenCorner, GestureAction> }
 
@@ -37,7 +39,7 @@ module MouseTriggers =
     let allEdges = [EdgeTop;EdgeBottom;EdgeLeft;EdgeRight]
     let allCorners = [CornerTopLeft;CornerTopRight;CornerBottomLeft;CornerBottomRight]
     let emptyEdge = { up=None; down=None; middle=None }
-    let empty = { edges=Map.empty; corners=Map.empty }
+    let empty = { globalMiddle=None; edges=Map.empty; corners=Map.empty }
 
     let edgeKey = function EdgeTop -> "top" | EdgeBottom -> "bottom" | EdgeLeft -> "left" | EdgeRight -> "right"
     let parseEdge = function "top" -> Some EdgeTop | "bottom" -> Some EdgeBottom | "left" -> Some EdgeLeft | "right" -> Some EdgeRight | _ -> None
@@ -61,12 +63,14 @@ module MouseTriggers =
         { table with corners=corners }
 
     let action table = function
+        | GlobalMiddleClick -> table.globalMiddle
         | EdgeInput(edge,input) ->
             let binding = edgeBinding table edge
             match input with ScrollUp -> binding.up | ScrollDown -> binding.down | MiddleClick -> binding.middle
         | HotCorner corner -> cornerAction table corner
 
     let slotId = function
+        | GlobalMiddleClick -> "global-middle-click"
         | EdgeInput(edge,input) ->
             let key = match input with ScrollUp -> "up" | ScrollDown -> "down" | MiddleClick -> "middle"
             "edge-"+edgeKey edge+"-"+key
@@ -78,6 +82,7 @@ module MouseTriggers =
     let globalOrder (gestures:MouseGestureTable) triggers saved =
         let available =
             [ for binding in gestures.everywhere do yield binding.gesture
+              if triggers.globalMiddle.IsSome then yield slotId GlobalMiddleClick
               for edge in allEdges do
                   for input in [ScrollUp;ScrollDown;MiddleClick] do
                       let slot = EdgeInput(edge,input)
@@ -89,6 +94,7 @@ module MouseTriggers =
 
     let setAction table slot next =
         match slot with
+        | GlobalMiddleClick -> { table with globalMiddle=next }
         | EdgeInput(edge,input) ->
             let binding = edgeBinding table edge
             let updated =
@@ -123,7 +129,8 @@ module MouseTriggers =
                             MouseGestures.readAction prop.Value |> Option.map(fun action -> corner,action)))
                     |> Map.ofSeq
                 | _ -> Map.empty
-            { edges=edges; corners=corners }
+            let globalMiddle = match root.["globalMiddle"] with null -> None | action -> MouseGestures.readAction action
+            { globalMiddle=globalMiddle; edges=edges; corners=corners }
         | _ -> empty
 
     let write (table:MouseTriggerTable) =
@@ -139,7 +146,9 @@ module MouseTriggers =
         let corners = JObject()
         for corner in allCorners do
             cornerAction table corner |> Option.iter(fun a -> corners.[cornerKey corner] <- MouseGestures.writeAction a)
-        JObject(JProperty("edges",edges),JProperty("corners",corners))
+        let root = JObject(JProperty("edges",edges),JProperty("corners",corners))
+        table.globalMiddle |> Option.iter(fun a -> root.["globalMiddle"] <- MouseGestures.writeAction a)
+        root
 
     /// True when `other` sits immediately outside `screen` along `edge` at coordinate `x`/`y`.
     let private hasNeighborAlong (screens:Rectangle list) (screen:Rectangle) edge x y =

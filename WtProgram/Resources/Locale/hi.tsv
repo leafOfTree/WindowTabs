@@ -402,10 +402,13 @@ Settings.replaceAltTab.caption	Alt+Tab के लिए WindowTabs इस्त�
 Settings.replaceAltTab.description	Windows के डिफ़ॉल्ट विंडो स्विचर की जगह लेता है।
 Settings.replaceAltTab.keywords	टास्क स्विचर विंडो स्विचर
 Settings.switcherStyle.caption	विंडो स्विचर की शैली
-Settings.switcherStyle.description	क्षैतिज आइकन, लंबवत सूची, मैजिक कार्ड या रेडियल व्हील।
+Settings.switcherStyle.description	क्षैतिज, लंबवत, रेडियल व्हील, मैजिक कार्ड.
 Settings.switcherStyle.keywords	लेआउट रूपरेखा
-Settings.translucentWheel.caption	व्हील के लिए धुंधले काँच की पृष्ठभूमि
-Settings.translucentWheel.description	व्हील खोलते समय उसके और उसके टैब के पीछे की विंडो धुंधली करें।
+Settings.wheelTabLayout.caption	चक्र के टैब का लेआउट
+Settings.wheelTabLayout.description	टैब चक्र के चारों ओर या उसके बगल में स्तंभों में दिखाएँ।
+Settings.wheelTabLayout.keywords	Alt+Tab wheel outer ring tabs layout
+Settings.translucentWheel.caption	फ्रॉस्टेड ग्लास पृष्ठभूमि
+Settings.translucentWheel.description	विंडो स्विचर खोलने पर उसके पीछे का डेस्कटॉप धुंधला करें।
 Settings.translucentWheel.keywords	Alt+Tab अपारदर्शी पारदर्शिता
 Settings.switcherShortcuts.caption	विंडो स्विचर के शॉर्टकट इस्तेमाल करें
 Settings.switcherShortcuts.description	खोजने के लिए Q, विंडो चयन कुंजियाँ दिखाने के लिए F, शुरुआती विंडो के समूह के लिए G, या चयनित विंडो के समूह के लिए A दबाएँ। वापस जाने के लिए फिर से G या A दबाएँ।
@@ -636,6 +639,8 @@ Appearance.tabBar	टैब बार
 Appearance.colorPreset	रंग प्रीसेट
 Appearance.custom	कस्टम
 Appearance.switcherMagic	मैजिक कार्ड
+Appearance.wheelArc	चाप
+Appearance.wheelCards	क्षैतिज कार्ड
 Appearance.switcherWheel	रेडियल व्हील
 Appearance.switcherHorizontal	क्षैतिज
 Appearance.switcherVertical	लंबवत
@@ -707,6 +712,9 @@ Commands.splitEnd.description	टैब वाले दृश्य पर ल�
 Commands.splitFocusOther.caption	अगले फलक पर जाएँ
 Commands.splitFocusOther.description	अगले फलक पर जाता है और छिपे हुए फलकों को फिर से दिखाता है।
 Commands.tabWords	टैब
+Commands.openSwitcher.caption	विंडो स्विचर खोलें
+Commands.openSwitcher.description	माउस से चुनने के लिए स्विचर खुला रखें।
+Commands.openSwitcher.keywords	Alt+Tab Alt Tab
 Commands.renameTab.caption	टैब का नाम बदलें
 Commands.renameTab.description	सक्रिय टैब का नाम बदलें। विंडो का शीर्षक फिर से इस्तेमाल करने के लिए फ़ील्ड खाली छोड़ें।
 Commands.resetTabName.caption	टैब का नाम रीसेट करें
@@ -1156,7 +1164,8 @@ MouseGestures.undo	पूर्ववत करें
 MouseGestures.showDesktop	डेस्कटॉप दिखाएँ या छिपाएँ
 MouseGestures.taskManager	कार्य प्रबंधक
 MouseGestures.taskView	कार्य दृश्य
-MouseGestures.edgeOrCorner	किनारा या कोना
+MouseGestures.edgeOrCorner	माउस या स्क्रीन
+MouseGestures.globalMiddleHint	लिंक खोलने और टैब बंद करने सहित सामान्य मध्य क्लिक की जगह लेता है। निर्धारित स्क्रीन किनारों को प्राथमिकता मिलती है।
 MouseGestures.middleClick	मध्य क्लिक
 MouseGestures.cornerDwell	सक्रिय कोना
 MouseGestures.pickScreenPosition	स्क्रीन की रूपरेखा पर कोई स्थान चुनें।
@@ -1386,7 +1395,7 @@ Diagnostics.tabPicturesMeaning	टैब के पूर्वावलोक�
 Diagnostics.compiledCodeMeaning	WindowTabs चलते समय .NET इस प्रोसेसर के लिए जो कोड कंपाइल करता है।
 Diagnostics.libraryDataMeaning	WindowTabs ने Windows और .NET की जो लाइब्रेरी लोड की हैं, उनका लिखने योग्य डेटा।
 Diagnostics.threadStacksMeaning	हर थ्रेड फ़ंक्शन कॉल और स्थानीय वेरिएबल के लिए जितनी मेमोरी इस्तेमाल करता है।
-Diagnostics.otherMemoryMeaning	वह मेमोरी जिसे ऊपर दी गई श्रेणियों में नहीं रखा जा सका।
+Diagnostics.otherMemoryMeaning	अवर्गीकृत मेमोरी में ग्राफ़िक्स बफ़र और रनटाइम डेटा हो सकते हैं।
 Diagnostics.cpuMeaning	माप के दौरान WindowTabs ने कुल CPU क्षमता का औसतन कितना प्रतिशत इस्तेमाल किया।
 Diagnostics.physicalMemoryMeaning	WindowTabs में इस्तेमाल हो रही RAM। पट्टी में इसके बँटवारे का अनुमान दिखता है।
 Diagnostics.threadsMeaning	हर समूह का अपना थ्रेड होता है। बाकी कामों के लिए WindowTabs दूसरे थ्रेड इस्तेमाल करता है।

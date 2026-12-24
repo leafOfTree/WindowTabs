@@ -118,6 +118,7 @@ type SettingsRec = {
     recordResources: bool
     /// "Icons" (large icons in a row) or "List" (window titles in a column).
     switcherStyle: string
+    wheelTabLayout: string
     tabSearchScope: string
     alignment: string
     tabPosition: string

@@ -2445,6 +2445,25 @@ type Program(lifetime:LifetimeScope, ?settings:Settings, ?readMergeDesktop:IntPt
         Services.register(EmojiPicker() :> IEmojiPicker)
         Services.register(SplitPanePicker() :> ISplitPanePicker)
         Services.register(SplitPanePicker() :> IWindowClosePicker)
+        Services.register<IWindowSwitcher>(
+            { new IWindowSwitcher with
+                member _.OpenForMouse() =
+                    dispatcher.Post(fun () ->
+                        if initialDiscoveryComplete && not inShutdown.value then
+                            // A gesture can use the switcher without replacing normal Alt+Tab.
+                            let temporary = taskSwitchCell.value.IsNone
+                            if temporary then this.updateTaskSwitcher(box true)
+                            taskSwitchCell.value.iter(fun controller ->
+                                let current = controller.OpenForMouse()
+                                if temporary then
+                                    let release() =
+                                        if not (Services.settings.getValue("replaceAltTab") :?> bool) &&
+                                           (taskSwitchCell.value |> Option.exists(fun active -> obj.ReferenceEquals(controller,active))) then
+                                            taskSwitchCell.set None
+                                            (controller :> IDisposable).Dispose()
+                                    match current with
+                                    | Some popup -> popup.ended.Add release
+                                    | None -> release())) })
         SettingsAlert.install()
         plugins.iter(fun plugin ->
             match plugin with

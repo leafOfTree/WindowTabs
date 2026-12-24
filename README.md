@@ -162,7 +162,17 @@ style uses **A** to enter the selected window's group and **G** for the group
 you started in. Press **Tab** to cycle through the group's tabs and **A** or
 **G** to return to all windows.
 
-Choose **Wheel** for the **Radial Window Switcher**. With **Use switcher shortcuts**
+In **Settings → Gestures**, assign **Open window switcher** to a drawn gesture or
+a screen-edge wheel action. It opens the selected style on the pointer's monitor
+and stays open without Alt. Wheel opens around the pointer and shifts inward
+near screen edges to keep the tabs visible. Alt+Tab keeps the wheel centered
+on the monitor. Click a window to activate it, or click outside
+the switcher or press **Esc** to cancel.
+
+Choose **Wheel** for the **Radial Window Switcher**. Under **Wheel tab layout**,
+choose **Arc** (default) to show tabs around the wheel or **Card**
+to stack tabs beside the selected app. Cards fill the nearest column first,
+then a second column farther out. With **Use switcher shortcuts**
 on, move the pointer onto the wheel before releasing **Alt** to keep it open.
 Scrolling on the wheel, clicking
 its centre or pressing **Space** does the same. Click a window or tab to
@@ -175,8 +185,11 @@ and press **A** to focus those tabs without moving the ring. Press **Tab**
 or **Shift+Tab** to cycle them, then release **Alt** to switch or press
 **A** to return to the ring. **↑** enters the selected group and **↓** returns
 to its app. **←** and **→** cycle through the current layer. You can also
-point to a tab and scroll. The background is solid by
-default. Turn on **Frosted glass wheel background** to blur the desktop behind the wheel and its tabs when it opens.
+point to a tab and scroll.
+
+Horizontal icons, the vertical list and the wheel share a solid background by
+default. Turn on **Frosted glass background** to blur the desktop behind the
+switcher when it opens. Magic Cards keeps its own background.
 
 Drag files onto a tab and pause to bring that window forward. On a **File Explorer**
 tab, let go to drop them into its folder as Explorer would: Ctrl copies, Shift moves,
@@ -226,7 +239,10 @@ right-drag asks, and **Ctrl + Z** in Explorer undoes it.
   and applies to both practice and desktop gestures.
   A live trail follows the pointer, and the hint shows possible second strokes while drawing.
   A right click without dragging still opens the app's menu. Under
-  **Everywhere → Add action → Edge or corner**, pick an outer screen edge and choose
+  **Everywhere → Add action → Mouse or screen**, select **Middle click** to assign a
+  global action such as **Open window switcher**. This replaces normal middle clicks
+  in eligible apps until you remove the binding. Screen edge assignments take priority.
+  To bind an edge instead, pick an outer screen edge and choose
   scroll up, scroll down, or middle click, or pick a hot corner.
   Assign each trigger its own action. Shared seams between displays are ignored. Bindings appear
   under **Everywhere** and take effect when saved. Removing the last binding of either

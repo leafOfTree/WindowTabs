@@ -768,6 +768,9 @@ module Strings =
         let switcherStyle = { caption=loc "Settings.switcherStyle.caption"
                               description=loc "Settings.switcherStyle.description"
                               keywords=loc "Settings.switcherStyle.keywords" }
+        let wheelTabLayout = { caption=loc "Settings.wheelTabLayout.caption"
+                               description=loc "Settings.wheelTabLayout.description"
+                               keywords=loc "Settings.wheelTabLayout.keywords" }
         let translucentWheel = { caption=loc "Settings.translucentWheel.caption"
                                  description=loc "Settings.translucentWheel.description"
                                  keywords=loc "Settings.translucentWheel.keywords" }
@@ -1263,6 +1266,8 @@ module Strings =
         /// Switcher styles: large icons in a row, or window titles in a column.
         let switcherMagic = loc "Appearance.switcherMagic"
         let switcherWheel = loc "Appearance.switcherWheel"
+        let wheelArc = loc "Appearance.wheelArc"
+        let wheelCards = loc "Appearance.wheelCards"
         let switcherHorizontal = loc "Appearance.switcherHorizontal"
         let switcherVertical = loc "Appearance.switcherVertical"
         /// Tab styles, in TabStyle.names order.
@@ -1440,6 +1445,9 @@ module Strings =
                                 description=loc "Commands.splitFocusOther.description"
                                 keywords=splitWords }
         let private tabWords = loc "Commands.tabWords"
+        let openSwitcher = { caption=loc "Commands.openSwitcher.caption"
+                             description=loc "Commands.openSwitcher.description"
+                             keywords=loc "Commands.openSwitcher.keywords" }
         let renameTab = { caption=loc "Commands.renameTab.caption"
                           description=loc "Commands.renameTab.description"
                           keywords=tabWords }
@@ -2669,6 +2677,7 @@ module Strings =
         let taskManager = loc "MouseGestures.taskManager"
         let taskView = loc "MouseGestures.taskView"
         let edgeOrCorner = loc "MouseGestures.edgeOrCorner"
+        let globalMiddleHint = loc "MouseGestures.globalMiddleHint"
         let middleClick = loc "MouseGestures.middleClick"
         let cornerDwell = loc "MouseGestures.cornerDwell"
         let pickScreenPosition = loc "MouseGestures.pickScreenPosition"

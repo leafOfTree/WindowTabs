@@ -656,13 +656,44 @@ let main() =
                         let previousStyle = api.getValue("switcherStyle")
                         let wheelOption = controls form |> Seq.find(fun c -> c.Name="translucent-wheel")
                         let wheelRow = wheelOption.Parent :?> SettingsRow
+                        let tabRow = controls form |> Seq.find(fun c -> c.Name="wheel-tab-layout") |> fun c -> c.Parent :?> SettingsRow
                         api.setValue("replaceAltTab",box true)
                         api.setValue("switcherStyle",box "Icons")
                         Application.DoEvents()
-                        check wheelRow.Collapsed "The wheel transparency option was shown for icons"
+                        check (not wheelRow.Collapsed) "Glass was hidden for icons"
+                        api.setValue("switcherStyle",box "List")
+                        Application.DoEvents()
+                        check (not wheelRow.Collapsed) "Glass was hidden for lists"
+                        api.setValue("switcherStyle",box "Magic")
+                        Application.DoEvents()
+                        check wheelRow.Collapsed "Magic cards offered a glass background"
+                        check tabRow.Collapsed "Magic cards offered a wheel tab layout"
                         api.setValue("switcherStyle",box "Wheel")
                         Application.DoEvents()
                         check (not wheelRow.Collapsed) "The wheel transparency option was hidden for the wheel"
+                        check (not tabRow.Collapsed) "Wheel tab layout is missing"
+                        let segments = controls tabRow |> Seq.choose(function :? RadioButton as b -> Some b | _ -> None) |> Seq.toArray
+                        check (segments.Length=2) "Wheel layout must expose both options"
+                        check (segments.[0].Size=segments.[1].Size) "Wheel layout segments have unequal sizes"
+                        let previousLayout = api.getValue("wheelTabLayout")
+                        api.setValue("wheelTabLayout",box "Arc")
+                        Application.DoEvents()
+                        check segments.[0].Checked "Arc segment ignored a settings change"
+                        segments.[1].Checked <- true
+                        check (api.getValue("wheelTabLayout")=box "Cards") "Card segment did not update the saved layout"
+                        let track = segments.[0].Parent
+                        use rendered = new Bitmap(track.Width,track.Height)
+                        for selected in [1;0;1] do
+                            segments.[selected].Checked <- true
+                            Application.DoEvents()
+                            track.DrawToBitmap(rendered,track.ClientRectangle)
+                            rendered.Save(Path.Combine(__SOURCE_DIRECTORY__,"Debug",sprintf "wheel-layout-%s-%d.png" mode selected),ImageFormat.Png)
+                            for i in 0..1 do
+                                let segment = segments.[i]
+                                let color = rendered.GetPixel(segment.Left+segment.Width/2,segment.Top+segment.Height/6)
+                                check ((color.ToArgb()=(SettingsUi.palette()).accent.ToArgb()) = (i=selected))
+                                      "Wheel layout painted a stale selection"
+                        api.setValue("wheelTabLayout",previousLayout)
                         checkCompactNotes ["translucent-wheel"]
                         api.setValue("replaceAltTab",box false)
                         Application.DoEvents()
@@ -1840,7 +1871,8 @@ let main() =
                     check (smallCrop.Width<=100.0f && smallCrop.Height<=80.0f && abs(smallCrop.Width/smallCrop.Height-0.8f)<0.001f) "Magic preview distorts small windows or reads outside their bounds"
                     check (SettingsCatalog.normalizeChoice "switcherStyle" "Magic"="Magic") "Magic style is not persisted"
                     check (SettingsCatalog.normalizeChoice "switcherStyle" "Wheel"="Wheel" &&
-                           (SettingsCatalog.choiceLabels "switcher-style").[3]=Strings.Appearance.switcherWheel)
+                           (SettingsCatalog.choiceLabels "switcher-style").[2]=Strings.Appearance.switcherWheel &&
+                           (SettingsCatalog.choiceLabels "switcher-style").[3]=Strings.Appearance.switcherMagic)
                           "Radial wheel is missing from the saved switcher choices"
                     magicView.select 11
                     use image = magicCards.Render()

@@ -402,10 +402,13 @@ Settings.replaceAltTab.caption	استخدام WindowTabs عند الضغط عل�
 Settings.replaceAltTab.description	يحل محل مبدّل النوافذ في Windows.
 Settings.replaceAltTab.keywords	مبدّل المهام
 Settings.switcherStyle.caption	نمط المبدّل
-Settings.switcherStyle.description	أفقي (أيقونات) أو رأسي (قائمة) أو بطاقات Magic أو عجلة دائرية.
+Settings.switcherStyle.description	أفقي, رأسي, عجلة دائرية, بطاقات Magic.
 Settings.switcherStyle.keywords	التخطيط
-Settings.translucentWheel.caption	خلفية زجاج مصنفر للعجلة
-Settings.translucentWheel.description	تمويه النوافذ خلف العجلة وعلامات التبويب عند فتحها.
+Settings.wheelTabLayout.caption	تخطيط علامات تبويب العجلة
+Settings.wheelTabLayout.description	عرض علامات التبويب حول العجلة أو في أعمدة بجانبها.
+Settings.wheelTabLayout.keywords	Alt+Tab wheel outer ring tabs layout
+Settings.translucentWheel.caption	خلفية زجاجية مصنفرة
+Settings.translucentWheel.description	تمويه سطح المكتب خلف مبدّل النوافذ عند فتحه.
 Settings.translucentWheel.keywords	Alt+Tab شفافية معتم
 Settings.switcherShortcuts.caption	استخدام اختصارات المبدّل
 Settings.switcherShortcuts.description	اضغط على Q للبحث أو على F لعرض مفاتيح اختيار النوافذ. يعرض G مجموعة النافذة التي بدأت منها، ويعرض A مجموعة النافذة المحددة. اضغط على G أو A مجددًا للعودة.
@@ -636,6 +639,8 @@ Appearance.tabBar	شريط علامات التبويب
 Appearance.colorPreset	مجموعة ألوان جاهزة
 Appearance.custom	مخصص
 Appearance.switcherMagic	بطاقات Magic
+Appearance.wheelArc	قوس
+Appearance.wheelCards	بطاقات أفقية
 Appearance.switcherWheel	عجلة دائرية
 Appearance.switcherHorizontal	أفقي
 Appearance.switcherVertical	رأسي
@@ -707,6 +712,9 @@ Commands.splitEnd.description	يعيد عرض علامات التبويب لتظ
 Commands.splitFocusOther.caption	التركيز على الجزء التالي
 Commands.splitFocusOther.description	ينقل التركيز إلى الجزء التالي ويُظهر الأجزاء المخفية من جديد.
 Commands.tabWords	علامة تبويب
+Commands.openSwitcher.caption	فتح مبدّل النوافذ
+Commands.openSwitcher.description	إبقاء المبدّل مفتوحًا للاختيار بالماوس.
+Commands.openSwitcher.keywords	Alt+Tab Alt Tab
 Commands.renameTab.caption	إعادة تسمية علامة التبويب
 Commands.renameTab.description	يغيّر اسم علامة التبويب النشطة. اترك الحقل فارغًا لاستخدام عنوان النافذة من جديد.
 Commands.resetTabName.caption	إعادة تعيين اسم علامة التبويب
@@ -1156,7 +1164,8 @@ MouseGestures.undo	تراجع
 MouseGestures.showDesktop	إظهار سطح المكتب أو إخفاؤه
 MouseGestures.taskManager	إدارة المهام
 MouseGestures.taskView	عرض المهام
-MouseGestures.edgeOrCorner	حافة أو زاوية
+MouseGestures.edgeOrCorner	الماوس أو الشاشة
+MouseGestures.globalMiddleHint	يحل محل النقر الأوسط العادي لفتح الروابط أو إغلاق علامات التبويب. الأولوية لحواف الشاشة المعينة.
 MouseGestures.middleClick	نقر بالزر الأوسط
 MouseGestures.cornerDwell	زاوية نشطة
 MouseGestures.pickScreenPosition	اختر موضعًا على إطار الرسم الذي يمثّل الشاشة.
@@ -1386,7 +1395,7 @@ Diagnostics.tabPicturesMeaning	تقدير لحجم الذاكرة التي تش�
 Diagnostics.compiledCodeMeaning	الشيفرة التي يترجمها ‎.NET لهذا المعالج أثناء تشغيل WindowTabs.
 Diagnostics.libraryDataMeaning	البيانات القابلة للكتابة في مكتبات Windows و‎.NET التي حمّلها WindowTabs.
 Diagnostics.threadStacksMeaning	الذاكرة التي تستخدمها كل سلسلة تنفيذ لاستدعاء الدوال وتخزين المتغيّرات المحلية.
-Diagnostics.otherMemoryMeaning	ذاكرة تعذّر تصنيفها ضمن الفئات المذكورة أعلاه.
+Diagnostics.otherMemoryMeaning	قد تشمل الذاكرة غير المصنفة مخازن الرسومات وبيانات وقت التشغيل.
 Diagnostics.cpuMeaning	متوسط النسبة التي استخدمها WindowTabs من إجمالي قدرة المعالجات خلال فترة القياس.
 Diagnostics.physicalMemoryMeaning	ذاكرة الوصول العشوائي التي يستخدمها WindowTabs حاليًا. يعرض الشريط توزيعًا تقديريًا لاستخدامها.
 Diagnostics.threadsMeaning	لكل مجموعة سلسلة تنفيذ خاصة بها، ويستخدم WindowTabs سلاسل إضافية للمهام الأخرى.

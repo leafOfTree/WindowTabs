@@ -402,10 +402,13 @@ Settings.replaceAltTab.caption	Usar o WindowTabs para Alt+Tab
 Settings.replaceAltTab.description	Substitui o alternador de janelas do Windows.
 Settings.replaceAltTab.keywords	alternador de janelas alternador de tarefas
 Settings.switcherStyle.caption	Estilo do alternador de janelas
-Settings.switcherStyle.description	Horizontal (ícones), Vertical (lista), Cartões mágicos ou Roda radial.
+Settings.switcherStyle.description	Horizontal, Vertical, Roda radial, Cartões mágicos.
 Settings.switcherStyle.keywords	layout visualização estilo
-Settings.translucentWheel.caption	Fundo de vidro fosco para a roda
-Settings.translucentWheel.description	Desfoque as janelas atrás da roda e das abas ao abrir a roda.
+Settings.wheelTabLayout.caption	Abas da roda
+Settings.wheelTabLayout.description	Mostrar abas ao redor da roda ou em colunas ao lado.
+Settings.wheelTabLayout.keywords	Alt+Tab wheel outer ring tabs layout
+Settings.translucentWheel.caption	Fundo de vidro fosco
+Settings.translucentWheel.description	Desfoque a área de trabalho atrás do seletor de janelas ao abri-lo.
 Settings.translucentWheel.keywords	Alt+Tab opacidade sólido transparente
 Settings.switcherShortcuts.caption	Usar atalhos do alternador de janelas
 Settings.switcherShortcuts.description	Pressione Q para pesquisar ou F para mostrar as teclas de seleção de janelas. G mostra o grupo da janela inicial e A mostra o da janela selecionada. Pressione G ou A de novo para voltar.
@@ -636,6 +639,8 @@ Appearance.tabBar	Barra de abas
 Appearance.colorPreset	Predefinição de cores
 Appearance.custom	Personalizada
 Appearance.switcherMagic	Cartões mágicos
+Appearance.wheelArc	Arco
+Appearance.wheelCards	Cartões horizontais
 Appearance.switcherWheel	Roda radial
 Appearance.switcherHorizontal	Horizontal
 Appearance.switcherVertical	Vertical
@@ -707,6 +712,9 @@ Commands.splitEnd.description	Volta à exibição em abas para mostrar uma janel
 Commands.splitFocusOther.caption	Ir para o próximo painel
 Commands.splitFocusOther.description	Percorre os painéis e volta a mostrar os que estavam ocultos.
 Commands.tabWords	aba
+Commands.openSwitcher.caption	Abrir seletor de janelas
+Commands.openSwitcher.description	Manter o seletor aberto para escolher com o mouse.
+Commands.openSwitcher.keywords	Alt+Tab Alt Tab
 Commands.renameTab.caption	Renomear aba
 Commands.renameTab.description	Altera o nome da aba ativa. Deixe o campo em branco para voltar a usar o título da janela.
 Commands.resetTabName.caption	Redefinir nome da aba
@@ -1156,7 +1164,8 @@ MouseGestures.undo	Desfazer
 MouseGestures.showDesktop	Mostrar ou ocultar a área de trabalho
 MouseGestures.taskManager	Gerenciador de Tarefas
 MouseGestures.taskView	Visão de tarefas
-MouseGestures.edgeOrCorner	Borda ou canto
+MouseGestures.edgeOrCorner	Mouse ou tela
+MouseGestures.globalMiddleHint	Substitui o clique do meio para abrir links ou fechar abas. As bordas configuradas têm prioridade.
 MouseGestures.middleClick	Clique do meio
 MouseGestures.cornerDwell	Canto ativo
 MouseGestures.pickScreenPosition	Escolha uma posição no contorno da tela.
@@ -1386,7 +1395,7 @@ Diagnostics.tabPicturesMeaning	Estimativa da memória ocupada pelas imagens das 
 Diagnostics.compiledCodeMeaning	Código que o .NET compila para este processador durante a execução do WindowTabs.
 Diagnostics.libraryDataMeaning	Dados graváveis das bibliotecas do Windows e do .NET carregadas pelo WindowTabs.
 Diagnostics.threadStacksMeaning	Memória que cada thread usa para chamadas de funções e variáveis locais.
-Diagnostics.otherMemoryMeaning	Memória que não foi possível atribuir às categorias acima.
+Diagnostics.otherMemoryMeaning	Memória sem categoria, como buffers gráficos e dados de execução.
 Diagnostics.cpuMeaning	Porcentagem média da capacidade total da CPU usada pelo WindowTabs no período de medição.
 Diagnostics.physicalMemoryMeaning	RAM usada pelo WindowTabs no momento. A barra mostra a distribuição estimada desse uso.
 Diagnostics.threadsMeaning	Cada grupo tem uma thread própria. O WindowTabs usa outras threads para as demais tarefas.

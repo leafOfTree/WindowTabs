@@ -424,6 +424,10 @@ type MouseGestureInput(pathFor:IntPtr -> string) =
             | _ -> false
         else false
 
+    member _.allowsGlobalMiddle(x,y) =
+        let root = WinUserApi.GetAncestor(WinUserApi.WindowFromPoint(POINT(x,y)),GetAncestorConstants.GA_ROOT)
+        MouseGestures.enabledFor table (pathFor root)
+
     member _.HasKeyTriggers = enabled && not triggers.IsEmpty
     member _.keyBinding code hwnd =
         if not enabled || hwnd=IntPtr.Zero then None else

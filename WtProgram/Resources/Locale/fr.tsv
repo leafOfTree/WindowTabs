@@ -402,10 +402,13 @@ Settings.replaceAltTab.caption	Utiliser WindowTabs pour Alt+Tab
 Settings.replaceAltTab.description	Remplace le sélecteur de fenêtres de Windows.
 Settings.replaceAltTab.keywords	sélecteur de fenêtres changement de tâche
 Settings.switcherStyle.caption	Style du sélecteur de fenêtres
-Settings.switcherStyle.description	Horizontal (icônes), Vertical (liste), Cartes magiques ou Roue.
+Settings.switcherStyle.description	Horizontal, Vertical, Roue, Cartes magiques.
 Settings.switcherStyle.keywords	disposition affichage layout
-Settings.translucentWheel.caption	Fond en verre dépoli pour la roue
-Settings.translucentWheel.description	Flouter les fenêtres derrière la roue et ses onglets à l’ouverture.
+Settings.wheelTabLayout.caption	Onglets de la roue
+Settings.wheelTabLayout.description	Afficher les onglets autour de la roue ou en colonnes à côté.
+Settings.wheelTabLayout.keywords	Alt+Tab wheel outer ring tabs layout
+Settings.translucentWheel.caption	Arrière-plan en verre dépoli
+Settings.translucentWheel.description	Flouter le bureau derrière le sélecteur de fenêtres à son ouverture.
 Settings.translucentWheel.keywords	Alt+Tab opacité opaque transparent
 Settings.switcherShortcuts.caption	Utiliser les raccourcis du sélecteur de fenêtres
 Settings.switcherShortcuts.description	Appuyez sur Q pour rechercher ou sur F pour afficher les touches de sélection des fenêtres. G affiche le groupe de la fenêtre de départ et A celui de la fenêtre sélectionnée. Appuyez de nouveau sur G ou A pour revenir.
@@ -636,6 +639,8 @@ Appearance.tabBar	Barre d’onglets
 Appearance.colorPreset	Préréglage de couleurs
 Appearance.custom	Personnalisé
 Appearance.switcherMagic	Cartes magiques
+Appearance.wheelArc	Arc
+Appearance.wheelCards	Cartes horizontales
 Appearance.switcherWheel	Roue
 Appearance.switcherHorizontal	Horizontal
 Appearance.switcherVertical	Vertical
@@ -707,6 +712,9 @@ Commands.splitEnd.description	Revient aux onglets pour afficher une seule fenêt
 Commands.splitFocusOther.caption	Passer au volet suivant
 Commands.splitFocusOther.description	Passe d’un volet à l’autre et réaffiche les volets masqués.
 Commands.tabWords	onglet
+Commands.openSwitcher.caption	Ouvrir le sélecteur de fenêtres
+Commands.openSwitcher.description	Garder le sélecteur ouvert pour choisir à la souris.
+Commands.openSwitcher.keywords	Alt+Tab Alt Tab
 Commands.renameTab.caption	Renommer l’onglet
 Commands.renameTab.description	Modifie le nom de l’onglet actif. Laissez le champ vide pour réutiliser le titre de la fenêtre.
 Commands.resetTabName.caption	Rétablir le nom de l’onglet
@@ -1156,7 +1164,8 @@ MouseGestures.undo	Annuler
 MouseGestures.showDesktop	Afficher ou masquer le Bureau
 MouseGestures.taskManager	Gestionnaire des tâches
 MouseGestures.taskView	Affichage des tâches
-MouseGestures.edgeOrCorner	Bord ou coin
+MouseGestures.edgeOrCorner	Souris ou écran
+MouseGestures.globalMiddleHint	Remplace le clic du milieu pour ouvrir des liens ou fermer des onglets. Les bords configurés sont prioritaires.
 MouseGestures.middleClick	Clic du milieu
 MouseGestures.cornerDwell	Coin actif
 MouseGestures.pickScreenPosition	Choisissez une position sur le contour de l’écran.
@@ -1386,7 +1395,7 @@ Diagnostics.tabPicturesMeaning	Mémoire estimée des images de fenêtres conserv
 Diagnostics.compiledCodeMeaning	Code compilé par .NET pour ce processeur pendant l’exécution de WindowTabs.
 Diagnostics.libraryDataMeaning	Données modifiables des bibliothèques Windows et .NET chargées par WindowTabs.
 Diagnostics.threadStacksMeaning	Mémoire utilisée par chaque thread pour les appels de fonctions et les variables locales.
-Diagnostics.otherMemoryMeaning	Mémoire qui n’a pas pu être classée dans les catégories ci-dessus.
+Diagnostics.otherMemoryMeaning	Mémoire non classée, par exemple les tampons graphiques et les données d’exécution.
 Diagnostics.cpuMeaning	Part moyenne de la capacité totale du processeur utilisée par WindowTabs entre deux relevés.
 Diagnostics.physicalMemoryMeaning	Mémoire vive actuellement utilisée par WindowTabs. La barre en estime la répartition.
 Diagnostics.threadsMeaning	Chaque groupe a son propre thread. WindowTabs en utilise d’autres pour les tâches annexes.

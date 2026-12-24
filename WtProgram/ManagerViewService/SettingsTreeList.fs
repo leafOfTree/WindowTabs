@@ -958,11 +958,14 @@ type SettingsTreeList(columns:TreeListColumn list) as this =
                 | _ -> false
             if handled then e.Handled <- true
 
+    abstract member PaintSurface : Graphics -> unit
+    default this.PaintSurface(g) = g.Clear(this.BackColor)
+
     override this.OnPaint(e) =
         let p = this.colors()
         rowEditor |> Option.iter(fun (item,editor,_) -> this.colorEditor(item,editor))
         let g = e.Graphics
-        g.Clear(this.BackColor)
+        this.PaintSurface(g)
         g.SmoothingMode <- SmoothingMode.AntiAlias
         let bounds = this.columnBounds
         // GDI text must honour the GDI+ viewport when a row scrolls partly under the header.

@@ -185,6 +185,8 @@ let main() =
             member _.showSetting id = calls.Enqueue("setting "+id)
             member _.editGestureAction title current apply = editTrigger title current apply})
         let closeRequests = ResizeArray<IntPtr * (IntPtr * string * string) list>()
+        Services.register<IWindowSwitcher>({new IWindowSwitcher with
+            member _.OpenForMouse() = calls.Enqueue("open-window-switcher")})
         Services.register<IWindowClosePicker>({new IWindowClosePicker with
             member _.show(owner,windows) = closeRequests.Add(owner,windows)})
         let picks = ConcurrentQueue<int>()
@@ -270,7 +272,7 @@ let main() =
         let needsSplit = set ["split-focus-left";"split-focus-right";"split-focus-up";"split-focus-down";"split-focus-other";"split-swap";"split-equalize";"split-turn";"split-close-pane";"split-end"]
         let needsTab = set [TabCommands;GroupCommands;SplitCommands]
         // Listed with the tab and group commands, but open a box wherever the user is.
-        let anywhere = set ["close-windows";"search-tabs";"switch-groups";"command-palette";"edit-groups";"new-group"]
+        let anywhere = set ["open-window-switcher";"close-windows";"search-tabs";"switch-groups";"command-palette";"edit-groups";"new-group"]
         // Dimmed while there is no workspace or group template to choose.
         let needsWorkspace = set ["restore-workspace-named";"delete-workspace";"new-group-from-template";"manage-group-templates"]
         // Open a system dialog and wait on the user: listed, but not run unattended.
@@ -327,6 +329,10 @@ let main() =
             runDone "switch-group-windows" active
             note (called (sprintf "switchGroupWindows %A" active)) "The group window picker lost its target")
         attempt "search-tabs" (fun () -> runDone "search-tabs" active; note (called "toggleSearch None") "Switch windows did not open the window search")
+        attempt "open-window-switcher" (fun () ->
+            runDone "open-window-switcher" IntPtr.Zero
+            note (called "open-window-switcher") "Mouse switcher command did not run"
+            note (Commands.forGestures() |> List.exists(fun c -> c.id="open-window-switcher")) "Switcher missing from gestures")
         attempt "switch-groups" (fun () -> runDone "switch-groups" active; note (called (sprintf "toggleSearch %A" (Some GroupScope))) "Switch groups did not open the group search")
         attempt "command-palette" (fun () -> runDone "command-palette" active; note (called (sprintf "toggleSearch %A" (Some ActionScope))) "Command palette did not open the palette")
         attempt "new-tab" (fun () -> runDone "new-tab" active; note (called (sprintf "newTab %d" active)) "New tab did not start the app again")
@@ -1557,7 +1563,7 @@ let main() =
             finally helper.invoke(fun () -> scratch.Dispose()))
         // Each screen edge's scroll and each corner: set to a command, then to nothing again.
         attempt "screen edges and corners" (fun () ->
-            for command in Commands.all |> List.filter(fun c -> c.id.StartsWith "edge-" || c.id.StartsWith "corner-") do
+            for command in Commands.all |> List.filter(fun c -> c.id.StartsWith "edge-" || c.id.StartsWith "corner-" || c.id="global-middle-click") do
                 match command.run IntPtr.Zero with
                 | Choose(none::target::_) ->
                     (Commands.byShortcut target.shortcutKey.Value).Value.run IntPtr.Zero |> ignore
@@ -1752,10 +1758,21 @@ let main() =
                     | binding,outcome -> issues.Add(sprintf "The setting %s (%A) answered %A" item.id binding outcome))
             | None -> ()
         // Keys: every row that takes one is given one, and a key another action has is refused by name.
-        let mutable code = SettingsShortcut.encode (Keys.Control ||| Keys.Alt ||| Keys.Shift ||| Keys.A)
+        // Incrementing an encoded shortcut past VK 255 spills into its modifiers.
+        let testKeys =
+            [| for win,mods in [false,Keys.Control ||| Keys.Alt ||| Keys.Shift
+                                true,Keys.Control ||| Keys.Alt ||| Keys.Shift
+                                true,Keys.Control ||| Keys.Shift
+                                true,Keys.Alt ||| Keys.Shift
+                                true,Keys.Control ||| Keys.Alt] do
+                   for vk in [int Keys.A..int Keys.Z] @ [int Keys.D0..int Keys.D9] @ [int Keys.F1..int Keys.F24] do
+                       yield SettingsShortcut.encodeWithWin (mods ||| enum<Keys> vk) win |]
+        let mutable keyIndex = 0
         for entry in page.entries do
             match page.shortcut entry with
             | Some assignment ->
+                let code = testKeys.[keyIndex]
+                keyIndex <- keyIndex+1
                 attempt ("key for "+entry.title) (fun () ->
                     note (assignment.usedBy code).IsNone (sprintf "%s: a free key was said to be taken" entry.title)
                     note (assignment.set code) (sprintf "%s did not take a free key" entry.title)
@@ -1764,8 +1781,7 @@ let main() =
                     note ((page.aside "" entry).shortcut=SettingsShortcut.text code) (sprintf "%s does not show its new key beside its name" entry.title)
                     // The lists' own keys are never registered for the desktop, so no program holds one.
                     let listKey = entry.title=tr Strings.Settings.listNext.caption || entry.title=tr Strings.Settings.listPrevious.caption
-                    if not listKey then note (not (assignment.set heldElsewhere)) (sprintf "%s took a key another program holds" entry.title)
-                    code <- code+1)
+                    if not listKey then note (not (assignment.set heldElsewhere)) (sprintf "%s took a key another program holds" entry.title))
             | None -> ()
         let first,second = page.entries |> List.choose(fun entry -> page.shortcut entry |> Option.map(fun given -> entry,given)) |> fun bound -> bound.[0],bound.[1]
         // Pressed for another action, a key one action has moves to it, and the first is left without.
@@ -1796,6 +1812,10 @@ let main() =
             palette.Query <- query
             note (palette.Results |> List.exists(fun entry -> entry.title=tr Strings.Settings.switcherStyle.caption))
                  (sprintf "The unselected switcher style was missing for %s" query)
+        for query in ["horizontal cards";"轮盘 横向卡片"] do
+            palette.Query <- query
+            note (palette.Results |> List.exists(fun entry -> entry.title=tr Strings.Settings.wheelTabLayout.caption))
+                 (sprintf "Wheel tab layout missing for %s" query)
         for query in ["frosted glass";"轮盘 磨砂";"translucent wheel";"轮盘 半透明";"轮盘 实心"] do
             palette.Query <- query
             note (palette.Results |> List.exists(fun entry -> entry.title=tr Strings.Settings.translucentWheel.caption))

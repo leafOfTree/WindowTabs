@@ -40,16 +40,17 @@ type GeneralView() =
         let grouped = SettingsBindings.settingToggle "groupWindowsInSwitcher"
         SettingsUi.settingRow switcher "use-windowtabs-for-alt-tab" enabled
         let style = SettingsBindings.choiceRow switcher "switcher-style"
+        let tabs = SettingsBindings.segmentedRow switcher "wheel-tab-layout"
         let translucent = SettingsUi.settingRowControl switcher "translucent-wheel" (SettingsBindings.settingToggle "translucentWheel")
         let groupedRow = SettingsUi.settingRowControl switcher "group-windows-in-the-switcher" grouped
         let shortcuts = SettingsUi.settingRowControl switcher "switcher-shortcuts" (SettingsBindings.settingToggle "switcherShortcuts")
         // These only matter while WindowTabs handles Alt+Tab.
-        let dependents = [style.Parent :?> SettingsRow;translucent;groupedRow;shortcuts]
+        let dependents = [style.Parent :?> SettingsRow;tabs;translucent;groupedRow;shortcuts]
         dependents |> List.iter SettingsUi.indentDependentRow
         let update() =
-            let wheel = Services.settings.getValue("switcherStyle") :?> string = "Wheel"
+            let selected = Services.settings.getValue("switcherStyle") :?> string
             for row in dependents do
-                row.Collapsed <- not enabled.Checked || (row=translucent && not wheel)
+                row.Collapsed <- not enabled.Checked || (row=translucent && selected="Magic") || (row=tabs && selected<>"Wheel")
         update()
         enabled.CheckedChanged.Add(fun _ -> update())
         style.SelectedIndexChanged.Add(fun _ -> update())

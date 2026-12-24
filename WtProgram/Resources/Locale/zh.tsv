@@ -402,11 +402,14 @@ Settings.replaceAltTab.caption	按 Alt+Tab 时使用 WindowTabs 窗口切换器
 Settings.replaceAltTab.description	替换 Windows 自带的窗口切换器。
 Settings.replaceAltTab.keywords	任务切换
 Settings.switcherStyle.caption	切换器样式
-Settings.switcherStyle.description	横向图标、纵向列表、Magic 卡牌或轮盘。
+Settings.switcherStyle.description	横向、纵向、轮盘、Magic 卡牌。
 Settings.switcherStyle.keywords	布局
-Settings.translucentWheel.caption	轮盘磨砂玻璃背景
-Settings.translucentWheel.description	打开轮盘时，模糊轮盘和标签背后的窗口。
-Settings.translucentWheel.keywords	Alt+Tab 透明度 实心 实色 不透明 切换器 磨砂 玻璃 模糊 半透明
+Settings.wheelTabLayout.caption	轮盘标签布局
+Settings.wheelTabLayout.description	沿轮盘排列标签，或在应用所在一侧分列显示卡片。
+Settings.wheelTabLayout.keywords	Alt+Tab 切换器 外圈 二级 标签 横向 水平 卡片
+Settings.translucentWheel.caption	磨砂玻璃背景
+Settings.translucentWheel.description	打开切换器时，模糊背后的桌面和窗口。
+Settings.translucentWheel.keywords	Alt+Tab 轮盘 横向图标 纵向列表 透明度 实心 实色 不透明 切换器 磨砂 玻璃 模糊 半透明
 Settings.switcherShortcuts.caption	使用切换器快捷键
 Settings.switcherShortcuts.description	按 Q 搜索，按 F 显示窗口选择键。按 G 查看打开切换器时所在的分组，按 A 查看当前选中窗口的分组。再按 G 或 A 返回。
 Settings.switcherShortcuts.keywords	Alt+Tab
@@ -636,6 +639,8 @@ Appearance.tabBar	标签栏
 Appearance.colorPreset	配色预设
 Appearance.custom	自定义
 Appearance.switcherMagic	Magic 卡牌
+Appearance.wheelArc	圆弧
+Appearance.wheelCards	横向卡片
 Appearance.switcherWheel	轮盘
 Appearance.switcherHorizontal	横向
 Appearance.switcherVertical	纵向
@@ -707,6 +712,9 @@ Commands.splitEnd.description	退出分屏，恢复为每次只显示一个窗�
 Commands.splitFocusOther.caption	切换到下一个窗格
 Commands.splitFocusOther.description	切换到下一个窗格。如果分屏已收起，会先恢复显示。
 Commands.tabWords	标签
+Commands.openSwitcher.caption	打开窗口切换器
+Commands.openSwitcher.description	保持切换器打开，方便用鼠标选择窗口。
+Commands.openSwitcher.keywords	Alt+Tab Alt Tab 鼠标 滚轮 屏幕边缘 手势 轮盘
 Commands.renameTab.caption	重命名标签
 Commands.renameTab.description	更改当前标签的名称。留空可重新使用窗口标题。
 Commands.resetTabName.caption	重置标签名称
@@ -1156,7 +1164,8 @@ MouseGestures.undo	撤销
 MouseGestures.showDesktop	显示或隐藏桌面
 MouseGestures.taskManager	任务管理器
 MouseGestures.taskView	任务视图
-MouseGestures.edgeOrCorner	屏幕边缘或热角
+MouseGestures.edgeOrCorner	鼠标或屏幕
+MouseGestures.globalMiddleHint	绑定后将接管全局中键单击，影响中键打开链接、关闭标签等操作。已绑定的屏幕边缘中键优先。
 MouseGestures.middleClick	中键点击
 MouseGestures.cornerDwell	屏幕热角
 MouseGestures.pickScreenPosition	请在屏幕示意图上选择触发位置。
@@ -1386,7 +1395,7 @@ Diagnostics.tabPicturesMeaning	保留的窗口截图在内存中占用的估算�
 Diagnostics.compiledCodeMeaning	程序运行时生成的可执行代码所占的内存。
 Diagnostics.libraryDataMeaning	Windows 和其他程序库在运行时保存数据所用的内存。
 Diagnostics.threadStacksMeaning	程序同时处理各项任务时，用来暂存数据和记录执行进度的空间。
-Diagnostics.otherMemoryMeaning	暂时无法归入以上类别的内存。
+Diagnostics.otherMemoryMeaning	未分类内存可能包括原生堆、图形缓冲区和运行时数据。
 Diagnostics.cpuMeaning	最近一次测量期间，WindowTabs 平均使用了多少 CPU。
 Diagnostics.physicalMemoryMeaning	WindowTabs 当前占用的物理内存。下方彩条显示各类用途的估算占比。
 Diagnostics.threadsMeaning	每个分组都有独立的线程。WindowTabs 也会用其他线程处理各项任务。
