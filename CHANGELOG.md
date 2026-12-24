@@ -1,5 +1,23 @@
 # Changelog
 
+## v2026.12.24-beta.1 — 2026-12-24 (preview)
+
+Changes since v2026.12.18-beta.1.
+
+### Tabs and icons
+
+- Stack tabs automatically by app or select tabs from different apps to
+  create a stack. Fold it to save space or drag it to move the whole stack.
+- Use a website icon or crop an image for a tab or taskbar button.
+
+### Switching windows and shortcuts
+
+- Choose Wheel for Alt+Tab to switch between apps and their windows.
+  Open the switcher with a mouse gesture to use it without holding Alt.
+- Assign mouse gestures to custom commands.
+- Fixed cases where modifier keys could get stuck or keyboard shortcuts
+  could stop responding under load.
+
 ## v2026.12.18-beta.1 — 2026-12-18 (preview)
 
 Changes since v2026.12.17-beta.1.
