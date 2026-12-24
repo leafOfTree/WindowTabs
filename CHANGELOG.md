@@ -1,5 +1,16 @@
 # Changelog
 
+## v2026.12.24-beta.2 — 2026-12-24 (preview)
+
+Changes since v2026.12.24-beta.1.
+
+### Alt+Tab
+
+- Switch windows immediately after choosing a switcher style in the command palette.
+- Keep Alt+Tab open when you release another key while holding Alt.
+- Keep icons and list rows in place when opening Alt+Q search where space allows.
+- Make selected items and search matches easier to read on glass.
+
 ## v2026.12.24-beta.1 — 2026-12-24 (preview)
 
 Changes since v2026.12.18-beta.1.
