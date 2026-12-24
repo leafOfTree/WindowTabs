@@ -2523,7 +2523,9 @@ type TaskSwitchAction(windows:List2<TaskWindowItem>, style:string, ?backward:boo
     let origin = origin |> Option.defaultWith WinUserApi.GetForegroundWindow
     let area = workArea |> Option.defaultWith(fun () -> SwitcherArea.forWindow origin)
     let shortcutsEnabled = defaultArg shortcutsEnabled true
-    let startInGroup = defaultArg startInGroup false
+    // Ring focus belongs to this popup. Leave the other styles' remembered scope untouched.
+    let rememberScope = style<>"Wheel"
+    let startInGroup = rememberScope && defaultArg startInGroup false
     let search = if shortcutsEnabled then search else None
     let allWindows = windows
     let wheelGroups = groupWindows
@@ -2534,7 +2536,7 @@ type TaskSwitchAction(windows:List2<TaskWindowItem>, style:string, ?backward:boo
         else None
     let mutable parent = initialGroup |> Option.map(fun _ -> windows,0)
     let mutable windows = initialGroup |> Option.map(fun items -> List2(items)) |> Option.defaultValue windows
-    let scopeChanged = defaultArg scopeChanged ignore
+    let scopeChanged = if rememberScope then defaultArg scopeChanged ignore else ignore
     let os = OS()
     let activate = defaultArg activate (fun hwnd -> os.windowFromHwnd(hwnd).setForegroundOrRestore(false))
     let Cell = CellScope()
@@ -2616,7 +2618,6 @@ type TaskSwitchAction(windows:List2<TaskWindowItem>, style:string, ?backward:boo
             // The opening chord already advances the choice, before either view paints.
             if initialGroup.IsSome then
                 switchIndex.set(windows.list |> List.tryFindIndex(fun (TaskWindowItem(hwnd,_)) -> hwnd=origin) |> Option.defaultValue 0)
-                if form :? TaskSwitchWheelView then restoreRows windows switchIndex.value
             doSwitch (defaultArg backward false)
         form.show()
         

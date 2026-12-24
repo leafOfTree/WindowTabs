@@ -266,7 +266,7 @@ module SwitchWheel =
                 let luma = (213*int c.R+715*int c.G+72*int c.B)/1000
                 // Compress brightness separately from colour so dark wallpaper stays luminous
                 // under light glass without washing out the hues of nearby windows.
-                let tone = if dark then min 176 luma else 184+71*luma/255
+                let tone = if dark then min 158 luma else 184+71*luma/255
                 let channel value =
                     let delta = int value-luma
                     tone + delta*115/100 |> max (tone-85) |> min (tone+110) |> max 0 |> min 255
@@ -291,34 +291,54 @@ module SwitchWheel =
             g.SetClip(edge,CombineMode.Exclude)
             shadow g edge glass.IsSome
             g.Restore(saved)
+        let lightGlass = glass.IsSome && not contrast && not (ThemeService.currentIsDark())
         let alpha =
             match glass with
             | Some brush when not contrast ->
                 g.FillPath(brush,edge)
-                if ThemeService.currentIsDark() then 164 else 102
+                if lightGlass then 102 else 131
             | _ -> 255
         use bg = new SolidBrush(Color.FromArgb(alpha,p.surface))
         g.FillPath(bg,edge)
         if glass.IsSome && not contrast then
             let extent = float32 layout.size/(2.f*float32 layout.scale)
             let bounds = square PointF.Empty extent
-            use sheen = new LinearGradientBrush(bounds,Color.FromArgb(32,Color.White),Color.FromArgb(10,24,45,85),90.f)
+            let bottom = if lightGlass then Color.FromArgb(10,Color.Black) else Color.FromArgb(16,Color.Black)
+            use sheen = new LinearGradientBrush(bounds,Color.FromArgb((if lightGlass then 32 else 48),Color.White),bottom,66.f)
             g.FillPath(sheen,edge)
+            if lightGlass then
+                use shine = new LinearGradientBrush(bounds,Color.FromArgb(140,Color.White),Color.FromArgb(14,Color.White),66.f)
+                g.FillPath(shine,edge)
             use glint = new LinearGradientBrush(bounds,Color.FromArgb(78,Color.White),Color.FromArgb(10,Color.White),90.f)
             use outline = new Pen(glint,0.8f)
             g.DrawPath(outline,edge)
         if not contrast then
             let radius = float32 layout.hub
             let bounds = square PointF.Empty radius
-            use well = new SolidBrush(Color.FromArgb(12,p.text))
-            g.FillEllipse(well,bounds)
-            if glass.IsSome then
+            if glass.IsSome && not lightGlass then
+                // Feather both sides of the shadow so even a bright desktop shows no hard rim.
+                use circle = new GraphicsPath()
+                circle.AddEllipse(bounds)
+                use shadow = new PathGradientBrush(circle)
+                let fade = new ColorBlend(4)
+                fade.Positions <- [|0.f; 4.f/radius; 18.f/radius; 1.f|]
+                fade.Colors <- [|Color.FromArgb(0,Color.Black); Color.FromArgb(32,Color.Black)
+                                 Color.FromArgb(10,p.text); Color.FromArgb(10,p.text)|]
+                shadow.InterpolationColors <- fade
+                g.FillEllipse(shadow,bounds)
+            else
+                use well = new SolidBrush(Color.FromArgb(12,p.text))
+                g.FillEllipse(well,bounds)
+            if lightGlass then
+                use shade = new SolidBrush(Color.FromArgb(12,Color.Black))
+                g.FillEllipse(shade,bounds)
                 // Fade the shadow inward and catch light along the lower lip.
                 for i in 0..11 do
                     let inset = float32 i+0.5f
-                    use pen = new Pen(Color.FromArgb(2*(12-i),10,20,45),1.f)
+                    let shadow = Color.FromArgb(3*(12-i),Color.Black)
+                    use pen = new Pen(shadow,1.f)
                     g.DrawEllipse(pen,square PointF.Empty (radius-inset))
-                use light = new LinearGradientBrush(bounds,Color.FromArgb(12,Color.White),Color.FromArgb(74,Color.White),90.f)
+                use light = new LinearGradientBrush(bounds,Color.FromArgb(12,Color.White),Color.FromArgb(108,Color.White),90.f)
                 use lip = new Pen(light,1.f)
                 g.DrawEllipse(lip,bounds)
 

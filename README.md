@@ -168,7 +168,7 @@ Scrolling on the wheel, clicking
 its centre or pressing **Space** does the same. Click a window or tab to
 switch. Click outside the wheel or press **Esc** to cancel.
 
-The wheel arranges icons on one ring that grows with the window
+The wheel always opens with focus on the application ring. It grows with the window
 count and uses pages if it runs out of screen space. With **Group windows in
 Alt+Tab** on, tabs fan out from the selected group. Keep holding **Alt**
 and press **A** to focus those tabs without moving the ring. Press **Tab**

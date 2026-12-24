@@ -108,7 +108,7 @@ let checkWheelLayout() =
     patternG.Clear(Color.White)
     use darkGlass = SwitchWheel.frost true twelve pattern
     frostedG.FillRectangle(darkGlass,-mid,-mid,twelve.size,twelve.size)
-    check (sample 80<=180 && sample 80>140) "Dark glass lost its brightness limit on white"
+    check (abs(sample 80-158)<5) "Dark glass lost its brightness limit on white"
     let compact = SwitchWheel.layout 144 (Size(1536,830)) 60 1 3
     let last = SwitchWheel.pageTarget compact 1 -1
     let searchPage = SwitchWheel.filtered compact compact.count last
@@ -212,12 +212,16 @@ let checkWheelView() =
     finally reverse.switchEnd(true)
     let leftMonitor = Rectangle(-2560,0,2560,1380)
     let resumedWheel = TaskSwitchWheelView(windows,groupWindows=members,workArea=leftMonitor)
+    let scopeChanges = ResizeArray<bool>()
     let resumed = TaskSwitchAction(windows,"Wheel",view=resumedWheel,activate=ignore,groupWindows=members,
-                                   origin=front.Handle,startInGroup=true)
+                                   origin=front.Handle,startInGroup=true,scopeChanged=scopeChanges.Add)
     try
         check (leftMonitor.Contains((resumedWheel :> ITaskSwitchView).inputControl.Bounds)) "The wheel left its captured monitor"
-        check (resumedWheel.InFan && resumedWheel.Layout.count=windows.length && resumedWheel.Fan.Length=3 &&
-               resumed.selectedHwnd=third.Handle) "The remembered group opened without its application ring or advanced twice"
+        check (not resumedWheel.InFan && resumedWheel.Layout.count=windows.length && resumedWheel.Fan.Length=3 &&
+               resumed.selectedHwnd=front.Handle) "A remembered group took focus away from the application ring"
+        check (resumed.toggleGroup(target=true) && resumedWheel.InFan && resumed.toggleGroup() &&
+               resumed.toggleGroup(target=true)) "The wheel could not change layers within one session"
+        check (scopeChanges.Count=0) "Wheel navigation changed the other switcher styles' remembered scope"
     finally resumed.switchEnd(true)
     // Release before the first MouseMove or timer tick, without moving the real pointer.
     let mutable cursor = Point(-20000,-20000)
