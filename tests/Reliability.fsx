@@ -42,85 +42,42 @@ let keyboardRecovery() =
         else Some {new IDisposable with member _.Dispose() = removed.Add id}
     use chain = new KeyboardHookChain(install,delays.Add,fun () -> time)
     let key id = callbacks.[id](nativeint WindowMessages.WM_KEYDOWN,KBDLLHOOKSTRUCT())
-    let mutable take = false
     let mutable stall = false
     let dispatch id _ =
         calls.Add id
         if stall then
             advance 1100
-            chain.PumpStalled()
             check (chain.Check().IsNone) "Recovery re-entered a keyboard callback"
-        if take then Some 1 else None
+        None
+    let timeout id =
+        stall <- true
+        key id |> ignore
+        stall <- false
     use input = chain.Register(dispatch 0,fun () -> resets.Add 0)
     use switcher = chain.Register(dispatch 1,fun () -> resets.Add 1)
     advance 5000
     check (chain.Check().IsNone && delays.Count=0) "Idle time reset the hooks"
-    take <- true
-    check (key 1=Some 1) "The front hook did not take its key"
-    chain.PumpStalled()
-    check (chain.Check().IsNone && delays.Count=0) "Taking a key made the older hook look dead"
-    take <- false
-    advance 1100
-    chain.PumpStalled()
+    timeout 1
     key 1 |> ignore
-    key 0 |> ignore
-    check (chain.Check().IsNone) "A late callback renewed a healthy chain"
-    // Only the older hook stops getting events. Both must return in their original order.
-    advance 500
-    key 1 |> ignore
-    chain.PumpStalled()
-    // The switcher takes Tab during the grace period. That explains this
-    // event only, not the missing input-manager callback for the prior key.
-    take <- true
-    advance 10
-    key 1 |> ignore
-    take <- false
-    advance 40
-    check (chain.Check()=Some true && Seq.toList removed=[0;1] && Seq.toList resets=[0;1])
-          "One missing hook did not recover the chain"
-    calls.Clear()
-    for id in [1;0;3;2] do key id |> ignore
-    check (Seq.toList calls=[1;0]) "Replaced hooks ran a shortcut twice or reversed its priority"
-    advance 200
-    chain.PumpStalled()
-    check (Seq.last delays=1800 && callbacks.Count=4) "A second stall was lost or bypassed the cooldown"
-    advance 1800
-    // A partial installation must roll back without dropping the live hooks.
-    refuse <- 5
-    check (chain.Check()=Some false && Seq.last removed=4 && Seq.last delays=500 && resets.Count=2)
+    check (chain.Check().IsNone && resets.Count=0) "A fresh callback did not cancel repair"
+    timeout 1
+    check (chain.Check()=Some true && Seq.toList removed=[1] && Seq.toList resets=[1])
+          "Repairing the newest hook affected an older registration"
+    timeout 0
+    refuse <- 4
+    check (chain.Check()=Some false && Seq.last removed=3 && Seq.last delays=500 && resets.Count=1)
           "Failed replacement removed a working hook or did not schedule a retry"
     calls.Clear()
-    key 3 |> ignore
-    check (Seq.toList calls=[1] && chain.Check()=Some true) "The retry lost an existing subscription"
+    key 2 |> ignore
+    check (Seq.toList calls=[1] && chain.Check()=Some true && Seq.toList resets=[1;0])
+          "Repairing the older hook reset a healthy switcher"
     calls.Clear()
-    for id in [5;4;7;6] do key id |> ignore
-    check (Seq.toList calls=[1;0]) "A discarded replacement came back after a retry"
+    for id in [0;1;2;3;4;6;5] do key id |> ignore
+    check (Seq.toList calls=[1;0]) "Replaced hooks ran a shortcut twice or reversed priority"
     switcher.Dispose()
-    stall <- true
-    key 6 |> ignore
-    stall <- false
-    check (chain.Check()=Some true && Seq.last resets=0 && callbacks.Count=9)
-          "A timed-out callback did not recover or revived a disabled switcher"
-    advance 2500
-    chain.PumpStalled()
-    input.Dispose()
-    check (chain.Check().IsNone && chain.Count=0 && Seq.sort removed |> Seq.toList = [0;1;2;3;4;6;7;8])
-          "Shutdown leaked hooks or ran a pending reinstall"
-
-    // Closing a switcher during reset removes its transient hook from the new chain.
-    let mutable popup = None
-    let close() = popup |> Option.iter(fun (hook:IDisposable) -> hook.Dispose())
-    use parent = chain.Register(dispatch 0,close)
-    use temporary = chain.Register(dispatch 1,fun () -> failwith "Reset a closed switcher")
-    popup <- Some temporary
-    advance 2500
-    chain.PumpStalled()
-    check (chain.Check()=Some true && chain.Count=1 && Seq.last removed=12)
-          "Closing a switcher during recovery leaked its temporary keyboard hook"
-    advance 2500
     let delayed (msg:int) flags =
         let data = KBDLLHOOKSTRUCT(flags=flags,time=time-1100)
-        callbacks.[11](nativeint msg,data) |> ignore
+        callbacks.[5](nativeint msg,data) |> ignore
     calls.Clear()
     delayed WindowMessages.WM_KEYDOWN LlKeyboardHookFlags.LLKHF_INJECTED
     check (chain.Check().IsNone && calls.Count=1) "An injected timestamp made a healthy hook look late"
@@ -129,37 +86,40 @@ let keyboardRecovery() =
     check (calls.Count=1) "A timed-out physical press ran a stale action before recovery"
     delayed WindowMessages.WM_SYSKEYUP LlKeyboardHookFlags.LLKHF_UP
     check (calls.Count=2) "An old release could not clear its capture"
-    check (chain.Check()=Some true) "A slow message pump escaped detection when the callback itself was fast"
+    check (chain.Check()=Some true) "A delayed callback escaped detection"
+    timeout 7
+    input.Dispose()
+    check (chain.Check().IsNone && chain.Count=0 && Seq.sort removed |> Seq.toList = [0;1;2;3;5;6;7])
+          "Shutdown leaked hooks or ran a pending reinstall"
+
+    let mutable popup = None
+    let close() = popup |> Option.iter(fun (hook:IDisposable) -> hook.Dispose())
+    use parent = chain.Register(dispatch 0,close)
+    use temporary = chain.Register(dispatch 1,fun () -> failwith "Reset a closed switcher")
+    popup <- Some temporary
+    timeout 8
+    timeout 9
+    check (chain.Check()=Some true && chain.Count=1 && Seq.last removed=11)
+          "Closing a switcher during recovery leaked its temporary keyboard hook"
 
     let attempts = ResizeArray<int>()
     use failed = new KeyboardHookChain((fun _ -> None),attempts.Add,fun () -> time)
     use disabled = failed.Register((fun _ -> None),ignore)
     for _ in 1..3 do failed.Check() |> ignore
     check (Seq.toList attempts=[50;500;1000]) "An unavailable keyboard hook caused an unbounded retry"
-    advance 3000
-    failed.PumpStalled()
-    check (Seq.last attempts=50) "New input could not retry a failed installation"
 
-/// Exercise the shared timer without sending any keyboard input.
+/// An idle message-loop stall alone gives no evidence of a hook timeout.
 let nativeKeyboardRecovery() =
     let mutable resets = 0
     let register() = OS().registerKeyboardLLHook((fun _ -> None),onReset=(fun () -> resets <- resets+1))
-    let blockAndWait count =
-        Thread.Sleep(1100)
-        let watch = Diagnostics.Stopwatch.StartNew()
-        while resets<count && watch.ElapsedMilliseconds<3500L do
-            Windows.Forms.Application.DoEvents()
-            Thread.Sleep(5)
     let before = KeyboardHooks.counts()
     use first = register()
     use second = register()
-    blockAndWait 2
-    check (resets=2 && KeyboardHooks.counts()=(fst before+1L,snd before))
-          "A blocked message loop did not recover both keyboard hooks together"
-    second.Dispose()
-    blockAndWait 3
-    check (resets=3 && KeyboardHooks.counts()=(fst before+2L,snd before))
-          "Recovery revived a disposed hook or missed the remaining one"
+    Thread.Sleep(1100)
+    Windows.Forms.Application.DoEvents()
+    Thread.Sleep(100)
+    Windows.Forms.Application.DoEvents()
+    check (resets=0 && KeyboardHooks.counts()=before) "An idle UI stall reset healthy keyboard hooks"
 
 let main() =
     let lookup = OS()

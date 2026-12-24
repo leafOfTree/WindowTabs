@@ -1711,6 +1711,9 @@ let main() =
                         page.choose entry |> ignore
                         note ((api.getValue key :?> bool)<>after) (sprintf "%s did not turn back" item.id)
                     | Choice(key,values,_),Choose options ->
+                        if key="switcherStyle" then
+                            note (options |> List.forall(fun option -> not option.concealed))
+                                 "An invisible palette can take the first Alt+Tab after a style change"
                         note (options.Length=values.Length) (sprintf "%s lists %d values for %d" item.id options.Length values.Length)
                         note (options |> List.filter(fun option -> option.detail="✓") |> List.length=1) (sprintf "%s does not tick the one value it has" item.id)
                         let before = api.getValue key :?> string
@@ -2266,6 +2269,19 @@ let main() =
             attempt "palette put away after its command" (fun () ->
                 pumpUntil "The palette was never put away after its command" (fun () -> paletteForms() |> List.forall(fun form -> not form.Visible)))
         api.setValue("tabStyle",box before)
+        pump 100
+        // Alt+Tab can start before the next message-loop turn.
+        let originalSwitcher = api.getValue "switcherStyle"
+        let switchStyles = TabSearchForm([],[],settings=api,pages=[CommandPalette.actionsPage active],scope=ActionScope,windows=false)
+        switchStyles.Show()
+        let styleForm = paletteForm()
+        switchStyles.Query <- tr Strings.Settings.switcherStyle.caption
+        switchStyles.Accept()
+        switchStyles.SelectNext()
+        switchStyles.Accept()
+        note (switchStyles.IsClosed && not styleForm.Visible && api.getValue "switcherStyle"<>originalSwitcher)
+             "Changing the switcher style left the palette visible to Alt+Tab"
+        api.setValue("switcherStyle",originalSwitcher)
         pump 100
         let candidates = [for i in 1..6 -> TabSearch.create (nativeint i) (string i) (string i) ""]
         for screen in Screen.AllScreens do

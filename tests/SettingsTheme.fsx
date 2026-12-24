@@ -1572,6 +1572,7 @@ let main() =
                     try
                         use host = view.inputControl.FindForm()
                         let before = host.Handle,host.Bounds
+                        let contentTop = view.inputControl.PointToScreen(Point.Empty).Y
                         check (action.moveArrow Keys.Left && action.selectedHwnd=windows.[0].Handle) "Left did not select the preceding window while browsing"
                         action.enterSearch()
                         action.releaseAlt()
@@ -1580,10 +1581,17 @@ let main() =
                         let searchBounds = host.Bounds
                         if style="List" then
                             check (searchBounds.Height=(snd before).Height+Dpi.scale 28) "Search header stole space from the window rows"
+                            check (searchBounds.Bottom=(snd before).Bottom && view.inputControl.PointToScreen(Point.Empty).Y=contentTop)
+                                  "Alt+Q moved the list rows instead of expanding above them"
                         let input = controls host |> Seq.pick(function :? TextBox as t -> Some t | _ -> None)
                         check input.Focused (style+" did not give its search field keyboard focus")
                         check (host.PointToClient(input.PointToScreen(Point.Empty)).Y < host.ClientSize.Height/2) "The search field was not above the windows"
                         let field = input.Parent
+                        if style="Icons" || style="List" then
+                            use pixels = new Bitmap(field.Width,field.Height)
+                            field.DrawToBitmap(pixels,field.ClientRectangle)
+                            check (pixels.GetPixel(2,2).ToArgb()=input.BackColor.ToArgb())
+                                  (style+" search header does not match its editor")
                         let left = host.PointToClient(field.PointToScreen(Point.Empty)).X
                         check (left>0 && left=host.ClientSize.Width-left-field.Width) "The search divider must have equal insets"
                         if style="List" then
@@ -1987,6 +1995,30 @@ let main() =
                     quickCards.FadeOut(fun () -> finishedQuickly <- true)
                     check finishedQuickly "A quick Alt+Tab still waits for the confirmation fade"
                 finally quickView.hide()
+                for glass in [false;true] do
+                    let p = SettingsColors.current()
+                    let expected = if glass && not SystemInformation.HighContrast then p.accent else p.selection
+                    let icons = TaskSwitchIconView(items 1,frosted=glass)
+                    try
+                        use frame = icons.Render()
+                        let fill = frame.GetPixel(frame.Width/2,Dpi.scale 28)
+                        let iconColor = if SystemInformation.HighContrast then SystemColors.Highlight else expected
+                        check (fill.ToArgb()=iconColor.ToArgb()) "Switcher icon selection lost its background-specific colour"
+                    finally (icons :> ITaskSwitchView).hide()
+                    let rows = TaskSwitchListControl(items 1) :> ITaskSwitchListControl
+                    let list = TaskSwitchForm(rows,frosted=glass)
+                    use host = Control.FromHandle(list.hwnd) :?> Form
+                    rows.onShow host
+                    list.select 0
+                    if glass && not SystemInformation.HighContrast then
+                        let selected = (rows.control :?> SettingsTreeList).SelectedColors.Value
+                        check (selected.text=p.onAccent && selected.accent=p.onAccent)
+                              "Selected glass rows lost contrast for titles or search matches"
+                    host.PerformLayout()
+                    use frame = new Bitmap(rows.control.Width,rows.control.Height)
+                    rows.control.DrawToBitmap(frame,rows.control.ClientRectangle)
+                    check (frame.GetPixel(Dpi.scale 8,Dpi.scale 26).ToArgb()=expected.ToArgb())
+                          "Switcher list selection lost its background-specific colour"
                 let three = TaskSwitchIconView(items 3)
                 let crowd = TaskSwitchIconView(items 60)
                 let wideIcons = TaskSwitchIconView(items 12,search=ignore)
@@ -1995,6 +2027,10 @@ let main() =
                     wide.show()
                     let host = wide.inputControl.FindForm()
                     let before = host.Bounds
+                    let iconRows() =
+                        [ for y in 0..host.ClientSize.Height-1 do
+                            if wideIcons.IndexAt(Point(Dpi.scale 24,y)).IsSome then yield host.Top+y ]
+                    let originalRows = iconRows()
                     wide.beginSearch(ignore,ignore)
                     host.PerformLayout()
                     let field = controls host |> Seq.pick(function :? SettingsSearchBox as box -> Some box | _ -> None)
@@ -2003,12 +2039,36 @@ let main() =
                     let firstRowY = host.PointToClient(field.PointToScreen(Point(0,field.Height))).Y+Dpi.scale 8
                     let hasIcon y = seq {0..host.ClientSize.Width-1} |> Seq.exists(fun x -> (wideIcons.IndexAt(Point(x,y))).IsSome)
                     check (not (hasIcon (firstRowY-1)) && hasIcon firstRowY) "The search divider needs a gap before the first icon row"
-                    check (host.Bounds=before && abs(field.Width-expected)<=1 && left=host.ClientSize.Width-left-field.Width)
+                    check (host.Bottom=before.Bottom && host.Top<before.Top && abs(field.Width-expected)<=1 && left=host.ClientSize.Width-left-field.Width)
                           (sprintf "Search layout: before %A after %A field %d expected %d left %d" before host.Bounds field.Width expected left)
+                    check (not originalRows.IsEmpty && iconRows()=originalRows) "Alt+Q moved or shrank the horizontal icon targets"
+                    wide.endSearch()
+                    check (host.Bounds=before && iconRows()=originalRows) "Closing Alt+Q moved the horizontal icon targets"
                     let area = Screen.FromHandle(host.Handle).WorkingArea
                     if area.Width*9/10>=Dpi.scale 1050 then
                         check (host.Width>Dpi.scale 768) "The search field width limited the icon grid"
                 finally wide.hide()
+                do
+                    let area = Rectangle(0,0,Dpi.scale 1200,Dpi.scale 700)
+                    let columns = TaskSwitchListControl(items 16,workArea=area)
+                    let switcher = TaskSwitchForm(columns,search=ignore,workArea=area)
+                    use host = Control.FromHandle(switcher.hwnd) :?> Form
+                    host.Location <- Point(-20000,-20000)
+                    host.Show()
+                    let bars = controls host |> Seq.choose(function :? SettingsScrollBar as bar -> Some bar | _ -> None) |> List.ofSeq
+                    check (bars.Length=2 && bars |> List.forall(fun bar -> not bar.Visible)) "Expected two columns without overflow"
+                    let mutable flashed = false
+                    for bar in bars do bar.VisibleChanged.Add(fun _ -> if bar.Visible then flashed <- true)
+                    let view = switcher :> ITaskSwitchView
+                    view.beginSearch(ignore,ignore)
+                    settleSwitcherResize()
+                    view.endSearch()
+                    view.replaceRows ((items 16).list |> List.map(fun item -> {window=item;title="Window";highlights=[]}))
+                    settleSwitcherResize()
+                    check (not flashed) "Alt+Q briefly exposed a scrollbar between switcher columns"
+                    view.replaceRows ((items 40).list |> List.map(fun item -> {window=item;title="Window";highlights=[]}))
+                    settleSwitcherResize()
+                    check (bars |> List.forall(fun bar -> bar.Visible)) "Real overflow lost its scrollbars after Alt+Q"
                 do
                     let columns = TaskSwitchListControl(items 60)
                     let listControl = columns :> ITaskSwitchListControl
