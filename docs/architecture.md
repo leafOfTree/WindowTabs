@@ -217,6 +217,13 @@ Auto-grouping keeps one group of an app per desktop. When windows move between d
 (closing a desktop moves its windows to the next), two automatic groups of one app can
 end up together; the smaller joins the larger, checked at most once a second, using only
 desktops the shell reports for the front windows, never a remembered or guessed one.
+A pending refresh invalidates the last result for merging. For up to ten seconds
+after a membership change or rule edit, retry unknown desktops for groups sharing
+an application or rule. The main thread rechecks membership after shell queries finish.
+
+A title collision removes the saved match. Only the original live window in its
+original manual group can reclaim it after at least 500 ms alone. This evidence
+is session-local so a different window cannot inherit it on restart.
 The stand-in starts on the desktop in view and is moved once to its
 windows' confirmed desktop. Placement is marked complete only after success.
 Until then the applications keep their native owners and individual taskbar buttons;

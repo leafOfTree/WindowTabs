@@ -326,6 +326,7 @@ let main() =
     check (lookup.TryGet probeHwnd=Some(Some desktopA) && desktopReady=1) "A completed desktop query did not wake discovery"
     lookupTime <- lookupTime.AddSeconds(2.0)
     check (lookup.TryGet probeHwnd=Some(Some desktopA) && queued.Count=2) "Desktop moves could not refresh a cached answer"
+    check ((lookup.Confirmed probeHwnd).IsNone) "A pending refresh exposed an obsolete desktop to merging"
     lookup.Forget probeHwnd
     check ((lookup.TryGet probeHwnd).IsNone && queued.Count=3) "A reused HWND inherited a previous desktop answer"
     queued.[1]()
@@ -333,6 +334,7 @@ let main() =
     queriedDesktop <- desktopB
     queued.[2]()
     check (lookup.TryGet probeHwnd=Some(Some desktopB) && desktopReady=2) "A reused HWND lost its new desktop answer"
+    check (lookup.Confirmed probeHwnd=Some desktopB) "A fresh desktop was unavailable for merging"
     let desktop value () = value
     let unexpectedDesktop() = failwith "A confirmed desktop unnecessarily fell back to the visible desktop"
     check (VirtualDesktop.resolveGroupingDesktop (desktop(Some desktopB)) unexpectedDesktop unexpectedDesktop unexpectedDesktop=Some desktopB)

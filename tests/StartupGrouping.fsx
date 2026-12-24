@@ -205,7 +205,14 @@ let main() =
             [{ id=5151; seen=DateTime.UtcNow; members=rememberedTitles |> List.map(fun title -> { app=app; title=title }); paths=Map.empty; color="" }]
         check ((runtimeSettings.rememberedGroups |> List.map(fun group -> group.id)) = [5151]) "Remembered groups were not kept in the settings"
         use lifetime = new LifetimeScope(fun error -> raise error)
-        let program = Program.Program(lifetime,settings=runtimeSettings)
+        let mergeReads = Collections.Concurrent.ConcurrentDictionary<IntPtr,int>()
+        let recoveredDesktop = Guid.NewGuid()
+        let readDesktop hwnd =
+            if mergeReads.ContainsKey hwnd then
+                let count = mergeReads.AddOrUpdate(hwnd,1,fun _ n -> n+1)
+                if count<=3 then None else Some recoveredDesktop
+            else VirtualDesktop.readMergeDesktop hwnd
+        let program = Program.Program(lifetime,settings=runtimeSettings,readMergeDesktop=readDesktop)
         // From the command line, a command that has nothing to act on for the window in front says
         // so, rather than doing nothing or offering choices that do nothing; no group exists yet.
         let closeTab = (Commands.find "close-tab").Value
@@ -1306,6 +1313,9 @@ let main() =
             id=5151 && members |> List.exists(fun (_,_,hwnd,status) ->
                 hwnd=reopenedB.Handle && status=GroupRestoreStatus.PreviouslyShared)))
             "A historical title collision still appeared as a current duplicate"
+        pumpUntil "The original window did not reclaim its unique title" (fun () ->
+            not (List.contains twinTitle runtimeSettings.sharedTitles) &&
+            RememberedGroups.find runtimeSettings.rememberedGroups twinTitle=Some 5151)
         // Reusing a remembered strip without moving any tabs must still leave the manual list.
         do
             let owner = (groupOf reopenedA.Handle).Value :?> GroupInfo
@@ -1443,6 +1453,28 @@ let main() =
             templateHandles.Remove single.Handle |> ignore
             single.Dispose()
             checkProtected "A new rule took windows out of a manual group"
+            // #208: the old member and a relaunched app can have the same rule but separate
+            // groups. Explorer returns unknown several times without any further window event.
+            do
+                use a = new Form(ShowInTaskbar=false)
+                use b = new Form(ShowInTaskbar=false)
+                let pair = [a.Handle;b.Handle]
+                for hwnd in pair do
+                    mergeReads.[hwnd] <- 0
+                    templateHandles.Add hwnd
+                    let group = Services.desktop.createGroup(false) :?> GroupInfo
+                    group.ruleGroupId <- Some firstTarget
+                    (group :> IGroup).addWindow(hwnd,false)
+                pumpUntil "Split rule groups were not ready" (fun () ->
+                    pair |> List.forall(fun h -> groupOf h |> Option.exists(fun g -> nativeWindows (g :?> GroupInfo)=[h])))
+                program.updateChangedWindows(Array.ofList pair)
+                pumpUntil "Desktop checks stopped after repeated unknown answers" (fun () ->
+                    pair |> List.forall(fun h -> mergeReads.[h]>=3))
+                check ((groupOf a.Handle).Value.hwnd<>(groupOf b.Handle).Value.hwnd) "Unknown desktops were merged"
+                pumpUntil "Recovered rule members did not reunite automatically" (fun () ->
+                    groupOf a.Handle |> Option.exists(fun g -> Set.ofList(nativeWindows (g :?> GroupInfo))=Set.ofList pair))
+                checkProtected "Desktop recovery took windows from a manual group"
+                for h in pair do templateHandles.Remove h |> ignore
             do
                 use lone = new Form(ShowInTaskbar=false)
                 use left = new Form(ShowInTaskbar=false)
