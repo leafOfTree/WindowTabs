@@ -1075,11 +1075,12 @@ let checkSwitcherKeys (settings:Settings) =
                 check (mouse.browsingWithoutAlt && activated.Count=0) (style+" did not stay open for the mouse")
                 check (obj.ReferenceEquals(mouse,switcher.OpenForMouse().Value)) (style+" reopened on repeated wheel ticks")
             finally mouse.switchEnd(true)
-    // Exercise the registered recovery callback without timing out a real keyboard hook.
+    // Exercise recovery without timing out a real keyboard hook.
     api.setValue("switcherShortcuts",box true)
     let flags = Reflection.BindingFlags.Instance ||| Reflection.BindingFlags.NonPublic ||| Reflection.BindingFlags.Public
     let current = typeof<TaskSwitcher>.GetField("switcherCell",flags).GetValue(switcher) :?> Cell<TaskSwitchAction option>
-    let reset() = typeof<TaskSwitcher>.GetMethod("reset",flags).Invoke(switcher,[||]) |> ignore
+    let recover altHeld = typeof<TaskSwitcher>.GetMethod("reset",flags).Invoke(switcher,[|box altHeld|]) |> ignore
+    let reset() = recover false
     let key message vk flags =
         switcher.Handle(message,KBDLLHOOKSTRUCT(vkCode=int vk,flags=flags)) |> ignore
         Application.DoEvents()
@@ -1106,6 +1107,21 @@ let checkSwitcherKeys (settings:Settings) =
               "A shortcut arriving while the popup opened was lost"
         active.switchEnd(true)
         key WindowMessages.WM_SYSKEYUP Keys.LMenu LlKeyboardHookFlags.LLKHF_UP
+    for style in ["Icons";"List";"Magic";"Wheel"] do
+        api.setValue("switcherStyle",box style)
+        guarded Keys.Tab
+        recover true
+        Application.DoEvents()
+        let first = current.value.Value
+        key WindowMessages.WM_KEYUP Keys.ShiftKey LlKeyboardHookFlags.LLKHF_UP
+        key WindowMessages.WM_KEYDOWN Keys.None LlKeyboardHookFlags.LLKHF_INJECTED
+        check (current.value=Some first && activated.Count=0) (style+" treated a missing Alt flag as an Alt release")
+        recover true
+        Application.DoEvents()
+        check (current.value=Some first && activated.Count=0) (style+" closed during recovery with Alt held")
+        key WindowMessages.WM_SYSKEYUP Keys.LMenu LlKeyboardHookFlags.LLKHF_UP
+        check (current.value.IsNone && activated.Count=1) (style+" missed Alt release after recovery")
+        activated.Clear()
     openSwitcher() |> ignore
     reset()
     check (current.value.IsNone && activated.Count=0) "Recovery retained a stale Alt chord"

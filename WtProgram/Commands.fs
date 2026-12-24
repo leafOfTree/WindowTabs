@@ -230,7 +230,8 @@ module SettingRows =
                          // Shown as the choice moves, but for the language, which builds the app's text again.
                          preview=(if key="language" then None else Some(fun () -> Services.settings.setValue(key,box value)))
                          undo=(if key="language" then None else Some(fun () -> Services.settings.setValue(key,box current)))
-                         concealed=true } ]
+                         // Alt+Tab must see the application immediately, before the palette's delayed hide.
+                         concealed=(key<>"switcherStyle") } ]
         | _ when item.id=presetId -> Choose(presetChoices())
         | Number _ -> askNumber item
         | Text(key,_) when key="numberLeaderKeys" -> askText item key

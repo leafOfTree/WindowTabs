@@ -195,6 +195,7 @@ type SettingsTreeList(columns:TreeListColumn list) as this =
     /// Colours kept whatever the theme becomes, for a box that keeps the look it opened with, as
     /// the palette does while a theme is tried on the rest; None follows the theme.
     member val FixedColors : SettingsPalette option = None with get,set
+    member val SelectedColors : SettingsPalette option = None with get,set
     member private this.colors() = match this.FixedColors with Some p -> p | None -> SettingsColors.current()
     /// Said in the muted colour while the list has no rows: what would be listed, and how.
     member val EmptyText = "" with get,set
@@ -981,6 +982,7 @@ type SettingsTreeList(columns:TreeListColumn list) as this =
             let current = Object.ReferenceEquals(item,selected)
             let marked = this.RowSelection |> Option.exists(fun marked -> marked item)
             let isSelected = current || marked
+            let p = if isSelected then defaultArg this.SelectedColors p else p
             if isSelected || Object.ReferenceEquals(item,hovered) then
                 use shape = SettingsShapes.rounded (RectangleF(float32 row.X,float32 row.Y,float32 row.Width,float32 row.Height)) (SettingsShapes.controlRadius())
                 use fill = new SolidBrush(this.highlight(isSelected,p))

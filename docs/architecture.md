@@ -283,8 +283,10 @@ activates the selected result. Plain Tab and Shift+Tab keep the editor open.
 Magic Cards applies pending search text before navigation or activation.
 Esc or Alt+Q restores the pre-search rows and selection together
 in latched browsing. A second Esc cancels the switch.
-Keyboard hook recovery discards pending
-Alt navigation but keeps inline search open with its text and focus intact.
+Only an Alt key release ends the chord. An unrelated event without the Alt
+flag cannot commit the selection. Recovery keeps queued navigation while Alt
+is down. If the switcher hook times out and Alt is already up with no release
+queued, it cancels stale navigation and keeps inline search open.
 A foreground event
 for a different window cancels the switch. Esc cancels without also running
 Windows' Alt+Esc. With switcher shortcuts enabled, Space, moving onto the
@@ -515,22 +517,19 @@ subsequent input hooks or window reconciliation off the main STA.
 Initialization calls the owner-thread refresh directly; posting through the public
 service adapter would return before discovery and install hooks too early.
 
-Windows can silently remove a slow low-level keyboard hook. Each STA with
-keyboard hooks checks its message loop every 500 ms. A gap of at least one
-second schedules a recovery check for hooks without a recent callback.
-Callbacks that take a second or receive physical input delayed by a second
-also request a check. Stale presses pass through without starting actions.
-Releases still clear captures. A fresh callback clears suspicion for that hook.
-WindowTabs does not register for raw keyboard input. A silent removal without
-an observed delay may go undetected. See [background timers](background-timers.md).
+Windows can silently remove a slow low-level keyboard hook. A failed registration,
+a callback taking at least one second or a physical event delayed by at least
+one second schedules a [one-shot check](background-timers.md). Stale presses
+pass through without starting actions. Releases still clear captures. A fresh
+callback clears that hook’s timeout. An idle message-loop stall does not trigger
+recovery. A removal without an observed timeout can go undetected.
 
-Recovery runs outside the callback. New registrations are installed in the
-original order and become active together. A failed attempt releases only the
-replacements. On success, old callbacks pass through, pending key captures are
-cleared, and an interrupted switcher closes without activating a window.
-Only previously observed physical modifiers that Windows still reports down
-on the same side remain eligible for restoration. Input missed during the gap
-is never replayed.
+Repair starts at the oldest affected registration. Windows inserts hooks at
+the front, so newer registrations are reattached in order to preserve priority.
+Older hooks remain installed. Failed attempts discard only the replacements.
+Only owners of timed-out hooks receive a recovery callback. Other owners keep
+their pending actions and key captures. The input manager keeps only observed
+physical modifiers still down on the same side. Missed input is never replayed.
 Registered hotkeys use their own `WM_HOTKEY` route and keep their registrations.
 
 The troubleshooting report's `inputDelay` section measures the age of mouse and

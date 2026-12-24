@@ -36,7 +36,10 @@ type SettingsSearchBox(search:TextBox) as this =
             search.Focus() |> ignore
     override this.OnPaintBackground(e) =
         let p = SettingsColors.current()
-        e.Graphics.Clear(if isNull this.Parent then p.background else this.Parent.BackColor)
+        // Clearing a double buffer with a transparent header colour leaves a black box.
+        if underlined && not (isNull this.Parent) && this.Parent.BackColor.A=0uy then
+            e.Graphics.Clear(search.BackColor)
+        else e.Graphics.Clear(if isNull this.Parent then p.background else this.Parent.BackColor)
         if underlined then
             use line = new Pen(if SystemInformation.HighContrast then p.border else SettingsSearchBox.Outline())
             e.Graphics.DrawLine(line,0,this.Height-1,this.Width,this.Height-1)
