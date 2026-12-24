@@ -13,8 +13,8 @@ https://github.com/user-attachments/assets/a5e18feb-970a-4a38-8da4-8819cbb34ac6
 
 
 
-**Beta preview · v2026.12.24-beta.1** — Try tab stacks, the Alt+Tab wheel
-and custom tab icons. See the [preview notes](CHANGELOG.md#v20261224-beta1--2026-12-24-preview).
+**Beta preview · v2026.12.24-beta.2** — Alt+Tab responds more reliably after
+style changes and keeps items steadier when search opens. See the [preview notes](CHANGELOG.md#v20261224-beta2--2026-12-24-preview).
 
 [![Downloads](https://img.shields.io/github/downloads/leafoftree/windowtabs/total)](https://github.com/leafOfTree/WindowTabs/releases)
 [![Build](https://github.com/leafOfTree/WindowTabs/actions/workflows/build.yml/badge.svg)](https://github.com/leafOfTree/WindowTabs/actions/workflows/build.yml)
