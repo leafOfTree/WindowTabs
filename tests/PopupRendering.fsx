@@ -1268,7 +1268,12 @@ let main() =
         checkSwitcherKeys settings
         checkWheelZoom()
         for mode in ["dark";"light";"dark"] do
+            // Other popup layouts can legitimately evict this entry from the bounded cache.
+            let beforeTheme = TaskSwitchShadowCache.get 96 320 180
             api.setValue("tabThemeMode",box mode)
+            let palette = SettingsColors.current()
+            check (obj.ReferenceEquals(beforeTheme,TaskSwitchShadowCache.get 96 320 180))
+                  "Theme changes invalidated theme-independent shadow pixels"
             checkWheelView()
             for w,h in [420,120;120,420] do
                 use source = new Bitmap(w,h)
@@ -1286,8 +1291,6 @@ let main() =
                 g.FillRectangle(flat,0,0,w,h)
                 check (sameColor (output.GetPixel(w/4,h/4)) (output.GetPixel(w*3/4,h*3/4)))
                       "Glass introduced diagonal bands on a flat desktop"
-            check (obj.ReferenceEquals(regenerated,TaskSwitchShadowCache.get 96 320 180)) "Theme changes invalidated theme-independent shadow pixels"
-            let palette = SettingsColors.current()
             let list = TaskSwitchListControl(List2()) :> ITaskSwitchListControl
             check (sameColor palette.surface list.control.BackColor) "Switcher list starts in the wrong theme"
             let tree = list.control :?> SettingsTreeList
