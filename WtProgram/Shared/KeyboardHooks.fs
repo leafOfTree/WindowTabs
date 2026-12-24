@@ -80,17 +80,14 @@ type KeyboardHookChain(install:KeyboardHookCallback -> IDisposable option, sched
                     release slot.handle
                     slot.handle <- None }
 
-    /// Allow for event coalescing and message ordering. A callback during the grace
-    /// period clears suspicion without changing any registrations.
-    member _.Activity(posted:int) =
+    /// A recent callback confirms the hook survived the message-loop stall.
+    member _.PumpStalled() =
         let time = now()
         if not disposed then
-            // Backlogged notifications can predate a healthy callback or a new hook.
-            let age = uint32 (time-posted)
             let mutable check = false
             for slot in slots do
                 let elapsed = uint32 (time-slot.seen)
-                if elapsed>age && elapsed-age>=50u then
+                if elapsed>=50u then
                     slot.missing <- true
                     check <- true
             if check then
@@ -171,8 +168,7 @@ module KeyboardHooks =
                 timer.Start()
         let now() = Environment.TickCount
         let chain = new KeyboardHookChain(install,schedule,now)
-        let activity = new KeyboardActivityWindow(Action<int> chain.Activity)
-        let fallback = new Timer(Interval=500)
+        let watchdog = new Timer(Interval=500)
         do
             timer.Tick.Add(fun _ ->
                 timer.Stop()
@@ -180,20 +176,17 @@ module KeyboardHooks =
                 | Some true -> recovered <- recovered+1L
                 | Some false -> failures <- failures+1L
                 | None -> ())
-            // Another raw keyboard consumer in this process must keep its registration.
-            if not activity.Registered then
-                let mutable previous = now()
-                fallback.Tick.Add(fun _ ->
-                    let time = now()
-                    if time-previous>=1000 then chain.Activity(time)
-                    previous <- time)
-                fallback.Start()
+            let mutable previous = now()
+            watchdog.Tick.Add(fun _ ->
+                let time = now()
+                if time-previous>=1000 then chain.PumpStalled()
+                previous <- time)
+            watchdog.Start()
         member _.Chain = chain
         interface IDisposable with
             member _.Dispose() =
                 timer.Dispose()
-                fallback.Dispose()
-                activity.Dispose()
+                watchdog.Dispose()
                 (chain :> IDisposable).Dispose()
 
     let private owner = new Threading.ThreadLocal<Owner option>(fun () -> None)
