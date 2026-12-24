@@ -1975,6 +1975,11 @@ type TaskSwitchWheelView(windows:List2<TaskWindowItem>, ?workArea:Rectangle, ?gr
         f
     let hovered,clicked = Event<int>(),Event<int>()
     let memberClicked = Event<unit>()
+    let menuOpening = Event<unit>()
+    let mutable closeMenu : ThemedContextMenu option = None
+    // ThemedContextMenu closes before its timer runs the selected command.
+    let mutable closeQueued = false
+    let menuBusy() = closeMenu.IsSome || closeQueued
     let appHovered = Event<int>()
     let holdRequested = Event<unit>()
     let outsidePressed = Event<unit>()
@@ -2027,13 +2032,17 @@ type TaskSwitchWheelView(windows:List2<TaskWindowItem>, ?workArea:Rectangle, ?gr
     let rowsOf (items:List2<TaskWindowItem>) =
         items.list |> List.map(fun (TaskWindowItem(hwnd,_) as item) ->
             { window=item; title=title hwnd; highlights=[] }) |> Array.ofList
-    let apps = rowsOf windows
+    let mutable apps = rowsOf windows
+    let retired = Collections.Generic.HashSet<IntPtr>()
+    let mutable closing = Map.empty<IntPtr,(int*int)*bool*int>
+    let tabsClosed = Event<Set<IntPtr>>()
+    let mutable closingForeground = None
     let mutable rows = apps
     let mutable selected = 0
     let mutable anchor : int option = None
     let mutable filtering = false
     let matchingTabs = Collections.Generic.Dictionary<IntPtr,SwitchSearchResult>()
-    let searchGroups = lazy (
+    let indexGroups() = lazy (
         let lookup = Collections.Generic.Dictionary<_,_>()
         for index,app in Array.indexed apps do
             let (TaskWindowItem(hwnd,_)) = app.window
@@ -2041,6 +2050,8 @@ type TaskSwitchWheelView(windows:List2<TaskWindowItem>, ?workArea:Rectangle, ?gr
             lookup.[hwnd] <- index,tabs
             for tab,_ in tabs do lookup.[tab] <- index,tabs
         lookup)
+    let mutable searchGroups = indexGroups()
+    let mutable searchAnchor = None
     let mutable searchParent : (SwitchSearchResult[] * int) option = None
     let inFan() = searchParent.IsSome || (anchor.IsSome && not filtering)
     let circle() =
@@ -2138,6 +2149,9 @@ type TaskSwitchWheelView(windows:List2<TaskWindowItem>, ?workArea:Rectangle, ?gr
         let icons,icon = circle()
         if searching then
             layout <- SwitchWheel.filtered searchLayout icons.Length icon
+        elif retired.Count>0 then
+            // Preserve the original backdrop and pointer alignment as tabs disappear.
+            layout <- SwitchWheel.filtered layout icons.Length icon
         else
             let largest =
                 icons |> Array.fold(fun count row -> max count (group row.window).Length) (if inFan() then members.Length else 0)
@@ -2399,8 +2413,76 @@ type TaskSwitchWheelView(windows:List2<TaskWindowItem>, ?workArea:Rectangle, ?gr
             hot <- next
             present()
         | _ -> ()
+    // Search rows may represent a matching tab rather than the group's front window.
+    let closeTarget point =
+        match hit point with
+        | Some(SwitchWheel.Member i) when validMember i ->
+            Some(fst members.[i],tr Strings.Settings.closeTab.caption,[])
+        | Some(SwitchWheel.Icon i) ->
+            let item = (fst (circle())).[i].window
+            let (TaskWindowItem(hwnd,_)) = item
+            let original =
+                if filtering then
+                    match searchGroups.Value.TryGetValue hwnd with
+                    | true,(index,_) -> apps.[index].window
+                    | _ -> item
+                else item
+            match original with
+            | TaskWindowItem(front,Some _) ->
+                let tabs = group original |> Array.toList
+                if tabs.Length<2 then None else
+                let text = sprintf "%s · %s (%d)" (tr Strings.Workspaces.group) (tr Strings.TabMenu.closeAll) tabs.Length
+                Some(front,text,tabs)
+            | _ -> Some(hwnd,tr Strings.Commands.closeWindow.caption,[])
+        | _ -> None
+    let showCloseMenu point =
+        match closeTarget point with
+        | Some(hwnd,label,tabs) when WinUserApi.IsWindow hwnd && not (menuBusy()) ->
+            let identity = MagicPreviewCache.identity hwnd
+            let unchanged() =
+                if tabs.IsEmpty then true else
+                let live = groupWindows.Value hwnd |> List.map(fun (TaskWindowItem(h,_)) -> h,MagicPreviewCache.identity h)
+                Set.ofList live = Set.ofList tabs
+            let close() =
+                if not closed && WinUserApi.IsWindow hwnd && MagicPreviewCache.identity hwnd=identity && unchanged() then
+                    // Only target the verified snapshot. Each window can veto its own close.
+                    let targets =
+                        if tabs.IsEmpty then [hwnd,identity]
+                        else tabs |> List.filter(fun (h,_) -> not (PinnedTabs.contains h))
+                    Commands.find "close-window" |> Option.iter(fun cmd ->
+                        let now = Environment.TickCount
+                        let foreground = WinUserApi.GetForegroundWindow()
+                        for target,key in targets do
+                            if cmd.enabled target && MagicPreviewCache.identity target=key then
+                                if target=foreground then closingForeground <- Some now
+                                closing <- closing.Add(target,(key,WinUserApi.IsWindowVisible target,now))
+                                cmd.run target |> ignore)
+            crossing.Stop()
+            pending <- None
+            menuOpening.Trigger()
+            let execute() =
+                try close()
+                finally closeQueued <- false
+            let item = CmiRegular({text=label; image=None; flags=List2(); click=execute})
+            let menu = new ThemedContextMenu(List2([item]),fun () -> closeMenu <- None)
+            menu.ItemClicked.Add(fun _ -> closeQueued <- true)
+            closeMenu <- Some menu
+            let at = form.PointToScreen point
+            menu.Show(form.Handle,at.X,at.Y)
+        | _ -> ()
+    // SC_CLOSE is asynchronous and the application can refuse it.
+    let checkClosed() =
+        if not closing.IsEmpty then
+            let mutable gone = Set.empty
+            closing <- closing |> Map.filter(fun hwnd (identity,visible,start) ->
+                if not (WinUserApi.IsWindow hwnd) || MagicPreviewCache.identity hwnd<>identity ||
+                   (visible && not (WinUserApi.IsWindowVisible hwnd)) then
+                    gone <- Set.add hwnd gone
+                    false
+                else Environment.TickCount-start<5000)
+            if not gone.IsEmpty then tabsClosed.Trigger gone
     let trackPointer point =
-        if point<>lastPointer &&
+        if not (menuBusy()) && point<>lastPointer &&
            (pointerMoved || abs(point.X-lastPointer.X)>=slop || abs(point.Y-lastPointer.Y)>=slop) then
             pointerMoved <- true
             lastPointer <- point
@@ -2412,7 +2494,7 @@ type TaskSwitchWheelView(windows:List2<TaskWindowItem>, ?workArea:Rectangle, ?gr
     // Pass the press through and leave hit testing and dismissal to the UI queue.
     let mutable mouseHook = IntPtr.Zero
     let mouseProc = HOOKPROC(fun code message data ->
-        if code>=0 && not closed then
+        if code>=0 && not closed && not (menuBusy()) then
             match int message with
             | WindowMessages.WM_LBUTTONDOWN | WindowMessages.WM_RBUTTONDOWN
             | WindowMessages.WM_MBUTTONDOWN | WindowMessages.WM_XBUTTONDOWN ->
@@ -2430,10 +2512,15 @@ type TaskSwitchWheelView(windows:List2<TaskWindowItem>, ?workArea:Rectangle, ?gr
             pending <- None
             choice |> Option.iter (selectFromPointer (if inFan() then appHovered.Trigger else hovered.Trigger)))
         form.MouseMove.Add(fun e -> trackPointer (form.PointToScreen e.Location))
-        pointer.Tick.Add(fun _ -> checkPointer())
+        pointer.Tick.Add(fun _ ->
+            checkClosed()
+            if not closed then checkPointer())
         form.MouseLeave.Add(fun _ -> crossing.Stop(); pending <- None)
+        form.MouseDown.Add(fun e ->
+            if e.Button=MouseButtons.Right && (hit e.Location).IsSome then menuOpening.Trigger())
         form.MouseClick.Add(fun e ->
-            if e.Button=MouseButtons.Left then
+            if e.Button=MouseButtons.Right then showCloseMenu e.Location
+            elif e.Button=MouseButtons.Left && not (menuBusy()) then
                 match hit e.Location with
                 | Some(SwitchWheel.Icon index) when inFan() ->
                     crossing.Stop()
@@ -2449,7 +2536,7 @@ type TaskSwitchWheelView(windows:List2<TaskWindowItem>, ?workArea:Rectangle, ?gr
                 | None when not searching && insideHub e.Location -> holdRequested.Trigger()
                 | _ -> ())
         form.MouseWheel.Add(fun e ->
-            if rows.Length>0 && e.Delta<>0 then
+            if not (menuBusy()) && rows.Length>0 && e.Delta<>0 then
                 if not searching then holdRequested.Trigger()
                 let step = if e.Delta>0 then -1 else 1
                 match hit e.Location with
@@ -2471,12 +2558,56 @@ type TaskSwitchWheelView(windows:List2<TaskWindowItem>, ?workArea:Rectangle, ?gr
         paint bitmap 1.f (focusTarget()) true
         bitmap
     member internal _.Restore(items,index,parentIndex) = restore items index parentIndex
+    member internal _.TabsClosed = tabsClosed.Publish
+    /// Closing the foreground app transfers focus even if the pointer never left the wheel.
+    member internal _.TakeCloseTransfer(hwnd) =
+        let expected = closingForeground
+        // Windows can briefly activate another member that is itself closing.
+        if not (closing.ContainsKey hwnd) then closingForeground <- None
+        expected |> Option.exists(fun time -> Environment.TickCount-time<1000)
+    member internal _.RefreshApps(gone:Set<IntPtr>) =
+        finishFan()
+        clearPointer()
+        previousMember <- -1
+        lastPointer <- pointerPosition()
+        for hwnd in gone do retired.Add hwnd |> ignore
+        let refresh row =
+            let (TaskWindowItem(hwnd,badge)) = row.window
+            let before = group row.window
+            let remaining = before |> Array.filter(fun (h,_) -> not (gone.Contains h))
+            if remaining.Length=before.Length then
+                if gone.Contains hwnd then None else Some row.window
+            elif remaining.Length=0 then None
+            else
+                let next = if gone.Contains hwnd then fst remaining.[0] else hwnd
+                let badge =
+                    if remaining.Length=1 then None else
+                    match badge with
+                    | Some(GroupOfApps others) -> Some(GroupOfApps(others |> List.filter(fun h -> h<>next && not (gone.Contains h))))
+                    | _ -> badge
+                groups.[next] <- remaining
+                Some(TaskWindowItem(next,badge))
+        let updated = apps |> Array.map refresh
+        let items = List2(updated |> Array.choose id |> List.ofArray)
+        // A new representative in the same slot is not a removed group.
+        let appPosition index =
+            let shift = updated |> Array.truncate index |> Array.sumBy(fun item -> if item.IsNone then 1 else 0)
+            max 0 (min (items.length-1) (index-shift))
+        apps <- rowsOf items
+        searchGroups <- indexGroups()
+        items,appPosition
+    member internal _.RefreshSearch(parentIndex) =
+        searchAnchor <- parentIndex
+        anchor <- parentIndex
+        searchParent <- None
+        queryText
     /// Use the order and visibility of the tabs already drawn around the selected app.
     member internal _.FanWindows =
         if fan.Length=0 || inFan() || pending.IsSome then None
         else Some [for i in 0..members.Length-1 do if validMember i then yield TaskWindowItem(fst members.[i],None)]
     /// Keep the first hit per group in relevance order, but retain every hit for the outer ring.
     member internal _.SearchRows(results:SwitchSearchResult list) =
+        let results = results |> List.filter(fun row -> let (TaskWindowItem(h,_)) = row.window in not (retired.Contains h))
         matchingTabs.Clear()
         let order row =
             let (TaskWindowItem(hwnd,_)) = row.window
@@ -2504,6 +2635,9 @@ type TaskSwitchWheelView(windows:List2<TaskWindowItem>, ?workArea:Rectangle, ?gr
                 let index = items |> List.tryFindIndex(fun (TaskWindowItem(hwnd,_)) -> Some hwnd=target)
                 searchParent <- Some(rows,selected)
                 Some(rowsOf (List2 items),defaultArg index 0))
+    member internal _.CloseMenu = closeMenu
+    member internal _.MenuBusy = menuBusy()
+    member internal _.MenuOpening = menuOpening.Publish
     member internal _.MemberClicked = memberClicked.Publish
     member internal _.AppHovered = appHovered.Publish
     member internal _.HoldRequested = holdRequested.Publish
@@ -2512,7 +2646,7 @@ type TaskSwitchWheelView(windows:List2<TaskWindowItem>, ?workArea:Rectangle, ?gr
     member internal _.PostPress(screen:Point) =
         if not closed && form.IsHandleCreated then
             form.BeginInvoke(Action(fun () ->
-                if not closed && form.Visible then
+                if not closed && form.Visible && not (menuBusy()) then
                     let point = form.PointToClient screen
                     let dx,dy = float (point.X-layout.width/2),float (point.Y-layout.size/2)
                     let radius = layout.rim*layout.scale
@@ -2540,6 +2674,7 @@ type TaskSwitchWheelView(windows:List2<TaskWindowItem>, ?workArea:Rectangle, ?gr
         member _.hide() =
             if not closed then
                 closed <- true
+                closeMenu |> Option.iter(fun menu -> menu.Close())
                 if mouseHook<>IntPtr.Zero then
                     WinUserApi.UnhookWindowsHookEx(mouseHook) |> ignore
                     mouseHook <- IntPtr.Zero
@@ -2584,10 +2719,10 @@ type TaskSwitchWheelView(windows:List2<TaskWindowItem>, ?workArea:Rectangle, ?gr
             motion.Reset()
             previousMember <- -1
             searchLayout <- layout
-            let initialAnchor = anchor
+            searchAnchor <- anchor
             let filter query =
                 searchParent <- None
-                anchor <- initialAnchor
+                anchor <- searchAnchor
                 queryText <- query
                 filtering <- not (String.IsNullOrWhiteSpace query)
                 changed query
@@ -2666,6 +2801,11 @@ type TaskSwitchAction(windows:List2<TaskWindowItem>, style:string, ?backward:boo
     let mutable stayOpen = mouseAnchor.IsSome
     let mutable popupChord = false
     let mutable browseIndex = 0
+    let mutable refreshSearch = ignore<string>
+    let wheelMenuBusy() =
+        match form with
+        | :? TaskSwitchWheelView as wheel -> wheel.MenuBusy
+        | _ -> false
     let rowsOf (items:List2<TaskWindowItem>) =
         items.list |> List.map(fun (TaskWindowItem(hwnd,_) as item) ->
             {window=item; title=os.windowFromHwnd(hwnd).text; highlights=[]})
@@ -2732,12 +2872,13 @@ type TaskSwitchAction(windows:List2<TaskWindowItem>, style:string, ?backward:boo
         // over cancels it.
         form.deactivated.Add <| fun () ->
             match form.inputControl.FindForm() with
+            | _ when wheelMenuBusy() -> ()
             | :? TaskSwitchPopup as host when host.Returning -> ()
             | _ when searching && not finished && form.inputControl.IsHandleCreated ->
                 // A native editor can transiently lose activation during text input.
                 let host = form.inputControl.FindForm()
                 host.BeginInvoke(Action(fun () ->
-                    if not finished && not host.ContainsFocus && WinUserApi.GetForegroundWindow()<>host.Handle then
+                    if not finished && not (wheelMenuBusy()) && not host.ContainsFocus && WinUserApi.GetForegroundWindow()<>host.Handle then
                         if DebugLog.enabled then DebugLog.write "Switcher search lost activation"
                         this.switchEnd(true))) |> ignore
             | _ -> this.switchEnd(true)
@@ -2772,6 +2913,39 @@ type TaskSwitchAction(windows:List2<TaskWindowItem>, style:string, ?backward:boo
 
         match form with
         | :? TaskSwitchWheelView as wheel ->
+            wheel.MenuOpening.Add(fun () -> stayOpen <- true; popupChord <- false)
+            wheel.TabsClosed.Add(fun gone ->
+                if not finished then
+                    let apps,appPosition = wheel.RefreshApps gone
+                    let keep (TaskWindowItem(h,_)) = not (gone.Contains h)
+                    let position (before:List2<TaskWindowItem>) index size =
+                        let shift = before.list |> List.truncate index |> List.filter (keep >> not) |> List.length
+                        max 0 (min (size-1) (index-shift))
+                    let index = if searching then browseIndex else switchIndex.value
+                    let next =
+                        match parent with
+                        | Some(_,i) ->
+                            let outer = List2(windows.list |> List.filter keep)
+                            let app = appPosition i
+                            if outer.length>1 then
+                                let tab = position windows index outer.length
+                                windows <- outer
+                                parent <- Some(apps,app)
+                                tab
+                            else
+                                parent <- None
+                                form.showGroupScope false
+                                windows <- apps
+                                app
+                        | None ->
+                            let at = appPosition index
+                            windows <- apps
+                            at
+                    if apps.isEmpty then this.switchEnd(true)
+                    elif searching then
+                        browseIndex <- next
+                        refreshSearch (wheel.RefreshSearch(parent |> Option.map snd))
+                    else restoreRows windows next)
             wheel.MemberClicked.Add(fun () -> this.switchEnd(false))
             wheel.HoldRequested.Add(fun () -> this.holdOpen())
             wheel.OutsidePressed.Add(fun () -> this.switchEnd(true))
@@ -2830,12 +3004,15 @@ type TaskSwitchAction(windows:List2<TaskWindowItem>, style:string, ?backward:boo
     member internal _.inGroup = parent.IsSome
     // A popup shown without activation cannot receive Deactivate on an outside click.
     member internal _.foregroundChanged hwnd =
-        if not finished && hwnd<>IntPtr.Zero && hwnd<>origin && hwnd=WinUserApi.GetForegroundWindow() then
+        if not finished && hwnd<>IntPtr.Zero && hwnd<>origin && hwnd=WinUserApi.GetForegroundWindow() && not (wheelMenuBusy()) then
             // The list's input control is a child of the popup that owns inline search.
             let host = form.inputControl.FindForm()
             if isNull host || hwnd<>host.Handle then
-                if searching && DebugLog.enabled then DebugLog.write "Switcher search foreground changed"
-                this.switchEnd(true)
+                match form with
+                | :? TaskSwitchWheelView as wheel when wheel.TakeCloseTransfer(hwnd) -> ()
+                | _ ->
+                    if searching && DebugLog.enabled then DebugLog.write "Switcher search foreground changed"
+                    this.switchEnd(true)
     member internal _.canEnterGroup target =
         // An earlier group shortcut may already have queued the return to this list.
         let items,index =
@@ -2989,7 +3166,7 @@ type TaskSwitchAction(windows:List2<TaskWindowItem>, style:string, ?backward:boo
             search |> Option.iter(fun load ->
                 popupChord <- false
                 browseIndex <- switchIndex.value
-                let originalRows = lazy (rowsOf windows)
+                let mutable originalRows = lazy (rowsOf windows)
                 searching <- true
                 form.showGroupScope false
                 let filter = lazy (load())
@@ -3006,6 +3183,9 @@ type TaskSwitchAction(windows:List2<TaskWindowItem>, style:string, ?backward:boo
                         let next = matches |> Array.tryFindIndex(fun row -> Some row.window=previous) |> Option.defaultValue fallback
                         showPage (next/pageSize*pageSize)
                         if matches.Length>0 then setIndex next
+                refreshSearch <- fun query ->
+                    originalRows <- lazy (rowsOf windows)
+                    update query
                 let keys (e:KeyEventArgs) =
                     match e.KeyCode with
                     | key when e.Modifiers=Keys.None && this.moveArrow key -> e.SuppressKeyPress <- true
@@ -3027,6 +3207,7 @@ type TaskSwitchAction(windows:List2<TaskWindowItem>, style:string, ?backward:boo
             popupChord <- false
             stayOpen <- true
             searching <- false
+            refreshSearch <- ignore
             matches <- [||]
             pageStart <- 0
             switchIndex.set index
@@ -3041,7 +3222,9 @@ type TaskSwitchAction(windows:List2<TaskWindowItem>, style:string, ?backward:boo
         if searching then this.leaveSearch() else this.enterSearch()
 
     member internal _.escape() =
-        if searching then this.leaveSearch() else this.switchEnd(true)
+        match form with
+        | :? TaskSwitchWheelView as wheel when wheel.CloseMenu.IsSome -> wheel.CloseMenu.Value.Close()
+        | _ -> if searching then this.leaveSearch() else this.switchEnd(true)
 
     member internal _.resumeBrowse forward =
         if searching then popupChord <- true else stayOpen <- false

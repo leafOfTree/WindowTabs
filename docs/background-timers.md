@@ -60,8 +60,10 @@ without overriding an application AppID. Explorer-only groups have no badge time
   during search, but typing replaces results immediately. The timer stops
   when motion finishes. While the wheel is visible, a 32 ms check
   catches pointer moves missed by the layered window. Alt release checks
-  the pointer once more before committing a keyboard selection. Repeated positions
-  do no work. Crossing an icon on the way to the tabs or back from the tab
+  the pointer once more before committing a keyboard selection. The same tick
+  checks each window in a single or group close request until the window disappears,
+  the wheel closes or five seconds pass. A refused close keeps the tab in place.
+  Crossing an icon on the way to the tabs or back from the tab
   layer allows 60 ms before selecting it. Leaving that icon or using the
   keyboard cancels the pending choice. The search caret
   blinks at the Windows caret interval only while searching. Closing the wheel

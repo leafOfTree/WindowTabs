@@ -187,6 +187,11 @@ or **Shift+Tab** to cycle them, then release **Alt** to switch or press
 to its app. **←** and **→** cycle through the current layer. You can also
 point to a tab and scroll.
 
+Right-click an outer tab to close it, or right-click an inner group icon to
+close all unpinned tabs in that group, including tabs outside the search results.
+The wheel stays open as windows close so you can close another group. Pinned tabs
+and windows that decline to close remain available.
+
 Horizontal icons, the vertical list and the wheel share a solid background by
 default. Turn on **Frosted glass background** to blur the desktop behind the
 switcher when it opens. Magic Cards keeps its own background.

@@ -381,6 +381,156 @@ let checkWheelView() =
         while watch.ElapsedMilliseconds<300L do
             Application.DoEvents()
             Threading.Thread.Sleep(8)
+    run true (fun action wheel activated point _ ->
+        let host = (wheel :> ITaskSwitchView).inputControl
+        let flags = Reflection.BindingFlags.Instance ||| Reflection.BindingFlags.NonPublic ||| Reflection.BindingFlags.Public
+        let menu() = typeof<TaskSwitchWheelView>.GetProperty("CloseMenu",flags).GetValue(wheel) :?> ThemedContextMenu option
+        let right (p:Point) =
+            let args = MouseEventArgs(MouseButtons.Right,1,p.X,p.Y,0)
+            for event in ["OnMouseDown";"OnMouseClick"] do
+                typeof<Control>.GetMethod(event,flags).Invoke(host,[|box args|]) |> ignore
+        let icon i = SwitchWheel.point wheel.Layout wheel.Layout.slots.[i].angle wheel.Layout.radius
+        right Point.Empty
+        check (menu().IsNone) "A blank wheel area offered a close command"
+        right (icon 1)
+        action.releaseAlt()
+        let groupMenu = (menu()).Value
+        check (groupMenu.Visible && groupMenu.Items.[0].Text.Contains(tr Strings.TabMenu.closeAll) &&
+               groupMenu.Items.[0].Text.Contains("(3)")) "The group menu lost its scope or closed on Alt release"
+        groupMenu.Close()
+        settle()
+        right (icon 2)
+        let single = (menu()).Value
+        check (single.Items.[0].Text=tr Strings.Commands.closeWindow.caption) "A single window offered to close a group"
+        single.Close()
+        settle()
+        let mutable requested = false
+        let cancel = FormClosingEventHandler(fun _ e -> requested <- true; e.Cancel <- true)
+        other.FormClosing.AddHandler cancel
+        try
+            right (point 0)
+            let tab = (menu()).Value
+            check (tab.Items.[0].Text=tr Strings.Settings.closeTab.caption) "Outer menu offered to close the group"
+            tab.Items.[0].PerformClick()
+            if tab.Visible then tab.Close()
+            settle()
+            check (requested && activated.Count=0 && host.Visible && wheel.Fan.Length=3)
+                  "A cancelled close removed a tab or dismissed the wheel"
+        finally other.FormClosing.RemoveHandler cancel)
+    // Menu clicks finish on a later UI turn. A focus change during that handoff
+    // must not tear down the wheel before it posts SC_CLOSE.
+    do
+        use single = window "Single window"
+        single.Show()
+        let items = List2([item first;item single;item last])
+        let wheel = TaskSwitchWheelView(items,pointerPosition=(fun () -> Point(-20000,-20000)))
+        let host = (wheel :> ITaskSwitchView).inputControl
+        let action = TaskSwitchAction(items,"Wheel",view=wheel,activate=(fun _ -> failwith "Menu click activated an icon"))
+        try
+            let bounds = host.Bounds
+            let flags = Reflection.BindingFlags.NonPublic ||| Reflection.BindingFlags.Instance ||| Reflection.BindingFlags.Public
+            let p = SwitchWheel.point wheel.Layout wheel.Layout.slots.[1].angle wheel.Layout.radius
+            let args = MouseEventArgs(MouseButtons.Right,1,p.X,p.Y,0)
+            typeof<Control>.GetMethod("OnMouseClick",flags).Invoke(host,[|box args|]) |> ignore
+            let menu = (wheel.GetType().GetProperty("CloseMenu",flags).GetValue(wheel) :?> ThemedContextMenu option).Value
+            action.releaseAlt()
+            let r = menu.Items.[0].Bounds
+            let pt = nativeint ((r.Left+r.Width/2) ||| ((r.Top+r.Height/2) <<< 16))
+            let send message state = WinUserApi.SendMessage(menu.Handle,message,state,pt) |> ignore
+            send WindowMessages.WM_MOUSEMOVE 0n
+            send WindowMessages.WM_LBUTTONDOWN 1n
+            send WindowMessages.WM_LBUTTONUP 0n
+            check (not menu.Visible) "The native menu click did not dismiss the menu"
+            typeof<Form>.GetMethod("OnDeactivate",flags).Invoke(host,[|box EventArgs.Empty|]) |> ignore
+            settle()
+            check single.IsDisposed "The inner ring close command was dropped during menu dismissal"
+            check (host.Visible && host.Bounds=bounds && wheel.Layout.count=2 && action.selectedHwnd=last.Handle)
+                  "Closing a standalone window dismissed the wheel or left a stale icon"
+        finally action.switchEnd(true)
+    let closeAt (wheel:TaskSwitchWheelView) (p:Point) =
+        let host = (wheel :> ITaskSwitchView).inputControl
+        let flags = Reflection.BindingFlags.NonPublic ||| Reflection.BindingFlags.Instance ||| Reflection.BindingFlags.Public
+        let args = MouseEventArgs(MouseButtons.Right,1,p.X,p.Y,0)
+        typeof<Control>.GetMethod("OnMouseClick",flags).Invoke(host,[|box args|]) |> ignore
+        let menu = (wheel.GetType().GetProperty("CloseMenu",flags).GetValue(wheel) :?> ThemedContextMenu option).Value
+        menu.Items.[0].PerformClick()
+        if menu.Visible then menu.Close()
+        settle()
+    for cards in [false;true] do
+        use a = window "Alpha"
+        use b = window "Beta"
+        use c = window "Gamma"
+        let children = [item a;item b;item c]
+        let load _ = children
+        let group = List2([item first;TaskWindowItem(a.Handle,Some(GroupOfApps []));item last])
+        let wheel = TaskSwitchWheelView(group,groupWindows=load,cards=cards,pointerPosition=(fun () -> Point(-20000,-20000)))
+        let host = (wheel :> ITaskSwitchView).inputControl
+        let search() _ = children |> List.map(fun item -> {window=item;title="Test";highlights=[]})
+        let action = TaskSwitchAction(group,"Wheel",view=wheel,activate=(fun _ -> failwith "Closing activated a window"),
+                                      groupWindows=load,search=search)
+        try
+            let closeFirst() =
+                let tile = wheel.Fan.[0]
+                let p =
+                    match tile.card with
+                    | None -> SwitchWheel.point wheel.Layout tile.angle ((tile.inner+tile.outer)/2.0)
+                    | Some box ->
+                        Point(wheel.Layout.width/2+int(float(box.Left+box.Width/2.f)*wheel.Layout.scale),
+                              wheel.Layout.size/2+int(float(box.Top+box.Height/2.f)*wheel.Layout.scale))
+                closeAt wheel p
+            let bounds = host.Bounds
+            if cards then
+                action.enterSearch()
+                settle()
+                let rec editor (control:Control) =
+                    if control :? TextBox then Some control else control.Controls |> Seq.cast<Control> |> Seq.tryPick editor
+                (editor host).Value.Text <- "Test"
+            else check (action.toggleGroup(target=true)) "Could not enter group for repeated close"
+            settle()
+            closeFirst()
+            check (a.IsDisposed && host.Visible && bounds=host.Bounds && wheel.Fan.Length=2 && action.selectedHwnd=b.Handle)
+                  "Closing the group representative lost the wheel or its remaining tabs"
+            closeFirst()
+            check (b.IsDisposed && host.Visible && action.selectedHwnd=c.Handle && not c.IsDisposed)
+                  "Second close did not leave the surviving window selected"
+            if cards then action.toggleSearch(); settle()
+            check (wheel.Fan.Length=0 && wheel.Layout.count=3 && action.selectedHwnd=c.Handle)
+                  "Returning to apps revived a closed tab"
+        finally action.switchEnd(true)
+    for cards in [false;true] do
+        use a = window "A"
+        use b = window "B"
+        use c = window "C"
+        use d = window "D"
+        use e = window "E"
+        use pinned = window "Pinned"
+        use refused = window "Refused"
+        refused.FormClosing.Add(fun args -> args.Cancel <- true)
+        PinnedTabs.set pinned.Handle true
+        let sets = [[item a;item b];[item c;item d];[item e;item pinned;item refused]]
+        let load h = sets |> List.find (List.contains (TaskWindowItem(h,None)))
+        let grouped (f:Form) = TaskWindowItem(f.Handle,Some(GroupOfApps []))
+        let items = List2([item first;grouped a;grouped c;grouped e])
+        let wheel = TaskSwitchWheelView(items,groupWindows=load,cards=cards,pointerPosition=(fun () -> Point(-20000,-20000)))
+        let host = (wheel :> ITaskSwitchView).inputControl
+        let action = TaskSwitchAction(items,"Wheel",view=wheel,groupWindows=load,activate=(fun _ -> failwith "Closing activated a group"))
+        try
+            let bounds = host.Bounds
+            let closeGroup() =
+                let layout = wheel.Layout
+                closeAt wheel (SwitchWheel.point layout layout.slots.[1].angle layout.radius)
+                check (host.Visible && host.Bounds=bounds && action.browsingWithoutAlt) "Group close moved or dismissed the wheel"
+            if cards then check (action.toggleGroup(target=true)) "Failed to enter group before closing"
+            closeGroup()
+            check (a.IsDisposed && b.IsDisposed && wheel.Layout.count=3 && action.selectedHwnd=c.Handle) "First close lost the next group"
+            closeGroup()
+            check (c.IsDisposed && d.IsDisposed && wheel.Layout.count=2 && action.selectedHwnd=e.Handle) "Could not close a second group"
+            closeGroup()
+            check (e.IsDisposed && not pinned.IsDisposed && not refused.IsDisposed && wheel.Fan.Length=2 &&
+                   action.selectedHwnd=pinned.Handle) "Group close lost pinned or surviving tabs"
+        finally
+            action.switchEnd(true)
+            if not pinned.IsDisposed then PinnedTabs.set pinned.Handle false
     run true (fun action wheel activated _ send ->
         let move i =
             let slot = wheel.Layout.slots.[i]
