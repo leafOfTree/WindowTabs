@@ -80,7 +80,7 @@ type private ScreenGestureIndicator() =
 
 /// The mouse hook wakes the main STA timer. Only a dwell or flash needs more
 /// frames after the pointer stops moving.
-type MouseTriggerInput(?pointerSource:unit -> Point, ?runScreen:GestureAction -> IntPtr -> unit, ?allowMiddle:int * int -> bool) =
+type MouseTriggerInput(?pointerSource:unit -> Point, ?runScreen:GestureAction -> IntPtr -> unit, ?allowMiddle:int * int * IntPtr -> bool) =
     let allowed = defaultArg allowMiddle (fun _ -> true)
     let mutable globalPress : (GestureAction * IntPtr * Point) option = None
     let pointer = defaultArg pointerSource (fun () -> Cursor.Position)
@@ -189,8 +189,10 @@ type MouseTriggerInput(?pointerSource:unit -> Point, ?runScreen:GestureAction ->
         target |> Option.iter(fun ((edge,_),(displays,_,_)) -> buffer.claim displays x y edge)
         if middle.down(target |> Option.map fst) then true else
         match table.globalMiddle with
-        | Some action when not (FullScreenPause.isPaused() || Services.desktop.isDragging) && allowed(x,y) ->
-            globalPress <- Some(action,GestureTargets.foreground(),Point(x,y))
+        | Some action when not (FullScreenPause.isPaused() || Services.desktop.isDragging) ->
+            let target = GestureTargets.foreground()
+            if not (allowed(x,y,target)) then false else
+            globalPress <- Some(action,target,Point(x,y))
             true
         | _ -> false
     member _.middleUp(x,y) =

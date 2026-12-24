@@ -274,9 +274,14 @@ after Alt is released so the original window finishes the chord. The popup
 clears `WS_EX_NOACTIVATE` while editing. The popup handles Tab and Shift+Tab
 before dialog focus traversal. A fresh Alt press restores the original
 foreground window so the switcher can consume the rest of the chord.
-Alt+Tab and Alt+Shift+Tab cycle through search results and releasing Alt
+When Alt+Tab replacement is off, a mouse-opened switcher leaves Alt+Tab
+to Windows. Its temporary hooks keep ownership of keys they already captured
+until release, including repeats after the popup closes. Ctrl and Windows
+modifiers leave new presses available to other handlers, including AltGr input.
+With replacement enabled, Alt+Tab and Alt+Shift+Tab cycle through search results and releasing Alt
 activates the selected result. Plain Tab and Shift+Tab keep the editor open.
-Esc or Alt+Q restores the pre-search selection
+Magic Cards applies pending search text before navigation or activation.
+Esc or Alt+Q restores the pre-search rows and selection together
 in latched browsing. A second Esc cancels the switch.
 Keyboard hook recovery discards pending
 Alt navigation but keeps inline search open with its text and focus intact.
@@ -290,6 +295,9 @@ While visible, the wheel observes mouse button presses with a low-level
 hook. It passes each press through and posts a screen point to the UI
 queue. Presses outside both the disk and the visible tabs cancel the
 switch even when the original foreground window retains focus.
+The same hook posts wheel notches over the wheel surface directly to the
+popup and consumes them only if posting succeeds. This works independently
+of the system setting for scrolling inactive windows.
 G toggles the original
 window's group and A toggles the selected window's group. The target list
 changes immediately, so the user can press Tab or release Alt during the

@@ -708,6 +708,19 @@ let checkWheelView() =
         check (action.selectedHwnd=other.Handle) "Repeated scrolling lost the wrapped tab"
         send "OnMouseClick" start
         check (List.ofSeq activated=[front.Handle]) "The scroll guard blocked an explicit click")
+    run true (fun action wheel _ point _ ->
+        let host = (wheel :> ITaskSwitchView).inputControl
+        let p = host.PointToScreen(point 0)
+        let flags = Reflection.BindingFlags.Instance ||| Reflection.BindingFlags.NonPublic
+        let hook = wheel.GetType().GetField("mouseProc",flags).GetValue(wheel) :?> HOOKPROC
+        let data = MSLLHOOKSTRUCT(pt=POINT(p.X,p.Y),mouseData=(-120 <<< 16))
+        let mem = Runtime.InteropServices.Marshal.AllocHGlobal(Runtime.InteropServices.Marshal.SizeOf(data))
+        try
+            Runtime.InteropServices.Marshal.StructureToPtr(data,mem,false)
+            check (hook.Invoke(0,nativeint WindowMessages.WM_MOUSEWHEEL,mem)=1) "Inactive wheel leaked a notch"
+            Application.DoEvents()
+            check (action.selectedHwnd=third.Handle) "A captured wheel notch was lost or applied twice"
+        finally Runtime.InteropServices.Marshal.FreeHGlobal mem)
     let tap (keys:SwitchShortcutKeys) (key:Keys) =
         let press = keys.Handle(WindowMessages.WM_SYSKEYDOWN,int key,LlKeyboardHookFlags.LLKHF_ALTDOWN)
         let release = keys.Handle(WindowMessages.WM_SYSKEYUP,int key,LlKeyboardHookFlags.LLKHF_UP)
@@ -1004,6 +1017,8 @@ let checkSwitcherKeys (settings:Settings) =
                         member _.groups = List2()
                         member _.activate hwnd = activated.Add hwnd }
     let api = settings :> ISettings
+    let previousReplacement = settings.settings.replaceAltTab
+    api.setValue("replaceAltTab",box true)
     use switcher = new TaskSwitcher(settings,desktop,search=(fun _ -> fun _ -> []))
     let run style shortcuts injected cancel =
         api.setValue("switcherStyle",box style)
@@ -1122,6 +1137,105 @@ let checkSwitcherKeys (settings:Settings) =
     key WindowMessages.WM_SYSKEYUP Keys.Escape LlKeyboardHookFlags.LLKHF_UP
     check (browsing.browsingWithoutAlt && browsing.selectedHwnd=original) "Esc did not return to browsing through the hook"
     browsing.switchEnd(true)
+    check (SwitchModifiers.reserved true false && SwitchModifiers.reserved false true && not (SwitchModifiers.reserved false false))
+          "AltGr, Ctrl or Windows chords were treated as ordinary switcher input"
+    let editors() =
+        let rec fields (c:Control) = seq {
+            if c :? TextBox then yield c
+            for child in c.Controls do yield! fields child }
+        Application.OpenForms |> Seq.cast<Form> |> Seq.filter(fun f -> f.Visible) |> Seq.collect fields |> List.ofSeq
+    let pump() =
+        for _ in 1..3 do Application.DoEvents()
+    let sendTab() =
+        guarded Keys.Tab
+        pump()
+    let upAlt() = key WindowMessages.WM_SYSKEYUP Keys.LMenu LlKeyboardHookFlags.LLKHF_UP
+    let testSearch _ query =
+        let row (f:Form) = {window=TaskWindowItem(f.Handle,None);title=f.Text;highlights=[]}
+        match query with
+        | "a" -> [row first]
+        | "ab" -> [row second]
+        | _ -> []
+    let testItems = List2([for f in [first;second;third] -> TaskWindowItem(f.Handle,None)])
+    for style in ["List";"Wheel";"Magic"] do
+        activated.Clear()
+        let action = TaskSwitchAction(testItems,style,activate=activated.Add,search=testSearch)
+        try
+            action.enterSearch()
+            pump()
+            let input = editors() |> List.exactlyOne
+            input.Text <- "a"
+            if style="List" then
+                action.toggleSearch()
+                action.switchPrev()
+                check (action.selectedHwnd=third.Handle) "Queued Tab navigated filtered vertical rows after Escape"
+            elif style="Wheel" then
+                action.toggleSearch()
+                action.toggleSearch()
+                pump()
+                check (input.IsDisposed && (editors()).Length=1) "Rapid reentry duplicated the wheel editor"
+                action.toggleSearch()
+                pump()
+                check ((editors()).IsEmpty) "A search editor survived the second exit"
+            else
+                check (SwitcherArea.ownsWindow (input.FindForm().Handle) input.Handle) "Magic editor counted as outside"
+                action.switchPrev()
+                check (action.selectedHwnd=first.Handle) "Magic navigation used stale results"
+                input.Text <- "ab"
+                action.GetType().GetMethod("resumeBrowse",flags).Invoke(action,[|box true|]) |> ignore
+                action.releaseAlt()
+                check (List.ofSeq activated=[second.Handle]) "Magic committed an excluded result"
+        finally action.switchEnd(true)
+        pump()
+    activated.Clear()
+    let retained = openSwitcher()
+    retained.enterSearch()
+    upAlt()
+    sendTab()
+    reset()
+    upAlt()
+    check (current.value=Some retained && activated.Count=0) "Hook recovery committed a stale search chord"
+    retained.switchEnd(true)
+    api.setValue("replaceAltTab",box false)
+    use temporary = new TaskSwitcher(settings,desktop,search=testSearch)
+    let mouse = temporary.OpenForMouse().Value
+    let sendTemp msg vk flags = temporary.Handle(msg,KBDLLHOOKSTRUCT(vkCode=int vk,flags=flags))
+    let alt = LlKeyboardHookFlags.LLKHF_ALTDOWN
+    let up = LlKeyboardHookFlags.LLKHF_UP
+    check (sendTemp WindowMessages.WM_SYSKEYDOWN Keys.Tab alt=None &&
+           sendTemp WindowMessages.WM_SYSKEYUP Keys.Tab (alt ||| up)=None) "Mouse-only opener intercepted native Alt+Tab"
+    mouse.enterSearch()
+    pump()
+    let editor = editors() |> List.exactlyOne
+    let host = editor.FindForm()
+    let pending = host.GetType().GetField("pendingFocus",flags)
+    pending.SetValue(host,Some editor)
+    sendTemp WindowMessages.WM_SYSKEYUP Keys.LMenu up |> ignore
+    pump()
+    check (isNull (pending.GetValue host)) "Mouse Alt+Q left the editor waiting for Alt release"
+    mouse.toggleSearch()
+    check (sendTemp WindowMessages.WM_SYSKEYDOWN Keys.Z alt=Some 1) "Mouse popup failed to own Alt+Z"
+    mouse.switchEnd(true)
+    temporary.Retire()
+    pump()
+    check (sendTemp WindowMessages.WM_SYSKEYDOWN Keys.Z alt=Some 1 &&
+           sendTemp WindowMessages.WM_SYSKEYUP Keys.Z (alt ||| up)=Some 1) "Temporary hook leaked a repeat or release"
+    pump()
+    use enterController = new TaskSwitcher(settings,desktop)
+    let popup = enterController.OpenForMouse().Value
+    popup.ended.Add enterController.Retire
+    let popupKey message state =
+        let data = KBDLLHOOKSTRUCT(vkCode=int Keys.Enter,flags=state)
+        let methodInfo = typeof<TaskSwitcher>.GetMethod("HandlePopup",flags)
+        methodInfo.Invoke(enterController,[|box message;box data|]) :?> int option
+    let disposed() = typeof<TaskSwitcher>.GetField("disposed",flags).GetValue(enterController) :?> bool
+    check (popupKey WindowMessages.WM_KEYDOWN 0=Some 1) "Mouse popup missed Enter"
+    pump()
+    check (not (disposed()) && popupKey WindowMessages.WM_KEYDOWN 0=Some 1 &&
+           popupKey WindowMessages.WM_KEYUP up=Some 1) "Enter repeated or released into the activated app"
+    pump()
+    check (disposed()) "A temporary controller survived the final release"
+    api.setValue("replaceAltTab",box previousReplacement)
     api.setValue("switcherStyle",box "Icons")
     api.setValue("switcherShortcuts",box true)
 

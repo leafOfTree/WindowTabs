@@ -53,6 +53,8 @@ let main() =
           "A missing foreground window or hidden popup moved the palette to the primary screen"
     check (origin.Resolve(0n,fun _ -> None)=(0n,Some left)) "A closed window remained a command target"
     check (resolve 2n=(2n,Some right)) "The search ignored a real switch to the other monitor"
+    check (origin.Resolve(0n,locate,cloaked=((=) 2n))=(0n,Some right))
+          "A cloaked window remained a palette action target or lost its placement"
 
     let issues = ResizeArray<string>()
     let note ok (message:string) = if not ok then issues.Add message

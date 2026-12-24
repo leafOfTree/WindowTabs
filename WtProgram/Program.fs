@@ -2460,7 +2460,7 @@ type Program(lifetime:LifetimeScope, ?settings:Settings, ?readMergeDesktop:IntPt
                                         if not (Services.settings.getValue("replaceAltTab") :?> bool) &&
                                            (taskSwitchCell.value |> Option.exists(fun active -> obj.ReferenceEquals(controller,active))) then
                                             taskSwitchCell.set None
-                                            (controller :> IDisposable).Dispose()
+                                            controller.Retire()
                                     match current with
                                     | Some popup -> popup.ended.Add release
                                     | None -> release())) })

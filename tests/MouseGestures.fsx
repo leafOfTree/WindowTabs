@@ -281,6 +281,9 @@ let table() =
     check (MouseGestures.resolve start "CHROME.EXE" "DR"=Some close) "An app's binding did not override everything's for the same gesture"
     check (MouseGestures.resolve start chrome "UR"=Some { samples=[]; gesture="UR"; action=GestureCommand "next-tab" }) "An app lost the gestures every app has"
     check (MouseGestures.resolve start editor "UR"=None && not (MouseGestures.enabledFor start editor)) "An app switched off still had gestures"
+    let permitted = GestureTargets.allowsMiddle start (fun h -> if h=1n then chrome else editor)
+    check (permitted 1n 1n && not (permitted 1n 2n) && not (permitted 2n 1n))
+          "Middle click bypassed the foreground or pointer app exclusion"
     check (MouseGestures.resolve start @"C:\other.exe" "U"=Some { samples=[]; gesture="U"; action=GestureCommand "search-tabs" }) "An unlisted app lacked everything's gestures"
     check ((MouseGestures.overrides start close).IsSome && (MouseGestures.overrides start back).IsNone) "Overrides were not told apart"
     let source = MouseGestures.keyId (SettingsShortcut.encode Keys.F8)
