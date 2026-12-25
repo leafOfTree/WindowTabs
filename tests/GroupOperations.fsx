@@ -2499,8 +2499,54 @@ let main() =
                     let frame = Rect(bounds.location.add(Pt(8,0)),bounds.size.add(Sz(-16,-8)))
                     check (FollowerPlacement.frameTarget bounds frame bounds (frame.move(100,0))=bounds)
                           "A stale pre-restore frame shifted the follower"
+                    check (FollowerPlacement.frameTarget bounds (Rect(Pt(0,0),Sz(1920,1080))) bounds frame=bounds)
+                          "A stale pre-restore source frame shifted the follower"
                     check (FollowerPlacement.frameTarget bounds frame bounds bounds=frame)
                           "A borderless follower did not take the visible frame"
+                    // Chromium's GPU child window can remain permanently offset after concurrent
+                    // placement; realignCompositionChild must move both direct and nested ones to (0, 0).
+                    do
+                        let instance = WinBaseApi.GetModuleHandle(IntPtr.Zero)
+                        let proc = WNDPROC(fun hwnd msg wp lp -> WinUserApi.DefWindowProc(hwnd,msg,wp,lp))
+                        let mutable wc = WNDCLASS()
+                        wc.lpfnWndProc <- proc
+                        wc.hInstance <- instance
+                        wc.lpszClassName <- "Intermediate D3D Window"
+                        let registered = WinUserApi.RegisterClass(ref wc)
+                        use parent = new Form(ShowInTaskbar=false,StartPosition=FormStartPosition.Manual,Location=Point(-20000,-20000),Size=Size(400,300))
+                        use host = new Control(Bounds=Rectangle(10,10,200,150))
+                        parent.Controls.Add(host)
+                        parent.Show()
+                        let createChild (owner:IntPtr) =
+                            WinUserApi.CreateWindowEx(0,wc.lpszClassName,"",WindowsStyles.WS_CHILD ||| WindowsStyles.WS_VISIBLE,0,0,200,150,owner,IntPtr.Zero,instance,IntPtr.Zero)
+                        let childOrigin (owner:IntPtr) (child:IntPtr) =
+                            let mutable origin = POINT()
+                            let mutable rect = RECT()
+                            check (WinUserApi.ClientToScreen(owner,&origin)<>0 && WinUserApi.GetWindowRect(child,&rect)) "Could not read composition child origin"
+                            rect.Left-origin.X,rect.Top-origin.Y
+                        let direct = createChild parent.Handle
+                        let mutable nested = IntPtr.Zero
+                        try
+                            check (direct<>IntPtr.Zero) "Could not create direct composition child fixture"
+                            let parentWindow = OS().windowFromHwnd(parent.Handle)
+                            check (not (parentWindow.realignCompositionChild())) "Aligned direct composition child was moved unnecessarily"
+                            WinUserApi.SetWindowPos(direct,IntPtr.Zero,-120,-40,0,0,SetWindowPosFlags.SWP_NOSIZE ||| SetWindowPosFlags.SWP_NOZORDER ||| SetWindowPosFlags.SWP_NOACTIVATE) |> ignore
+                            check (childOrigin parent.Handle direct = (-120,-40)) "Direct composition child fixture was not offset"
+                            check (parentWindow.realignCompositionChild()) "Displaced direct composition child was not realigned"
+                            pumpUntil(fun () -> childOrigin parent.Handle direct = (0,0))
+                            check (not (parentWindow.realignCompositionChild())) "Realigned direct composition child still reported displaced"
+                            WinUserApi.DestroyWindow(direct) |> ignore
+                            nested <- createChild host.Handle
+                            check (nested<>IntPtr.Zero) "Could not create nested composition child fixture"
+                            WinUserApi.SetWindowPos(nested,IntPtr.Zero,-80,-30,0,0,SetWindowPosFlags.SWP_NOSIZE ||| SetWindowPosFlags.SWP_NOZORDER ||| SetWindowPosFlags.SWP_NOACTIVATE) |> ignore
+                            check (childOrigin host.Handle nested = (-80,-30)) "Nested composition child fixture was not offset"
+                            check (parentWindow.realignCompositionChild()) "Displaced nested composition child was not realigned"
+                            pumpUntil(fun () -> childOrigin host.Handle nested = (0,0))
+                        finally
+                            if WinUserApi.IsWindow direct then WinUserApi.DestroyWindow(direct) |> ignore
+                            if nested<>IntPtr.Zero && WinUserApi.IsWindow nested then WinUserApi.DestroyWindow(nested) |> ignore
+                            if registered then WinUserApi.UnregisterClass(wc.lpszClassName,instance) |> ignore
+                            GC.KeepAlive(proc)
                     onGroup(fun group ->
                         let field = typeof<WindowGroup>.GetFields(flags) |> Array.find(fun field -> field.Name="placement")
                         let cell = field.GetValue(group)

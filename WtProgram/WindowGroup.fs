@@ -1393,6 +1393,7 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
                     let actual : List2<IntPtr> = this.inZorder(wanted)
                     if wanted.list.Length>1 && actual.tryHead<>wanted.tryHead then
                         this.os.setZorder(wanted)
+                    wanted.iter(fun hwnd -> this.os.windowFromHwnd(hwnd).realignCompositionChild() |> ignore)
                 reconcilePlacementState <- false
                 splitMerging <- false
                 // One window fills the group now: the images that covered the change can go.
@@ -1442,12 +1443,18 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
         captureTimer.Tick.Add(fun _ -> this.captureFront())
         nativeZorderTimer.Tick.Add(fun _ ->
             nativeZorderTimer.Stop()
-            if nativeZorderVersion=Volatile.Read(&nativePlacementVersion) && FollowerPlacement.queue.isIdle(placementOwner) && not reconcilePlacementState && groupLayout=GroupLayout.Single then
-                let focused = this.os.foreground.hwnd
-                if this.windows.contains(focused) && not(isMinimized focused) then
-                    let order = zorderCell.value.where((<>) focused).prepend focused
-                    this.setZorder(order)
-                    this.os.setZorder(order))
+            if nativeZorderVersion=Volatile.Read(&nativePlacementVersion) && FollowerPlacement.queue.isIdle(placementOwner) && not reconcilePlacementState then
+                if groupLayout=GroupLayout.Single then
+                    let focused = this.os.foreground.hwnd
+                    if this.windows.contains(focused) && not(isMinimized focused) then
+                        let order = zorderCell.value.where((<>) focused).prepend focused
+                        this.setZorder(order)
+                        this.os.setZorder(order)
+                for hwnd in this.windows.items.list do
+                    if not(isMinimized hwnd) then
+                        this.os.windowFromHwnd(hwnd).realignCompositionChild() |> ignore
+                if enableSuperBar && not inMoveSize.value && not this.isEmpty then
+                    this.prepareMinimizeAnchor this.topWindow)
         hiddenCloseTimer.Tick.Add(fun _ ->
             hiddenCloseTimer.Stop()
             if not isDestroyed.value then this.withUpdate(fun () -> this.settleClosedTab()))
@@ -3432,11 +3439,16 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
             // desktop along its right and bottom.
             let workArea = if window.isMaximized then Mon.fromHwnd(window.hwnd).map(fun mon -> mon.workRect) else None
             let bounds = workArea.map(fun area -> area.move(-1,-1)).def(window.bounds)
-            let visible = workArea.def(window.visibleBounds)
+            let visible =
+                match workArea with
+                | Some area -> area
+                | None ->
+                    let seen = window.visibleBounds
+                    if not seen.isEmpty && bounds.Rectangle.Contains seen.Rectangle then seen else bounds
             placement.set(Some(bounds, window.placement, visible))
             // Parked panes come back at the frame the group has now.
             (match groupLayout with Parked _ -> this.saveSplitProps() | _ -> ())
-            if enableSuperBar then this.prepareMinimizeAnchor window.hwnd
+            if enableSuperBar && window.needsMinimizeAnchor then this.checkNativeZorder()
 
     member this.prepareMinimizeAnchor hwnd =
         if FollowerPlacement.queue.isWindowIdle(placementOwner,hwnd) && this.os.windowFromHwnd(hwnd).needsMinimizeAnchor then
@@ -3887,6 +3899,7 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
             if this.windows.contains(hwnd) then
                 let window = this.os.windowFromHwnd(hwnd)
                 if window.isOwned && not window.isMinimized && this.os.foreground.hwnd=hwnd then window.raise()
+                if not window.isMinimized then window.realignCompositionChild() |> ignore
                 if staleFrames.Remove(hwnd) then this.refreshFrame hwnd
                 // In front, a tab asking for attention has it, however it was brought there: by
                 // its shortcut or the switcher as much as by a click, which clears it on its own.

@@ -424,9 +424,10 @@ module FollowerPlacement =
                     if current &&& flag<>0L then
                         WinUserApi.SetWindowLong(window.hwnd,index,IntPtr(current &&& ~~~flag)) |> ignore }
 
-    /// DWM can still report a pre-restore frame outside the current window.
+    /// DWM can still report a pre-restore frame outside either window.
     let frameTarget (bounds:Rect) (frame:Rect) (own:Rect) (seen:Rect) =
-        if seen.isEmpty || not (own.Rectangle.Contains seen.Rectangle) then bounds
+        if frame.isEmpty || not (bounds.Rectangle.Contains frame.Rectangle) ||
+           seen.isEmpty || not (own.Rectangle.Contains seen.Rectangle) then bounds
         elif seen=frame then own
         else
             let left,top = seen.x-own.x,seen.y-own.y
@@ -450,6 +451,8 @@ module FollowerPlacement =
                     if valid() then window.showWindow(if minimized then ShowWindowCommands.SW_SHOWMINNOACTIVE else ShowWindowCommands.SW_SHOWNOACTIVATE)
                     if not bulkRestore then
                         below |> Option.iter(fun top -> if valid() && WinUserApi.IsWindow(top) then window.insertAfter(top))
+                    if not minimized && valid() && not window.isMinimized then
+                        window.realignCompositionChild() |> ignore
             | AlignWindow(bounds,wp,below,visible) ->
                 let actual = window.placement
                 let fixedSize = IndependentWindowParking.fixedSize window
@@ -477,6 +480,7 @@ module FollowerPlacement =
                         | _ -> bounds
                     if fixedSize then Rect(rect.location,actual.rcNormalPosition.size) else rect
                 let move rect = if valid() then positioned <- true;window.move(rect)
+                let withAnchor value = window.withMinimizeAnchor value
                 let place value =
                     if valid() then
                         positioned <- true
@@ -498,31 +502,33 @@ module FollowerPlacement =
                     if actual<>minimized then place minimized
                 elif wp.showCmd=ShowWindowCommands.SW_SHOWNORMAL then
                     // Snapping keeps the old restore rectangle in WINDOWPLACEMENT.
-                    // Restore without activation, then use the source's actual frame.
-                    place {wp with showCmd=ShowWindowCommands.SW_SHOWNOACTIVATE}
-                    move (targetBounds window.bounds)
+                    // Restore without activation, then use the source's actual frame if it differs.
+                    place (withAnchor {wp with showCmd=ShowWindowCommands.SW_SHOWNOACTIVATE})
+                    let own = window.bounds
+                    let next = targetBounds own
+                    if next<>own then move next
                 elif actual.showCmd=ShowWindowCommands.SW_SHOWMAXIMIZED && wp.showCmd=ShowWindowCommands.SW_SHOWMAXIMIZED then
                     // Maximized on the monitor its tab is on, a follower is in place; only its restore
                     // frame follows. Its rect, past the screen by its invisible frame, never matched the
                     // work area it was given, so every placement asked the app twice, to move and to
                     // maximize, for a window that stays where Windows keeps it.
                     if window.mon.IsSome && Screen.FromHandle(hwnd).DeviceName=Screen.FromRectangle(bounds.Rectangle).DeviceName then
-                        if actual.rcNormalPosition<>wp.rcNormalPosition then place wp
+                        if actual.rcNormalPosition<>wp.rcNormalPosition then place (withAnchor wp)
                     // Cross-monitor maximization requires moving before restoring placement.
                     else
                         let own = window.bounds
                         let next = targetBounds own
                         if actual<>wp || own<>next then
                             move next
-                            place wp
+                            place (withAnchor wp)
                 elif wp.showCmd=ShowWindowCommands.SW_SHOWMAXIMIZED && actual.showCmd=ShowWindowCommands.SW_SHOWNORMAL &&
                      Screen.FromHandle(hwnd).DeviceName=Screen.FromRectangle(bounds.Rectangle).DeviceName then
                     // A window joining a maximized group: given the group's restore frame with the
                     // maximize, it was first shown that large, then maximized. Maximized where it is,
                     // it changes once; the restore frame then follows without moving it.
-                    place {wp with rcNormalPosition=actual.rcNormalPosition}
-                    place wp
-                elif actual<>wp then place wp
+                    place (withAnchor {wp with rcNormalPosition=actual.rcNormalPosition})
+                    if actual.rcNormalPosition<>wp.rcNormalPosition then place (withAnchor wp)
+                elif actual<>wp then place (withAnchor wp)
                 if valid() && window.needsMinimizeAnchor then positioned <- true
                 window.prepareMinimizeAnchor(valid)
                 // Restoring can move again after SetWindowPlacement. Correct stacking
@@ -532,6 +538,8 @@ module FollowerPlacement =
                 if valid() && not window.isMinimized && previous<>IntPtr.Zero && WinUserApi.IsWindow(previous) &&
                    window.prevZorder.hwnd<>previous && (positioned || (below.IsSome && isAbove hwnd previous)) && valid() then
                     window.insertAfter(previous)
+                if valid() && not window.isMinimized then
+                    window.realignCompositionChild() |> ignore
 
     /// A group's windows usually each have a thread of their own and change state together, so a
     /// large group is not minimized or restored four windows at a time. The thread pool adds threads
