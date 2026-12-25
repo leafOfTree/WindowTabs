@@ -1558,6 +1558,13 @@ let main() =
                 check (sourceWindow.isMaximized && Screen.FromHandle(snapSource.Handle).DeviceName=screen.DeviceName) "Restoring a maximized window selected its old monitor or lost maximization"
             sourceWindow.showWindow(ShowWindowCommands.SW_SHOWNORMAL)
             check (sourceWindow.bounds.size=Sz(640,480)) "Moving the maximize restore frame changed the window's normal size"
+            let anchoredScreen = Screen.FromHandle(snapSource.Handle)
+            let anchoredX = anchoredScreen.Bounds.Left+(anchoredScreen.Bounds.Width-SystemInformation.MinimizedWindowSize.Width)/2
+            let anchoredExpected = anchoredX-(anchoredScreen.WorkingArea.Left-anchoredScreen.Bounds.Left)
+            let stalePlacement = { sourceWindow.placement with flags=0; ptMinPosition=Pt(0,0) }
+            let mergedPlacement = sourceWindow.withMinimizeAnchor stalePlacement
+            check ((mergedPlacement.flags &&& WindowPlacementFlags.WPF_SETMINPOSITION)<>0 && mergedPlacement.ptMinPosition.x=anchoredExpected)
+                  (sprintf "withMinimizeAnchor did not merge WPF_SETMINPOSITION/ptMinPosition: flags=0x%X ptMin=%A expectedX=%d" mergedPlacement.flags mergedPlacement.ptMinPosition anchoredExpected)
             printfn "PASS: centred minimize/restore for normal and maximized windows on %d monitors." Screen.AllScreens.Length
         finally
             FollowerPlacement.queue.release(snapQueueOwner,snapFollower.Handle)

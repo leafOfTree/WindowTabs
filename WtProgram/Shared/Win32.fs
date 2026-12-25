@@ -605,6 +605,25 @@ and
     member this.needsMinimizeAnchor =
         this.isVisible && not this.isMinimized && this.parent.pid.isCurrentProcess && this.placement.ptMinPosition<>snd this.minimizeAnchor
 
+    /// Includes the minimize destination in an existing placement update to avoid an extra SetWindowPlacement call.
+    member this.withMinimizeAnchor(wp:OSWindowPlacement) =
+        if this.isVisible && not this.isMinimized && this.parent.pid.isCurrentProcess &&
+           (wp.showCmd=ShowWindowCommands.SW_SHOWMAXIMIZED || wp.showCmd=ShowWindowCommands.SW_SHOWNORMAL || wp.showCmd=ShowWindowCommands.SW_SHOWNOACTIVATE) then
+            let _,anchor = this.minimizeAnchor
+            let normalBounds =
+                if wp.showCmd=ShowWindowCommands.SW_SHOWMAXIMIZED then
+                    let screen = Screen.FromHandle(hwnd)
+                    let restoreScreen = Screen.FromRectangle(wp.rcNormalPosition.Rectangle)
+                    if screen.DeviceName<>restoreScreen.DeviceName then
+                        wp.rcNormalPosition.move(screen.Bounds.Left-restoreScreen.Bounds.Left,screen.Bounds.Top-restoreScreen.Bounds.Top)
+                    else wp.rcNormalPosition
+                else wp.rcNormalPosition
+            { wp with
+                flags=wp.flags ||| WindowPlacementFlags.WPF_SETMINPOSITION
+                ptMinPosition=anchor
+                rcNormalPosition=normalBounds }
+        else wp
+
     /// Set the destination before minimizing, so both animations use the same monitor.
     member this.prepareMinimizeAnchor(isCurrent:unit -> bool) =
         if isCurrent() && this.needsMinimizeAnchor then
@@ -630,6 +649,43 @@ and
                 // WINDOWPLACEMENT remembers the unsnapped restore rectangle.
                 if wp.showCmd=ShowWindowCommands.SW_SHOWNORMAL && this.bounds<>bounds then this.move(bounds)
                 if isCurrent() && not this.isMinimized && previous<>IntPtr.Zero && WinUserApi.IsWindow(previous) then this.insertAfter(previous)
+
+    /// Realigns Chromium's cross-process GPU child window ("Intermediate D3D Window") to (0, 0)
+    /// when a concurrent placement leaves it permanently offset in parent client coordinates.
+    member this.realignCompositionChild() : bool =
+        if not this.isWindow || this.isMinimized then false else
+        let alignChild (child:IntPtr) =
+            if not (WinUserApi.IsWindow child) then false else
+            let parent = WinUserApi.GetParent child
+            if parent=IntPtr.Zero || not (WinUserApi.IsWindow parent) then false else
+            let mutable origin = POINT()
+            let mutable rect = RECT()
+            if WinUserApi.ClientToScreen(parent, &origin) <> 0 && WinUserApi.GetWindowRect(child, &rect) &&
+               (rect.Left <> origin.X || rect.Top <> origin.Y) then
+                WinUserApi.SetWindowPos(
+                    child, IntPtr.Zero, 0, 0, 0, 0,
+                    SetWindowPosFlags.SWP_NOSIZE |||
+                    SetWindowPosFlags.SWP_NOZORDER |||
+                    SetWindowPosFlags.SWP_NOACTIVATE |||
+                    SetWindowPosFlags.SWP_NOOWNERZORDER |||
+                    SetWindowPosFlags.SWP_ASYNCWINDOWPOS) |> ignore
+                true
+            else false
+        let mutable foundDirect = false
+        let mutable realigned = false
+        let mutable after = IntPtr.Zero
+        let mutable next = WinUserApi.FindWindowEx(hwnd, after, "Intermediate D3D Window", null)
+        while next <> IntPtr.Zero do
+            foundDirect <- true
+            if alignChild next then realigned <- true
+            after <- next
+            next <- WinUserApi.FindWindowEx(hwnd, after, "Intermediate D3D Window", null)
+        if not foundDirect && this.className <> "Chrome_WidgetWin_1" then
+            WinUserApi.EnumChildWindows(hwnd, WNDENUMPROC(fun child _ ->
+                if Win32Helper.IsClass(child, "Intermediate D3D Window") && alignChild child then
+                    realigned <- true
+                true), IntPtr.Zero) |> ignore
+        realigned
 
     /// Owned minimized windows otherwise leave a small title bar above the taskbar.
     member this.parkIfMinimized() =
