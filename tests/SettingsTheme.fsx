@@ -1579,26 +1579,30 @@ let main() =
                         Application.DoEvents()
                         settleSwitcherResize()
                         let searchBounds = host.Bounds
-                        if style="List" then
-                            check (searchBounds.Height=(snd before).Height+Dpi.scale 28) "Search header stole space from the window rows"
-                            check (searchBounds.Bottom=(snd before).Bottom && view.inputControl.PointToScreen(Point.Empty).Y=contentTop)
-                                  "Alt+Q moved the list rows instead of expanding above them"
-                        let input = controls host |> Seq.pick(function :? TextBox as t -> Some t | _ -> None)
+                        let findSearchInput() =
+                            let inHost = controls host |> Seq.tryPick(function :? TextBox as t -> Some t | _ -> None)
+                            match inHost with
+                            | Some t -> t
+                            | None ->
+                                Application.OpenForms
+                                |> Seq.cast<Form>
+                                |> Seq.pick(fun f -> controls f |> Seq.tryPick(function :? TextBox as t -> Some t | _ -> None))
+                        let input = findSearchInput()
+                        let searchHost = input.FindForm()
+                        if style="List" || style="Icons" then
+                            check (host.Bounds=snd before) (style+" moved or resized the main switcher when opening Alt+Q")
+                            check (searchHost<>host && searchHost.Bottom=host.Top-Dpi.scale 8)
+                                  (style+" search popup did not float cleanly above the switcher")
                         check input.Focused (style+" did not give its search field keyboard focus")
-                        check (host.PointToClient(input.PointToScreen(Point.Empty)).Y < host.ClientSize.Height/2) "The search field was not above the windows"
+                        check (searchHost.PointToClient(input.PointToScreen(Point.Empty)).Y < searchHost.ClientSize.Height) "The search field was not visible inside its host"
                         let field = input.Parent
                         if style="Icons" || style="List" then
                             use pixels = new Bitmap(field.Width,field.Height)
                             field.DrawToBitmap(pixels,field.ClientRectangle)
                             check (pixels.GetPixel(2,2).ToArgb()=input.BackColor.ToArgb())
                                   (style+" search header does not match its editor")
-                        let left = host.PointToClient(field.PointToScreen(Point.Empty)).X
-                        check (left>0 && left=host.ClientSize.Width-left-field.Width) "The search divider must have equal insets"
-                        if style="List" then
-                            let list = view.inputControl :?> SettingsTreeList
-                            let row = (list.RowBounds list.Roots.[0]).Value
-                            check (left=list.Left+row.Left+Dpi.scale 2 && abs (field.Width-(row.Width-Dpi.scale 4))<=1)
-                                  (sprintf "Search divider (%d,%d) should align with row (%d,%d)" left field.Width (list.Left+row.Left+Dpi.scale 2) (row.Width-Dpi.scale 4))
+                        let left = searchHost.PointToClient(field.PointToScreen(Point.Empty)).X
+                        check (left>0 && left=searchHost.ClientSize.Width-left-field.Width) "The search divider must have equal insets"
                         // Wheel Up/Down switch rings. This view has no group members.
                         let downIndex = if style="Wheel" then 0 else 1
                         for key,index in [Keys.Down,downIndex;Keys.Up,0;Keys.Right,1;Keys.Left,0] do
@@ -1615,11 +1619,11 @@ let main() =
                         action.releaseAlt()
                         Application.DoEvents()
                         settleSwitcherResize()
-                        check (input.IsDisposed && host.Visible && host.Bounds=snd before && action.selectedHwnd=windows.[0].Handle && accepted.Count=0)
+                        check (input.IsDisposed && (searchHost=host || searchHost.IsDisposed) && host.Visible && host.Bounds=snd before && action.selectedHwnd=windows.[0].Handle && accepted.Count=0)
                             (sprintf "%s did not restore browsing after Alt+Q" style)
                         action.toggleSearch()
                         Application.DoEvents()
-                        let reopened = controls host |> Seq.pick(function :? TextBox as t -> Some t | _ -> None)
+                        let reopened = findSearchInput()
                         check (reopened.Text="") "Reopening search retained the previous query"
                         reopened.Text <- "Studio"
                         if style="Magic" then settleSwitcherResize()
@@ -2031,19 +2035,25 @@ let main() =
                         [ for y in 0..host.ClientSize.Height-1 do
                             if wideIcons.IndexAt(Point(Dpi.scale 24,y)).IsSome then yield host.Top+y ]
                     let originalRows = iconRows()
+                    let mutable paintCount = 0
+                    use _ = host.Paint.Subscribe(fun _ -> paintCount <- paintCount+1)
                     wide.beginSearch(ignore,ignore)
                     host.PerformLayout()
-                    let field = controls host |> Seq.pick(function :? SettingsSearchBox as box -> Some box | _ -> None)
-                    let left = host.PointToClient(field.PointToScreen(Point.Empty)).X
-                    let expected = min (Dpi.scale 360) (host.ClientSize.Width-2*Dpi.scale 20)
-                    let firstRowY = host.PointToClient(field.PointToScreen(Point(0,field.Height))).Y+Dpi.scale 8
-                    let hasIcon y = seq {0..host.ClientSize.Width-1} |> Seq.exists(fun x -> (wideIcons.IndexAt(Point(x,y))).IsSome)
-                    check (not (hasIcon (firstRowY-1)) && hasIcon firstRowY) "The search divider needs a gap before the first icon row"
-                    check (host.Bottom=before.Bottom && host.Top<before.Top && abs(field.Width-expected)<=1 && left=host.ClientSize.Width-left-field.Width)
-                          (sprintf "Search layout: before %A after %A field %d expected %d left %d" before host.Bounds field.Width expected left)
+                    let searchHost =
+                        Application.OpenForms
+                        |> Seq.cast<Form>
+                        |> Seq.find(fun f -> f<>host && (controls f |> Seq.exists(function :? SettingsSearchBox -> true | _ -> false)))
+                    let expectedWidth = min (Dpi.scale 360) before.Width
+                    check (paintCount=0 && host.Bounds=before)
+                          (sprintf "Alt+Q repainted or moved the horizontal switcher (paints=%d, before=%A, after=%A)" paintCount before host.Bounds)
+                    check (searchHost.Visible && searchHost.Bottom=before.Top-Dpi.scale 8 &&
+                           searchHost.Width=expectedWidth &&
+                           searchHost.Left=before.Left+(before.Width-expectedWidth)/2)
+                          (sprintf "Floating search popup bounds were unexpected: %A for host %A" searchHost.Bounds before)
                     check (not originalRows.IsEmpty && iconRows()=originalRows) "Alt+Q moved or shrank the horizontal icon targets"
                     wide.endSearch()
-                    check (host.Bounds=before && iconRows()=originalRows) "Closing Alt+Q moved the horizontal icon targets"
+                    check (paintCount=0 && searchHost.IsDisposed && host.Bounds=before && iconRows()=originalRows)
+                          "Closing Alt+Q repainted or moved the horizontal switcher or leaked the search popup"
                     let area = Screen.FromHandle(host.Handle).WorkingArea
                     if area.Width*9/10>=Dpi.scale 1050 then
                         check (host.Width>Dpi.scale 768) "The search field width limited the icon grid"
@@ -2166,15 +2176,22 @@ let main() =
                     check (seq {for y in 0..4..initialGroup.Height-1 do for x in 0..4..initialGroup.Width-1 do yield initialGroup.GetPixel(x,y)=selectedGroup.GetPixel(x,y)} |> Seq.forall id)
                           "Group replacement paints a different card before applying the requested selection"
                 finally atomicView.hide()
+                let freshSix = TaskSwitchIconView(items 6)
+                let expectedSix =
+                    try freshSix.Size
+                    finally (freshSix :> ITaskSwitchView).hide()
                 let resizing = TaskSwitchIconView(items 2)
                 let resizingView = resizing :> ITaskSwitchView
                 try
-                    let small = resizing.Size.Height
+                    let small = resizing.Size
                     let replace count = resizingView.replaceRows ((items count).list |> List.map(fun item -> {window=item;title="Window";highlights=[]}))
                     replace 6
-                    check (resizing.Size.Height>small) "Icon switcher did not grow when returning to more windows"
+                    check (resizing.Size=expectedSix && resizing.Size.Width>small.Width)
+                          (sprintf "Icon switcher did not expand horizontally when returning to more windows: got %A, expected %A" resizing.Size expectedSix)
+                    replace 60
+                    check (resizing.Size.Height>small.Height) "Icon switcher did not grow vertically for many windows"
                     replace 2
-                    check (resizing.Size.Height=small) "Icon switcher did not shrink back to its group"
+                    check (resizing.Size=small) "Icon switcher did not shrink back to its group"
                 finally resizingView.hide()
                 let animated = TaskSwitchIconView(items 2)
                 let animatedView = animated :> ITaskSwitchView
@@ -2186,7 +2203,8 @@ let main() =
                     let original = panel.Bounds
                     let toggle() = check (action.toggleGroup(target=true)) "Could not toggle the animated icon group"
                     toggle()
-                    check (animated.Size.Height>original.Height) "Group did not need another row"
+                    check (animated.Size=expectedSix && animated.Size.Width>original.Width)
+                          (sprintf "Group did not expand to match a fresh switcher: got %A, expected %A" animated.Size expectedSix)
                     if SystemInformation.IsMenuAnimationEnabled && not SystemInformation.HighContrast then
                         check (panel.Bounds=original) "The icon panel jumped to its new bounds before the first animation frame"
                     action.switchPrev()
@@ -2505,6 +2523,12 @@ let main() =
                     check (not (row key).Collapsed) "Global tab position hid settings needed by a group's own layout"
                 let bounds = preview.TabBounds(ThemeService.currentAppearance().scaled.tabHeight)
                 check (bounds.Left>=0 && bounds.Right<=preview.Width && bounds.Bottom<=preview.Height) "Preview tabs overflow their panel"
+                if preview.IsRow then
+                    check (preview.Height=max (Dpi.scale 100) (ThemeService.currentAppearance().scaled.tabHeight+Dpi.scale 56+2))
+                          (sprintf "Horizontal preview did not use the compact 100px height for %s: %d" value preview.Height)
+                else
+                    check (preview.Height>=Dpi.scale 145)
+                          (sprintf "Vertical preview shrank below 145px for %s: %d" value preview.Height)
                 if dock=TabDockLeft || dock=TabDockRight then
                     check (bounds.Width=Dpi.scale (beforeWidth :?> int)) "Vertical preview ignored the column width"
                     check ((dock=TabDockLeft && bounds.Left=Dpi.scale 16) ||
@@ -2575,6 +2599,12 @@ let main() =
             Application.DoEvents()
         let tiles = controls appearance.control |> Seq.choose (function :? SettingsThemeTile as tile -> Some tile | _ -> None) |> Seq.toList
         check (tiles.Length=3) "Missing theme preview choices"
+        let themePanel = appearance.control.Controls.Find("theme",true).[0]
+        let themeLabel = controls appearance.control |> Seq.find (fun c -> c :? Label && c.Text = tr Strings.Settings.theme.caption)
+        check (obj.ReferenceEquals(themeLabel.Parent,themePanel.Parent) &&
+               themeLabel.Right <= themePanel.Left &&
+               themeLabel.Top < themePanel.Bottom && themePanel.Top < themeLabel.Bottom)
+              "Theme heading did not sit beside the theme tiles on the same row"
         let lightTile = tiles |> List.find (fun tile -> tile.Text="Light")
         lightTile.Checked <- true
         Application.DoEvents()

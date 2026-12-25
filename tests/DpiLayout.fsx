@@ -502,6 +502,103 @@ let main() =
         check (not (notifiedAfterStartup())) "Reloading settings and the release cache brought back a skipped release"
         cacheRelease "v65535.1.2"
         check (notifiedAfterStartup()) "Ignoring one release suppressed a later version"
+        let dummyHash = String.replicate 64 "a"
+        File.WriteAllText(Services.settings.path+".release-cache",
+            sprintf """{"tag_name":"v65535.1.3","draft":false,"prerelease":false,"body":"Update notes","assets":[{"name":"WindowTabs.exe","digest":"sha256:%s"}]}""" dummyHash)
+        use cancelChecks = UpdateDialog.start ignore
+        let mutable started = 0
+        let mutable cancelled = 0
+        let mutable cancelUiWorked = false
+        let slowDownload (_:UpdateDialog.Release) (_:string) (cancel:Threading.CancellationToken) (report:int64 -> int64 -> unit) = async {
+            let tcs = System.Threading.Tasks.TaskCompletionSource<unit>()
+            use _reg = cancel.Register(fun () ->
+                Threading.Interlocked.Increment(&cancelled) |> ignore
+                tcs.TrySetCanceled(cancel) |> ignore)
+            Threading.Interlocked.Increment(&started) |> ignore
+            report 500000L 10000000L
+            do! tcs.Task |> Async.AwaitTask
+            return [||]
+        }
+        settingsForm.BeginInvoke(Action(fun () ->
+            let dialog = Application.OpenForms |> Seq.cast<Form> |> Seq.find(fun f -> f.Text=tr Strings.Updates.title)
+            try
+                let pumpUntil predicate =
+                    let clock = Diagnostics.Stopwatch.StartNew()
+                    while not (predicate()) && clock.ElapsedMilliseconds < 3000L do
+                        Application.DoEvents()
+                        Threading.Thread.Sleep(10)
+                    predicate()
+                let rec descendants (c:Control) = seq {
+                    yield c
+                    for child in c.Controls do yield! descendants child }
+                let all = descendants dialog |> Seq.toArray
+                let installBtn = all |> Array.find(fun c -> c.Text = tr Strings.Updates.install) :?> Button
+                let saveOnlyBtn = all |> Array.find(fun c -> c.Text = tr Strings.Updates.saveOnly)
+                let manualBtn = all |> Array.find(fun c -> c.Text = tr Strings.Updates.check)
+                let cancelBtn = dialog.Controls.Find("cancel-download",true).[0] :?> Button
+                let progress = dialog.Controls.Find("download-progress",true).[0]
+                let preview = dialog.Controls.Find("prerelease-updates",true).[0]
+                let transfer = cancelBtn.Parent.Controls |> Seq.cast<Control> |> Seq.find(fun c -> c :? Label)
+                let footer = cancelBtn.Parent.Parent
+                let screenRect (c:Control) = c.RectangleToScreen(c.ClientRectangle)
+                let hasAlert() = Application.OpenForms |> Seq.cast<Form> |> Seq.exists(fun f -> f :? SettingsAlertDialog)
+                let checkDownloadingLayout label =
+                    let progressRect = screenRect progress
+                    let transferRect = screenRect transfer
+                    let cancelRect = screenRect cancelBtn
+                    let footerRect = screenRect footer
+                    check (progress.Width > 0 && cancelBtn.Visible && cancelBtn.Enabled && transfer.Visible)
+                          (label + ": downloading controls were hidden or collapsed")
+                    check (not installBtn.Visible && not saveOnlyBtn.Visible && not preview.Parent.Visible && not manualBtn.Enabled)
+                          (label + ": incompatible controls remained active during download")
+                    check (progressRect.Right <= transferRect.Left && transferRect.Right <= cancelRect.Left && cancelRect.Right <= footerRect.Right)
+                          (label + sprintf ": footer controls overlapped or clipped (progress=%A transfer=%A cancel=%A footer=%A)" progressRect transferRect cancelRect footerRect)
+                let checkIdleControls label =
+                    check (not cancelBtn.Visible && not progress.Visible && not transfer.Visible &&
+                           installBtn.Visible && saveOnlyBtn.Visible && manualBtn.Enabled && preview.Parent.Visible)
+                          (label + ": idle controls were not restored after cancel")
+                    check (not (hasAlert())) (label + ": cancelling download opened an error alert")
+                check (installBtn.Visible && saveOnlyBtn.Visible && not cancelBtn.Visible) "Cancel button should be hidden before downloading"
+                installBtn.PerformClick()
+                check (pumpUntil (fun () -> Threading.Volatile.Read(&started) = 1 && cancelBtn.Visible && progress.Visible && transfer.Text.Contains("5%")))
+                      "Slow download did not enter downloading state"
+                checkDownloadingLayout "Default width"
+                let originalSize = dialog.ClientSize
+                dialog.ClientSize <- Size(Dpi.scale 420, originalSize.Height)
+                dialog.PerformLayout()
+                Application.DoEvents()
+                checkDownloadingLayout "Minimum width"
+                dialog.ClientSize <- originalSize
+                Application.DoEvents()
+                cancelBtn.PerformClick()
+                check (pumpUntil (fun () -> Threading.Volatile.Read(&cancelled) = 1 && not cancelBtn.Visible))
+                      "Clicking Cancel did not abort the download"
+                checkIdleControls "Cancel button"
+                installBtn.PerformClick()
+                check (pumpUntil (fun () -> Threading.Volatile.Read(&started) = 2 && cancelBtn.Visible && transfer.Visible))
+                      "Second download did not start after cancellation"
+                typeof<Control>.GetMethod("OnKeyDown",Reflection.BindingFlags.Instance ||| Reflection.BindingFlags.NonPublic)
+                    .Invoke(dialog,[|box (KeyEventArgs(Keys.Escape))|]) |> ignore
+                check (pumpUntil (fun () -> Threading.Volatile.Read(&cancelled) = 2 && not cancelBtn.Visible))
+                      (sprintf "Pressing Escape did not cancel the download (started=%d cancelled=%d cancelVisible=%b installVisible=%b disposed=%b visible=%b)"
+                               (Threading.Volatile.Read(&started)) (Threading.Volatile.Read(&cancelled))
+                               cancelBtn.Visible installBtn.Visible dialog.IsDisposed dialog.Visible)
+                check (not dialog.IsDisposed && dialog.Visible) "Pressing Escape during download closed the update dialog"
+                checkIdleControls "Escape key"
+                installBtn.PerformClick()
+                check (pumpUntil (fun () -> Threading.Volatile.Read(&started) = 3 && cancelBtn.Visible && transfer.Visible))
+                      "Third download did not start after Escape cancel"
+                dialog.Close()
+                check (Threading.Volatile.Read(&cancelled) = 3 && not (hasAlert()))
+                      "Closing the dialog did not cancel the active download cleanly"
+                cancelUiWorked <- true
+            finally
+                if not dialog.IsDisposed then dialog.Close())) |> ignore
+        Localization.setPreference "en"
+        try UpdateDialog.showWith settingsForm slowDownload
+        finally Localization.setPreference (Services.settings.getValue("language") :?> string)
+        check (cancelUiWorked && started = 3 && cancelled = 3) "Update download cancellation UI flow failed"
+        cancelChecks.Dispose()
         let target = start*2
         let bounds = settingsForm.Bounds
         let memory = Marshal.AllocHGlobal(16)

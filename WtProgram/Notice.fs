@@ -4,7 +4,7 @@ open System.Drawing
 open System.Windows.Forms
 
 /// How long a notice stays. Work in progress stays until what follows replaces it; an error stays
-/// until it is closed, as it may need doing something about.
+/// for a minute unless closed sooner, as it may need doing something about.
 type NoticeKind =
     | Progress
     | Info
@@ -113,7 +113,8 @@ type NoticeWindow() =
         | Info -> Some 3000
         | Reminder -> Some 8000
         | Warning -> Some 30000
-        | Progress | Error -> None
+        | Error -> Some 60000
+        | Progress -> None
     /// How long this notice stays on its own.
     member _.staysFor = NoticeWindow.duration kind
     /// A warning or an error is not put away by a later notice, which waits for it instead.
@@ -613,7 +614,7 @@ module Notice =
     let warn title message (lines:NoticeDetail list) = postWith Warning title message lines
     /// Done, but not all of it; stays a little longer.
     let remind title message = post Reminder title message
-    /// Stays until closed.
+    /// Stays for a minute unless closed sooner.
     let error title message = post Error title message
     /// Work in progress; stays until the next notice.
     let hold title message = post Progress title message

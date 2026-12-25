@@ -7,6 +7,7 @@ open System.Runtime.InteropServices
 type SettingsSearchBox(search:TextBox) as this =
     inherit Panel()
     let mutable underlined = false
+    let mutable borderless = false
     do
         this.DoubleBuffered <- true
         this.ResizeRedraw <- true
@@ -29,6 +30,10 @@ type SettingsSearchBox(search:TextBox) as this =
     member this.Underlined
         with get() = underlined
         and set value = underlined <- value; this.Invalidate()
+    /// No outline or underline, for a search box inside its own rounded popup frame.
+    member this.Borderless
+        with get() = borderless
+        and set value = borderless <- value; this.Invalidate()
     override this.OnMouseDown(e) =
         base.OnMouseDown(e)
         if e.Button=MouseButtons.Left then
@@ -36,20 +41,23 @@ type SettingsSearchBox(search:TextBox) as this =
             search.Focus() |> ignore
     override this.OnPaintBackground(e) =
         let p = SettingsColors.current()
+        if borderless then
+            e.Graphics.Clear(search.BackColor)
         // Clearing a double buffer with a transparent header colour leaves a black box.
-        if underlined && not (isNull this.Parent) && this.Parent.BackColor.A=0uy then
+        elif underlined && not (isNull this.Parent) && this.Parent.BackColor.A=0uy then
             e.Graphics.Clear(search.BackColor)
         else e.Graphics.Clear(if isNull this.Parent then p.background else this.Parent.BackColor)
-        if underlined then
-            use line = new Pen(if SystemInformation.HighContrast then p.border else SettingsSearchBox.Outline())
-            e.Graphics.DrawLine(line,0,this.Height-1,this.Width,this.Height-1)
-        elif this.Width>2 && this.Height>2 then
-            e.Graphics.SmoothingMode <- Drawing2D.SmoothingMode.AntiAlias
-            let bounds = RectangleF(1.0f,1.0f,float32(this.Width-3),float32(this.Height-3))
-            use path = SettingsShapes.rounded bounds (SettingsShapes.controlRadius())
-            use fill = new SolidBrush(p.surface)
-            e.Graphics.FillPath(fill,path)
-            SettingsShapes.drawControlEdge e.Graphics path bounds true search.Focused Color.Empty p
+        if not borderless then
+            if underlined then
+                use line = new Pen(if SystemInformation.HighContrast then p.border else SettingsSearchBox.Outline())
+                e.Graphics.DrawLine(line,0,this.Height-1,this.Width,this.Height-1)
+            elif this.Width>2 && this.Height>2 then
+                e.Graphics.SmoothingMode <- Drawing2D.SmoothingMode.AntiAlias
+                let bounds = RectangleF(1.0f,1.0f,float32(this.Width-3),float32(this.Height-3))
+                use path = SettingsShapes.rounded bounds (SettingsShapes.controlRadius())
+                use fill = new SolidBrush(p.surface)
+                e.Graphics.FillPath(fill,path)
+                SettingsShapes.drawControlEdge e.Graphics path bounds true search.Focused Color.Empty p
     override this.OnPaint(e) =
         base.OnPaint(e)
         e.Graphics.SmoothingMode <- Drawing2D.SmoothingMode.AntiAlias

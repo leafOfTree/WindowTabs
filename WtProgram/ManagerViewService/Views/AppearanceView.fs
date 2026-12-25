@@ -91,7 +91,7 @@ type AppearanceView(?settings:ISettings) =
     let choosePreset index = update(PaletteEditing.choosePreset editingDark index)
     let chooseCustom() = update(PaletteEditing.chooseCustom editingDark)
     let resetColors() = update(PaletteEditing.resetColors editingDark)
-    let preview = new TabPreview(Name="tab-preview",Height=Dpi.scale 145,Margin=Padding(0,Dpi.scale 4,0,0),
+    let preview = new TabPreview(Name="tab-preview",Height=Dpi.scale 100,Margin=Padding(0,Dpi.scale 4,0,0),
                                  AccessibleName=tr Strings.Appearance.explorerPreview)
     /// Where the preview draws its tabs: all that a colour edit changes.
     let mutable previewHovered = false
@@ -210,7 +210,7 @@ type AppearanceView(?settings:ISettings) =
             // One height for any usual tab height: the window next to the tabs gives up the room.
             // Only tabs too tall to leave its toolbar visible make the panel grow.
             let tabHeight = ThemeService.currentAppearance().scaled.tabHeight
-            preview.Height <- if preview.IsRow then max (Dpi.scale 145) (tabHeight+Dpi.scale 56+2)
+            preview.Height <- if preview.IsRow then max (Dpi.scale 100) (tabHeight+Dpi.scale 56+2)
                               else
                                   let hoverRoom = if buttonMode="Hover" then TabMetrics.rowStep tabHeight else 0
                                   max (Dpi.scale 145) ((preview.TabBounds tabHeight).Bottom+hoverRoom+Dpi.scale 14)
@@ -225,8 +225,22 @@ type AppearanceView(?settings:ISettings) =
         finally refreshing <- false
 
     do
-        SettingsUi.section table (tr Strings.Settings.theme.caption)
-        SettingsUi.add table (SettingsBindings.themeTiles())
+        let themeRow = new TableLayoutPanel(AutoSize=true,AutoSizeMode=AutoSizeMode.GrowAndShrink,
+                                            ColumnCount=2,RowCount=1,Margin=Padding(0,0,0,Dpi.scale 6))
+        themeRow.ColumnStyles.Add(ColumnStyle(SizeType.AutoSize)) |> ignore
+        themeRow.ColumnStyles.Add(ColumnStyle(SizeType.Percent,100.0f)) |> ignore
+        let themeLabel = new Label(Text=tr Strings.Settings.theme.caption,AutoSize=true,Font=SettingsUi.sectionFont(),
+                                   Anchor=AnchorStyles.Left,Margin=Padding(0,0,Dpi.scale 16,0))
+        let tiles = SettingsBindings.themeTiles()
+        tiles.Margin <- Padding.Empty
+        tiles.Anchor <- AnchorStyles.Right
+        themeRow.Controls.Add(themeLabel,0,0)
+        themeRow.Controls.Add(tiles,1,0)
+        themeRow.SizeChanged.Add(fun _ ->
+            let available = max 1 (themeRow.ClientSize.Width - themeLabel.PreferredWidth - Dpi.scale 16)
+            let target = min (Dpi.scale 420) available
+            if tiles.Width <> target then tiles.Width <- target)
+        SettingsUi.add table themeRow
         SettingsUi.add table preview
         let hoverPreview hovered =
             if previewHovered<>hovered then
@@ -266,20 +280,37 @@ type AppearanceView(?settings:ISettings) =
             fill contentColor (Rectangle(left,bodyTop,width,bodyHeight))
             let toolbarHeight = Dpi.scale 28
             fill chromeColor (Rectangle(left,bodyTop,width,toolbarHeight))
-            fill placeholderColor (Rectangle(left+Dpi.scale 12,bodyTop+Dpi.scale 13,min (Dpi.scale 180) (width/2),Dpi.scale 7))
+            let previewLabel = tr Strings.TabMenu.borderSample
+            let previewLabelFont = SettingsUi.font (SettingsUi.smallFamily()) 9.0f FontStyle.Regular
+            let labelFlags = TextFormatFlags.Right ||| TextFormatFlags.VerticalCenter ||| TextFormatFlags.SingleLine ||| TextFormatFlags.NoPrefix
+            let labelSize = TextRenderer.MeasureText(previewLabel,previewLabelFont,Size.Empty,TextFormatFlags.SingleLine ||| TextFormatFlags.NoPrefix)
+            let toolbarLeft = if preview.Position=TabDockLeft then tabs.Right else left
+            let toolbarRight = if preview.Position=TabDockRight then tabs.Left else left+width
+            let labelX = toolbarRight-Dpi.scale 12-labelSize.Width
+            let showLabel = labelX >= toolbarLeft+Dpi.scale 8
+            let barMax = if showLabel then max 0 (labelX-(left+Dpi.scale 24)) else width/2
+            let barWidth = min (Dpi.scale 180) (min (width/2) barMax)
+            if barWidth>0 then
+                fill placeholderColor (Rectangle(left+Dpi.scale 12,bodyTop+Dpi.scale 13,barWidth,Dpi.scale 7))
+            if showLabel then
+                TextRenderer.DrawText(e.Graphics,previewLabel,previewLabelFont,
+                                      Rectangle(labelX,bodyTop,toolbarRight-Dpi.scale 12-labelX,toolbarHeight),
+                                      p.muted,chromeColor,labelFlags)
             let sidebarWidth = min (Dpi.scale 128) (width/3)
             fill chromeColor (Rectangle(left,bodyTop+toolbarHeight,sidebarWidth,bodyHeight-toolbarHeight))
-            for index in 0..1 do
-                let bounds = Rectangle(left+Dpi.scale 6,bodyTop+toolbarHeight+Dpi.scale (3+index*24),sidebarWidth-Dpi.scale 12,Dpi.scale 23)
-                if index=1 then fill p.selection bounds
-                fill placeholderColor (Rectangle(bounds.X+Dpi.scale 8,bounds.Y+Dpi.scale 10,
-                                                 max 1 (bounds.Width-Dpi.scale (26+index*8)),Dpi.scale 6))
-            for index in 0..1 do
-                let x = left+sidebarWidth+Dpi.scale 16
-                let y = bodyTop+toolbarHeight+Dpi.scale (3+index*24)
-                fill placeholderColor (Rectangle(x,y+Dpi.scale 4,Dpi.scale 16,Dpi.scale 17))
-                fill placeholderColor (Rectangle(x+Dpi.scale 28,y+Dpi.scale 9,
-                                                 min (Dpi.scale (150-index*24)) (max 1 (width-sidebarWidth-Dpi.scale 64)),Dpi.scale 7))
+            // Skip placeholder rows when the compact horizontal preview leaves only a narrow content strip.
+            if bodyHeight-toolbarHeight >= Dpi.scale 28 then
+                for index in 0..1 do
+                    let bounds = Rectangle(left+Dpi.scale 6,bodyTop+toolbarHeight+Dpi.scale (3+index*24),sidebarWidth-Dpi.scale 12,Dpi.scale 23)
+                    if index=1 then fill p.selection bounds
+                    fill placeholderColor (Rectangle(bounds.X+Dpi.scale 8,bounds.Y+Dpi.scale 10,
+                                                     max 1 (bounds.Width-Dpi.scale (26+index*8)),Dpi.scale 6))
+                for index in 0..1 do
+                    let x = left+sidebarWidth+Dpi.scale 16
+                    let y = bodyTop+toolbarHeight+Dpi.scale (3+index*24)
+                    fill placeholderColor (Rectangle(x,y+Dpi.scale 4,Dpi.scale 16,Dpi.scale 17))
+                    fill placeholderColor (Rectangle(x+Dpi.scale 28,y+Dpi.scale 9,
+                                                     min (Dpi.scale (150-index*24)) (max 1 (width-sidebarWidth-Dpi.scale 64)),Dpi.scale 7))
             e.Graphics.DrawRectangle(border,left,bodyTop,width-1,bodyHeight)
             e.Graphics.DrawLine(border,left,bodyTop+toolbarHeight,left+width-1,bodyTop+toolbarHeight)
             e.Graphics.Restore(state)

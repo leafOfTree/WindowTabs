@@ -1417,9 +1417,9 @@ let main() =
         notice.dismissProgress progress
         pumpFor 400L
         check (not notice.Visible) "Progress remained visible after a successful launch"
-        // How long each kind stays: an error until it is closed, as work in progress until replaced.
+        // How long each kind stays: work in progress until replaced, an error for a minute unless closed sooner.
         // A confirmation is read at a glance, so it stays briefly; what lists windows stays to be read.
-        for kind,stays in [Info,Some 3000;Reminder,Some 8000;Warning,Some 30000;Error,None;Progress,None] do
+        for kind,stays in [Info,Some 3000;Reminder,Some 8000;Warning,Some 30000;Error,Some 60000;Progress,None] do
             notice.hideNow()
             notice.show("Workspace 1","Message",kind)
             pumpFor 600L
@@ -1434,7 +1434,7 @@ let main() =
         check (not notice.isCountingDown) "A notice under the pointer kept counting down"
         raise "OnMouseLeave" EventArgs.Empty
         check notice.isCountingDown "A notice did not count down again once the pointer left"
-        // Its close button takes an error away, which would otherwise stay.
+        // Its close button takes an error away before its timer finishes.
         notice.show("Workspace 1","Could not restore.",Error)
         pumpFor 600L
         raise "OnMouseEnter" EventArgs.Empty
@@ -1580,7 +1580,7 @@ let main() =
             raise "OnMouseUp" (new MouseEventArgs(MouseButtons.Left,1,centre.X,centre.Y,0))
             pumpFor 600L
         closeNotice()
-        check (notice.Visible && notice.staysFor=None && notice.waitingTitles=["Workspace 2"])
+        check (notice.Visible && notice.staysFor=Some 60000 && notice.waitingTitles=["Workspace 2"])
               (sprintf "The error did not follow the closed warning: stays %A, waiting %A" notice.staysFor notice.waitingTitles)
         closeNotice()
         check (notice.Visible && notice.staysFor=Some 3000 && notice.waitingTitles.IsEmpty)

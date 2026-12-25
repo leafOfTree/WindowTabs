@@ -125,8 +125,7 @@ module SettingsBindings =
         editor
 
     let themeTiles() =
-        let table = new TableLayoutPanel(ColumnCount=3,RowCount=1,Height=Dpi.scale 92,
-                                        MinimumSize=Size(0,Dpi.scale 92),MaximumSize=Size(Dpi.scale 450,Dpi.scale 92),
+        let table = new TableLayoutPanel(ColumnCount=3,RowCount=1,Width=Dpi.scale 420,Height=Dpi.scale 92,
                                         Margin=Padding(0,0,0,Dpi.scale 8))
         table.Name <- "theme"
         table.RowStyles.Add(RowStyle(SizeType.Absolute,float32(Dpi.scale 92))) |> ignore
