@@ -291,7 +291,6 @@ type private SwitchGroupTransition() =
 type private SwitchPanelBackground(enabled:bool) =
     let mutable glass : TextureBrush option = None
     let mutable size = Size.Empty
-    member val Header = 0 with get,set
     member _.Clear() =
         glass |> Option.iter(fun brush -> brush.Dispose())
         glass <- None
@@ -300,13 +299,13 @@ type private SwitchPanelBackground(enabled:bool) =
         if enabled && not SystemInformation.HighContrast then
             size <- form.ClientSize
             glass <- SwitchGlass.capture form.Bounds SwitchGlass.panel
-    member this.Draw(g:Graphics, current:Size, offset:Point, fallback:Color) =
+    member _.Draw(g:Graphics, current:Size, offset:Point, fallback:Color) =
         match glass with
         | None -> g.Clear(fallback)
         | Some brush ->
             brush.ResetTransform()
             brush.TranslateTransform(float32 ((current.Width-size.Width)/2-offset.X),
-                                     float32 ((current.Height-this.Header-size.Height)/2+this.Header-offset.Y))
+                                     float32 ((current.Height-size.Height)/2-offset.Y))
             g.FillRectangle(brush,-offset.X,-offset.Y,current.Width,current.Height)
 
 type private SwitchListColumn(transition:SwitchGroupTransition, multi:bool) =
@@ -492,26 +491,53 @@ type private TaskSwitchPopup(extraStyles:int) =
     let mutable pendingFocus : Control option = None
     let mutable navigate : Keys -> bool = fun _ -> false
     let mutable returning = false
-    member _.Returning = returning
-    member _.FocusPending = pendingFocus.IsSome
-    member _.Navigation with set value = navigate <- value
+    let mutable searchHost : TaskSwitchPopup option = None
+    let deactivatedEvent = Event<unit>()
+    override this.OnDeactivate(e) =
+        base.OnDeactivate(e)
+        deactivatedEvent.Trigger()
+    member _.PopupDeactivated = deactivatedEvent.Publish
+    member _.SearchHost = searchHost
+    member _.Returning = returning || (searchHost |> Option.exists(fun s -> s.Returning))
+    member _.FocusPending = pendingFocus.IsSome || (searchHost |> Option.exists(fun s -> s.FocusPending))
+    member this.HasFocus = this.ContainsFocus || (searchHost |> Option.exists(fun s -> s.ContainsFocus))
+    member this.OwnsHandle(hwnd:IntPtr) =
+        hwnd=this.Handle || (searchHost |> Option.exists(fun s -> s.IsHandleCreated && s.Handle=hwnd))
+    member this.OwnsPoint(pt:Point) =
+        this.Bounds.Contains pt || (searchHost |> Option.exists(fun s -> s.Visible && s.Bounds.Contains pt))
+    member _.Navigation
+        with get() = navigate
+        and set value =
+            navigate <- value
+            searchHost |> Option.iter(fun child -> child.Navigation <- value)
+    member _.AttachSearch(child:TaskSwitchPopup) =
+        searchHost <- Some child
+        child.Navigation <- navigate
+        let subscription = child.Deactivate.Subscribe(fun _ -> deactivatedEvent.Trigger())
+        fun () ->
+            subscription.Dispose()
+            if searchHost |> Option.exists(fun current -> obj.ReferenceEquals(current,child)) then
+                searchHost <- None
     override this.ProcessCmdKey(msg:byref<Message>,key) =
         if DebugLog.enabled && (key &&& Keys.KeyCode=Keys.Menu || key &&& Keys.KeyCode=Keys.Tab) then
             DebugLog.writef "Popup key %A %d foreground %A" key (int key) (WinUserApi.GetForegroundWindow())
         navigate key || base.ProcessCmdKey(&msg,key)
     member this.ReturnFocus origin =
-        // The native editor owns Alt. Restore the non-activating switcher before
-        // Windows handles Tab, and retain the editor for an unaccompanied Alt.
-        if DebugLog.enabled then DebugLog.writef "Editor handoff origin=%A focus=%b" origin this.ContainsFocus
-        if origin<>IntPtr.Zero && origin<>this.Handle && WinUserApi.IsWindow origin && this.ContainsFocus then
-            returning <- true
-            pendingFocus <- Option.ofObj this.ActiveControl
-            this.AllowActivation false
-            if not (WinUserApi.SetForegroundWindow origin) then
-                returning <- false
-                this.AllowActivation true
-        if DebugLog.enabled then DebugLog.writef "Handoff accepted=%b foreground=%A" returning (WinUserApi.GetForegroundWindow())
-        returning
+        match searchHost with
+        | Some child when child.ContainsFocus -> child.ReturnFocus origin
+        | _ ->
+            // The native editor owns Alt. Restore the non-activating switcher before
+            // Windows handles Tab, and retain the editor for an unaccompanied Alt.
+            if DebugLog.enabled then DebugLog.writef "Editor handoff origin=%A focus=%b" origin this.ContainsFocus
+            if origin<>IntPtr.Zero && origin<>this.Handle && WinUserApi.IsWindow origin && this.ContainsFocus then
+                returning <- true
+                pendingFocus <- Option.ofObj this.ActiveControl
+                this.AllowActivation false
+                if not (WinUserApi.SetForegroundWindow origin) then
+                    returning <- false
+                    this.AllowActivation true
+            if DebugLog.enabled then DebugLog.writef "Handoff accepted=%b foreground=%A" returning (WinUserApi.GetForegroundWindow())
+            returning
     member private this.AllowActivation enabled =
         let field = WindowLongFieldOffset.GWL_EXSTYLE
         let styles = WinUserApi.GetWindowLong(this.Handle,field).ToInt32()
@@ -519,15 +545,18 @@ type private TaskSwitchPopup(extraStyles:int) =
         let next = if enabled then styles &&& (~~~flag) else styles ||| flag
         if next<>styles then WinUserApi.SetWindowLong(this.Handle,field,IntPtr next) |> ignore
     member this.FocusEditor() =
-        let editor = pendingFocus
-        pendingFocus <- None
-        match editor with
-        | Some input when this.Visible && not input.IsDisposed ->
-            this.AllowActivation true
-            returning <- false
-            OS().windowFromHwnd(this.Handle).setForegroundOrRestore(true)
-            input.Focus() |> ignore
-        | _ -> ()
+        match searchHost with
+        | Some child -> child.FocusEditor()
+        | None ->
+            let editor = pendingFocus
+            pendingFocus <- None
+            match editor with
+            | Some input when this.Visible && not input.IsDisposed ->
+                this.AllowActivation true
+                returning <- false
+                OS().windowFromHwnd(this.Handle).setForegroundOrRestore(true)
+                input.Focus() |> ignore
+            | _ -> ()
     member this.PrepareEditor input =
         pendingFocus <- Some input
         // Let the original window finish its Alt chord before moving focus.
@@ -557,9 +586,6 @@ type private TaskSwitchPopup(extraStyles:int) =
 
 module private SwitchSearchField =
     let height() = Dpi.scale 28
-    /// Keep the content at its screen position unless the header would cross the work area.
-    let expand (area:Rectangle) (bounds:Rectangle) extra =
-        Rectangle(bounds.Left,max area.Top (bounds.Top-extra),bounds.Width,bounds.Height+extra)
     let add (form:TaskSwitchPopup) inset maxWidth changed keyDown =
         let input = new TextBox(Font=SettingsUi.defaultBodyFont(),BorderStyle=BorderStyle.None,BackColor=form.BackColor,
                                 ForeColor=(SettingsColors.current()).text,AccessibleName=tr Strings.TabSearch.prompt)
@@ -574,8 +600,57 @@ module private SwitchSearchField =
         form.Controls.Add header
         input.TextChanged.Add(fun _ -> changed input.Text)
         input.KeyDown.Add keyDown
-        form.PrepareEditor input
-        fun () -> form.EndEditor(); header.Dispose()
+        let prepare() = form.PrepareEditor input
+        let stop() = form.EndEditor(); header.Dispose()
+        prepare,stop
+    /// Open a companion rounded search popup above the switcher so the main window never resizes or jitters.
+    let openFloating (owner:TaskSwitchPopup) (area:Rectangle) maxWidth changed keyDown =
+        let palette = SettingsColors.current()
+        let searchWidth = min maxWidth owner.Width
+        let searchHeight = Dpi.scale 40
+        let gap = Dpi.scale 8
+        let left = owner.Left+(owner.Width-searchWidth)/2
+        let top = max area.Top (owner.Top-searchHeight-gap)
+        let radius = Dpi.scale 12
+        let popup =
+            { new TaskSwitchPopup(WindowsExtendedStyles.WS_EX_COMPOSITED) with
+                override this.OnPaint(e) =
+                    base.OnPaint(e)
+                    if not SystemCorners.supported.Value then
+                        e.Graphics.SmoothingMode <- Drawing2D.SmoothingMode.AntiAlias
+                        use outline = SettingsShapes.rounded (SettingsShapes.outlineRect this.ClientSize.Width this.ClientSize.Height) (float32 radius)
+                        use border = new Pen((SettingsColors.current()).border)
+                        e.Graphics.DrawPath(border,outline) }
+        popup.FormBorderStyle <- FormBorderStyle.None
+        popup.ShowInTaskbar <- false
+        popup.StartPosition <- FormStartPosition.Manual
+        popup.AutoScaleMode <- AutoScaleMode.None
+        popup.BackColor <- palette.surface
+        popup.ForeColor <- palette.text
+        popup.Padding <- Padding(Dpi.scale 8,Dpi.scale 6,Dpi.scale 8,Dpi.scale 6)
+        popup.Bounds <- Rectangle(left,top,searchWidth,searchHeight)
+        let input = new TextBox(Font=SettingsUi.defaultBodyFont(),BorderStyle=BorderStyle.None,BackColor=palette.surface,
+                                ForeColor=palette.text,AccessibleName=tr Strings.TabSearch.prompt)
+        let field = new SettingsSearchBox(input,Dock=DockStyle.Fill,Borderless=true)
+        popup.Controls.Add field
+        if not (SystemCorners.keep popup (fun () -> (SettingsColors.current()).border)) then
+            use shape = SettingsShapes.rounded (RectangleF(0.0f,0.0f,float32 searchWidth,float32 searchHeight)) (float32 radius)
+            popup.Region <- new Region(shape)
+        input.TextChanged.Add(fun _ -> changed input.Text)
+        input.KeyDown.Add keyDown
+        let detach = owner.AttachSearch popup
+        let shadow = if not SystemInformation.HighContrast then Some(new TaskSwitchShadow(popup)) else None
+        popup.ShowPopup()
+        popup.Refresh()
+        shadow |> Option.iter(fun item -> item.Show())
+        popup.PrepareEditor input
+        fun () ->
+            detach()
+            popup.EndEditor()
+            shadow |> Option.iter(fun item -> (item :> IDisposable).Dispose())
+            if not popup.IsDisposed then
+                popup.Hide()
+                popup.Dispose()
 
 module private SwitchGroupIndicator =
     let size() = Dpi.scale 18
@@ -598,7 +673,7 @@ type TaskSwitchForm(control:ITaskSwitchListControl, ?search:unit -> unit, ?workA
     let background = SwitchPanelBackground(defaultArg frosted false)
     let area = SwitcherArea.resolve workArea
     let mutable shadow : TaskSwitchShadow option = None
-    let mutable startInput = fun _ _ -> ignore
+    let mutable startInput : (string -> unit) -> (KeyEventArgs -> unit) -> (unit -> unit) = fun _ _ -> ignore
     let mutable stopInput : unit -> unit = ignore
     let form = 
         // Buffer the list's child HWNDs together with the popup on first show.
@@ -644,7 +719,7 @@ type TaskSwitchForm(control:ITaskSwitchListControl, ?search:unit -> unit, ?workA
                 | _ -> ()
             attach control.control
             for child in control.control.Controls do attach child
-        search |> Option.iter(fun _ -> startInput <- SwitchSearchField.add f (padding+Dpi.scale 2) None)
+        search |> Option.iter(fun _ -> startInput <- SwitchSearchField.openFloating f area (Dpi.scale 360))
         if not (SystemCorners.keep f (fun () -> palette.border)) then
             use shape = SettingsShapes.rounded
                             (RectangleF(0.0f,0.0f,float32 formSize.Width,float32 formSize.Height))
@@ -677,18 +752,27 @@ type TaskSwitchForm(control:ITaskSwitchListControl, ?search:unit -> unit, ?workA
     let resizeClock = Diagnostics.Stopwatch()
     let mutable resizeFrom = form.Bounds
     let mutable resizeTo = form.Bounds
-    let applyBounds (bounds:Rectangle) =
-        form.Bounds <- bounds
+    let updateRegion (bounds:Rectangle) =
         if not SystemCorners.supported.Value then
             let previous = form.Region
             use shape = SettingsShapes.rounded (RectangleF(0.0f,0.0f,float32 bounds.Width,float32 bounds.Height)) (float32(Dpi.scale 12))
             form.Region <- new Region(shape)
             if not (isNull previous) then previous.Dispose()
+    let applyBounds (bounds:Rectangle) =
+        form.Bounds <- bounds
+        updateRegion bounds
+    let swapShadow() =
+        if form.Visible && not SystemInformation.HighContrast then
+            let next = new TaskSwitchShadow(form)
+            next.Show()
+            shadow |> Option.iter(fun item -> (item :> IDisposable).Dispose())
+            shadow <- Some next
+        else
+            shadow |> Option.iter(fun item -> (item :> IDisposable).Dispose())
+            shadow <- None
     let finishResize() =
         resizeTimer.Stop()
-        if form.Visible && not SystemInformation.HighContrast then
-            shadow <- Some(new TaskSwitchShadow(form))
-            shadow.Value.Show()
+        swapShadow()
     do
         resizeTimer.Tick.Add(fun _ ->
             let progress = min 1.0 (resizeClock.Elapsed.TotalMilliseconds/140.0)
@@ -731,6 +815,8 @@ type TaskSwitchForm(control:ITaskSwitchListControl, ?search:unit -> unit, ?workA
     member this.hide() =
         stopTransition()
         resizeTimer.Stop()
+        stopInput()
+        stopInput <- ignore
         shadow |> Option.iter(fun item -> (item :> IDisposable).Dispose())
         shadow <- None
         form.Hide()
@@ -757,27 +843,11 @@ type TaskSwitchForm(control:ITaskSwitchListControl, ?search:unit -> unit, ?workA
             stopTransition()
             searching <- true
             resizeTimer.Stop()
-            shadow |> Option.iter(fun item -> (item :> IDisposable).Dispose())
-            shadow <- None
-            background.Header <- SwitchSearchField.height()
-            form.SuspendLayout()
-            try
-                applyBounds (SwitchSearchField.expand area resizeTo background.Header)
-                stopInput <- startInput changed keys
-            finally form.ResumeLayout(true)
-            finishResize()
+            stopInput <- startInput changed keys
         member _.endSearch() =
             searching <- false
-            shadow |> Option.iter(fun item -> (item :> IDisposable).Dispose())
-            shadow <- None
-            background.Header <- 0
-            form.SuspendLayout()
-            try
-                stopInput()
-                stopInput <- ignore
-                applyBounds resizeTo
-            finally form.ResumeLayout(true)
-            finishResize()
+            stopInput()
+            stopInput <- ignore
             control.control.Focus() |> ignore
         member _.showHints labels = control.showHints labels
         member _.navigationSteps = control.navigationSteps
@@ -786,7 +856,7 @@ type TaskSwitchForm(control:ITaskSwitchListControl, ?search:unit -> unit, ?workA
         member this.hide() = this.hide()
         member this.select index = this.select index
         member this.inputControl = this.inputControl
-        member this.deactivated = form.Deactivate |> Event.map ignore
+        member this.deactivated = form.PopupDeactivated
         member this.hovered = control.hovered
         member this.clicked = control.clicked
 
@@ -1154,7 +1224,8 @@ type TaskSwitchIconView(windows:List2<TaskWindowItem>, ?workArea:Rectangle, ?sea
     let padding = Dpi.scale (if magic then 50 else 20)
     let titleHeight = Dpi.scale 36
     let radius = Dpi.scale 12
-    let mutable startInput = fun _ _ -> ignore
+    let mutable startLayeredInput : (string -> unit) -> (KeyEventArgs -> unit) -> (unit -> unit) * (unit -> unit) = fun _ _ -> ignore,ignore
+    let mutable startFloatingInput : (string -> unit) -> (KeyEventArgs -> unit) -> (unit -> unit) = fun _ _ -> ignore
     let mutable stopInput : unit -> unit = ignore
     let cache = Collections.Generic.Dictionary<TaskWindowItem,Bitmap option>()
     let iconFor window =
@@ -1168,7 +1239,6 @@ type TaskSwitchIconView(windows:List2<TaskWindowItem>, ?workArea:Rectangle, ?sea
         windows.list |> List.map(fun (TaskWindowItem(hwnd,_) as item) ->
             OS().windowFromHwnd(hwnd).text,[],(if magic then None else iconFor item)) |> Array.ofList
     let mutable columns = max 1 (min items.Length ((area.Width*9/10-padding*2+gap)/(cell+gap)))
-    let initialColumns = columns
     // Wide enough for a readable title even with one or two windows.
     let magicWidth count = min (area.Width*9/10) (max (Dpi.scale 360) (count*cell+max 0 (count-1)*gap+padding*2))
     let mutable width = if magic then magicWidth items.Length else max (Dpi.scale 360) (columns*cell+(columns-1)*gap+padding*2)
@@ -1227,29 +1297,33 @@ type TaskSwitchIconView(windows:List2<TaskWindowItem>, ?workArea:Rectangle, ?sea
         f.ShowInTaskbar <- false
         f.StartPosition <- FormStartPosition.Manual
         f.BackColor <- (SettingsColors.current()).surface
-        search |> Option.iter(fun _ -> startInput <- SwitchSearchField.add f padding (Some(Dpi.scale 360)))
+        search |> Option.iter(fun _ ->
+            if magic then startLayeredInput <- SwitchSearchField.add f padding (Some(Dpi.scale 360))
+            else startFloatingInput <- SwitchSearchField.openFloating f area (Dpi.scale 360))
         f.Bounds <- Rectangle(area.Left+(area.Width-width)/2,area.Top+(area.Height-height)/2,width,height)
         if not magic && not (SystemCorners.keep f (fun () -> (SettingsColors.current()).border)) then
             use shape = SettingsShapes.rounded (RectangleF(0.0f,0.0f,float32 width,float32 height)) (float32 radius)
             f.Region <- new Region(shape)
         f
-    let setPanelBounds (bounds:Rectangle) complete =
-        form.Bounds <- bounds
+    let updateRegion (bounds:Rectangle) =
         if not SystemCorners.supported.Value then
             let previous = form.Region
             use shape = SettingsShapes.rounded (RectangleF(0.0f,0.0f,float32 bounds.Width,float32 bounds.Height)) (float32 radius)
             form.Region <- new Region(shape)
             if not (isNull previous) then previous.Dispose()
-        if complete && form.Visible && not SystemInformation.HighContrast then
-            shadow <- Some(new TaskSwitchShadow(form))
-            shadow.Value.Show()
-    let mutable browseBounds = form.Bounds
-    let setHeader extra =
-        shadow |> Option.iter(fun item -> (item :> IDisposable).Dispose())
-        shadow <- None
-        height <- browseBounds.Height+extra
-        background.Header <- extra
-        setPanelBounds (if extra=0 then browseBounds else SwitchSearchField.expand area browseBounds extra) true
+    let swapShadow() =
+        if form.Visible && not SystemInformation.HighContrast then
+            let next = new TaskSwitchShadow(form)
+            next.Show()
+            shadow |> Option.iter(fun item -> (item :> IDisposable).Dispose())
+            shadow <- Some next
+        else
+            shadow |> Option.iter(fun item -> (item :> IDisposable).Dispose())
+            shadow <- None
+    let setPanelBounds (bounds:Rectangle) complete =
+        form.Bounds <- bounds
+        updateRegion bounds
+        if complete then swapShadow()
     /// Each row is centred, so a short last row sits in the middle.
     let cellBounds index =
         let row,column = index/columns,index%columns
@@ -1260,7 +1334,7 @@ type TaskSwitchIconView(windows:List2<TaskWindowItem>, ?workArea:Rectangle, ?sea
             let left = (width-cell-int(step*float(max 0 (items.Length-1))))/2
             let inset = if searchFieldHeight>0 then max 0 (searchFieldHeight+gap-gridTop) else 0
             Rectangle(left+int(float index*step),gridTop+inset+(if index=selected then 0 else Dpi.scale 12),cell,cardHeight-inset-Dpi.scale 16)
-        else Rectangle(left+column*(cell+gap),gridTop+background.Header+row*(cell+gap),cell,cell)
+        else Rectangle(left+column*(cell+gap),gridTop+row*(cell+gap),cell,cell)
     let cardRaise lift = if tierRows=1 then MagicCardLayout.elevation lift else MagicCardLayout.tierElevation lift
     let drawOrder() =
         if not magic then [0..items.Length-1]
@@ -1762,7 +1836,7 @@ type TaskSwitchIconView(windows:List2<TaskWindowItem>, ?workArea:Rectangle, ?sea
                 else
                     let text,runs,_ = items.[max 0 (min (items.Length-1) selected)]
                     text,runs
-            let bottom = gridTop+background.Header+rows*cardHeight+(rows-1)*gap
+            let bottom = gridTop+rows*cardHeight+(rows-1)*gap
             let flags = TextFormatFlags.NoPrefix ||| TextFormatFlags.SingleLine ||| TextFormatFlags.HorizontalCenter
                         ||| TextFormatFlags.VerticalCenter ||| TextFormatFlags.EndEllipsis ||| TextFormatFlags.PreserveGraphicsClipping
             SettingsTreeList.drawMarked(g,title,highlights,Rectangle(padding,bottom,width-padding*2-(if groupScope then SwitchGroupIndicator.size()+gap else 0),titleHeight),flags,titleFont,
@@ -1779,10 +1853,12 @@ type TaskSwitchIconView(windows:List2<TaskWindowItem>, ?workArea:Rectangle, ?sea
                 this.IndexAt(e.Location) |> Option.iter(fun index -> if index<>selected then hovered.Trigger(index)))
         form.MouseClick.Add(fun e ->
             if e.Button=MouseButtons.Left then this.IndexAt(e.Location) |> Option.iter clicked.Trigger)
-    member private this.present() =
+    member private this.renderFrame() =
         let previous = frame
         frame <- this.Render(?target=(if isNull previous then None else Some previous))
         if not (isNull previous) && not(Object.ReferenceEquals(previous,frame)) then previous.Dispose()
+    member private this.present() =
+        this.renderFrame()
         if magic && form.IsHandleCreated then Win32Helper.UpdateLayeredWindow(form.Handle,form.Location,frame,255uy)
         else form.Invalidate()
     member _.PlayCard() =
@@ -1813,31 +1889,36 @@ type TaskSwitchIconView(windows:List2<TaskWindowItem>, ?workArea:Rectangle, ?sea
         finally replacementSelection <- None
     interface ITaskSwitchView with
         member this.showGroupScope enabled =
-            if not magic && groupScope<>enabled then transition.Start(form,enabled)
-            groupScope <- enabled
-            form.AccessibleDescription <- if enabled then tr Strings.SwitchScope.group else null
-            if form.Visible then this.present()
+            if groupScope<>enabled then
+                if not magic then transition.Start(form,enabled)
+                groupScope <- enabled
+                form.AccessibleDescription <- if enabled then tr Strings.SwitchScope.group else null
+                if form.Visible then this.present()
         member this.beginSearch(changed,keys) =
             transition.Stop()
-            searchFieldHeight <- SwitchSearchField.height()
-            if not magic then
-                browseBounds <- form.Bounds
-                setHeader (max 0 (searchFieldHeight+gap-gridTop))
-            stopInput <- startInput (fun value ->
+            let onChanged value =
                 if magic then
                     searchDelay.Stop()
                     applySearch <- fun () -> query <- value; changed value
                     searchDelay.Start()
-                else query <- value; clearSprites(); changed value; this.present()) (fun e ->
-                    if magic && searchDelay.Enabled && (e.KeyCode=Keys.Enter || e.KeyCode=Keys.Up || e.KeyCode=Keys.Down || e.KeyCode=Keys.Left || e.KeyCode=Keys.Right) then
-                        searchDelay.Stop()
-                        applySearch()
-                    keys e)
+                else query <- value; clearSprites(); changed value; this.present()
+            let onKeyDown (e:KeyEventArgs) =
+                if magic && searchDelay.Enabled && (e.KeyCode=Keys.Enter || e.KeyCode=Keys.Up || e.KeyCode=Keys.Down || e.KeyCode=Keys.Left || e.KeyCode=Keys.Right) then
+                    searchDelay.Stop()
+                    applySearch()
+                keys e
             if magic then
+                searchFieldHeight <- SwitchSearchField.height()
+                let prepare,stop = startLayeredInput onChanged onKeyDown
+                stopInput <- stop
                 LayeredSwitchSearch.prepare form width padding (fun () -> caretClock.Restart(); caretVisible <- true; this.present())
+                prepare()
                 caretClock.Restart()
                 caretVisible <- true
-            this.present()
+                this.present()
+            else
+                searchFieldHeight <- SwitchSearchField.height()
+                stopInput <- startFloatingInput onChanged onKeyDown
         member this.endSearch() =
             searchDelay.Stop()
             applySearch <- ignore
@@ -1845,9 +1926,6 @@ type TaskSwitchIconView(windows:List2<TaskWindowItem>, ?workArea:Rectangle, ?sea
             searchFieldHeight <- 0
             stopInput()
             stopInput <- ignore
-            if background.Header>0 then
-                setHeader 0
-                this.present()
             form.Focus() |> ignore
         member this.showHints labels = transition.Stop(); hints <- labels; clearSprites(); this.present()
         member _.navigationSteps =
@@ -1897,9 +1975,8 @@ type TaskSwitchIconView(windows:List2<TaskWindowItem>, ?workArea:Rectangle, ?sea
                     if searchFieldHeight>0 then
                         for header in form.Controls do header.Left <- (width-header.Width)/2
             if searchFieldHeight=0 && not magic then
-                let maxRows = max 1 ((area.Height*85/100-gridTop-titleHeight-padding/2+gap)/(cell+gap))
                 let maxColumns = max 1 ((area.Width*9/10-padding*2+gap)/(cell+gap))
-                columns <- min maxColumns (max initialColumns ((items.Length+maxRows-1)/maxRows))
+                columns <- max 1 (min items.Length maxColumns)
                 width <- max (Dpi.scale 360) (columns*cell+(columns-1)*gap+padding*2)
                 rows <- max 1 ((items.Length+columns-1)/columns)
                 let nextHeight = min (area.Height*85/100) (gridTop+rows*cardHeight+(rows-1)*gap+titleHeight+padding/2)
@@ -1936,6 +2013,8 @@ type TaskSwitchIconView(windows:List2<TaskWindowItem>, ?workArea:Rectangle, ?sea
           // Ending a switch can hide twice: once for the choice, again as the panel loses focus.
           if not closed then
             closed <- true
+            stopInput()
+            stopInput <- ignore
             background.Clear()
             transition.Stop(false)
             shadow |> Option.iter(fun item -> (item :> IDisposable).Dispose())
@@ -1994,7 +2073,7 @@ type TaskSwitchIconView(windows:List2<TaskWindowItem>, ?workArea:Rectangle, ?sea
                 snapTierLayout()
             if form.Visible && (not magic || not SystemInformation.IsMenuAnimationEnabled) then this.present()
         member this.inputControl = form :> Control
-        member this.deactivated = form.Deactivate |> Event.map ignore
+        member this.deactivated = form.PopupDeactivated
         member this.hovered = hovered.Publish
         member this.clicked = clicked.Publish
 
@@ -2784,7 +2863,8 @@ type TaskSwitchWheelView(windows:List2<TaskWindowItem>, ?workArea:Rectangle, ?gr
                 queryText <- query
                 filtering <- not (String.IsNullOrWhiteSpace query)
                 changed query
-            stopInput <- SwitchSearchField.add form (Dpi.scale 12) (Some(Dpi.scale 360)) filter keys
+            let prepare,stop = SwitchSearchField.add form (Dpi.scale 12) (Some(Dpi.scale 360)) filter keys
+            stopInput <- stop
             let interval = MagicSearchCaret.GetCaretBlinkTime()
             let refresh() =
                 caretVisible <- true
@@ -2798,6 +2878,7 @@ type TaskSwitchWheelView(windows:List2<TaskWindowItem>, ?workArea:Rectangle, ?gr
             LayeredSwitchSearch.prepare form form.Width inset refresh
             for header in form.Controls do
                 header.Top <- form.Height/2-header.Height-SwitchWheel.searchInset layout header.Height
+            prepare()
             refresh()
         member _.endSearch() =
             searching <- false
@@ -2939,6 +3020,12 @@ type TaskSwitchAction(windows:List2<TaskWindowItem>, style:string, ?backward:boo
             match form.inputControl.FindForm() with
             | _ when wheelMenuBusy() -> ()
             | :? TaskSwitchPopup as host when host.Returning -> ()
+            | :? TaskSwitchPopup as host when searching && not finished && form.inputControl.IsHandleCreated ->
+                // A native editor can transiently lose activation during text input.
+                host.BeginInvoke(Action(fun () ->
+                    if not finished && not (wheelMenuBusy()) && not host.HasFocus && not (host.OwnsHandle (WinUserApi.GetForegroundWindow())) then
+                        if DebugLog.enabled then DebugLog.write "Switcher search lost activation"
+                        this.switchEnd(true))) |> ignore
             | _ when searching && not finished && form.inputControl.IsHandleCreated ->
                 // A native editor can transiently lose activation during text input.
                 let host = form.inputControl.FindForm()
@@ -2962,7 +3049,10 @@ type TaskSwitchAction(windows:List2<TaskWindowItem>, style:string, ?backward:boo
                         let outside =
                             if style="Magic" then
                                 not (SwitcherArea.ownsWindow host.Handle (WinUserApi.WindowFromPoint pt))
-                            else not (host.Bounds.Contains point)
+                            else
+                                match host with
+                                | :? TaskSwitchPopup as popup -> not (popup.OwnsPoint point)
+                                | _ -> not (host.Bounds.Contains point)
                         if outside then host.BeginInvoke(Action(fun () -> this.switchEnd(true))) |> ignore
                     | _ -> ()
                 WinUserApi.CallNextHookEx(IntPtr.Zero,code,message,data))
@@ -3073,7 +3163,12 @@ type TaskSwitchAction(windows:List2<TaskWindowItem>, style:string, ?backward:boo
         if not finished && hwnd<>IntPtr.Zero && hwnd<>origin && hwnd=WinUserApi.GetForegroundWindow() && not (wheelMenuBusy()) then
             // The list's input control is a child of the popup that owns inline search.
             let host = form.inputControl.FindForm()
-            if isNull host || hwnd<>host.Handle then
+            let owns =
+                match host with
+                | :? TaskSwitchPopup as popup -> popup.OwnsHandle hwnd
+                | null -> false
+                | _ -> hwnd=host.Handle
+            if not owns then
                 match form with
                 | :? TaskSwitchWheelView as wheel when wheel.TakeCloseTransfer(hwnd) -> ()
                 | _ ->

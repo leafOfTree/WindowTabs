@@ -110,6 +110,63 @@ let main() =
     let stable = feed [beta;beta.Replace("-beta.10","").Replace("true","false")]
     check (stable.tag="v2026.10.06" && UpdateDialog.isNewer "2026.10.06-beta.10" stable) "Stable did not supersede its beta"
     check (try UpdateDialog.parseRelease beta |> ignore; false with :? ArgumentException -> true) "Stable channel accepted a beta"
+    let runLoopback handle action =
+        let listener = new System.Net.Sockets.TcpListener(System.Net.IPAddress.Loopback,0)
+        listener.Start()
+        let port = (listener.LocalEndpoint :?> System.Net.IPEndPoint).Port
+        use gate = new System.Threading.ManualResetEventSlim(false)
+        let server = System.Threading.Tasks.Task.Run(fun () ->
+            try
+                use client = listener.AcceptTcpClient()
+                handle client gate
+            with _ -> ())
+        try action (sprintf "http://127.0.0.1:%d/WindowTabs.exe" port)
+        finally
+            gate.Set()
+            listener.Stop()
+            server.Wait(2000) |> ignore
+    let payload = System.Text.Encoding.UTF8.GetBytes("WindowTabs update payload")
+    let payloadHash =
+        use sha = System.Security.Cryptography.SHA256.Create()
+        BitConverter.ToString(sha.ComputeHash(payload)).Replace("-","")
+    runLoopback (fun client gate ->
+        let buffer = Array.zeroCreate<byte> 1024
+        try client.GetStream().Read(buffer,0,buffer.Length) |> ignore with _ -> ()
+        gate.Wait(10000) |> ignore) (fun url ->
+        use cts = new System.Threading.CancellationTokenSource()
+        cts.CancelAfter(120)
+        let clock = System.Diagnostics.Stopwatch.StartNew()
+        let cancelled =
+            try UpdateDialog.downloadVerifiedFrom url payloadHash cts.Token (fun _ _ -> ()) |> Async.RunSynchronously |> ignore; false
+            with :? OperationCanceledException -> true
+        check (cancelled && clock.ElapsedMilliseconds < 5000L) "Cancelling stalled update headers did not abort promptly")
+    runLoopback (fun client gate ->
+        let stream = client.GetStream()
+        let request = Array.zeroCreate<byte> 1024
+        try stream.Read(request,0,request.Length) |> ignore with _ -> ()
+        let headers = System.Text.Encoding.ASCII.GetBytes("HTTP/1.1 200 OK\r\nContent-Length: 1000000\r\nConnection: close\r\n\r\n")
+        stream.Write(headers,0,headers.Length)
+        let chunk = Array.create 1024 0x41uy
+        stream.Write(chunk,0,chunk.Length)
+        stream.Flush()
+        gate.Wait(10000) |> ignore) (fun url ->
+        use cts = new System.Threading.CancellationTokenSource()
+        let clock = System.Diagnostics.Stopwatch.StartNew()
+        let report received _ = if received = 0L then cts.CancelAfter(150)
+        let cancelled =
+            try UpdateDialog.downloadVerifiedFrom url payloadHash cts.Token report |> Async.RunSynchronously |> ignore; false
+            with :? OperationCanceledException -> true
+        check (cancelled && clock.ElapsedMilliseconds < 5000L) "Cancelling mid-stream update download did not abort promptly")
+    runLoopback (fun client _ ->
+        let stream = client.GetStream()
+        let request = Array.zeroCreate<byte> 1024
+        try stream.Read(request,0,request.Length) |> ignore with _ -> ()
+        let headers = System.Text.Encoding.ASCII.GetBytes(sprintf "HTTP/1.1 200 OK\r\nContent-Length: %d\r\nConnection: close\r\n\r\n" payload.Length)
+        stream.Write(headers,0,headers.Length)
+        stream.Write(payload,0,payload.Length)
+        stream.Flush()) (fun url ->
+        let actual = UpdateDialog.downloadVerifiedFrom url payloadHash System.Threading.CancellationToken.None (fun _ _ -> ()) |> Async.RunSynchronously
+        check (actual = payload) "Valid update download did not return the verified payload")
     let traceDirectory = System.IO.Path.GetTempPath()
     check (isNull(StartupTrace.resolvePath null traceDirectory (fun _ -> false))) "Startup tracing was enabled without an explicit opt-in"
     check (StartupTrace.resolvePath "chosen.jsonl" traceDirectory (fun _ -> true)="chosen.jsonl") "Startup tracing ignored the environment override"

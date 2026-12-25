@@ -111,41 +111,51 @@ module UpdateDialog =
         | Some installed,Some offered -> offered>installed
         | _ -> false
 
-    let private downloadVerified r hash report = async {
+    let downloadVerifiedFrom (url:string) hash (cancel:Threading.CancellationToken) report = async {
         use client = new HttpClient(Timeout=TimeSpan.FromMinutes(2.),MaxResponseContentBufferSize=64L*1024L*1024L)
         client.DefaultRequestHeaders.UserAgent.ParseAdd("WindowTabs")
-        use timeout = new Threading.CancellationTokenSource(TimeSpan.FromMinutes(2.))
+        use timeout = Threading.CancellationTokenSource.CreateLinkedTokenSource(cancel)
+        timeout.CancelAfter(TimeSpan.FromMinutes(2.))
         let token = timeout.Token
-        let! response = client.GetAsync(releasesPage+"/download/"+r.tag+"/WindowTabs.exe",HttpCompletionOption.ResponseHeadersRead,token) |> Async.AwaitTask
-        use response = response
-        response.EnsureSuccessStatusCode() |> ignore
-        let length = response.Content.Headers.ContentLength.GetValueOrDefault()
-        let limit = 64L*1024L*1024L
-        if length > limit then raise (InvalidDataException())
-        use! source = response.Content.ReadAsStreamAsync() |> Async.AwaitTask
-        use abort = token.Register(fun () -> source.Dispose())
-        use output = new MemoryStream()
-        let buffer = Array.zeroCreate<byte> (64*1024)
-        let clock = Diagnostics.Stopwatch.StartNew()
-        report 0L length
-        let mutable reading = true
-        while reading do
-            let! count = source.ReadAsync(buffer,0,buffer.Length,token) |> Async.AwaitTask
-            if count=0 then reading <- false
-            else
-                if output.Length + int64 count > limit then raise (InvalidDataException())
-                output.Write(buffer,0,count)
-                if clock.ElapsedMilliseconds >= 80L then
-                    report output.Length length
-                    clock.Restart()
-        if length>0L && output.Length<>length then raise (EndOfStreamException())
-        report output.Length output.Length
-        let bytes = output.ToArray()
-        use sha = Security.Cryptography.SHA256.Create()
-        let actual = BitConverter.ToString(sha.ComputeHash(bytes)).Replace("-","")
-        if not (String.Equals(actual,hash,StringComparison.OrdinalIgnoreCase)) then raise (InvalidDataException())
-        return bytes
+        try
+            let! response = client.GetAsync(url,HttpCompletionOption.ResponseHeadersRead,token) |> Async.AwaitTask
+            use response = response
+            response.EnsureSuccessStatusCode() |> ignore
+            let length = response.Content.Headers.ContentLength.GetValueOrDefault()
+            let limit = 64L*1024L*1024L
+            if length > limit then raise (InvalidDataException())
+            use! source = response.Content.ReadAsStreamAsync() |> Async.AwaitTask
+            use abort = token.Register(fun () -> try source.Dispose() with _ -> ())
+            token.ThrowIfCancellationRequested()
+            use output = new MemoryStream()
+            let buffer = Array.zeroCreate<byte> (64*1024)
+            let clock = Diagnostics.Stopwatch.StartNew()
+            report 0L length
+            let mutable reading = true
+            while reading do
+                let! count = source.ReadAsync(buffer,0,buffer.Length,token) |> Async.AwaitTask
+                if count=0 then reading <- false
+                else
+                    if output.Length + int64 count > limit then raise (InvalidDataException())
+                    output.Write(buffer,0,count)
+                    if clock.ElapsedMilliseconds >= 80L then
+                        report output.Length length
+                        clock.Restart()
+            token.ThrowIfCancellationRequested()
+            if length>0L && output.Length<>length then raise (EndOfStreamException())
+            report output.Length output.Length
+            let bytes = output.ToArray()
+            use sha = Security.Cryptography.SHA256.Create()
+            let actual = BitConverter.ToString(sha.ComputeHash(bytes)).Replace("-","")
+            if not (String.Equals(actual,hash,StringComparison.OrdinalIgnoreCase)) then raise (InvalidDataException())
+            token.ThrowIfCancellationRequested()
+            return bytes
+        with _ when cancel.IsCancellationRequested ->
+            return raise (OperationCanceledException(cancel))
     }
+
+    let private downloadVerified r hash cancel report =
+        downloadVerifiedFrom (releasesPage+"/download/"+r.tag+"/WindowTabs.exe") hash cancel report
 
     [<DllImport("kernel32.dll", CharSet=CharSet.Unicode, SetLastError=true)>]
     extern Microsoft.Win32.SafeHandles.SafeFileHandle private CreateFileW(string path, uint32 access, uint32 share, IntPtr security, uint32 disposition, uint32 flags, IntPtr templateFile)
@@ -157,23 +167,26 @@ module UpdateDialog =
         use writer = new StreamWriter(stream)
         writer.Write("[ZoneTransfer]\r\nZoneId=3\r\n")
 
-    let private saveWithProgress r hash (destination:string) report = async {
-        let! bytes = downloadVerified r hash report
+    let private saveWithProgress download r hash (destination:string) (cancel:Threading.CancellationToken) tryCommit report = async {
+        let! bytes = download r hash cancel report
+        cancel.ThrowIfCancellationRequested()
         let stage = Path.Combine(Path.GetDirectoryName(destination),Guid.NewGuid().ToString("N")+".tmp")
         try
             File.WriteAllBytes(stage,bytes)
             markInternetFile stage
+            if not (tryCommit()) then raise (OperationCanceledException(cancel))
             if File.Exists(destination) then File.Replace(stage,destination,null)
             else File.Move(stage,destination)
         finally File.Delete(stage)
     }
 
-    let private prepareUpdate r hash errorText report = async {
+    let private prepareUpdate download r hash errorText (cancel:Threading.CancellationToken) tryCommit report = async {
         let exe = Application.ExecutablePath
         let stage = Path.Combine(Path.GetDirectoryName(exe), ".WindowTabs-"+Guid.NewGuid().ToString("N")+".exe")
         let mutable handedOff = false
         try
-            let! bytes = downloadVerified r hash report
+            let! bytes = download r hash cancel report
+            cancel.ThrowIfCancellationRequested()
             File.WriteAllBytes(stage,bytes)
             use stream = typeof<Release>.Assembly.GetManifestResourceStream("ApplyUpdate.ps1")
             use reader = new StreamReader(stream)
@@ -184,6 +197,7 @@ module UpdateDialog =
             use parent = Diagnostics.Process.GetCurrentProcess()
             for key,value in ["TARGET",exe;"STAGE",stage;"HASH",hash;"VERSION",r.tag.Substring(1);"PID",string parent.Id;"ERROR",errorText] do
                 info.EnvironmentVariables.["WINDOWTABS_UPDATE_"+key] <- value
+            if not (tryCommit()) then raise (OperationCanceledException(cancel))
             use helper = Diagnostics.Process.Start(info)
             if helper.StandardOutput.ReadLine() <> "ready" then raise (InvalidDataException())
             handedOff <- true
@@ -454,7 +468,7 @@ module UpdateDialog =
                 icon.Visible <- next<>Hidden
                 icon.Invalidate()
 
-    let show (owner:Form) =
+    let showWith (owner:Form) fetch =
         let px = Dpi.scale
         use icon = Services.openIcon(ThemeService.appIconName)
         let screen = if isNull owner then Screen.FromPoint(Cursor.Position) else Screen.FromControl(owner)
@@ -623,10 +637,15 @@ module UpdateDialog =
         footer.ColumnStyles.Add(ColumnStyle(SizeType.AutoSize)) |> ignore
         footer.Controls.Add(saveOnly,2,0)
         let transfer = new Label(AutoSize=false,Visible=false,TextAlign=ContentAlignment.MiddleLeft,
-                                 Anchor=AnchorStyles.Right,Margin=Padding.Empty,UseMnemonic=false)
+                                 Anchor=AnchorStyles.Right,Margin=Padding(0,0,px 8,0),UseMnemonic=false)
+        let cancel = SettingsUi.button (tr Strings.Common.cancel)
+        cancel.Name <- "cancel-download"
+        cancel.Anchor <- AnchorStyles.Right
+        cancel.Margin <- Padding.Empty
+        cancel.Visible <- false
         let primaryArea = new FlowLayoutPanel(AutoSize=true,AutoSizeMode=AutoSizeMode.GrowAndShrink,
                                               WrapContents=false,Anchor=AnchorStyles.Right,Margin=Padding.Empty)
-        primaryArea.Controls.AddRange([|download :> Control; transfer :> Control|])
+        primaryArea.Controls.AddRange([|download :> Control; transfer :> Control; cancel :> Control|])
         footer.Controls.Add(primaryArea,3,0)
         table.Controls.Add(footer,0,2)
         let address = new Label(Name="link-destination",AutoSize=true,UseMnemonic=false,Visible=false,
@@ -728,6 +747,8 @@ module UpdateDialog =
                     toggleSection section))
         let mutable transferText = ""
         let mutable installing = false
+        let mutable activeRun = 0
+        let mutable activeCancel : (unit -> bool) option = None
         let canInstall r = r.digest.IsSome
         let render() =
             let next = newer()
@@ -771,6 +792,10 @@ module UpdateDialog =
             download.Visible <- not busy && next.IsSome && not installing
             transfer.Text <- transferText
             transfer.Visible <- installing
+            cancel.Visible <- installing
+            if installing then
+                footer.PerformLayout()
+                alignProgress()
             reminders.Checked <- next.IsSome && not isSkipped
         reminders.CheckedChanged.Add(fun _ ->
             newer() |> Option.iter(fun r ->
@@ -784,22 +809,61 @@ module UpdateDialog =
         let openReleasePage r = openPage (releaseUrl r)
         releases.Click.Add(fun _ -> openPage releasesPage)
         let openRelease _ = newer() |> Option.iter openReleasePage
+        let cancelDownload() =
+            match activeCancel with
+            | Some tryCancel when tryCancel() ->
+                activeCancel <- None
+                installing <- false
+                render()
+                if download.Visible && download.Enabled then download.Focus() |> ignore
+                true
+            | _ -> false
+        cancel.Click.Add(fun _ -> cancelDownload() |> ignore)
         dialog.FormClosing.Add(fun e ->
-            if installing && e.CloseReason=CloseReason.UserClosing then e.Cancel <- true)
+            if installing && e.CloseReason=CloseReason.UserClosing then
+                if not (cancelDownload()) then e.Cancel <- true)
+        dialog.FormClosed.Add(fun _ ->
+            activeCancel |> Option.iter (fun tryCancel -> tryCancel() |> ignore)
+            activeCancel <- None)
         let runDownload r destination =
+            activeRun <- activeRun + 1
+            let runId = activeRun
+            let cts = new Threading.CancellationTokenSource()
+            let ctsLock = obj()
+            let mutable ctsDisposed = false
+            let cancelToken() =
+                lock ctsLock (fun () ->
+                    if not ctsDisposed then cts.Cancel())
+            let disposeToken() =
+                lock ctsLock (fun () ->
+                    if not ctsDisposed then
+                        ctsDisposed <- true
+                        cts.Dispose())
+            // 0 = cancellable, 1 = cancelled, 2 = committed
+            let mutable phase = 0
+            let tryCommit() = Threading.Interlocked.CompareExchange(&phase,2,0) = 0
+            let tryCancel() =
+                if Threading.Interlocked.CompareExchange(&phase,1,0) = 0 then
+                    cancelToken()
+                    true
+                else false
+            activeCancel <- Some tryCancel
             installing <- true
+            cancel.Enabled <- true
             targetFraction <- -1.f
             displayedFraction <- 0.f
             transferText <- tr Strings.Updates.connecting
             let labels = [transferText; tr Strings.Updates.verifying; tr Strings.Updates.downloading+" 100%"; tr Strings.Updates.downloading+" 64.0 MiB"]
             let textWidth = labels |> List.map(fun text -> TextRenderer.MeasureText(text,transfer.Font).Width) |> List.max
-            transfer.Size <- Size(max download.Width (max (px 140) (textWidth+px 4)),download.Height)
+            let height = max download.Height (cancel.GetPreferredSize(Size.Empty).Height)
+            transfer.Size <- Size(textWidth+px 4,height)
             render()
+            cancel.Focus() |> ignore
             let invoker = InvokerService.invoker
             let errorText = tr Strings.Updates.installFailed
             let report received total =
                 invoker.asyncInvoke(fun () ->
-                    if installing && not dialog.IsDisposed then
+                    if installing && activeRun = runId && not dialog.IsDisposed then
                         if total>0L then
                             let percent = int (min 100L (received*100L/total))
                             let fraction = min 1.f (float32 received / float32 total)
@@ -809,28 +873,33 @@ module UpdateDialog =
                                 elapsed.Restart()
                                 animation.Start()
                             transferText <- if percent=100 then tr Strings.Updates.verifying else sprintf "%s %d%%" (tr Strings.Updates.downloading) percent
+                            if percent=100 then cancel.Enabled <- false
                         else
                             transferText <- sprintf "%s %.1f MiB" (tr Strings.Updates.downloading) (float received / 1048576.)
                         if transfer.Text<>transferText then transfer.Text <- transferText)
             async {
                 let work =
                     match destination with
-                    | Some path -> saveWithProgress r r.digest.Value path report
-                    | None -> prepareUpdate r r.digest.Value errorText report
-                let! result = Async.Catch work
+                    | Some path -> saveWithProgress fetch r r.digest.Value path cts.Token tryCommit report
+                    | None -> prepareUpdate fetch r r.digest.Value errorText cts.Token tryCommit report
+                let! result = async {
+                    try return! Async.Catch work
+                    finally disposeToken() }
                 invoker.asyncInvoke(fun () ->
-                    installing <- false
-                    if not dialog.IsDisposed then
-                        match result,destination with
-                        | Choice1Of2 (),None -> dialog.Close(); Services.program.shutdown()
-                        | Choice1Of2 (),Some path ->
-                            render()
-                            Notice.show (tr Strings.Updates.downloaded) (Path.GetFileName(path))
-                        | Choice2Of2 _,_ ->
-                            render()
-                            use failure = new SettingsAlertDialog(AlertKind.Warning,tr Strings.Updates.title,
-                                                errorText,true,tr Strings.Updates.openRelease,address=releaseUrl r)
-                            if failure.ShowDialog(dialog)=DialogResult.OK then openReleasePage r)
+                    if activeRun = runId then
+                        activeCancel <- None
+                        installing <- false
+                        if not dialog.IsDisposed && Threading.Volatile.Read(&phase) <> 1 then
+                            match result,destination with
+                            | Choice1Of2 (),None -> dialog.Close(); Services.program.shutdown()
+                            | Choice1Of2 (),Some path ->
+                                render()
+                                Notice.show (tr Strings.Updates.downloaded) (Path.GetFileName(path))
+                            | Choice2Of2 _,_ ->
+                                render()
+                                use failure = new SettingsAlertDialog(AlertKind.Warning,tr Strings.Updates.title,
+                                                    errorText,true,tr Strings.Updates.openRelease,address=releaseUrl r)
+                                if failure.ShowDialog(dialog)=DialogResult.OK then openReleasePage r)
             } |> Async.Start
         let chooseDestination r =
             use save = new SaveFileDialog(FileName="WindowTabs-"+r.tag+".exe",DefaultExt="exe",RestoreDirectory=true)
@@ -860,6 +929,9 @@ module UpdateDialog =
         dialog.KeyDown.Add(fun e ->
             if e.KeyCode=Keys.Escape then
                 e.SuppressKeyPress <- true
-                dialog.Close())
+                if installing then cancelDownload() |> ignore
+                else dialog.Close())
         dialog.Shown.Add(fun _ -> manual.Focus() |> ignore)
         dialog.ShowDialog(owner) |> ignore
+
+    let show (owner:Form) = showWith owner downloadVerified
