@@ -973,8 +973,21 @@ type SettingsThemeTile(mode:string) as this =
                 drawMini true
             else drawMini (mode="dark")
             e.Graphics.Restore(state)
-            use border = new Pen((if this.Checked then p.accent else p.border),(if this.Checked then 2.0f else 1.0f))
-            e.Graphics.DrawPath(border,shape)
+            if this.Checked then
+                let stroke = min 3.0f (max 2.5f (float32(Dpi.scaleF 2.2)))
+                if not SystemInformation.HighContrast then
+                    let innerInset = stroke/2.0f + 0.5f
+                    let innerBounds = RectangleF.Inflate(bounds,-innerInset,-innerInset)
+                    if innerBounds.Width>0.0f && innerBounds.Height>0.0f then
+                        use innerShape = SettingsShapes.rounded innerBounds (max 1.0f (SettingsShapes.overlayRadius()-innerInset))
+                        let rimColor = if ThemeService.currentIsDark() then Color.FromArgb(72,0,0,0) else Color.FromArgb(80,255,255,255)
+                        use rim = new Pen(rimColor,1.0f)
+                        e.Graphics.DrawPath(rim,innerShape)
+                use border = new Pen(p.accent,stroke)
+                e.Graphics.DrawPath(border,shape)
+            else
+                use border = new Pen(p.border,1.0f)
+                e.Graphics.DrawPath(border,shape)
             let label = Rectangle(0,this.Height-Dpi.scale 28,this.Width,Dpi.scale 26)
             TextRenderer.DrawText(e.Graphics,this.Text,this.Font,label,(if this.Checked && this.Enabled then p.text else p.muted),
                 TextFormatFlags.HorizontalCenter ||| TextFormatFlags.VerticalCenter)
