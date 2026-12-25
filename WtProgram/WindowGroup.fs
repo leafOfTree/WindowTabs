@@ -1277,6 +1277,10 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
     // Several restores can finish before the first delayed order check runs.
     let restoreOrderTimers = ResizeArray<System.Windows.Forms.Timer>()
     let mutable reconcileMinimizeState = false
+    let mutable restoringMinimizeState = false
+    let mutable externalRestorePending = false
+    let mutable lastExternalRestoredAt : int64 option = None
+    let mutable lastRestoreStartedAt : int64 option = None
     let mutable reconcilePlacementState = false
     /// The tab the group was last minimized from, which comes back first.
     let mutable minimizedFrom : IntPtr option = None
@@ -1347,30 +1351,41 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
             // owned-popup visibility changes finish on the placement worker.
             if reconcileMinimizeState && FollowerPlacement.queue.isIdle(placementOwner) then
                 reconcileMinimizeState <- false
+                let wasRestoring = restoringMinimizeState
+                restoringMinimizeState <- false
+                let wasExternal = externalRestorePending
+                externalRestorePending <- false
+                let mutable allMinimized = false
                 this.withUpdate(fun () ->
                     // Minimizing sends the tab in front to the bottom; once the whole group is
                     // minimized, it goes back in front, so restoring the group brings it back first.
                     let order =
                         match minimizedFrom with
                         | Some hwnd when this.windows.contains(hwnd) && zorderCell.value.all isMinimized ->
-                            // Windows gives the focus to the next window, often another tab, and a
-                            // click on the taskbar button would then restore that tab instead.
-                            let focused = WinUserApi.GetForegroundWindow()
-                            if focused<>hwnd && this.windows.contains(focused) then
-                                this.os.windowFromHwnd(hwnd).setForeground(true)
+                            if not (ShowDesktopCoordinator.isBulkMinimizing()) then
+                                // Windows gives the focus to the next window, often another tab, and a
+                                // click on the taskbar button would then restore that tab instead.
+                                let focused = WinUserApi.GetForegroundWindow()
+                                if focused<>hwnd && this.windows.contains(focused) then
+                                    this.os.windowFromHwnd(hwnd).setForeground(true)
                             zorderCell.value.where((<>) hwnd).prepend hwnd
                         | _ -> zorderCell.value
                     minimizedFrom <- None
                     let order = order.where(fun hwnd -> this.windows.contains(hwnd) && WinUserApi.IsWindow(hwnd))
-                    this.os.setZorder(order)
+                    allMinimized <- order.all isMinimized
+                    if not (allMinimized && ShowDesktopCoordinator.isBulkMinimizing()) then
+                        this.os.setZorder(order)
                     this.setZorder(order)
-                    this.saveZorder()
-                    if not this.isEmpty then this.reconcileTopWindowPlacement()
+                    if not allMinimized then
+                        if not wasRestoring then this.saveZorder()
+                        if wasExternal then
+                            lastExternalRestoredAt <- Some transitionClock.ElapsedMilliseconds
+                        if not this.isEmpty then this.reconcileTopWindowPlacement()
                     this.updateIsVisible()
                     this.foreground <- this.os.foreground.hwnd
-                    this.checkRestoredOrder(order))
-                if this.isSplit && not(this.windows.items.all isMinimized) then this.applyLayout()
-                if not this.isEmpty then this.setTsParent(this.topWindow)
+                    if not allMinimized || wasRestoring then this.checkRestoredOrder(order))
+                if this.isSplit && not allMinimized then this.applyLayout()
+                if not allMinimized && not this.isEmpty then this.restoreTabStrip()
                 if this.isPlacementIdle then placementSettledEvent.Trigger()
             if reconcilePlacementState && FollowerPlacement.queue.isIdle(placementOwner) then
                 if groupLayout=GroupLayout.Single && not this.isEmpty then
@@ -1396,7 +1411,10 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
             let actual : List2<IntPtr> = this.inZorder(wanted)
             if wanted.list.Length>1 && wanted.tryHead=zorderCell.value.tryHead && actual.list<>wanted.list then
                 this.os.setZorder(wanted)
-                this.withUpdate(fun () -> this.saveZorder())
+                placementSettledEvent.Trigger()
+            if not wanted.isEmpty then
+                this.updateIsVisible()
+                if isVisibleCell.value then this.restoreTabStrip()
 
     /// A tab can finish restoring after the order was put back, and Windows raises it as it does,
     /// over another tab behind. Once that has had the time, the order is put back again, unless
@@ -1639,6 +1657,7 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
         this.ts.hwnd = hwnd || this.windows.contains(hwnd)
     
     member this.topWindow = zorderCell.value.head
+    member _.frontHwnd = frontWindow
    
 
     member this.windows : Set2<IntPtr> = windowsCell.value
@@ -1784,7 +1803,11 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
     member private this.saveZorder() =
         // Restoring owned followers during a move can raise them above its source;
         // keep that source on top so its move-end event still restores the strip.
-        if not reconcileMinimizeState && not inMoveSize.value then
+        let preserveOrder =
+            not zorderCell.value.isEmpty &&
+            zorderCell.value.count=this.windows.count &&
+            (ShowDesktopCoordinator.isBulkTransition() || zorderCell.value.all isMinimized)
+        if not reconcileMinimizeState && not inMoveSize.value && not preserveOrder then
             let focused = this.os.foreground.hwnd
             let selected = this.windows.contains(focused) && not(isMinimized focused) && zorderCell.value.tryHead<>Some focused
             // Placement can raise a follower before its stacking correction. Only an
@@ -3456,6 +3479,19 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
     /// Minimizing or restoring, as Windows does it window by window.
     member this.isChangingMinimizeState = reconcileMinimizeState || pendingMinimizeStates.Count>0
 
+    /// Active minimize or restore placement queued on the worker pool.
+    member this.isMinimizingInFlight = reconcileMinimizeState && not restoringMinimizeState
+    member this.isRestoringInFlight = reconcileMinimizeState && restoringMinimizeState
+
+    /// True briefly after an external (non-taskbar-button) restore from minimized so a follow-up
+    /// SC_RESTORE from Win+D, Win+Shift+M or Explorer does not immediately minimize the group back down.
+    member this.wasRecentlyExternallyRestored =
+        lastExternalRestoredAt |> Option.exists(fun at -> transitionClock.ElapsedMilliseconds - at < 150L)
+
+    /// Brief debounce right after a restore starts to ignore duplicate SC_RESTORE delivery.
+    member this.isRestoreDebouncing =
+        lastRestoreStartedAt |> Option.exists(fun at -> transitionClock.ElapsedMilliseconds - at < 50L)
+
     member this.isPlacementIdle = FollowerPlacement.queue.isIdle(placementOwner) && not reconcileMinimizeState && not reconcilePlacementState && not splitPending && not emptyReveal
                      
     member this.setTabIcon(hwnd,path) = this.setTabIcons([hwnd],path)
@@ -3530,6 +3566,11 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
         if this.windows.contains(hwnd) then Win32Helper.FlashWindow(hwnd,FlashWindowExFlags.FLASHW_STOP,0)
         true
 
+    member private this.suppressBulkFlash hwnd =
+        if not (ShowDesktopCoordinator.shouldSuppressFlash()) then false else
+        if this.windows.contains(hwnd) then Win32Helper.FlashWindow(hwnd,FlashWindowExFlags.FLASHW_STOP,0)
+        true
+
     member this.shellEvents(hwnd, evt) =
         // The shell hook runs on the group STA. A queued callback can run after
         // the launch has finished, so discard startup flashes at receipt too.
@@ -3543,8 +3584,8 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
         | ShellEvent.HSHELL_WINDOWACTIVATED
         | ShellEvent.HSHELL_RUDEAPPACTIVATED ->
             pendingRedraw <- None
-            if evt=ShellEvent.HSHELL_FLASH && this.suppressStartupFlash hwnd then
-                if DebugLog.enabled then DebugLog.writef "Startup attention suppressed: hwnd=%A" hwnd
+            if evt=ShellEvent.HSHELL_FLASH && (this.suppressStartupFlash hwnd || this.suppressBulkFlash hwnd) then
+                if DebugLog.enabled then DebugLog.writef "Startup or bulk attention suppressed: hwnd=%A" hwnd
             else this.dispatchShellEvent(hwnd,evt)
         | _ -> ()
 
@@ -3553,7 +3594,7 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
         | ShellEvent.HSHELL_FLASH ->
             // A launch can claim the tab between receipt and dispatch.
             if this.windows.contains(hwnd) &&
-               this.windows.count > 1 && not (this.suppressStartupFlash hwnd) then
+               this.windows.count > 1 && not (this.suppressStartupFlash hwnd) && not (this.suppressBulkFlash hwnd) then
                 if DebugLog.enabled then DebugLog.writef "Tab attention shown: hwnd=%A" hwnd
                 this.flashTab(Tab(hwnd), true)
         | ShellEvent.HSHELL_REDRAW ->
@@ -3696,7 +3737,7 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
                     if expected=observed then
                         if minimizeReady then requestedMinimizeStates.Remove(hwnd) |> ignore
                         true
-                    elif FollowerPlacement.isChangingMinimizeState placementOwner hwnd then true
+                    elif reconcileMinimizeState || FollowerPlacement.isChangingMinimizeState placementOwner hwnd then true
                     else requestedMinimizeStates.Remove(hwnd) |> ignore; false
                 | _ -> false
             else false
@@ -3705,25 +3746,43 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
             // Queued notifications may be overtaken by a fast restore.
             if minimizeReady && this.windows.contains(hwnd) && this.os.windowFromHwnd(hwnd).isMinimized then
                 this.os.windowFromHwnd(hwnd).parkIfMinimized()
-                if not propagated then
+                if not propagated && not this.isRestoringInFlight && not (ShowDesktopCoordinator.isBulkRestoring()) then
                     this.reclaimLeftTab(hwnd)
                     let needsMinimized = zorderCell.value.any <| fun hwnd -> this.os.windowFromHwnd(hwnd).isMinimized.not
                     if needsMinimized then
-                        minimizedFrom <- Some hwnd
-                        this.minimizeAll()
-                        this.os.setZorder(zorderCell.value.moveToEnd((=)hwnd))
+                        if ShowDesktopCoordinator.isBulkMinimizing() then
+                            minimizedFrom <- zorderCell.value.tryHead
+                            this.minimizeAll()
+                        else
+                            minimizedFrom <- Some hwnd
+                            this.minimizeAll()
+                            this.os.setZorder(zorderCell.value.moveToEnd((=)hwnd))
                 this.updateIsVisible()
         //this happens when a window is restored from minimize
         | WinEvent.EVENT_SYSTEM_MINIMIZEEND ->
             if minimizeReady && this.windows.contains(hwnd) && this.os.windowFromHwnd(hwnd).isMinimized.not then
-                if not propagated then
+                if ShowDesktopCoordinator.isBulkRestoring() then
+                    if not propagated && not this.isMinimizingInFlight && not this.isRestoringInFlight then
+                        let needsRestore = zorderCell.value.any <| fun hwnd -> this.os.windowFromHwnd(hwnd).isMinimized
+                        if needsRestore then
+                            externalRestorePending <- true
+                            lastExternalRestoredAt <- Some transitionClock.ElapsedMilliseconds
+                            this.restoreAll()
+                    if not (zorderCell.value.any isMinimized) then
+                        this.restoreOrderIfIdle(zorderCell.value)
+                        this.checkRestoredOrder(zorderCell.value)
+                        if this.isSplit then this.applyLayout()
+                elif not propagated && not this.isMinimizingInFlight && not this.isRestoringInFlight then
                     let needsRestore = zorderCell.value.any <| fun hwnd -> this.os.windowFromHwnd(hwnd).isMinimized
                     if needsRestore then
+                        externalRestorePending <- true
+                        lastExternalRestoredAt <- Some transitionClock.ElapsedMilliseconds
                         // The tab restored comes back in front of the others.
                         this.setZorder(zorderCell.value.where((<>) hwnd).prepend hwnd)
                         this.restoreAll()
                         this.os.setZorder(zorderCell.value.moveToEnd((=)hwnd))
-                this.updateIsVisible()      
+                this.updateIsVisible()
+                if isVisibleCell.value then this.restoreTabStrip()
                 //foreground status may have changed
                 this.foreground <- this.os.foreground.hwnd
         | WinEvent.EVENT_OBJECT_REORDER ->
@@ -3844,15 +3903,12 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
                 // Foreground can arrive before this tab has taken the group's maximized frame.
                 this.reconcileTopWindowPlacement()
                 this.updateIsVisible()
-                // A strip owned by nothing, as when the window runs with other rights, is not
-                // raised with its window: a group of one window has no order change to move it, and
-                // it stayed under the windows its window came over, its tabs hidden behind theirs.
-                let strip = this.os.windowFromHwnd(this.ts.hwnd)
-                if not this.isEmpty && strip.parent.hwnd=IntPtr.Zero then this.setTsParent(this.topWindow)
-                // An app raised by a click comes over the divider and the empty pane, which are
-                // owned by nothing: its invisible resize border then took their edges.
-                this.keepPanesBelowStrip(this.topWindow)
-                this.syncGroupFrameOrder()
+                if isVisibleCell.value then this.restoreTabStrip()
+                else
+                    // An app raised by a click comes over the divider and the empty pane, which are
+                    // owned by nothing: its invisible resize border then took their edges.
+                    this.keepPanesBelowStrip(this.topWindow)
+                    this.syncGroupFrameOrder()
             this.ts.refreshShadow()
         | WinEvent.EVENT_OBJECT_HIDE | WinEvent.EVENT_OBJECT_DESTROY ->
             if evt=WinEvent.EVENT_OBJECT_HIDE && BatchDragWindows.isHidden hwnd then ()
@@ -4229,6 +4285,10 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
             restoreOrderTimers.Clear()
             pendingMinimizeStates.Clear()
             requestedMinimizeStates.Clear()
+            restoringMinimizeState <- false
+            externalRestorePending <- false
+            lastExternalRestoredAt <- None
+            lastRestoreStartedAt <- None
             hookCleanup.value.values.iter(fun hook -> hook.Dispose())
             hookCleanup.set(Map2())
             themeSubscription |> Option.iter (fun subscription -> subscription.Dispose())
@@ -4260,14 +4320,21 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
         this.finishPlacementReconciliation()
 
     member this.minimizeAll = fun() ->
+        restoringMinimizeState <- false
+        externalRestorePending <- false
+        lastExternalRestoredAt <- None
+        lastRestoreStartedAt <- None
+        minimizedFrom <- minimizedFrom |> Option.orElse zorderCell.value.tryHead
         zorderCell.value.reverse.where(this.needsMinimizeState true).iter <| fun hwnd ->
             requestedMinimizeStates.[hwnd] <- true
             FollowerPlacement.queue.submit(placementOwner,hwnd,FollowerPlacement.minimizeRequest hwnd true)
         this.watchMinimizeCompletion()
         
     member this.restoreAll = fun() ->
-        // Each tab goes back below the one restored first, which stays in front.
-        let top = zorderCell.value.tryFind(isMinimized >> not)
+        restoringMinimizeState <- true
+        lastRestoreStartedAt <- Some transitionClock.ElapsedMilliseconds
+        // Keep every follower anchored below the active tab while restoring, even when all tabs start minimized.
+        let top = zorderCell.value.tryHead
         zorderCell.value.where(this.needsMinimizeState false).iter <| fun hwnd ->
             requestedMinimizeStates.[hwnd] <- false
             let request =
@@ -4276,6 +4343,15 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
                 | _ -> FollowerPlacement.minimizeRequest hwnd false
             FollowerPlacement.queue.submit(placementOwner,hwnd,request)
         this.watchMinimizeCompletion()
+
+    member this.reconcileAfterBulkRestore() =
+        if not isDestroyed.value && not this.isEmpty then
+            this.withUpdate(fun () ->
+                this.updateIsVisible()
+                if isVisibleCell.value && not this.isSplit && this.isPlacementIdle then
+                    this.restoreOrderIfIdle(zorderCell.value))
+            if isVisibleCell.value then
+                this.restoreTabStrip()
         
     /// A plain switch to another tab, with no split shown: the window shown fades out over the
     /// one coming up (`SplitTransition.CrossFadeMs`). An app that stops painting while covered,

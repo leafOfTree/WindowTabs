@@ -222,11 +222,13 @@ let main() =
             member _.groupShortcuts() = []
             member _.setGroupShortcut _ = true
             member _.shortcutHolder _ = None})
+        let mutable simulatedForeground : IntPtr option = None
         let desktop = Desktop({new IDesktopNotification with
                                 member _.dragDrop _ = ()
                                 member _.dragEnd _ = ()}, api, InvokerService.invoker :> IDispatcher,
                               taskbarPlugin=(fun () -> SuperBarPlugin((fun hwnd -> Services.get<WindowGroup>().canShareInput hwnd),
-                                  desktopOf=(fun _ -> Some desk1),placeDesktop=(fun _ -> true)) :> IPlugin))
+                                  desktopOf=(fun _ -> Some desk1),placeDesktop=(fun _ -> true),
+                                  getForeground=(fun () -> simulatedForeground |> Option.defaultWith WinUserApi.GetForegroundWindow)) :> IPlugin))
         let desktopApi = desktop :> IDesktop
         let dragTargetFor hwnd =
             let field = typeof<DragDropController>.GetFields(Reflection.BindingFlags.Instance ||| Reflection.BindingFlags.NonPublic)
@@ -2627,15 +2629,149 @@ let main() =
                     let host = owner(owner before.Head)
                     check (TaskbarProxies.contains host) "Missing combined taskbar host"
                     WinUserApi.SendMessage(host,WindowMessages.WM_SYSCOMMAND,IntPtr(command),IntPtr.Zero) |> ignore)
-            pumpUntil "Combined minimize did not finish" (fun () -> onGroup combined (fun group -> group.isPlacementIdle))
-            groupCommand SystemMenuCommandValues.SC_MINIMIZE
-            check (before |> List.forall WinUserApi.IsIconic) "A repeated taskbar minimize restored a grouped window"
-            WinUserApi.ShowWindow(before.Head, ShowWindowCommands.SW_RESTORE) |> ignore
-            pumpUntil "A combined group did not restore with its tab" (fun () -> before |> List.forall (WinUserApi.IsIconic >> not))
-            pumpUntil (sprintf "Restoring a combined group changed its tab order: %A, was %A" (zorder()) before) (fun () -> zorder() = before)
-            pumpUntil "Combined restore did not finish" (fun () -> onGroup combined (fun group -> group.isPlacementIdle))
-            groupCommand SystemMenuCommandValues.SC_RESTORE
-            check (before |> List.forall (WinUserApi.IsIconic >> not)) "A repeated taskbar restore minimized a grouped window"
+            try
+                pumpUntil "Combined minimize did not finish" (fun () -> onGroup combined (fun group -> group.isPlacementIdle))
+                groupCommand SystemMenuCommandValues.SC_MINIMIZE
+                onGroup combined (fun _ -> ())
+                pumpUntil "Repeated taskbar minimize did not settle" (fun () -> onGroup combined (fun group -> group.isPlacementIdle))
+                check (before |> List.forall WinUserApi.IsIconic) "A repeated taskbar minimize restored a grouped window"
+                WinUserApi.ShowWindow(before.Head, ShowWindowCommands.SW_RESTORE) |> ignore
+                pumpUntil "A combined group did not restore with its tab" (fun () -> before |> List.forall (WinUserApi.IsIconic >> not))
+                pumpUntil (sprintf "Restoring a combined group changed its tab order: %A, was %A" (zorder()) before) (fun () -> zorder() = before)
+                pumpUntil "Combined restore did not finish" (fun () -> onGroup combined (fun group -> group.isPlacementIdle))
+                simulatedForeground <- Some before.Head
+                groupCommand SystemMenuCommandValues.SC_RESTORE
+                onGroup combined (fun _ -> ())
+                pumpUntil "Repeated taskbar restore did not settle" (fun () -> onGroup combined (fun group -> group.isPlacementIdle))
+                check (before |> List.forall (WinUserApi.IsIconic >> not)) "A repeated taskbar restore minimized a grouped window"
+                // Once settled past the external-restore grace period, clicking the combined button
+                // (which Explorer delivers as SC_RESTORE) minimizes and restores the whole group.
+                pumpUntil "External-restore grace period did not expire" (fun () -> onGroup combined (fun group -> not group.wasRecentlyExternallyRestored))
+                groupCommand SystemMenuCommandValues.SC_RESTORE
+                pumpUntil "SC_RESTORE on a foreground combined group did not minimize all members" (fun () ->
+                    (before |> List.forall WinUserApi.IsIconic) && onGroup combined (fun group -> group.isPlacementIdle))
+                check (zorder() = before) "Taskbar toggle minimize changed the tab order"
+                // Windows can leave GetForegroundWindow() on an iconic member after minimize.
+                groupCommand SystemMenuCommandValues.SC_RESTORE
+                pumpUntil "SC_RESTORE on a minimized combined group did not restore all members" (fun () ->
+                    (before |> List.forall (WinUserApi.IsIconic >> not)) && onGroup combined (fun group -> group.isPlacementIdle))
+                check (zorder() = before && onGroup combined (fun group -> group.topWindow = before.Head)) "Taskbar toggle restore changed the tab order or active tab"
+                // A taskbar-button restore does not arm the external-restore lockout, so rapid follow-up clicks work right after debounce.
+                check (onGroup combined (fun group -> not group.wasRecentlyExternallyRestored))
+                      "Taskbar-button restore armed the external-restore lockout"
+                pumpUntil "Restore debounce did not expire" (fun () -> onGroup combined (fun group -> not group.isRestoreDebouncing))
+                groupCommand SystemMenuCommandValues.SC_RESTORE
+                pumpUntil "Rapid SC_RESTORE after taskbar restore did not minimize all members" (fun () ->
+                    (before |> List.forall WinUserApi.IsIconic) && onGroup combined (fun group -> group.isPlacementIdle))
+                groupCommand SystemMenuCommandValues.SC_RESTORE
+                pumpUntil "Rapid SC_RESTORE after minimize did not restore all members" (fun () ->
+                    (before |> List.forall (WinUserApi.IsIconic >> not)) && onGroup combined (fun group -> group.isPlacementIdle))
+                // An owned dialog/popup of a member counts as the group being in front.
+                pumpUntil "External-restore grace period did not expire before owned dialog test" (fun () -> onGroup combined (fun group -> not group.wasRecentlyExternallyRestored))
+                do
+                    use ownedDialog = new Form(ShowInTaskbar=false, StartPosition=FormStartPosition.Manual, Bounds=Drawing.Rectangle(160,160,240,160))
+                    ownedDialog.Show()
+                    WinUserApi.SetWindowLong(ownedDialog.Handle, WindowLongFieldOffset.GWL_HWNDPARENT, before.Head) |> ignore
+                    simulatedForeground <- Some ownedDialog.Handle
+                    groupCommand SystemMenuCommandValues.SC_RESTORE
+                    pumpUntil "SC_RESTORE with a member's owned dialog focused did not minimize all members" (fun () ->
+                        (before |> List.forall WinUserApi.IsIconic) && onGroup combined (fun group -> group.isPlacementIdle))
+                    ownedDialog.Close()
+                simulatedForeground <- Some before.Head
+                groupCommand SystemMenuCommandValues.SC_RESTORE
+                pumpUntil "SC_RESTORE after owned dialog minimize did not restore all members" (fun () ->
+                    (before |> List.forall (WinUserApi.IsIconic >> not)) && onGroup combined (fun group -> group.isPlacementIdle))
+                // A background, unminimized group is brought forward instead of minimized.
+                pumpUntil "External-restore grace period did not expire before background click test" (fun () -> onGroup combined (fun group -> not group.wasRecentlyExternallyRestored))
+                do
+                    use standalone = new Form(ShowInTaskbar=false, StartPosition=FormStartPosition.Manual, Bounds=Drawing.Rectangle(120,120,300,200))
+                    standalone.Show()
+                    simulatedForeground <- Some standalone.Handle
+                    groupCommand SystemMenuCommandValues.SC_RESTORE
+                    onGroup combined (fun _ -> ())
+                    pumpUntil "Background combined taskbar activation did not settle" (fun () -> onGroup combined (fun group -> group.isPlacementIdle))
+                    check (before |> List.forall (WinUserApi.IsIconic >> not)) "SC_RESTORE on a background combined group minimized it"
+                    check (zorder() = before) "SC_RESTORE on a background combined group changed the tab order"
+                    standalone.Close()
+                // Win+D bulk minimize/restore preserves active tab order and suppresses transient red flashes.
+                do
+                    try
+                        ShowDesktopCoordinator.reset()
+                        ShowDesktopCoordinator.notifyWinD(before.Head)
+                        groupCommand SystemMenuCommandValues.SC_MINIMIZE
+                        pumpUntil "Win+D bulk minimize did not minimize all members" (fun () ->
+                            (before |> List.forall WinUserApi.IsIconic) && onGroup combined (fun group -> group.isPlacementIdle))
+                        ShowDesktopCoordinator.notifyWinD(IntPtr.Zero)
+                        let backgroundTab = before.[1]
+                        WinUserApi.ShowWindow(backgroundTab, ShowWindowCommands.SW_SHOWNOACTIVATE) |> ignore
+                        WinUserApi.SetWindowPos(backgroundTab, WindowHandleTypes.HWND_TOP, 0, 0, 0, 0,
+                            SetWindowPosFlags.SWP_NOMOVE ||| SetWindowPosFlags.SWP_NOSIZE ||| SetWindowPosFlags.SWP_NOACTIVATE) |> ignore
+                        onGroup combined (fun group ->
+                            group.main(backgroundTab, WinEvent.EVENT_SYSTEM_MINIMIZEEND)
+                            group.shellEvents(before.Head, ShellEvent.HSHELL_FLASH))
+                        groupCommand SystemMenuCommandValues.SC_RESTORE
+                        pumpUntilShowing "Win+D bulk restore did not restore all members"
+                            (fun () ->
+                                let iconic = before |> List.map(fun h -> h, WinUserApi.IsIconic h)
+                                onGroup combined (fun group ->
+                                    sprintf "iconic=%A idle=%b minFlight=%b resFlight=%b debounce=%b extRecent=%b bulkRestore=%b bulkMin=%b top=%A zorder=%A"
+                                        iconic group.isPlacementIdle group.isMinimizingInFlight group.isRestoringInFlight
+                                        group.isRestoreDebouncing group.wasRecentlyExternallyRestored
+                                        (ShowDesktopCoordinator.isBulkRestoring()) (ShowDesktopCoordinator.isBulkMinimizing())
+                                        group.topWindow group.zorder.value.list))
+                            (fun () ->
+                                (before |> List.forall (WinUserApi.IsIconic >> not)) && onGroup combined (fun group -> group.isPlacementIdle))
+                        onGroup combined (fun group -> group.main(before.Head, WinEvent.EVENT_SYSTEM_MINIMIZEEND))
+                        ShowDesktopCoordinator.reset()
+                        onGroup combined (fun group -> group.main(before.Head, WinEvent.EVENT_OBJECT_REORDER))
+                        check (zorder().Head = before.Head) (sprintf "Win+D bulk restore displaced active tab: %A, was %A" (zorder()) before)
+                        check (OS().windowFromHwnd(before.Head).zorder < OS().windowFromHwnd(backgroundTab).zorder)
+                              "Win+D bulk restore left a background tab stacked above the active tab"
+                        check (onGroup combined (fun group -> group.ts.attentionColor(Tab before.Head).IsNone))
+                              "Win+D bulk restore flashed the tab red"
+                        // Repeated Win+D cycles must keep all members restored, preserve the active tab,
+                        // and keep the tab strip natively visible.
+                        let stripHwnd = onGroup combined (fun group -> group.ts.hwnd)
+                        for cycle in 1..3 do
+                            ShowDesktopCoordinator.notifyWinD(before.Head)
+                            groupCommand SystemMenuCommandValues.SC_MINIMIZE
+                            pumpUntil (sprintf "Win+D cycle %d minimize did not complete" cycle) (fun () ->
+                                (before |> List.forall WinUserApi.IsIconic) && onGroup combined (fun group -> group.isPlacementIdle))
+                            ShowDesktopCoordinator.notifyWinD(IntPtr.Zero)
+                            groupCommand SystemMenuCommandValues.SC_RESTORE
+                            pumpUntil (sprintf "Win+D cycle %d restore did not complete" cycle) (fun () ->
+                                (before |> List.forall (WinUserApi.IsIconic >> not)) && onGroup combined (fun group -> group.isPlacementIdle))
+                            check (zorder().Head = before.Head) (sprintf "Win+D cycle %d displaced active tab: %A, was %A" cycle (zorder()) before)
+                            pumpUntil (sprintf "Win+D cycle %d left tab strip hidden" cycle) (fun () -> WinUserApi.IsWindowVisible stripHwnd)
+                        // A strip hidden natively by Windows during Show Desktop must be restored even
+                        // when isVisibleCell stayed true.
+                        WinUserApi.ShowWindow(stripHwnd, ShowWindowCommands.SW_HIDE) |> ignore
+                        pumpUntil "Could not hide tab strip natively" (fun () -> not (WinUserApi.IsWindowVisible stripHwnd))
+                        onGroup combined (fun group -> group.reconcileAfterBulkRestore())
+                        pumpUntil "reconcileAfterBulkRestore did not re-show hidden tab strip" (fun () -> WinUserApi.IsWindowVisible stripHwnd)
+                        WinUserApi.ShowWindow(stripHwnd, ShowWindowCommands.SW_HIDE) |> ignore
+                        pumpUntil "Could not hide tab strip natively for MINIMIZEEND" (fun () -> not (WinUserApi.IsWindowVisible stripHwnd))
+                        onGroup combined (fun group -> group.main(before.Head, WinEvent.EVENT_SYSTEM_MINIMIZEEND))
+                        pumpUntil "EVENT_SYSTEM_MINIMIZEEND did not re-show hidden tab strip" (fun () -> WinUserApi.IsWindowVisible stripHwnd)
+                    finally
+                        ShowDesktopCoordinator.reset()
+                // A stale MINIMIZESTART for a background tab arriving during restore must not erase
+                // the pending restore request or let its MINIMIZEEND steal active tab order.
+                do
+                    let bg = before.[1]
+                    onGroup combined (fun group -> group.minimizeAll())
+                    pumpUntil "Stale-event test minimize did not complete" (fun () ->
+                        (before |> List.forall WinUserApi.IsIconic) && onGroup combined (fun group -> group.isPlacementIdle))
+                    onGroup combined (fun group ->
+                        group.restoreAll()
+                        group.main(bg, WinEvent.EVENT_SYSTEM_MINIMIZESTART))
+                    pumpUntil "Stale-event test restore did not complete" (fun () ->
+                        (before |> List.forall (WinUserApi.IsIconic >> not)) && onGroup combined (fun group -> group.isPlacementIdle))
+                    check (zorder() = before) (sprintf "Stale MINIMIZESTART/MINIMIZEEND displaced active tab: %A, was %A" (zorder()) before)
+                    check (onGroup combined (fun group -> not group.wasRecentlyExternallyRestored))
+                          "Stale MINIMIZESTART/MINIMIZEEND armed external-restore lockout"
+            finally
+                simulatedForeground <- None
             // Windows lays an owned window out above the taskbar when minimized, as a small title bar.
             let minimizedBar = OS().windowFromHwnd d
             WinUserApi.ShowWindow(d, ShowWindowCommands.SW_SHOWMINNOACTIVE) |> ignore

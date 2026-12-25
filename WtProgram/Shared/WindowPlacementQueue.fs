@@ -163,6 +163,238 @@ type FollowerPlacementRequest =
     /// Only the stacking: directly below the given window, as a split's other pane goes below the tabs.
     | StackBelow of IntPtr
 
+type ProxyRestoreMode =
+    | SingleClick
+    | MaybeBulkRestore
+    | BulkRestore
+
+type ShowDesktopMode =
+    | Idle
+    | BulkMinimizing of until:int64
+    | ShowingDesktop
+    | BulkRestoring of until:int64
+
+/// Coordinates Win+D / Win+M / Win+Shift+M and multi-proxy taskbar bursts across all group STAs
+/// so bulk minimize/restore runs asynchronously without competing focus grabs, flashes or lost order.
+type ShowDesktopState(?now:unit -> int64, ?isShellDesktop:IntPtr -> bool, ?isIconic:IntPtr -> bool, ?isWindow:IntPtr -> bool, ?isDesktopSurface:IntPtr -> bool) =
+    let watch = Stopwatch.StartNew()
+    let clock = defaultArg now (fun () -> watch.ElapsedMilliseconds)
+    let isShellDesktop = defaultArg isShellDesktop (fun hwnd ->
+        if hwnd = IntPtr.Zero then true
+        else
+            let cls = try Win32Helper.GetClassName(hwnd) with _ -> ""
+            cls = "Progman" || cls = "WorkerW" || cls = "Shell_TrayWnd" || cls = "Shell_SecondaryTrayWnd")
+    let isDesktopSurface = defaultArg isDesktopSurface (fun hwnd ->
+        if hwnd = IntPtr.Zero then false
+        else
+            let cls = try Win32Helper.GetClassName(hwnd) with _ -> ""
+            cls = "Progman" || cls = "WorkerW")
+    let isIconic = defaultArg isIconic WinUserApi.IsIconic
+    let isWindow = defaultArg isWindow WinUserApi.IsWindow
+    let gate = obj()
+    let mutable mode = Idle
+    let mutable mru : IntPtr list = []
+    let mutable savedForeground = IntPtr.Zero
+    let mutable savedOrder : IntPtr list = []
+    let mutable recentProxyMinimizes : (IntPtr * int64) list = []
+    let mutable recentProxyRestores : (IntPtr * int64) list = []
+    let mutable suppressFlashUntil = 0L
+    let mutable restoreNotified = false
+    let bulkRestoreStartedEvent = Event<unit>()
+
+    let clearSaved() =
+        savedForeground <- IntPtr.Zero
+        savedOrder <- []
+
+    let advance t =
+        match mode with
+        | BulkMinimizing until when t >= until -> mode <- ShowingDesktop
+        | BulkRestoring until when t >= until ->
+            mode <- Idle
+            restoreNotified <- false
+            clearSaved()
+        | _ -> ()
+
+    let trimBurst t entries =
+        entries |> List.filter(fun (_, at) -> t - at < 200L)
+
+    let addProxy t proxyHwnd entries =
+        let active = trimBurst t entries
+        if proxyHwnd = IntPtr.Zero then active
+        else (proxyHwnd, t) :: (active |> List.filter(fun (h, _) -> h <> proxyHwnd))
+
+    let snapshotLocked foreground =
+        let validCandidate h = h <> IntPtr.Zero && isWindow h && not (isShellDesktop h) && not (isIconic h)
+        let alive = mru |> List.filter validCandidate
+        let fg =
+            if validCandidate foreground then foreground
+            else alive |> List.tryHead |> Option.defaultValue IntPtr.Zero
+        savedForeground <- fg
+        savedOrder <-
+            if fg = IntPtr.Zero then alive
+            else fg :: (alive |> List.filter((<>) fg))
+
+    let beginBulkMinimize t foreground =
+        if savedForeground = IntPtr.Zero then snapshotLocked foreground
+        recentProxyRestores <- []
+        mode <- BulkMinimizing (t + 600L)
+        suppressFlashUntil <- max suppressFlashUntil (t + 1200L)
+        restoreNotified <- false
+
+    let beginBulkRestore t durationMs =
+        recentProxyMinimizes <- []
+        mode <- BulkRestoring (t + durationMs)
+        suppressFlashUntil <- max suppressFlashUntil (t + 1500L)
+        if not restoreNotified then
+            restoreNotified <- true
+            true
+        else false
+
+    member _.bulkRestoreStarted = bulkRestoreStartedEvent.Publish
+
+    member _.observeForeground(hwnd:IntPtr) =
+        lock gate (fun () ->
+            let t = clock()
+            advance t
+            if hwnd <> IntPtr.Zero && isWindow hwnd && not (isShellDesktop hwnd) && not (isIconic hwnd) then
+                match mode with
+                | Idle ->
+                    mru <- (hwnd :: (mru |> List.filter((<>) hwnd))) |> List.truncate 64
+                | ShowingDesktop ->
+                    mode <- Idle
+                    restoreNotified <- false
+                    clearSaved()
+                    mru <- (hwnd :: (mru |> List.filter((<>) hwnd))) |> List.truncate 64
+                | _ -> ())
+
+    member _.notifyWinD(foreground:IntPtr) =
+        let fire = lock gate (fun () ->
+            let t = clock()
+            advance t
+            recentProxyMinimizes <- []
+            recentProxyRestores <- []
+            match mode with
+            | ShowingDesktop
+            | BulkMinimizing _ ->
+                beginBulkRestore t 600L
+            | BulkRestoring _ ->
+                beginBulkMinimize t foreground
+                false
+            | _ when isShellDesktop foreground && savedForeground <> IntPtr.Zero ->
+                beginBulkRestore t 600L
+            | _ ->
+                snapshotLocked foreground
+                beginBulkMinimize t foreground
+                false)
+        if fire then bulkRestoreStartedEvent.Trigger()
+
+    member _.notifyWinM(foreground:IntPtr) =
+        lock gate (fun () ->
+            let t = clock()
+            advance t
+            recentProxyMinimizes <- []
+            recentProxyRestores <- []
+            snapshotLocked foreground
+            beginBulkMinimize t foreground)
+
+    member _.notifyWinShiftM() =
+        let fire = lock gate (fun () ->
+            let t = clock()
+            advance t
+            recentProxyMinimizes <- []
+            recentProxyRestores <- []
+            beginBulkRestore t 600L)
+        if fire then bulkRestoreStartedEvent.Trigger()
+
+    member _.observeProxyCommand(proxyHwnd:IntPtr, minimized:bool, foreground:IntPtr) =
+        let result, fire = lock gate (fun () ->
+            let t = clock()
+            advance t
+            if minimized then
+                recentProxyMinimizes <- addProxy t proxyHwnd recentProxyMinimizes
+                let wasRestoring = match mode with BulkRestoring _ -> true | _ -> false
+                if recentProxyMinimizes.Length >= 2 || (foreground <> IntPtr.Zero && isShellDesktop foreground) || wasRestoring then
+                    beginBulkMinimize t foreground
+                SingleClick, false
+            else
+                recentProxyRestores <- addProxy t proxyHwnd recentProxyRestores
+                match mode with
+                | BulkRestoring _ ->
+                    let notify = beginBulkRestore t 600L
+                    BulkRestore, notify
+                | _ when recentProxyRestores.Length >= 2 ->
+                    let notify = beginBulkRestore t 600L
+                    BulkRestore, notify
+                | ShowingDesktop
+                | BulkMinimizing _ -> MaybeBulkRestore, false
+                | _ when isDesktopSurface foreground -> MaybeBulkRestore, false
+                | _ -> SingleClick, false)
+        if fire then bulkRestoreStartedEvent.Trigger()
+        result
+
+    member _.notifyUserActivated() =
+        lock gate (fun () ->
+            let t = clock()
+            advance t
+            match mode with
+            | ShowingDesktop ->
+                mode <- Idle
+                restoreNotified <- false
+                clearSaved()
+            | _ -> ())
+
+    member _.isBulkMinimizing() =
+        lock gate (fun () ->
+            advance (clock())
+            match mode with BulkMinimizing _ -> true | _ -> false)
+
+    member _.isBulkRestoring() =
+        lock gate (fun () ->
+            advance (clock())
+            match mode with BulkRestoring _ -> true | _ -> false)
+
+    member _.isBulkTransition() =
+        lock gate (fun () ->
+            advance (clock())
+            match mode with BulkMinimizing _ | BulkRestoring _ -> true | _ -> false)
+
+    member _.shouldSuppressFlash() =
+        lock gate (fun () ->
+            let t = clock()
+            advance t
+            t < suppressFlashUntil)
+
+    member _.savedRestoreSnapshot() =
+        lock gate (fun () ->
+            advance (clock())
+            savedForeground, savedOrder)
+
+    member _.reset() =
+        lock gate (fun () ->
+            mode <- Idle
+            mru <- []
+            clearSaved()
+            recentProxyMinimizes <- []
+            recentProxyRestores <- []
+            suppressFlashUntil <- 0L
+            restoreNotified <- false)
+
+module ShowDesktopCoordinator =
+    let private state = ShowDesktopState()
+    let bulkRestoreStarted = state.bulkRestoreStarted
+    let observeForeground hwnd = state.observeForeground hwnd
+    let notifyWinD foreground = state.notifyWinD foreground
+    let notifyWinM foreground = state.notifyWinM foreground
+    let notifyWinShiftM() = state.notifyWinShiftM()
+    let observeProxyCommand(proxyHwnd, minimized, foreground) = state.observeProxyCommand(proxyHwnd, minimized, foreground)
+    let notifyUserActivated() = state.notifyUserActivated()
+    let isBulkMinimizing() = state.isBulkMinimizing()
+    let isBulkRestoring() = state.isBulkRestoring()
+    let isBulkTransition() = state.isBulkTransition()
+    let shouldSuppressFlash() = state.shouldSuppressFlash()
+    let savedRestoreSnapshot() = state.savedRestoreSnapshot()
+    let reset() = state.reset()
+
 module FollowerPlacement =
     let private identity hwnd =
         let mutable pid = 0
@@ -212,9 +444,12 @@ module FollowerPlacement =
                     window.insertAfter(top)
             | SetMinimized(minimized,below) ->
                 if window.isMinimized<>minimized && valid() then
-                    if minimized then window.prepareMinimizeAnchor(valid)
+                    let bulkMin = minimized && ShowDesktopCoordinator.isBulkMinimizing()
+                    let bulkRestore = not minimized && ShowDesktopCoordinator.isBulkRestoring()
+                    if minimized && not bulkMin then window.prepareMinimizeAnchor(valid)
                     if valid() then window.showWindow(if minimized then ShowWindowCommands.SW_SHOWMINNOACTIVE else ShowWindowCommands.SW_SHOWNOACTIVATE)
-                    below |> Option.iter(fun top -> if valid() && WinUserApi.IsWindow(top) then window.insertAfter(top))
+                    if not bulkRestore then
+                        below |> Option.iter(fun top -> if valid() && WinUserApi.IsWindow(top) then window.insertAfter(top))
             | AlignWindow(bounds,wp,below,visible) ->
                 let actual = window.placement
                 let fixedSize = IndependentWindowParking.fixedSize window
