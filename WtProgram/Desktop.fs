@@ -345,6 +345,8 @@ type Desktop(notify:IDesktopNotification, settings:ISettings, dispatcher:IDispat
     let threadEvents = ThreadWindowEvents(dispatcher)
     let foregroundEvents = Event<IntPtr>()
     let mutable foregroundHook : IDisposable option = None
+    let mutable bulkRestoreSubscription : IDisposable option = None
+    let mutable bulkRestoreGeneration = 0
     let isDraggingCell = Cell.create(false)
     let invoker = InvokerService.invoker
     let exitedEvent = Event<_>()
@@ -392,7 +394,77 @@ type Desktop(notify:IDesktopNotification, settings:ISettings, dispatcher:IDispat
         // The desktop owns the hook. Subscribers only post to their group STA.
         if foregroundHook.IsNone then
             foregroundHook <- Some(os.setSingleWinEvent WinEvent.EVENT_SYSTEM_FOREGROUND (fun hwnd ->
+                if hwnd <> IntPtr.Zero && not (ForegroundOverlays.contains hwnd) &&
+                   not (TaskbarProxies.contains hwnd) && not (WindowCloaking.IsCloaked hwnd) then
+                    let window = os.windowFromHwnd hwnd
+                    if not window.isTopMost && (int window.styleEx &&& WindowsExtendedStyles.WS_EX_TOOLWINDOW = 0) then
+                        ShowDesktopCoordinator.observeForeground hwnd
                 if not (ForegroundOverlays.contains hwnd) then foregroundEvents.Trigger hwnd))
+        if bulkRestoreSubscription.IsNone then
+            bulkRestoreSubscription <- Some(ShowDesktopCoordinator.bulkRestoreStarted.Subscribe(fun () ->
+                let gen = Threading.Interlocked.Increment(&bulkRestoreGeneration)
+                let rec attempt remaining =
+                    if gen = Threading.Volatile.Read(&bulkRestoreGeneration) && ShowDesktopCoordinator.isBulkRestoring() then
+                        let savedFg, savedOrder = ShowDesktopCoordinator.savedRestoreSnapshot()
+                        let waitingForFg =
+                            savedFg <> IntPtr.Zero &&
+                            WinUserApi.IsWindow savedFg &&
+                            WinUserApi.IsIconic savedFg
+                        let waitingForSaved =
+                            savedOrder |> List.exists(fun h -> h <> IntPtr.Zero && WinUserApi.IsWindow h && WinUserApi.IsIconic h && not (WindowCloaking.IsCloaked h))
+                        if (waitingForFg || waitingForSaved) && remaining > 0 then
+                            Threading.Tasks.Task.Delay(80).ContinueWith((fun (_:Threading.Tasks.Task) ->
+                                dispatcher.Post(fun () -> attempt (remaining - 1))),
+                                Threading.Tasks.TaskScheduler.Default) |> ignore
+                        elif ShowDesktopCoordinator.isBulkRestoring() then
+                            let isRestorable h =
+                                h <> IntPtr.Zero &&
+                                WinUserApi.IsWindow h &&
+                                WinUserApi.IsWindowVisible h &&
+                                not (WinUserApi.IsIconic h) &&
+                                not (WindowCloaking.IsCloaked h) &&
+                                not (TaskbarProxies.contains h) &&
+                                not (os.windowFromHwnd(h).isTopMost)
+                            let seenGroups = Collections.Generic.HashSet<IntPtr>()
+                            let restoredOrder =
+                                savedOrder
+                                |> List.choose(fun h ->
+                                    if not (isRestorable h) then None
+                                    else
+                                        match this.findGroupContainingHwnd h with
+                                        | Some g ->
+                                            let info = g :?> GroupInfo
+                                            if seenGroups.Add info.hwnd then
+                                                let front = info.group.frontHwnd
+                                                Some(if isRestorable front then front else h)
+                                            else None
+                                        | None -> Some h)
+                            for h in List.rev restoredOrder do
+                                WinUserApi.SetWindowPos(h, WindowHandleTypes.HWND_TOP, 0, 0, 0, 0,
+                                    SetWindowPosFlags.SWP_NOMOVE ||| SetWindowPosFlags.SWP_NOSIZE ||| SetWindowPosFlags.SWP_NOACTIVATE) |> ignore
+                            for info in this.groups.list do
+                                if not info.isExited then
+                                    info.invokeGroup(fun () -> info.group.reconcileAfterBulkRestore())
+                            if ShowDesktopCoordinator.isBulkRestoring() &&
+                               savedFg <> IntPtr.Zero && WinUserApi.IsWindow savedFg && WinUserApi.IsWindowVisible savedFg &&
+                               not (WinUserApi.IsIconic savedFg) && not (WindowCloaking.IsCloaked savedFg) &&
+                               not (TaskbarProxies.contains savedFg) && WinUserApi.GetForegroundWindow() <> savedFg then
+                                match this.findGroupContainingHwnd savedFg with
+                                | Some g ->
+                                    let info = g :?> GroupInfo
+                                    info.invokeGroup(fun () ->
+                                        if ShowDesktopCoordinator.isBulkRestoring() && info.group.windows.contains savedFg then
+                                            info.group.tabActivate(Tab savedFg, true)
+                                            if WinUserApi.GetForegroundWindow() <> savedFg then
+                                                Win32Helper.FlashWindow(savedFg, FlashWindowExFlags.FLASHW_STOP, 0) |> ignore)
+                                | None ->
+                                    if ShowDesktopCoordinator.isBulkRestoring() then
+                                        os.windowFromHwnd(savedFg).setForeground(true)
+                                        if WinUserApi.GetForegroundWindow() <> savedFg then
+                                            Win32Helper.FlashWindow(savedFg, FlashWindowExFlags.FLASHW_STOP, 0) |> ignore
+                Threading.Tasks.Task.Delay(80).ContinueWith((fun (_:Threading.Tasks.Task) ->
+                    dispatcher.Post(fun () -> attempt 4)),
+                    Threading.Tasks.TaskScheduler.Default) |> ignore))
         group.invokeGroup <| fun() -> 
             let ig = group.cast<IGroup>()
             group.exited.Add <| fun _ -> dispatcher.Post(fun () ->
@@ -400,6 +472,8 @@ type Desktop(notify:IDesktopNotification, settings:ISettings, dispatcher:IDispat
                 if groupCell.value.count=0 then
                     foregroundHook |> Option.iter(fun hook -> hook.Dispose())
                     foregroundHook <- None
+                    bulkRestoreSubscription |> Option.iter(fun sub -> sub.Dispose())
+                    bulkRestoreSubscription <- None
                 exitedEvent.Trigger ig)
             group.removed.Add <| fun _ -> dispatcher.Post(fun () -> removedEvent.Trigger ig)
             let changed() = dispatcher.Post(fun () -> changedEvent.Trigger ig)

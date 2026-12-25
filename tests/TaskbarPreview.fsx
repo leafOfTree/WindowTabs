@@ -52,6 +52,121 @@ let main() =
            not (TaskbarPreview.needsBadgeSource "ExploreWClass") &&
            TaskbarPreview.needsBadgeSource "Chrome_WidgetWin_1")
         "Explorer registered duplicate native previews or other apps lost their notification badges"
+    // Combined taskbar command routing: toggle minimize when in front, reverse immediately while
+    // minimizing, debounce duplicate shell retries, and preserve Win+D / external-restore protection.
+    check (TaskbarPreview.decideCommand true false false false false false false false true = TaskbarPreview.MinimizeGroup) "SC_MINIMIZE on open group did not minimize"
+    check (TaskbarPreview.decideCommand true false false false false false true true false = TaskbarPreview.IgnoreCommand) "Repeated SC_MINIMIZE on idle minimized group did not stay ignored"
+    check (TaskbarPreview.decideCommand true false false true false false true true false = TaskbarPreview.MinimizeGroup) "SC_MINIMIZE during active restore did not switch to minimize"
+    check (TaskbarPreview.decideCommand false true false false false false true false false = TaskbarPreview.RestoreGroup) "Bulk SC_RESTORE with minimized members did not restore"
+    check (TaskbarPreview.decideCommand false true false false false false false false true = TaskbarPreview.IgnoreCommand) "Bulk SC_RESTORE on already-shown foreground group minimized it"
+    check (TaskbarPreview.decideCommand false true true false false false false false true = TaskbarPreview.RestoreGroup) "Bulk SC_RESTORE while minimizing did not reverse to restore"
+    check (TaskbarPreview.decideCommand false false true false false false false false true = TaskbarPreview.RestoreGroup) "SC_RESTORE while minimizing did not reverse immediately"
+    check (TaskbarPreview.decideCommand false false true false false false true true false = TaskbarPreview.RestoreGroup) "SC_RESTORE while minimizing (iconic) did not reverse immediately"
+    check (TaskbarPreview.decideCommand false false false true true false false false true = TaskbarPreview.IgnoreCommand) "SC_RESTORE during restore debounce was not ignored"
+    check (TaskbarPreview.decideCommand false false false true true false true true false = TaskbarPreview.IgnoreCommand) "SC_RESTORE during restore debounce re-entered restore"
+    check (TaskbarPreview.decideCommand false false false true false false false false true = TaskbarPreview.MinimizeGroup) "SC_RESTORE after debounce while followers finish did not minimize immediately"
+    check (TaskbarPreview.decideCommand false false false true false false true false false = TaskbarPreview.MinimizeGroup) "SC_RESTORE after debounce while followers finish (focus on taskbar) did not minimize immediately"
+    check (TaskbarPreview.decideCommand false false false false false false true true false = TaskbarPreview.RestoreGroup) "SC_RESTORE on fully minimized group did not restore"
+    check (TaskbarPreview.decideCommand false false false false false true true true false = TaskbarPreview.RestoreGroup) "SC_RESTORE on fully minimized group did not restore even after external restore"
+    check (TaskbarPreview.decideCommand false false false false false true false false true = TaskbarPreview.IgnoreCommand) "SC_RESTORE right after external restore (Win+D / shell retry) minimized the group"
+    check (TaskbarPreview.decideCommand false false false false false false false false true = TaskbarPreview.MinimizeGroup) "SC_RESTORE right after taskbar-button restore did not minimize"
+    check (TaskbarPreview.decideCommand false false false false false false false false false = TaskbarPreview.ActivateGroup) "SC_RESTORE on unminimized background group did not activate"
+    check (TaskbarPreview.decideCommand false false false false false false true false false = TaskbarPreview.RestoreGroup) "SC_RESTORE on partially minimized background group did not restore"
+    // Win+D / Win+M / Win+Shift+M and multi-proxy burst coordination.
+    do
+        let mutable nowMs = 100L
+        let desktopHwnd = IntPtr(900)
+        let trayHwnd = IntPtr(901)
+        let w1, w2, w3 = IntPtr(101), IntPtr(102), IntPtr(103)
+        let p1, p2 = IntPtr(201), IntPtr(202)
+        let iconic = Collections.Generic.HashSet<IntPtr>()
+        let state =
+            ShowDesktopState(
+                now=(fun () -> nowMs),
+                isShellDesktop=(fun h -> h = IntPtr.Zero || h = desktopHwnd || h = trayHwnd),
+                isIconic=(fun h -> iconic.Contains h),
+                isWindow=(fun h -> h <> IntPtr.Zero),
+                isDesktopSurface=(fun h -> h = desktopHwnd))
+        let mutable restoreEvents = 0
+        state.bulkRestoreStarted.Add(fun () -> restoreEvents <- restoreEvents + 1)
+        state.observeForeground w2
+        state.observeForeground w1
+        // 1st Win+D snapshots foreground + MRU order and enters BulkMinimizing -> ShowingDesktop.
+        state.notifyWinD w1
+        check (state.isBulkMinimizing() && state.shouldSuppressFlash() && not (state.isBulkRestoring())) "1st Win+D did not enter BulkMinimizing"
+        check (state.savedRestoreSnapshot() = (w1, [w1; w2])) "1st Win+D did not snapshot foreground and MRU order"
+        iconic.Add w1 |> ignore
+        iconic.Add w2 |> ignore
+        nowMs <- nowMs + 700L
+        check (not (state.isBulkMinimizing())) "BulkMinimizing did not advance to ShowingDesktop"
+        // 2nd Win+D enters BulkRestoring, fires bulkRestoreStarted once, suppresses flash and returns BulkRestore.
+        state.notifyWinD desktopHwnd
+        check (state.isBulkRestoring() && state.shouldSuppressFlash() && restoreEvents = 1) "2nd Win+D did not start BulkRestoring"
+        check (state.observeProxyCommand(p1, false, desktopHwnd) = BulkRestore) "Proxy SC_RESTORE during Win+D restore was not BulkRestore"
+        check (restoreEvents = 1) "Repeated proxy SC_RESTORE fired bulkRestoreStarted more than once"
+        // Calling Win+D again while BulkRestoring must immediately switch back to BulkMinimizing, keeping the snapshot.
+        state.notifyWinD desktopHwnd
+        check (state.isBulkMinimizing() && not (state.isBulkRestoring())) "Win+D during BulkRestoring did not switch back to BulkMinimizing"
+        check (state.savedRestoreSnapshot() = (w1, [w1; w2])) "Win+D during BulkRestoring lost the saved restore snapshot"
+        state.notifyWinD desktopHwnd
+        check (state.isBulkRestoring() && restoreEvents = 2) "Follow-up Win+D did not switch back to BulkRestoring"
+        nowMs <- nowMs + 700L
+        check (not (state.isBulkRestoring())) "BulkRestoring did not return to Idle after 600ms"
+        nowMs <- nowMs + 900L
+        check (not (state.shouldSuppressFlash())) "Flash suppression did not expire"
+        // Win+M / Win+Shift+M transitions.
+        iconic.Clear()
+        state.observeForeground w3
+        state.notifyWinM w3
+        check (state.isBulkMinimizing() && fst (state.savedRestoreSnapshot()) = w3) "Win+M did not snapshot and enter BulkMinimizing"
+        state.notifyWinShiftM()
+        check (state.isBulkRestoring() && restoreEvents = 3) "Win+Shift+M did not enter BulkRestoring"
+        // Multi-proxy SC_MINIMIZE burst with normal foreground waits for 2nd proxy; shell/tray foreground enters immediately.
+        state.reset()
+        restoreEvents <- 0
+        iconic.Clear()
+        state.observeForeground w2
+        state.observeForeground w1
+        state.observeProxyCommand(p1, true, w1) |> ignore
+        check (not (state.isBulkMinimizing())) "Single proxy SC_MINIMIZE with normal foreground should not enter BulkMinimizing"
+        state.observeProxyCommand(p2, true, w1) |> ignore
+        check (state.isBulkMinimizing() && fst (state.savedRestoreSnapshot()) = w1) "Multi-proxy SC_MINIMIZE burst did not enter BulkMinimizing"
+        state.reset()
+        iconic.Clear()
+        state.observeForeground w2
+        state.observeForeground w1
+        state.observeProxyCommand(p1, true, IntPtr.Zero) |> ignore
+        check (not (state.isBulkMinimizing())) "Single proxy SC_MINIMIZE with null foreground should not enter BulkMinimizing"
+        state.reset()
+        iconic.Clear()
+        state.observeForeground w2
+        state.observeForeground w1
+        state.observeProxyCommand(p1, true, trayHwnd) |> ignore
+        check (state.isBulkMinimizing() && fst (state.savedRestoreSnapshot()) = w1) "Show Desktop corner SC_MINIMIZE with tray foreground did not enter BulkMinimizing immediately"
+        // SC_RESTORE while still inside BulkMinimizing defers as MaybeBulkRestore on Proxy 1 and promotes on Proxy 2.
+        check (state.observeProxyCommand(p1, false, trayHwnd) = MaybeBulkRestore) "First proxy SC_RESTORE while BulkMinimizing should defer as MaybeBulkRestore"
+        check (state.observeProxyCommand(p2, false, trayHwnd) = BulkRestore && state.isBulkRestoring() && restoreEvents = 1) "Second proxy SC_RESTORE while BulkMinimizing did not promote to BulkRestore"
+        // Rapid SC_MINIMIZE while BulkRestoring immediately switches back to BulkMinimizing.
+        state.observeProxyCommand(p1, true, w1) |> ignore
+        check (state.isBulkMinimizing() && not (state.isBulkRestoring())) "Rapid SC_MINIMIZE during BulkRestoring did not immediately cancel BulkRestoring"
+        // Multi-proxy SC_RESTORE burst while ShowingDesktop enters BulkRestoring.
+        nowMs <- nowMs + 700L
+        check (state.observeProxyCommand(p1, false, desktopHwnd) = MaybeBulkRestore) "First proxy SC_RESTORE while ShowingDesktop should defer as MaybeBulkRestore"
+        check (state.observeProxyCommand(p2, false, desktopHwnd) = BulkRestore && state.isBulkRestoring() && restoreEvents = 2) "Multi-proxy SC_RESTORE burst did not promote to BulkRestore"
+        // notifyUserActivated and observeForeground clear ShowingDesktop back to Idle.
+        nowMs <- nowMs + 700L
+        state.notifyWinM w1
+        nowMs <- nowMs + 700L
+        check (state.observeProxyCommand(p1, false, w1) = MaybeBulkRestore) "Expected MaybeBulkRestore while ShowingDesktop"
+        state.notifyUserActivated()
+        check (state.observeProxyCommand(p1, false, w1) = SingleClick) "notifyUserActivated did not clear ShowingDesktop"
+        state.notifyWinM w1
+        nowMs <- nowMs + 700L
+        state.observeForeground w2
+        check (state.observeProxyCommand(p1, false, w2) = SingleClick) "observeForeground did not clear ShowingDesktop"
+        // Focusing Shell_TrayWnd while Idle must not delay a normal taskbar click as MaybeBulkRestore.
+        check (state.observeProxyCommand(p1, false, trayHwnd) = SingleClick) "Taskbar focus while Idle should remain SingleClick"
+        check (state.observeProxyCommand(p1, false, desktopHwnd) = MaybeBulkRestore) "Desktop surface focus while Idle should defer as MaybeBulkRestore"
     let changes = ResizeArray<IntPtr * bool>()
     let mutable shell = IntPtr(1)
     let visibility = TaskbarVisibility(changes.Add,shellIdentity=(fun () -> shell))

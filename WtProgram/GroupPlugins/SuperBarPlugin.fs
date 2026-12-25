@@ -39,6 +39,43 @@ module TaskbarPreview =
     let shouldRefreshActive released memberHwnd foreground owner active =
         not released && memberHwnd=foreground && owner<>IntPtr.Zero && owner=active
 
+    type TaskbarCommand =
+        | MinimizeGroup
+        | RestoreGroup
+        | ActivateGroup
+        | IgnoreCommand
+
+    /// Clicking a combined taskbar button arrives as SC_RESTORE because member windows, not the
+    /// proxy, hold foreground. Toggle minimize when the group is already in front, reversing
+    /// immediately on clicks while minimizing and ignoring only duplicate shell retries or brief
+    /// external-restore follow-ups (Win+D / Win+Shift+M).
+    let decideCommand requestedMinimize isBulkRestore minimizingInFlight restoringInFlight restoreDebouncing recentlyExternallyRestored anyMinimized allMinimized foregroundInGroup =
+        if requestedMinimize then
+            if allMinimized && not restoringInFlight then IgnoreCommand
+            else MinimizeGroup
+        elif isBulkRestore then
+            // A Show Desktop bulk restore must never toggle an already-shown group back down.
+            if anyMinimized || minimizingInFlight then RestoreGroup
+            else IgnoreCommand
+        elif minimizingInFlight then
+            // A quick click while minimizing reverses immediately instead of being dropped.
+            RestoreGroup
+        elif allMinimized then
+            if restoringInFlight && restoreDebouncing then IgnoreCommand
+            else RestoreGroup
+        elif foregroundInGroup then
+            if recentlyExternallyRestored || (restoringInFlight && restoreDebouncing) then IgnoreCommand
+            else MinimizeGroup
+        elif restoringInFlight && not restoreDebouncing && not recentlyExternallyRestored then
+            // A quick click while followers are still restoring reverses immediately even if
+            // focus transiently shifted to the taskbar.
+            MinimizeGroup
+        elif anyMinimized then
+            if restoringInFlight && restoreDebouncing then IgnoreCommand
+            else RestoreGroup
+        else
+            ActivateGroup
+
     /// Place each preview before its right neighbour. Appending every tab
     /// in turn rotates the list if Explorer misses a move during registration.
     let applyOrder setBefore (handles:IntPtr list) =
@@ -1002,8 +1039,9 @@ type TaskbarPlacementAttempts(?now:unit -> int64) =
     member _.RetryDelay = if attempts>0 && attempts<3 then Some(max 1 (int(nextAt-clock()))) else None
     member _.Count = attempts
 
-type SuperBarPlugin(canShareInput:IntPtr -> bool, ?desktopOf:IntPtr -> Guid option, ?placeDesktop:IntPtr * Guid -> bool) as this =
+type SuperBarPlugin(canShareInput:IntPtr -> bool, ?desktopOf:IntPtr -> Guid option, ?placeDesktop:IntPtr * Guid -> bool, ?getForeground:unit -> IntPtr) as this =
     let _os = OS()
+    let getForeground = defaultArg getForeground WinUserApi.GetForegroundWindow
 
     let _taskbar = _os.getTaskbar().Value
     let taskbarVisibility = TaskbarVisibility(fun (hwnd,visible) ->
@@ -1227,30 +1265,76 @@ type SuperBarPlugin(canShareInput:IntPtr -> bool, ?desktopOf:IntPtr -> Guid opti
                         |> List.distinctBy this.appOf |> List.truncate TaskbarBadgedIcon.maxStacked
                         |> List.map(fun hwnd -> this.ts.tabInfo(Tab(hwnd)).iconBig)
                     activate = fun() -> this.invokeAsync <| fun() ->
-                        TaskbarPreviewTrace.write "group-proxy-activate" this.members.head "" (sprintf "foreground=%d" (WinUserApi.GetForegroundWindow().ToInt64()))
-                        this.tabActivate(Tab(this.members.head), true)
+                        let current = this.members
+                        if not disposed && current.isEmpty.not then
+                            TaskbarPreviewTrace.write "group-proxy-activate" current.head "" (sprintf "foreground=%d" (WinUserApi.GetForegroundWindow().ToInt64()))
+                            this.tabActivate(Tab(current.head), true)
                     setMinimized = fun minimized ->
-                        // The members, never the proxy, are the shell's foreground window, so a
-                        // click on the button always arrives as SC_RESTORE: decide from the
-                        // group's own state. A minimized group leaves the foreground on an
-                        // iconic window, which is therefore not in front.
+                        // Capture foreground on WM_SYSCOMMAND before Explorer or a queued activation moves it.
+                        let foreground = getForeground()
+                        let proxyHwnd = if taskbarButton<>null then taskbarButton.window.hwnd else IntPtr.Zero
+                        let restoreMode = ShowDesktopCoordinator.observeProxyCommand(proxyHwnd, minimized, foreground)
                         this.invokeAsync(fun () ->
-                            let foreground = WinUserApi.GetForegroundWindow()
                             let button = taskbarButton
-                            let inFront =
-                                minimized ||
-                                (button<>null && foreground=button.window.hwnd) ||
-                                (foreground<>IntPtr.Zero && WinUserApi.IsIconic(foreground).not &&
-                                 (members.list |> List.exists(fun hwnd -> hwnd=foreground)))
-                            TaskbarPreviewTrace.write "proxy-set-minimized" this.members.head "" (sprintf "minimized=%b foreground=%d inFront=%b" minimized (foreground.ToInt64()) inFront)
-                            if inFront then this.wtGroup.minimizeAll()
-                            else
-                                this.wtGroup.restoreAll()
+                            let current = this.members
+                            if not disposed && button<>null && current.isEmpty.not then
+                                let anyMinimized = current.any(fun hwnd -> WinUserApi.IsIconic hwnd)
+                                let allMinimized = current.all(fun hwnd -> WinUserApi.IsIconic hwnd)
+                                let rec ownsForeground depth hwnd =
+                                    if hwnd=IntPtr.Zero || depth>8 then false
+                                    elif current.any((=) hwnd) then WinUserApi.IsIconic(hwnd).not
+                                    else ownsForeground (depth+1) (WinUserApi.GetWindow(hwnd,GetWindowConstants.GW_OWNER))
+                                let foregroundInGroup =
+                                    foreground<>IntPtr.Zero &&
+                                    WinUserApi.IsIconic(foreground).not &&
+                                    ((foreground=button.window.hwnd && not allMinimized) || ownsForeground 0 foreground)
+                                let minimizingInFlight = this.wtGroup.isMinimizingInFlight
+                                let restoringInFlight = this.wtGroup.isRestoringInFlight
+                                let restoreDebouncing = this.wtGroup.isRestoreDebouncing
+                                let recentlyExternallyRestored = this.wtGroup.wasRecentlyExternallyRestored
+                                let isBulkRestore =
+                                    restoreMode = BulkRestore ||
+                                    ShowDesktopCoordinator.isBulkRestoring() ||
+                                    (restoreMode = MaybeBulkRestore && ShowDesktopCoordinator.isBulkMinimizing())
+                                let action =
+                                    TaskbarPreview.decideCommand minimized isBulkRestore minimizingInFlight restoringInFlight restoreDebouncing
+                                        recentlyExternallyRestored anyMinimized allMinimized foregroundInGroup
+                                TaskbarPreviewTrace.write "proxy-set-minimized" current.head ""
+                                    (sprintf "minimized=%b foreground=%d inGroup=%b anyMin=%b allMin=%b minFlight=%b resFlight=%b debounce=%b extRecent=%b mode=%A action=%A"
+                                        minimized (foreground.ToInt64()) foregroundInGroup anyMinimized allMinimized minimizingInFlight restoringInFlight restoreDebouncing recentlyExternallyRestored restoreMode action)
                                 // The proxy's WM_ACTIVATE hands foreground to the top tab; activating
-                                // a member has Explorer retry SC_RESTORE over a change it never asked
-                                // for, and those retries re-enter this decision.
-                                if button<>null then
-                                    this.os.windowFromHwnd(button.window.hwnd).setForeground(true))
+                                // a member directly makes Explorer retry SC_RESTORE over a change it
+                                // never asked for, and those retries re-enter this decision.
+                                let activateViaProxy() =
+                                    if WinUserApi.GetForegroundWindow()=button.window.hwnd then
+                                        this.tabActivate(Tab(current.head), true)
+                                    else
+                                        this.os.windowFromHwnd(button.window.hwnd).setForeground(true)
+                                let scheduleActivate() =
+                                    if not isBulkRestore then
+                                        match restoreMode with
+                                        | BulkRestore -> ()
+                                        | SingleClick ->
+                                            ShowDesktopCoordinator.notifyUserActivated()
+                                            activateViaProxy()
+                                        | MaybeBulkRestore ->
+                                            let targetButton = button
+                                            Threading.Tasks.Task.Delay(40).ContinueWith((fun (_:Threading.Tasks.Task) ->
+                                                this.invokeAsync(fun () ->
+                                                    if not disposed && obj.ReferenceEquals(taskbarButton,targetButton) &&
+                                                       not (ShowDesktopCoordinator.isBulkTransition()) && this.members.isEmpty.not then
+                                                        ShowDesktopCoordinator.notifyUserActivated()
+                                                        activateViaProxy())),
+                                                Threading.Tasks.TaskScheduler.Default) |> ignore
+                                match action with
+                                | TaskbarPreview.MinimizeGroup ->
+                                    this.wtGroup.minimizeAll()
+                                | TaskbarPreview.RestoreGroup ->
+                                    this.wtGroup.restoreAll()
+                                    scheduleActivate()
+                                | TaskbarPreview.ActivateGroup ->
+                                    scheduleActivate()
+                                | TaskbarPreview.IgnoreCommand -> ())
                     tabs = this.ts.lorder.map <| fun tab ->
                         let (Tab(hwnd)) = tab
                         TaskBarButton.key hwnd, {

@@ -521,6 +521,8 @@ and
     member this.setForegroundOrRestore(force) =
         if this.isMinimized then
             this.restore()
+            if not this.isMinimized && WinUserApi.GetForegroundWindow()<>hwnd then
+                this.setForeground(force)
         else 
             this.setForeground(force)
     

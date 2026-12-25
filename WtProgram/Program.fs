@@ -177,6 +177,9 @@ type Program(lifetime:LifetimeScope, ?settings:Settings, ?readMergeDesktop:IntPt
             match shellEvent with
             | ShellEvent.HSHELL_WINDOWCREATED -> this.receive(ShellEvent(hwnd, shellEvent))
             | ShellEvent.HSHELL_WINDOWDESTROYED -> this.receive(ShellEvent(hwnd, shellEvent))
+            | ShellEvent.HSHELL_FLASH when ShowDesktopCoordinator.shouldSuppressFlash() ->
+                if hwnd<>IntPtr.Zero && WinUserApi.IsWindow hwnd then
+                    Win32Helper.FlashWindow(hwnd, FlashWindowExFlags.FLASHW_STOP, 0) |> ignore
             | _ -> ())
 
 

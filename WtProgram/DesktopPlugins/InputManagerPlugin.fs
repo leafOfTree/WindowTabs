@@ -433,6 +433,20 @@ type InputManagerPlugin(msgSet:Set2<Int32>) as this =
             elif KeyGestureRouting.accepts data && remap() then
                 keys.remember(data.vkCode,data.flags,true)
                 Some 1
+            // Observe Win+D / Win+M / Win+Shift+M without consuming them so bulk transitions coordinate.
+            elif down && not injected && (data.vkCode=0x44 || data.vkCode=0x4D) &&
+                 SnapShortcut.winHeld() &&
+                 not (Win32Helper.IsKeyPressed(VirtualKeyCodes.VK_CONTROL)) &&
+                 (data.flags &&& LlKeyboardHookFlags.LLKHF_ALTDOWN = 0) then
+                let shift = Win32Helper.IsKeyPressed(VirtualKeyCodes.VK_SHIFT)
+                if data.vkCode=0x44 && not shift then
+                    ShowDesktopCoordinator.notifyWinD(WinUserApi.GetForegroundWindow())
+                elif data.vkCode=0x4D && shift then
+                    ShowDesktopCoordinator.notifyWinShiftM()
+                elif data.vkCode=0x4D then
+                    ShowDesktopCoordinator.notifyWinM(WinUserApi.GetForegroundWindow())
+                keys.remember(data.vkCode,data.flags,false)
+                None
             // Ordinary typing needs no process path, settings lookup or group query.
             elif ShortcutRecording.isActive() || FullScreenPause.isPaused() ||
                  (not leader.active && data.vkCode<>VirtualKeyCodes.VK_ESCAPE &&
