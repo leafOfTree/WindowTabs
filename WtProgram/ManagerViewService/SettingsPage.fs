@@ -19,6 +19,9 @@ type SettingsPage() as this =
     let mutable offset = 0
     let mutable maximum = 0
     let mutable arranging = false
+    /// Set while the table only moves up or down: its size cannot change, so the page skips the
+    /// measure a layout would run, which costs every row of every nested panel.
+    let mutable scrolling = false
     /// Each nested auto-size panel measures every row below it, so the page lays out once at its
     /// final size: while it is built row by row, and while WinForms rescales it for another
     /// monitor, its panels' layout is suspended.
@@ -41,7 +44,10 @@ type SettingsPage() as this =
     let clamp value = max 0 (min maximum value)
     let apply value =
         offset <- clamp value
-        table.Top <- (topInset())-offset
+        let nested = scrolling
+        scrolling <- true
+        try table.Top <- (topInset())-offset
+        finally scrolling <- nested
         scroll.configure(maximum,this.ClientSize.Height,offset)
     let smooth = new SmoothScroller((fun () -> offset),clamp,apply)
     let arrange() =
@@ -157,7 +163,7 @@ type SettingsPage() as this =
         // A page shown again keeps its layout; a new size reaches it through its parent's layout.
         if isNull table || not (holding || revealing) then
             base.OnLayout(e)
-            if not (isNull table) then arrange()
+            if not (isNull table) && not scrolling then arrange()
     override this.OnResize(e) =
         base.OnResize(e)
         if not (isNull table) then this.Release()
