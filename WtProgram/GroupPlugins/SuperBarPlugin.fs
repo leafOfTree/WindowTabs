@@ -1230,13 +1230,27 @@ type SuperBarPlugin(canShareInput:IntPtr -> bool, ?desktopOf:IntPtr -> Guid opti
                         TaskbarPreviewTrace.write "group-proxy-activate" this.members.head "" (sprintf "foreground=%d" (WinUserApi.GetForegroundWindow().ToInt64()))
                         this.tabActivate(Tab(this.members.head), true)
                     setMinimized = fun minimized ->
-                        // The shell can minimize the proxy after its members have already minimized.
-                        let window = this.os.windowFromHwnd(this.members.head)
-                        if window.isMinimized <> minimized then
-                            if minimized then window.minimize()
+                        // The members, never the proxy, are the shell's foreground window, so a
+                        // click on the button always arrives as SC_RESTORE: decide from the
+                        // group's own state. A minimized group leaves the foreground on an
+                        // iconic window, which is therefore not in front.
+                        this.invokeAsync(fun () ->
+                            let foreground = WinUserApi.GetForegroundWindow()
+                            let button = taskbarButton
+                            let inFront =
+                                minimized ||
+                                (button<>null && foreground=button.window.hwnd) ||
+                                (foreground<>IntPtr.Zero && WinUserApi.IsIconic(foreground).not &&
+                                 (members.list |> List.exists(fun hwnd -> hwnd=foreground)))
+                            TaskbarPreviewTrace.write "proxy-set-minimized" this.members.head "" (sprintf "minimized=%b foreground=%d inFront=%b" minimized (foreground.ToInt64()) inFront)
+                            if inFront then this.wtGroup.minimizeAll()
                             else
-                                window.restore()
-                                window.setForeground(true)
+                                this.wtGroup.restoreAll()
+                                // The proxy's WM_ACTIVATE hands foreground to the top tab; activating
+                                // a member has Explorer retry SC_RESTORE over a change it never asked
+                                // for, and those retries re-enter this decision.
+                                if button<>null then
+                                    this.os.windowFromHwnd(button.window.hwnd).setForeground(true))
                     tabs = this.ts.lorder.map <| fun tab ->
                         let (Tab(hwnd)) = tab
                         TaskBarButton.key hwnd, {
