@@ -57,5 +57,6 @@
   "A new window joins an existing tab group automatically.": "新しいウィンドウが既存のタブグループに自動で加わります。",
   "Three windows that match a rule join the same group.": "ルールに一致する 3 つのウィンドウが同じグループにまとまります。",
   "Restoring a workspace brings back one window on the left and two on the right.": "ワークスペースを復元すると、左に 1 つ、右に上下 2 つのウィンドウが並びます。",
-  "WindowTabs in File Explorer with light and dark themes.": "ライトテーマとダークテーマのエクスプローラーに表示された WindowTabs のタブバー。"
+  "WindowTabs in File Explorer with light and dark themes.": "ライトテーマとダークテーマのエクスプローラーに表示された WindowTabs のタブバー。",
+  "WindowTabs grouping desktop windows into browser-style tabs.": "WindowTabsでデスクトップのウィンドウをブラウザー風のタブにまとめた画面。"
 }

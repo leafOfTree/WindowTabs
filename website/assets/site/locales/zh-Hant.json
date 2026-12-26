@@ -57,5 +57,6 @@
   "A new window joins an existing tab group automatically.": "新視窗自動加入現有的分頁群組。",
   "Three windows that match a rule join the same group.": "三個符合規則的視窗歸入同一個群組。",
   "Restoring a workspace brings back one window on the left and two on the right.": "還原工作區後，左側有一個視窗，右側有兩個上下排列的視窗。",
-  "WindowTabs in File Explorer with light and dark themes.": "淺色與深色主題下的檔案總管視窗，上方都有 WindowTabs 分頁列。"
+  "WindowTabs in File Explorer with light and dark themes.": "淺色與深色主題下的檔案總管視窗，上方都有 WindowTabs 分頁列。",
+  "WindowTabs grouping desktop windows into browser-style tabs.": "WindowTabs 將桌面視窗歸入瀏覽器風格分頁列的示範畫面。"
 }

@@ -57,5 +57,6 @@
   "A new window joins an existing tab group automatically.": "Nowe okno automatycznie trafia do istniejącej grupy kart.",
   "Three windows that match a rule join the same group.": "Trzy okna spełniające warunki reguły trafiają do tej samej grupy.",
   "Restoring a workspace brings back one window on the left and two on the right.": "Po przywróceniu obszaru roboczego po lewej stronie pojawia się jedno okno, a po prawej dwa, jedno nad drugim.",
-  "WindowTabs in File Explorer with light and dark themes.": "WindowTabs w Eksploratorze plików z jasnym i ciemnym motywem."
+  "WindowTabs in File Explorer with light and dark themes.": "WindowTabs w Eksploratorze plików z jasnym i ciemnym motywem.",
+  "WindowTabs grouping desktop windows into browser-style tabs.": "WindowTabs grupujący okna pulpitu w karty w stylu przeglądarki."
 }

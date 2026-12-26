@@ -57,5 +57,6 @@
   "A new window joins an existing tab group automatically.": "Jendela baru otomatis masuk ke grup tab yang sudah ada.",
   "Three windows that match a rule join the same group.": "Tiga jendela yang memenuhi kriteria aturan masuk ke grup yang sama.",
   "Restoring a workspace brings back one window on the left and two on the right.": "Saat ruang kerja dipulihkan, satu jendela kembali ke sisi kiri dan dua jendela tersusun secara vertikal di sisi kanan.",
-  "WindowTabs in File Explorer with light and dark themes.": "WindowTabs di File Explorer dengan tema terang dan gelap."
+  "WindowTabs in File Explorer with light and dark themes.": "WindowTabs di File Explorer dengan tema terang dan gelap.",
+  "WindowTabs grouping desktop windows into browser-style tabs.": "WindowTabs mengelompokkan jendela desktop ke dalam tab bergaya browser."
 }

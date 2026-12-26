@@ -57,5 +57,6 @@
   "A new window joins an existing tab group automatically.": "新窗口自动加入已有的标签组。",
   "Three windows that match a rule join the same group.": "三个符合规则的窗口归入同一组。",
   "Restoring a workspace brings back one window on the left and two on the right.": "恢复工作区后，左侧显示一个窗口，右侧上下排列两个窗口。",
-  "WindowTabs in File Explorer with light and dark themes.": "浅色和深色主题下的文件资源管理器窗口，上方都有 WindowTabs 标签栏。"
+  "WindowTabs in File Explorer with light and dark themes.": "浅色和深色主题下的文件资源管理器窗口，上方都有 WindowTabs 标签栏。",
+  "WindowTabs grouping desktop windows into browser-style tabs.": "WindowTabs 将桌面窗口归入浏览器风格标签栏的演示画面。"
 }

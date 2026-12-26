@@ -57,5 +57,6 @@
   "A new window joins an existing tab group automatically.": "Cửa sổ mới tự động được thêm vào một nhóm thẻ hiện có.",
   "Three windows that match a rule join the same group.": "Ba cửa sổ khớp với quy tắc được đưa vào cùng một nhóm.",
   "Restoring a workspace brings back one window on the left and two on the right.": "Khi khôi phục không gian làm việc, một cửa sổ xuất hiện bên trái và hai cửa sổ xếp theo chiều dọc bên phải.",
-  "WindowTabs in File Explorer with light and dark themes.": "WindowTabs trong File Explorer với giao diện sáng và tối."
+  "WindowTabs in File Explorer with light and dark themes.": "WindowTabs trong File Explorer với giao diện sáng và tối.",
+  "WindowTabs grouping desktop windows into browser-style tabs.": "WindowTabs nhóm các cửa sổ máy tính thành các thẻ giống trình duyệt."
 }

@@ -57,5 +57,6 @@
   "A new window joins an existing tab group automatically.": "새 창이 기존 탭 그룹에 자동으로 추가됩니다.",
   "Three windows that match a rule join the same group.": "규칙에 맞는 창 세 개가 같은 그룹에 모입니다.",
   "Restoring a workspace brings back one window on the left and two on the right.": "작업 공간을 복원하면 왼쪽에 창 하나, 오른쪽에 위아래로 창 두 개가 배치됩니다.",
-  "WindowTabs in File Explorer with light and dark themes.": "밝은 테마와 어두운 테마의 파일 탐색기에 표시된 WindowTabs 탭 표시줄."
+  "WindowTabs in File Explorer with light and dark themes.": "밝은 테마와 어두운 테마의 파일 탐색기에 표시된 WindowTabs 탭 표시줄.",
+  "WindowTabs grouping desktop windows into browser-style tabs.": "WindowTabs가 바탕 화면 창을 브라우저 스타일 탭으로 묶은 모습."
 }

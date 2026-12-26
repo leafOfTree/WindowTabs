@@ -49,7 +49,13 @@ export default defineConfig({
       }
     }]
   },
-  head: [['link', { rel: 'icon', href: '/guide/windowtabs.svg', type: 'image/svg+xml' }]],
+  head: [
+    ['link', { rel: 'icon', href: '/assets/site/favicon-32.png', type: 'image/png', sizes: '32x32' }],
+    ['link', { rel: 'icon', href: '/assets/site/favicon-16.png', type: 'image/png', sizes: '16x16' }],
+    ['link', { rel: 'icon', href: '/assets/site/favicon-96.png', type: 'image/png', sizes: '96x96' }],
+    ['link', { rel: 'icon', href: '/assets/site/favicon-48.png', type: 'image/png', sizes: '48x48' }],
+    ['link', { rel: 'apple-touch-icon', href: '/assets/site/apple-touch-icon.png', sizes: '180x180' }]
+  ],
   // Menu order follows the homepage. Sidebar indices refer to the section labels above.
   locales: {
     "root": {

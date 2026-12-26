@@ -57,5 +57,6 @@
   "A new window joins an existing tab group automatically.": "تنضمّ نافذة جديدة تلقائيًا إلى مجموعة علامات تبويب موجودة.",
   "Three windows that match a rule join the same group.": "تجتمع ثلاث نوافذ تطابق القاعدة في مجموعة واحدة.",
   "Restoring a workspace brings back one window on the left and two on the right.": "عند استعادة مساحة العمل، تظهر نافذة على اليسار ونافذتان إحداهما فوق الأخرى على اليمين.",
-  "WindowTabs in File Explorer with light and dark themes.": "شريط WindowTabs في مستكشف الملفات بالمظهرين الفاتح والداكن."
+  "WindowTabs in File Explorer with light and dark themes.": "شريط WindowTabs في مستكشف الملفات بالمظهرين الفاتح والداكن.",
+  "WindowTabs grouping desktop windows into browser-style tabs.": "WindowTabs يجمع نوافذ سطح المكتب في علامات تبويب بأسلوب المتصفح."
 }
