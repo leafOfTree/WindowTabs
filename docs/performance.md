@@ -217,12 +217,19 @@ Run this on a dedicated interactive desktop only when real input is requested.
 Activation takes a single z-order snapshot for the group. Placement skips
 unchanged bounds to avoid sending redundant messages to applications.
 
-Follower movement, maximization, drag hiding and minimize/restore now submit
-immutable requests to a shared queue with at most four native workers. Requests
-for one HWND remain serial across group transfers; only its latest pending state
-is retained. Removing a window drops queued work immediately, including when
-other workers are busy. Generation checks prevent an obsolete move from issuing
-its second placement call. Workers check PID/thread identity and never access
+Adding a window batches its initial tab information, insertion and final stacking
+order into one strip update. Keep that update open until the group's listeners
+have run. An icon arriving asynchronously can still trigger a later paint.
+
+Follower movement, maximization, drag hiding and minimize/restore submit
+immutable requests to a shared queue with a worker limit of four to sixteen,
+depending on processor count. Windows on the same UI thread take turns, so
+opening more documents in one application does not fill its message queue
+with concurrent placements. Each HWND retains only its latest pending state.
+A transfer invalidates the previous owner's requests. Removing a window drops
+queued work immediately, even when other workers are busy. Generation checks
+prevent an obsolete move from issuing its second placement call.
+Workers check PID/thread identity and never access
 group cells or services. Normal movement preserves snapped bounds, and maximized
 cross-monitor movement still moves before applying placement.
 

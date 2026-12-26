@@ -57,11 +57,19 @@
 ## Window reconciliation
 
 Follower placement uses a shared `WindowPlacementQueue` with up to one native worker
-per processor, between four and sixteen. Group STAs submit immutable bounds/placement snapshots; workers never
-read group cells or call group services. Each HWND has one serial stream across
-group transfers, with only its newest pending request retained. Ownership and
-generation checks cancel queued work, including the second phase of a superseded
-move/placement operation. PID/thread identity checks reject closed foreign HWNDs.
+per processor, between four and sixteen. Group STAs submit immutable bounds and
+placement snapshots. Workers never read group cells or call group services.
+Several windows can share a UI thread, as Word documents do. Only one native
+placement can target that thread at a time. Workers use the thread ID captured
+with the request and skip busy threads so unrelated windows can proceed.
+After 20 ms of consecutive work on one thread, a worker finishes its current
+request and leaves a 3 ms gap if another window on that thread is waiting.
+The worker can serve other threads immediately. The wake-up only makes the
+thread eligible again, so pending requests can still be replaced or cancelled.
+Each HWND has one serial stream across group transfers, with only its newest
+pending request retained. Ownership and generation checks cancel queued work,
+including the second phase of a superseded move or placement operation.
+PID/thread identity checks reject closed foreign HWNDs.
 Already-running Win32 calls cannot be interrupted: a new owner's placement waits
 behind that call, while its UI remains responsive. Releasing a group does not wait
 for native calls and releases queue entries when outstanding work ends.

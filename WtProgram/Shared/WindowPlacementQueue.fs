@@ -18,11 +18,14 @@ type private PlacementEntry<'a>(hwnd:IntPtr) =
 
 /// Shared across groups so a transferred HWND cannot receive concurrent placements.
 /// Native calls in progress cannot be cancelled; queued work and subsequent calls can.
-type WindowPlacementQueue<'a>(apply:IntPtr -> 'a -> (unit -> bool) -> unit, ?workerLimit:int) =
+type WindowPlacementQueue<'a>(apply:IntPtr -> 'a -> (unit -> bool) -> unit, ?workerLimit:int, ?threadOf:'a -> int) =
     let gate = obj()
     let entries = Dictionary<IntPtr,PlacementEntry<'a>>()
     let ready = LinkedList<PlacementEntry<'a>>()
     let limit = max 1 (defaultArg workerLimit 4)
+    let threadOf = defaultArg threadOf (fun _ -> 0)
+    let busyThreads = HashSet<int>()
+    let batchTicks = Stopwatch.Frequency * 20L / 1000L
     let mutable workers = 0
     let idle = Event<obj>()
     let owns owner (entry:PlacementEntry<'a>) = entry.owner |> Option.exists(fun value -> obj.ReferenceEquals(value,owner))
@@ -36,42 +39,61 @@ type WindowPlacementQueue<'a>(apply:IntPtr -> 'a -> (unit -> bool) -> unit, ?wor
     let enqueue (entry:PlacementEntry<'a>) =
         if not entry.running && not entry.queued && entry.pending.IsSome then
             entry.node <- Some(ready.AddLast(entry))
-    let rec run() =
-        let job = lock gate (fun () ->
-            let mutable job = None
-            while job.IsNone && ready.Count>0 do
-                let entry = ready.First.Value
+    // Word can own a whole group on one UI thread. Leave its waiting windows
+    // queued and replaceable while other applications continue in parallel.
+    let takeNext() =
+        let mutable job = None
+        let mutable node = ready.First
+        while job.IsNone && not(isNull node) do
+            let entry = node.Value
+            node <- node.Next
+            let value = entry.pending.Value
+            let tid = threadOf value
+            if tid=0 || busyThreads.Add(tid) then
                 dequeue entry
-                match entry.pending with
-                | Some value when entry.owner.IsSome ->
-                    entry.pending <- None
-                    entry.running <- true
-                    entry.current <- Some value
-                    entry.currentVersion <- entry.version
-                    job <- Some(entry,value,entry.version)
-                | _ -> if entry.owner.IsNone then entries.Remove(entry.hwnd) |> ignore
-            if job.IsNone then workers <- workers-1
-            job)
-        match job with
+                entry.pending <- None
+                entry.running <- true
+                entry.current <- Some value
+                entry.currentVersion <- entry.version
+                job <- Some(entry,value,entry.version,tid)
+        if job.IsNone then workers <- workers-1
+        job
+    let rec run previous deadline =
+        match lock gate takeNext with
         | None -> ()
-        | Some(entry,value,version) ->
+        | Some(entry,value,version,tid) ->
+            let deadline = if previous=tid then deadline else Stopwatch.GetTimestamp()+batchTicks
             let valid() = lock gate (fun () -> entry.owner.IsSome && entry.version=version)
             try
                 if valid() then apply entry.hwnd value valid
             with error -> Trace.TraceWarning("Follower placement failed: {0}",error.Message)
-            let completed = lock gate (fun () ->
+            let completed,pause = lock gate (fun () ->
                 entry.running <- false
                 entry.current <- None
                 enqueue entry
                 if entry.owner.IsNone then entries.Remove(entry.hwnd) |> ignore
-                entry.owner |> Option.filter ownerIsIdle)
+                // A continuous stream of synchronous calls can starve input.
+                // Yield between documents, never for a lone window being dragged.
+                let pause =
+                    tid<>0 && Stopwatch.GetTimestamp()>=deadline &&
+                    ready |> Seq.exists(fun next -> next.hwnd<>entry.hwnd && threadOf next.pending.Value=tid)
+                if tid<>0 && not pause then busyThreads.Remove(tid) |> ignore
+                entry.owner |> Option.filter ownerIsIdle,pause)
+            if pause then
+                PlacementDelay.Schedule(3,fun () -> lock gate (fun () ->
+                    busyThreads.Remove(tid) |> ignore
+                    start()))
             notifyIdle completed
-            run()
-    let start() =
-        let additional = min (limit-workers) ready.Count
-        for _ in 1..additional do
+            run (if pause then 0 else tid) deadline
+    and start() =
+        if workers<limit && ready.Count>0 then
             workers <- workers+1
-            ThreadPool.QueueUserWorkItem(WaitCallback(fun _ -> run())) |> ignore
+            ThreadPool.QueueUserWorkItem(WaitCallback(fun _ -> run 0 0L)) |> ignore
+    let replacePending (entry:PlacementEntry<'a>) value =
+        entry.version <- entry.version+1L
+        entry.pending <- Some value
+        enqueue entry
+        if entry.queued && not(busyThreads.Contains(threadOf value)) then start()
     member _.Idle = idle.Publish
     member _.claim(owner,hwnd) =
       let completed = lock gate (fun () ->
@@ -88,11 +110,7 @@ type WindowPlacementQueue<'a>(apply:IntPtr -> 'a -> (unit -> bool) -> unit, ?wor
       notifyIdle completed
     member _.submit(owner,hwnd,value) = lock gate (fun () ->
         match entries.TryGetValue(hwnd) with
-        | true,entry when owns owner entry ->
-            entry.version <- entry.version+1L
-            entry.pending <- Some value
-            enqueue entry
-            start()
+        | true,entry when owns owner entry -> replacePending entry value
         | _ -> ())
     /// Retarget queued or running work without dropping its requested geometry.
     member _.mapPending(owner,hwnd,change:'a -> 'a option) = lock gate (fun () ->
@@ -103,11 +121,7 @@ type WindowPlacementQueue<'a>(apply:IntPtr -> 'a -> (unit -> bool) -> unit, ?wor
                 elif entry.currentVersion=entry.version then entry.current
                 else None
             match latest |> Option.bind change with
-            | Some value ->
-                entry.version <- entry.version+1L
-                entry.pending <- Some value
-                enqueue entry
-                start()
+            | Some value -> replacePending entry value
             | None -> ()
         | _ -> ())
     member _.cancel(owner,hwnd,?whenValue:'a -> bool) =
@@ -541,10 +555,10 @@ module FollowerPlacement =
                 if valid() && not window.isMinimized then
                     window.realignCompositionChild() |> ignore
 
-    /// A group's windows usually each have a thread of their own and change state together, so a
-    /// large group is not minimized or restored four windows at a time. The thread pool adds threads
-    /// beyond the processor count only slowly, so the limit stays within it.
-    let queue = WindowPlacementQueue(apply, workerLimit=(Environment.ProcessorCount |> min 16 |> max 4))
+    /// Independent UI threads can change state together. Use the identity already
+    /// captured in the request so scheduling never queries a window under the lock.
+    let queue = WindowPlacementQueue(apply, workerLimit=(Environment.ProcessorCount |> min 16 |> max 4),
+                                     threadOf=(fun ((_,tid),_) -> tid))
     let request hwnd bounds placement = identity hwnd,AlignWindow(bounds,placement,None,None)
     let alignBelowRequest hwnd bounds placement top = identity hwnd,AlignWindow(bounds,placement,Some top,None)
     /// As request and alignBelowRequest, matching the source's visible frame when restored.

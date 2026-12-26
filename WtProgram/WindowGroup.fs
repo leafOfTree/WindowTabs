@@ -3968,8 +3968,14 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
             if this.windows.contains(hwnd) then this.updateIsVisible()
         | _ -> ()
       
-    member this.addWindow(hwnd, withDelay, ?afterApp:string) = this.withUpdate <| fun() ->
-       if not isDestroyed.value && this.windows.contains(hwnd).not then
+    member this.addWindow(hwnd, withDelay, ?afterApp:string) =
+        if not isDestroyed.value && not(this.windows.contains hwnd) then
+            // The group's listeners publish the final stacking order. Keep the strip's
+            // update open through that step so it paints the new tab only once.
+            this.ts.withUpdate(fun () -> this.addWindowCore(hwnd,withDelay,afterApp))
+
+    member private this.addWindowCore(hwnd,withDelay,afterApp) =
+        this.withUpdate <| fun () ->
             if withDelay then System.Threading.Thread.Sleep(250)
             let restart = if this.restoringAfterRestart then GroupRestartState.read hwnd else None
             if this.windows.isEmpty && restart.IsSome then
