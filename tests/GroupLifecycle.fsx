@@ -2585,6 +2585,16 @@ let main() =
                 check (keyboardSource.zorder < OS().windowFromHwnd(b).zorder &&
                        OS().windowFromHwnd(owner a).zorder < OS().windowFromHwnd(owner b).zorder)
                       "Settling follower placement did not restore the originating tab and its preview ahead of the follower"
+                // Both followers can land just below the same active tab, in reverse order.
+                onGroup combined (fun group ->
+                    let order = group.zorder.value.list
+                    let stacking() = order |> List.sortBy (OS().windowZorders.find)
+                    reconcileField.SetValue(group, true)
+                    OS().windowFromHwnd(order.[2]).insertAfter(order.Head)
+                    check (stacking() = [order.Head;order.[2];order.[1]]) "The placement fixture did not swap the two followers"
+                    finishMethod.Invoke(group, [||]) |> ignore
+                    check (stacking() = order && group.zorder.value.list = order)
+                          "Settling placement left the followers out of order behind the active tab")
             for attempt in 1..3 do
                 keyboardSource.showWindow(ShowWindowCommands.SW_SHOWMAXIMIZED)
                 let followerState() =
