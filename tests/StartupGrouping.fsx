@@ -269,7 +269,11 @@ let main() =
                         member _.init() =
                             let scans,_,_ = RuntimeMetrics.snapshot()
                             check (scans>scansBefore) "Production startup installed input hooks before its queued discovery ran"} :> IPlugin
-        program.initializePlugins(List2([input]))
+        // Bootstrap constructs the actual input plugin before initializePlugins registers IProgram.
+        let keyboard = program.createInputPlugin()
+        program.initializePlugins(List2([input; keyboard :> IPlugin]))
+        check (KeyboardHooks.synchronize(fun () -> Thread.CurrentThread)<>Thread.CurrentThread)
+              "Startup did not give the keyboard hooks their own message loop"
         // Another app's window that closes with no word from the shell, as one in a group with
         // combined taskbar icons does (the test desktop has no shell at all), has its event hooks
         // let go: at its next event, or else at the next full scan. They were kept for good.
@@ -513,7 +517,8 @@ let main() =
                     openedFromMenu <- true
                     editor.Close()))
             editorWatch.Start()
-            (originalGroup :?> GroupInfo).invokeGroup(fun () -> Services.program.saveGroupTemplate old.Handle)
+            let templateHwnd = old.Handle
+            (originalGroup :?> GroupInfo).invokeGroup(fun () -> Services.program.saveGroupTemplate templateHwnd)
             pumpUntil "Saving from a group did not create a template" (fun () -> openedFromMenu || GroupTemplates.list().Length>beforeSave)
             check (not openedFromMenu) "Quick save opened the detailed editor"
             let quick = GroupTemplates.list() |> List.last
@@ -1193,11 +1198,12 @@ let main() =
         let beforeMode = keptGroup.isSuperBarEnabled
         keptGroup.isTaskbarChosen <- true
         let mutable prepared = false
+        let keptAHwnd,keptBHwnd = keptA.Handle,keptB.Handle
         keptGroup.invokeGroup(fun () ->
-            keptGroup.group.run(SetTabOrder [keptB.Handle;keptA.Handle])
+            keptGroup.group.run(SetTabOrder [keptBHwnd;keptAHwnd])
             keptGroup.group.run(SetAutoHide "Always")
             keptGroup.group.alwaysOnTop <- true
-            keptGroup.group.tabActivate(Tab keptB.Handle,false)
+            keptGroup.group.tabActivate(Tab keptBHwnd,false)
             dispatcher.Post(fun () -> prepared <- true))
         pumpUntil "Restart state was not prepared" (fun () -> prepared)
         let seen = typeof<Program.Program>.GetField("groupedThisRun",Reflection.BindingFlags.Instance ||| Reflection.BindingFlags.NonPublic).GetValue(program) :?> Collections.Generic.HashSet<IntPtr>

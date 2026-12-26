@@ -1390,7 +1390,9 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
                 if groupLayout=GroupLayout.Single && not this.isEmpty then
                     let wanted = zorderCell.value.where(fun hwnd -> this.windows.contains hwnd && WinUserApi.IsWindow hwnd && not(isMinimized hwnd))
                     let actual : List2<IntPtr> = this.inZorder(wanted)
-                    if wanted.list.Length>1 && actual.tryHead<>wanted.tryHead then
+                    // Followers can finish in any order just behind the same top window.
+                    // Restore their order before the next activation reads it back.
+                    if wanted.list.Length>1 && actual.list<>wanted.list then
                         this.os.setZorder(wanted)
                     wanted.iter(fun hwnd -> this.os.windowFromHwnd(hwnd).realignCompositionChild() |> ignore)
                 reconcilePlacementState <- false

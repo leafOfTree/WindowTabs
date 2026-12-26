@@ -61,6 +61,10 @@ module GroupSnapshot =
 type GroupInfo(enableSuperBar, settings:ISettings, desktopDispatcher:IDispatcher, ?taskbarPlugin:unit -> IPlugin, ?foregroundEvents:IEvent<IntPtr>, ?threadEvents:ThreadWindowEvents) as this =
     let Cell = CellScope(true, true)
     let windowsCell = Cell.create(List2())
+    // The keyboard thread needs tab order even while the main STA cannot serve a request.
+    let mutable publishedWindows : IntPtr list = []
+    do (windowsCell :> ICellOutput<_>).changed.Add(fun () ->
+        Threading.Volatile.Write(&publishedWindows,windowsCell.value.list))
     // Main STA only. An editor exception belongs to this membership, never to the app.
     let temporaryTabs = Collections.Generic.HashSet<IntPtr>()
     let forgetMember hwnd =
@@ -242,6 +246,7 @@ type GroupInfo(enableSuperBar, settings:ISettings, desktopDispatcher:IDispatcher
     member this.group = _group
     member this.hwnd = this.group.hwnd
     member private this.windows = windowsCell.value
+    member internal _.keyboardWindows = Threading.Volatile.Read(&publishedWindows)
     member _.isTemporaryTab hwnd = temporaryTabs.Contains hwnd
     member _.allowTemporaryTab hwnd = temporaryTabs.Add hwnd |> ignore
     member _.clearTemporaryTab hwnd = temporaryTabs.Remove hwnd |> ignore
@@ -345,6 +350,9 @@ type Desktop(notify:IDesktopNotification, settings:ISettings, dispatcher:IDispat
     let os = OS()
     let Cell = CellScope()
     let groupCell = Cell.create(Set2<GroupInfo>())
+    let mutable keyboardGroups : GroupInfo list = []
+    do (groupCell :> ICellOutput<_>).changed.Add(fun () ->
+        Threading.Volatile.Write(&keyboardGroups,groupCell.value.items.list))
     let threadEvents = ThreadWindowEvents(dispatcher)
     let foregroundEvents = Event<IntPtr>()
     let mutable foregroundHook : IDisposable option = None
@@ -387,6 +395,11 @@ type Desktop(notify:IDesktopNotification, settings:ISettings, dispatcher:IDispat
             finally drag |> Option.iter(fun drag -> drag.release())) |> ignore
 
     member private this.groups : List2<GroupInfo> = groupCell.value.items
+    member _.keyboardGroup hwnd =
+        Threading.Volatile.Read(&keyboardGroups)
+        |> List.tryPick(fun info ->
+            let tabs = info.keyboardWindows
+            if not info.isExited && List.contains hwnd tabs then Some(info,tabs) else None)
     member _.retainedGroupCount = groupCell.value.count
     member private this.isEmpty = this.groups.all(fun g -> g.isExited)
     member private this.isDragging = isDraggingCell.value

@@ -423,6 +423,28 @@ type SettingsShortcutInput() as this =
     let mutable rawToken = 0
     let isWinPressed() = Win32Helper.IsKeyPressed(int Keys.LWin) || Win32Helper.IsKeyPressed(int Keys.RWin)
     let mutable recordRawCode : (int -> unit) = ignore
+    let beginRawCapture() =
+        let target = ShortcutRecording.Target this
+        let captureTab = this.CaptureTab
+        let mutable token = 0
+        let deliver action = target.Deliver(fun () -> if recording && rawToken=token then action())
+        token <- ShortcutRecording.registerRawCapture (fun (vk,ctrl,alt,shift,win) ->
+            let key = enum<Keys>(vk &&& 0xFF)
+            if AltMenuMask.isMaskKey vk || not target.Focused then false
+            elif SettingsShortcut.isModifier key then deliver (fun () -> this.Invalidate()); false
+            // Tab alone moves focus; its chords must be taken before the shell handles them.
+            elif key=Keys.Tab && not captureTab && not (ctrl || alt || shift || win) then false
+            else
+                let code = SettingsShortcut.encodeVk vk ctrl alt shift win
+                // Ordinary keys reach ProcessCmdKey after keyboard remappers have run.
+                // Shell chords and registered hotkeys can bypass the focused control.
+                if win || alt || (ctrl && key=Keys.Escape) || key=Keys.PrintScreen ||
+                   (key>=Keys.BrowserBack && key<=Keys.LaunchApplication2) ||
+                   SettingsShortcut.registeredElsewhere IntPtr.Zero code then
+                    deliver (fun () -> recordRawCode code)
+                    true
+                else false)
+        rawToken <- token
     let setRecording value =
         if value<>recording then
             recording <- value
@@ -431,22 +453,7 @@ type SettingsShortcutInput() as this =
             if value then
                 ShortcutRecording.start()
                 if this.AnyKey then
-                    rawToken <- ShortcutRecording.registerRawCapture (fun (vk,ctrl,alt,shift,win) ->
-                        let key = enum<Keys>(vk &&& 0xFF)
-                        if not recording || not this.Focused || AltMenuMask.isMaskKey vk then false
-                        elif SettingsShortcut.isModifier key then this.Invalidate(); false
-                        // Tab alone moves focus; its chords must be taken before the shell handles them.
-                        elif key=Keys.Tab && not this.CaptureTab && not (ctrl || alt || shift || win) then false
-                        else
-                            let code = SettingsShortcut.encodeVk vk ctrl alt shift win
-                            // Ordinary keys reach ProcessCmdKey after keyboard remappers have run.
-                            // Shell chords and registered hotkeys can bypass the focused control.
-                            if win || alt || (ctrl && key=Keys.Escape) || key=Keys.PrintScreen ||
-                               (key>=Keys.BrowserBack && key<=Keys.LaunchApplication2) ||
-                               SettingsShortcut.registeredElsewhere this.Handle code then
-                                recordRawCode code
-                                true
-                            else false)
+                    beginRawCapture()
                 else
                     conflictCapture <- Some(new ShortcutConflictCapture(this,fun keys ->
                         lastPressed <- SettingsShortcut.encode keys
@@ -579,8 +586,8 @@ type SettingsShortcutInput() as this =
     member this.StartRecording() =
         clearMessage()
         heldAtStart <- Control.ModifierKeys
-        setRecording true
-        // Started again while recording, a sequence starts again too.
+        // A restarted sequence must reject keys already queued for the previous sequence.
+        if recording && this.AnyKey then beginRawCapture() else setRecording true
         takenThisTime <- false
         pauseTimer.Stop()
         if not this.Focused then this.Focus() |> ignore

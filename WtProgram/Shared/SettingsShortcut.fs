@@ -4,37 +4,44 @@ open System.Windows.Forms
 
 /// While a shortcut is being recorded, the app's own global shortcuts stand aside: Windows hands
 /// a registered key to its owner before any window sees it, so the box never got the key, and
-/// the command bound to it ran instead. Main thread only, where the boxes and the hotkeys live.
+/// the command bound to it ran instead. Only the UI changes registrations.
 module ShortcutRecording =
-    let private count = ref 0
+    let mutable private count = 0
     let private changed = Event<bool>()
     /// Raw capture lets the SendKeys editor receive shortcuts before Windows dispatches them.
     /// Each registration gets a token so a box
     /// losing focus never clears a newer box's handler.
     let private rawToken = ref 0
-    let private rawCapture : (int * (int * bool * bool * bool * bool -> bool)) option ref = ref None
+    let mutable private rawCapture : (int * (int * bool * bool * bool * bool -> bool)) option = None
     /// True as the first recording starts, false as the last one ends.
     let Changed = changed.Publish
-    let isActive() = count.Value>0
+    let isActive() = Threading.Volatile.Read(&count)>0
     let start() =
-        count.Value <- count.Value+1
-        if count.Value=1 then changed.Trigger true
+        if Threading.Interlocked.Increment(&count)=1 then changed.Trigger true
     let stop() =
-        if count.Value>0 then
-            count.Value <- count.Value-1
-            if count.Value=0 then changed.Trigger false
+        if count>0 && Threading.Interlocked.Decrement(&count)=0 then changed.Trigger false
+    /// The hook checks the native focus without touching controls or waiting for a UI message.
+    type Target(owner:Control) =
+        let hwnd = owner.Handle
+        let tid = WinBaseApi.GetCurrentThreadId()
+        let ui = InvokerService.invoker :> IDispatcher
+        member _.Focused = Win32Helper.GetGUIThreadInfo(tid).hwndFocus=hwnd
+        member _.Post action =
+            ui.Post(fun () -> if not owner.IsDisposed && owner.Focused then action())
+        member this.Deliver action =
+            if WinBaseApi.GetCurrentThreadId()=tid then action() else this.Post action
     let registerRawCapture handler =
         rawToken.Value <- rawToken.Value+1
         let token = rawToken.Value
-        rawCapture.Value <- Some(token,handler)
+        Threading.Volatile.Write(&rawCapture,Some(token,handler))
         token
     let releaseRawCapture token =
-        match rawCapture.Value with
-        | Some(active,_) when active=token -> rawCapture.Value <- None
+        match Threading.Volatile.Read(&rawCapture) with
+        | Some(active,_) when active=token -> Threading.Volatile.Write(&rawCapture,None)
         | _ -> ()
-    let hasRawCapture() = rawCapture.Value.IsSome
+    let hasRawCapture() = Threading.Volatile.Read(&rawCapture).IsSome
     let tryCaptureRaw (vk,ctrl,alt,shift,win) =
-        match rawCapture.Value with
+        match Threading.Volatile.Read(&rawCapture) with
         | Some(_,handler) -> handler(vk,ctrl,alt,shift,win)
         | None -> false
     /// The keys whose press a recording took from Windows. Their repeats and their release are
@@ -44,23 +51,28 @@ module ShortcutRecording =
         let taken = Collections.Generic.HashSet<struct (int * bool)>()
         let held = Collections.Generic.HashSet<struct (int * bool)>()
         let released = Event<unit>()
-        member _.HasHeldKeys = held.Count>0
+        let mutable heldCount = 0
+        member _.HasHeldKeys = Threading.Volatile.Read(&heldCount)>0
         member _.Released = released.Publish
         /// A release on a different input desktop never reaches our hook.
-        member _.reset() = taken.Clear(); held.Clear()
+        member _.reset() = taken.Clear(); held.Clear(); Threading.Volatile.Write(&heldCount,0)
         member _.contains(vk,injected) = taken.Contains(struct (vk,injected))
         /// Whether to take this key event from Windows; `capture` offers the press to the box.
-        member _.take(vk:int, down:bool, up:bool, capture:unit -> bool, ?injected:bool) =
+        member _.take(vk:int, down:bool, up:bool, capture:unit -> bool, ?injected:bool, ?postRelease:((unit -> unit) -> unit)) =
             let key = struct (vk,defaultArg injected false)
             if up then
                 let consume = taken.Remove key
-                if held.Remove key then released.Trigger()
+                if held.Remove key then
+                    Threading.Volatile.Write(&heldCount,held.Count)
+                    match postRelease with
+                    | Some post -> post (fun () -> released.Trigger())
+                    | None -> released.Trigger()
                 consume
             elif not down then false
             elif taken.Contains key then true
-            elif hasRawCapture() && held.Add key && capture() then
-                taken.Add key |> ignore
-                true
+            elif hasRawCapture() && held.Add key then
+                Threading.Volatile.Write(&heldCount,held.Count)
+                if capture() then taken.Add key else false
             else false
 
     let rawKeys = RawKeys()
@@ -242,9 +254,23 @@ module SettingsShortcut =
 
 /// Registered hotkeys never reach a focused control. Catch conflicts before Windows dispatches
 /// them, so recording can explain the refusal without activating the other application.
-type ShortcutConflictCapture(owner:Control, refused:Keys -> unit) as this =
+type ShortcutConflictCapture(owner:Control, refused:Keys -> unit) =
+    let target = ShortcutRecording.Target owner
     let mutable active = true
     let captured = KeyGestureSources()
+    let handle message (keys:Keys) flags win =
+        let key = int (keys &&& Keys.KeyCode)
+        let down = message=WindowMessages.WM_KEYDOWN || message=WindowMessages.WM_SYSKEYDOWN
+        let up = message=WindowMessages.WM_KEYUP || message=WindowMessages.WM_SYSKEYUP
+        let probe() =
+            if win || not target.Focused ||
+               KeyGestureRouting.wasDown key flags || not (SettingsShortcut.isAcceptable keys) then false
+            elif SettingsShortcut.registeredElsewhere IntPtr.Zero (SettingsShortcut.encode keys) then
+                target.Post(fun () -> if active then refused keys)
+                true
+            else false
+        Threading.Volatile.Read(&active) && (captured.capture flags).take(key,down,up,probe)
+
     let hook =
         OS().registerKeyboardLLHook((fun (message,data) ->
             let ctrl,alt,shift,win = SettingsShortcut.hookModifiers data
@@ -252,25 +278,14 @@ type ShortcutConflictCapture(owner:Control, refused:Keys -> unit) as this =
                        ||| (if ctrl then Keys.Control else Keys.None)
                        ||| (if shift then Keys.Shift else Keys.None)
                        ||| (if alt then Keys.Alt else Keys.None)
-            if this.Handle(message.ToInt32(),keys,flags=data.flags,win=win) then Some 1 else None), onReset=captured.reset)
+            if handle (message.ToInt32()) keys data.flags win then Some 1 else None), onReset=captured.reset)
 
     /// The same event path is exercised with a real competing registration on the test desktop.
     member _.Handle(message:int, keys:Keys, ?flags, ?win) =
-        let key = int (keys &&& Keys.KeyCode)
-        let flags = defaultArg flags 0
-        let down = message=WindowMessages.WM_KEYDOWN || message=WindowMessages.WM_SYSKEYDOWN
-        let up = message=WindowMessages.WM_KEYUP || message=WindowMessages.WM_SYSKEYUP
-        let probe() =
-            if defaultArg win false || owner.IsDisposed || not owner.Focused ||
-               KeyGestureRouting.wasDown key flags || not (SettingsShortcut.isAcceptable keys) then false
-            elif SettingsShortcut.registeredElsewhere owner.Handle (SettingsShortcut.encode keys) then
-                owner.BeginInvoke(Action(fun () -> if active && not owner.IsDisposed && owner.Focused then refused keys)) |> ignore
-                true
-            else false
-        active && (captured.capture flags).take(key,down,up,probe)
+        handle message keys (defaultArg flags 0) (defaultArg win false)
 
     interface IDisposable with
         member _.Dispose() =
-            active <- false
-            captured.reset()
+            Threading.Volatile.Write(&active,false)
             hook.Dispose()
+            captured.reset()
