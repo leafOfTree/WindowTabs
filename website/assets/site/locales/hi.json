@@ -57,5 +57,6 @@
   "A new window joins an existing tab group automatically.": "नई विंडो अपने आप पहले से मौजूद टैब समूह में जुड़ जाती है।",
   "Three windows that match a rule join the same group.": "नियम की शर्तें पूरी करने वाली तीन विंडो एक ही समूह में जुड़ती हैं।",
   "Restoring a workspace brings back one window on the left and two on the right.": "कार्यस्थान बहाल करने पर बाईं ओर एक विंडो और दाईं ओर ऊपर-नीचे दो विंडो दिखाई देती हैं।",
-  "WindowTabs in File Explorer with light and dark themes.": "फ़ाइल एक्सप्लोरर में लाइट और डार्क थीम के साथ WindowTabs।"
+  "WindowTabs in File Explorer with light and dark themes.": "फ़ाइल एक्सप्लोरर में लाइट और डार्क थीम के साथ WindowTabs।",
+  "WindowTabs grouping desktop windows into browser-style tabs.": "WindowTabs डेस्कटॉप विंडो को ब्राउज़र जैसे टैब में समूहित करता हुआ।"
 }

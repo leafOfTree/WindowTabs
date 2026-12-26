@@ -57,5 +57,6 @@
   "A new window joins an existing tab group automatically.": "Yeni pencere otomatik olarak mevcut bir sekme grubuna eklenir.",
   "Three windows that match a rule join the same group.": "Kurala uyan üç pencere aynı grupta toplanır.",
   "Restoring a workspace brings back one window on the left and two on the right.": "Çalışma alanı geri yüklendiğinde solda bir, sağda alt alta iki pencere görünür.",
-  "WindowTabs in File Explorer with light and dark themes.": "Dosya Gezgini’nde açık ve koyu temalarda WindowTabs."
+  "WindowTabs in File Explorer with light and dark themes.": "Dosya Gezgini’nde açık ve koyu temalarda WindowTabs.",
+  "WindowTabs grouping desktop windows into browser-style tabs.": "WindowTabs masaüstü pencerelerini tarayıcı tarzı sekmelerde grupluyor."
 }

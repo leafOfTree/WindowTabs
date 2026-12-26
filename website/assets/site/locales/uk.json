@@ -57,5 +57,6 @@
   "A new window joins an existing tab group automatically.": "Нове вікно автоматично додається до наявної групи вкладок.",
   "Three windows that match a rule join the same group.": "Три вікна, які відповідають правилу, потрапляють до однієї групи.",
   "Restoring a workspace brings back one window on the left and two on the right.": "Після відновлення робочого простору ліворуч з’являється одне вікно, а праворуч — два, одне над одним.",
-  "WindowTabs in File Explorer with light and dark themes.": "WindowTabs у Провіднику зі світлою та темною темами."
+  "WindowTabs in File Explorer with light and dark themes.": "WindowTabs у Провіднику зі світлою та темною темами.",
+  "WindowTabs grouping desktop windows into browser-style tabs.": "WindowTabs об’єднує вікна робочого столу у вкладки, як у браузері."
 }

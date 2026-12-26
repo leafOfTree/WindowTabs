@@ -57,5 +57,6 @@
   "A new window joins an existing tab group automatically.": "Een nieuw venster wordt automatisch aan een bestaande tabbladgroep toegevoegd.",
   "Three windows that match a rule join the same group.": "Drie vensters die aan een regel voldoen, komen in dezelfde groep terecht.",
   "Restoring a workspace brings back one window on the left and two on the right.": "Na het herstellen van de werkruimte staat er links één venster en staan er rechts twee vensters boven elkaar.",
-  "WindowTabs in File Explorer with light and dark themes.": "WindowTabs in Verkenner met het lichte en het donkere thema."
+  "WindowTabs in File Explorer with light and dark themes.": "WindowTabs in Verkenner met het lichte en het donkere thema.",
+  "WindowTabs grouping desktop windows into browser-style tabs.": "WindowTabs groepeert bureaubladvensters in tabbladen zoals in een browser."
 }

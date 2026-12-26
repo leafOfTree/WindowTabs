@@ -57,5 +57,6 @@
   "A new window joins an existing tab group automatically.": "Ein neues Fenster wird automatisch einer bestehenden Tabgruppe hinzugefügt.",
   "Three windows that match a rule join the same group.": "Drei Fenster, die einer Regel entsprechen, landen in derselben Gruppe.",
   "Restoring a workspace brings back one window on the left and two on the right.": "Der wiederhergestellte Arbeitsbereich zeigt links ein Fenster und rechts zwei Fenster übereinander.",
-  "WindowTabs in File Explorer with light and dark themes.": "WindowTabs im Datei-Explorer mit hellem und dunklem Design."
+  "WindowTabs in File Explorer with light and dark themes.": "WindowTabs im Datei-Explorer mit hellem und dunklem Design.",
+  "WindowTabs grouping desktop windows into browser-style tabs.": "WindowTabs gruppiert Desktop-Fenster in Tabs wie im Browser."
 }
