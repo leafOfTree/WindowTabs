@@ -735,7 +735,12 @@ let main() =
         pagesForm.Location <- drop
         endMove()
         check (changes=1 && Dpi.value()=start*3/2 && attached()) "Settings did not apply the destination DPI once"
-        check (pagesForm.MinimumSize=Size(Dpi.scale 840,Dpi.scale 580)) "Settings kept the old minimum size on drop"
+        // WinForms caps MinimumSize to the work area on smaller displays.
+        let expectedMinimum =
+            use reference = new Form(Location=drop,MinimumSize=Size(Dpi.scale 840,Dpi.scale 580))
+            reference.MinimumSize
+        check (pagesForm.MinimumSize=expectedMinimum)
+              (sprintf "Settings minimum size on drop was %A, expected %A at %d DPI" pagesForm.MinimumSize expectedMinimum (Dpi.value()))
         check (pagesForm.Location=drop) "Settings jumped back to the monitor boundary on drop"
         let host = general.control.Parent.Handle
         let waiting = WinUserApi.GetParent(appearance.control.Handle)
