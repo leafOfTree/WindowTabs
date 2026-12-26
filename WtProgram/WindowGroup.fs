@@ -3872,7 +3872,7 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
                 let window = this.os.windowFromHwnd(hwnd)
                 if window.isInMoveSize then
                     this.onEnterMoveSize()
-                else
+                elif not window.isMinimized && not reconcileMinimizeState && not (ShowDesktopCoordinator.isBulkTransition()) then
                     this.saveTopWindowPlacement()
                     this.adjustChildWindows()
                     this.foreground <- this.os.foreground.hwnd
