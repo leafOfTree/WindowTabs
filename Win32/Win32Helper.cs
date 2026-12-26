@@ -518,6 +518,7 @@ namespace Bemo
     /// </summary>
     public sealed class LayeredSurface : IDisposable
     {
+        const uint SRCCOPY = 0x00CC0020;
         IntPtr dc;
         IntPtr bitmap;
         IntPtr original;
@@ -532,6 +533,36 @@ namespace Bemo
             bitmap = picture.GetHbitmap(Color.FromArgb(0));
             original = WinGdiApi.SelectObject(dc, bitmap);
             size = picture.Size;
+        }
+
+        // Include the window's children in the copy without asking them all to repaint.
+        public bool CaptureClient(IntPtr hwnd, Size client)
+        {
+            Release();
+            const int DCX_CACHE = 2;
+            IntPtr src = WinUserApi.GetDCEx(hwnd, IntPtr.Zero, DCX_CACHE);
+            if (src == IntPtr.Zero) return false;
+            try
+            {
+                dc = WinGdiApi.CreateCompatibleDC(src);
+                if (dc == IntPtr.Zero) return false;
+                bitmap = WinGdiApi.CreateCompatibleBitmap(src, client.Width, client.Height);
+                if (bitmap == IntPtr.Zero) return false;
+                original = WinGdiApi.SelectObject(dc, bitmap);
+                if (original == IntPtr.Zero) return false;
+                size = client;
+                return WinGdiApi.BitBlt(dc, 0, 0, client.Width, client.Height, src, 0, 0, SRCCOPY);
+            }
+            finally { WinUserApi.ReleaseDC(hwnd, src); }
+        }
+
+        public bool PaintOpaque(IntPtr destination, Size client)
+        {
+            if (client == size)
+                return WinGdiApi.BitBlt(destination, 0, 0, size.Width, size.Height, dc, 0, 0, SRCCOPY);
+            var blend = new BLENDFUNCTION { SourceConstantAlpha = 255 };
+            return WinGdiApi.GdiAlphaBlend(destination, 0, 0, client.Width, client.Height,
+                                         dc, 0, 0, size.Width, size.Height, blend);
         }
 
         public void Update(IntPtr hwnd, Point location, byte alpha)
@@ -557,8 +588,8 @@ namespace Bemo
         {
             if (dc != IntPtr.Zero)
             {
-                WinGdiApi.SelectObject(dc, original);
-                WinGdiApi.DeleteObject(bitmap);
+                if (original != IntPtr.Zero) WinGdiApi.SelectObject(dc, original);
+                if (bitmap != IntPtr.Zero) WinGdiApi.DeleteObject(bitmap);
                 WinGdiApi.DeleteDC(dc);
                 dc = IntPtr.Zero;
                 bitmap = IntPtr.Zero;

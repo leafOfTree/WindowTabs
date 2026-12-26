@@ -59,7 +59,7 @@ namespace Bemo
 		[DllImport("gdi32.dll")]
 		public static extern bool BitBlt(IntPtr hdstDc, int xdst, int ydst, int width, int height, IntPtr hsrcDc, int xsrc, int ysrc, uint flags);
         [DllImport("gdi32.dll")]
-        public static extern bool GdiAlphaBlend(IntPtr hdstDc, int xdst, int ydst, int width, int height, IntPtr hsrcDc, int xsrc, int ysrc, BLENDFUNCTION blendFunction);
+        public static extern bool GdiAlphaBlend(IntPtr hdstDc, int xdst, int ydst, int width, int height, IntPtr hsrcDc, int xsrc, int ysrc, int srcWidth, int srcHeight, BLENDFUNCTION blendFunction);
         [DllImport("gdi32.dll")]
 		public static extern bool Rectangle(IntPtr hdc, int nLeftRect, int nTopRect, int nRightRect, int nBottomRect);
 		[DllImport("gdi32.dll")]

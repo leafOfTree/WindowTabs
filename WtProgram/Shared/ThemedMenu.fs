@@ -81,7 +81,7 @@ type SettingsPopupShadow(owner:Control, ?corner:int, ?body:unit -> Rectangle, ?s
     let os = OS()
     let corner = defaultArg corner 10
     let body() = match body with Some part -> part() | None -> Rectangle(Point.Empty,owner.Size)
-    let padding = Dpi.scale 6
+    let shadowPadding dpi = Dpi.scaleAt dpi 6
     let helper = os.createWindow (fun message -> message.def()) WindowsStyles.WS_POPUP
                     (WindowsExtendedStyles.WS_EX_LAYERED ||| WindowsExtendedStyles.WS_EX_TOOLWINDOW |||
                      WindowsExtendedStyles.WS_EX_NOACTIVATE ||| WindowsExtendedStyles.WS_EX_TRANSPARENT)
@@ -89,8 +89,8 @@ type SettingsPopupShadow(owner:Control, ?corner:int, ?body:unit -> Rectangle, ?s
     /// The halo of the last size, kept: a notice moves it on every frame of its slide. Not with
     /// a shape, which may move within the same size, as a bubble's arrow does.
     let mutable cached : (int * int * int * Bitmap) option = None
-    let bitmapFor width height =
-        let dpi = Dpi.value()
+    let bitmapFor dpi width height =
+        let padding = shadowPadding dpi
         match cached with
         | Some(w,h,d,bitmap) when w=width && h=height && d=dpi && shape.IsNone -> bitmap
         | _ ->
@@ -119,13 +119,16 @@ type SettingsPopupShadow(owner:Control, ?corner:int, ?body:unit -> Rectangle, ?s
     member _.Show(?opacity:float) =
         let alpha = byte(Math.Round(255.0*max 0.0 (min 1.0 (defaultArg opacity 1.0))))
         let part = body()
-        Win32Helper.UpdateLayeredWindow(helper.hwnd,Point(owner.Left+part.X-padding,owner.Top+part.Y-padding),bitmapFor part.Width part.Height,alpha)
+        let dpi = Dpi.value()
+        let padding = shadowPadding dpi
+        Win32Helper.UpdateLayeredWindow(helper.hwnd,Point(owner.Left+part.X-padding,owner.Top+part.Y-padding),bitmapFor dpi part.Width part.Height,alpha)
         window.showNoActivate()
     member _.Hide() = window.hide()
     /// Whether the halo last shown paints anything at a point in the owner's coordinates.
     member _.Covers(point:Point) =
         match cached with
-        | Some(_,_,_,bitmap) ->
+        | Some(_,_,dpi,bitmap) ->
+            let padding = shadowPadding dpi
             let part = body()
             let x,y = point.X-part.X+padding,point.Y-part.Y+padding
             x>=0 && y>=0 && x<bitmap.Width && y<bitmap.Height && bitmap.GetPixel(x,y).A>0uy
