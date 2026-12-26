@@ -3256,6 +3256,43 @@ let main() =
             // can restore the other windows when the source later finishes.
             onHelper(fun () -> OS().windowFromHwnd(handles.Head).showWindow(ShowWindowCommands.SW_SHOWNOACTIVATE))
             pumpUntil(fun () -> handles |> List.forall(fun hwnd -> not(OS().windowFromHwnd(hwnd).isMinimized)))
+            // Restoring the active tab must keep it stacked in front of followers immediately
+            // rather than pushing it to the back via moveToEnd during EVENT_SYSTEM_MINIMIZEEND.
+            do
+                pumpUntil(fun () -> onGroup(fun group -> group.isPlacementIdle))
+                let active = onGroup(fun group -> group.zorder.value.head)
+                let follower = onGroup(fun group -> group.zorder.value.tail.head)
+                onGroup(fun group -> group.minimizeAll())
+                pumpUntil(fun () -> onGroup(fun group -> group.isPlacementIdle) && handles |> List.forall(fun hwnd -> OS().windowFromHwnd(hwnd).isMinimized))
+                onHelper(fun () ->
+                    OS().windowFromHwnd(active).showWindow(ShowWindowCommands.SW_SHOWNOACTIVATE)
+                    OS().windowFromHwnd(active).raise())
+                pumpUntil(fun () -> not(OS().windowFromHwnd(active).isMinimized))
+                onGroup(fun group -> group.main(active,WinEvent.EVENT_SYSTEM_MINIMIZEEND))
+                onGroup(fun _ -> ())
+                check (onGroup(fun group -> group.zorder.value.head)=active)
+                    "EVENT_SYSTEM_MINIMIZEEND displaced the restored active tab from group order"
+                pumpUntil(fun () -> onGroup(fun group -> group.isPlacementIdle) && handles |> List.forall(fun hwnd -> not(OS().windowFromHwnd(hwnd).isMinimized)))
+                check (OS().windowFromHwnd(active).zorder < OS().windowFromHwnd(follower).zorder)
+                    "Restored active tab ended up behind a follower"
+                // When a background group restores without taking foreground (e.g. Win+D
+                // with another app in front), a follower finishing first must not become active
+                // on either EVENT_OBJECT_REORDER or EVENT_SYSTEM_MINIMIZEEND.
+                onGroup(fun group -> group.minimizeAll())
+                pumpUntil(fun () -> onGroup(fun group -> group.isPlacementIdle) && handles |> List.forall(fun hwnd -> OS().windowFromHwnd(hwnd).isMinimized))
+                onHelper(fun () -> OS().windowFromHwnd(follower).showWindow(ShowWindowCommands.SW_SHOWNOACTIVATE))
+                pumpUntil(fun () -> not(OS().windowFromHwnd(follower).isMinimized))
+                onGroup(fun group -> group.main(follower,WinEvent.EVENT_OBJECT_REORDER))
+                onGroup(fun _ -> ())
+                check (onGroup(fun group -> group.zorder.value.head)=active)
+                    "EVENT_OBJECT_REORDER during background partial restore displaced the active tab"
+                onGroup(fun group -> group.main(follower,WinEvent.EVENT_SYSTEM_MINIMIZEEND))
+                onGroup(fun _ -> ())
+                check (onGroup(fun group -> group.zorder.value.head)=active)
+                    "Background follower restore displaced the active tab"
+                pumpUntil(fun () -> onGroup(fun group -> group.isPlacementIdle) && handles |> List.forall(fun hwnd -> not(OS().windowFromHwnd(hwnd).isMinimized)))
+                check (onGroup(fun group -> group.zorder.value.head)=active)
+                    "Background follower restore did not preserve the active tab after settling"
             printfn "PASS: grouped order, normal placement, maximize followers, minimize/restore, stale events and controlled slow application. Measurements exclude real input and DWM."
         finally
             onHelper(fun () -> for form in forms do form.Delay <- 0; form.IconDelay <- 0)

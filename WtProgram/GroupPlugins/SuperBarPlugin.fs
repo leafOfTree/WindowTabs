@@ -397,7 +397,8 @@ type TaskBarButton(info, ?thumbnailPopupVisible:unit -> bool, ?reportPreviews:st
     let tabWindowsCell = Cell.create(Map2())
     /// Each window has a class and a pinned procedure of its own, freed with it.
     let windows = Collections.Generic.Dictionary<IntPtr,IDisposable>()
-    let appId = Guid.NewGuid().ToString()
+    let appIdPrefix = "WindowTabs.Group."
+    let appId = appIdPrefix + Guid.NewGuid().ToString()
     let sources = Collections.Generic.Dictionary<IntPtr,(int * int) * bool>()
     let snapOnly = Collections.Generic.Dictionary<IntPtr,(int * int) * bool>()
     let identity hwnd =
@@ -719,7 +720,8 @@ type TaskBarButton(info, ?thumbnailPopupVisible:unit -> bool, ?reportPreviews:st
                 // the bit we borrowed and leave any replacement identity alone.
                 snap.restore hwnd originalBit
                 try
-                    if Win32Helper.GetWindowAppId(hwnd)=appId then
+                    let current = Win32Helper.GetWindowAppId(hwnd)
+                    if current=appId || (not (isNull current) && current.StartsWith(appIdPrefix,StringComparison.Ordinal)) then
                         Win32Helper.ClearWindowAppId hwnd
                 with _ -> ()
                 if this.ownsApplication hwnd then

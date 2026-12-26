@@ -1810,13 +1810,16 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
     member private this.saveZorder() =
         // Restoring owned followers during a move can raise them above its source;
         // keep that source on top so its move-end event still restores the strip.
+        let focused = this.os.foreground.hwnd
+        let hasFocus = this.windows.contains(focused) && not(isMinimized focused)
         let preserveOrder =
             not zorderCell.value.isEmpty &&
             zorderCell.value.count=this.windows.count &&
-            (ShowDesktopCoordinator.isBulkTransition() || zorderCell.value.all isMinimized)
+            (ShowDesktopCoordinator.isBulkTransition() ||
+             zorderCell.value.all isMinimized ||
+             (not hasFocus && zorderCell.value.any isMinimized))
         if not reconcileMinimizeState && not inMoveSize.value && not preserveOrder then
-            let focused = this.os.foreground.hwnd
-            let selected = this.windows.contains(focused) && not(isMinimized focused) && zorderCell.value.tryHead<>Some focused
+            let selected = hasFocus && zorderCell.value.tryHead<>Some focused
             // Placement can raise a follower before its stacking correction. Only an
             // actual foreground change may select another tab while that work is pending.
             if not reconcilePlacementState || selected then
@@ -3789,10 +3792,12 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
                     if needsRestore then
                         externalRestorePending <- true
                         lastExternalRestoredAt <- Some transitionClock.ElapsedMilliseconds
-                        // The tab restored comes back in front of the others.
-                        this.setZorder(zorderCell.value.where((<>) hwnd).prepend hwnd)
+                        // Only promote the restored tab if it actually took foreground; when a
+                        // background group restores (e.g. Win+D with another window in front),
+                        // whichever tab finishes first must not replace the active tab.
+                        if this.os.foreground.hwnd=hwnd then
+                            this.setZorder(zorderCell.value.where((<>) hwnd).prepend hwnd)
                         this.restoreAll()
-                        this.os.setZorder(zorderCell.value.moveToEnd((=)hwnd))
                 this.updateIsVisible()
                 if isVisibleCell.value then this.restoreTabStrip()
                 //foreground status may have changed
@@ -3879,7 +3884,7 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
                 let window = this.os.windowFromHwnd(hwnd)
                 if window.isInMoveSize then
                     this.onEnterMoveSize()
-                else
+                elif not window.isMinimized && not reconcileMinimizeState && not (ShowDesktopCoordinator.isBulkTransition()) then
                     this.saveTopWindowPlacement()
                     this.adjustChildWindows()
                     this.foreground <- this.os.foreground.hwnd
