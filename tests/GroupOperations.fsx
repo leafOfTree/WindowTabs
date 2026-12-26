@@ -2005,6 +2005,8 @@ let main() =
                             onHelper(fun () -> form.MinimumSize <- Size(0,0))
                             onGroup(fun group -> if group.splitLayout.IsSome then group.execute(EndSplit(Some shown)))
                             waitOperation()
+                        check (onGroup(fun group -> group.topWindow=shown))
+                              "Changing the minimum size of a window behind the strip selected its tab"
                     let dragOf (group:WindowGroup) hwnd = box {sourceInFront=true; tab=Tab(hwnd);tabOffset=Pt();tabSize=Sz(100,24);layout=group.tabLayout }
                     // A tab from another group splits at an edge too, beside the tab shown.
                     let foreign = handles.[2]

@@ -2573,6 +2573,27 @@ let main() =
                 (fun () ->
                     onGroup combined (fun group -> group.isPlacementIdle) &&
                     [a;b;d] |> List.forall (fun hwnd -> OS().windowFromHwnd(hwnd).bounds=start))
+            // A browser opening a link can raise its existing window without taking keyboard focus.
+            // The strip follows the window that surfaced, even if the page title arrives first.
+            do
+                let active = WinUserApi.GetActiveWindow()
+                let foreground = WinUserApi.GetForegroundWindow()
+                let selected hwnd = onGroup combined (fun group ->
+                    group.topWindow=hwnd && group.ts.zorder.head=Tab hwnd &&
+                    (snd group.ts.tabSprites.head).id=Tab hwnd && owner group.hwnd=hwnd)
+                forms.[1].Text <- "Background page"
+                pumpUntil "The background title did not reach the strip" (fun () ->
+                    onGroup combined (fun group -> group.ts.tabInfo(Tab b).text="Background page"))
+                check (selected a) "A title change selected a background window"
+                for hwnd in [b;d;a] do
+                    OS().windowFromHwnd(hwnd).raise()
+                    if hwnd=d then joining.Text <- "Opened link"
+                    pumpUntil "A group member raised without activation kept the previous tab highlighted" (fun () -> selected hwnd)
+                check (WinUserApi.GetActiveWindow()=active && WinUserApi.GetForegroundWindow()=foreground)
+                      "Following a raised window stole keyboard focus"
+                check (nativeOrder combined=tabsBeforeMove) "Following a raised window moved the tabs"
+                forms.[1].Text <- titleB
+                joining.Text <- "Joining"
             // A taskbar update while followers are aligning must not move a transiently raised
             // follower's preview above the active tab's preview; settling restores stacking and previews.
             do
@@ -2580,11 +2601,12 @@ let main() =
                 let reconcileField = typeof<WindowGroup>.GetField("reconcilePlacementState", flags)
                 let finishMethod = typeof<WindowGroup>.GetMethod("finishPlacementReconciliation", flags)
                 let infoEvent = typeof<WindowGroup>.GetField("tabInfoChangedEvent", flags)
-                OS().windowFromHwnd(b).insertAfter(WindowHandleTypes.HWND_TOP)
+                onGroup combined (fun group -> reconcileField.SetValue(group, true))
                 try
+                    OS().windowFromHwnd(b).insertAfter(WindowHandleTypes.HWND_TOP)
                     onGroup combined (fun group ->
-                        reconcileField.SetValue(group, true)
                         (infoEvent.GetValue(group) :?> Event<IntPtr>).Trigger(b))
+                    check (onGroup combined (fun group -> group.topWindow=a)) "A temporary raise during placement selected the follower"
                     check (OS().windowFromHwnd(owner a).zorder < OS().windowFromHwnd(owner b).zorder)
                           "Updating the taskbar during follower placement moved a follower's preview above the active tab's preview"
                 finally

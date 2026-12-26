@@ -775,12 +775,20 @@ and
         else this.pid.pid, this.tid
 
     member internal this.setWinEventHooksFrom (pid,tid) events handler =
-        let receive _ event target _ _ _ _ =
-            if target=hwnd then handler (enum<WinEvent> event)
+        let reorder = WinEvent.EVENT_OBJECT_REORDER
+        let desktop = WinUserApi.GetDesktopWindow()
+        let receive _ event target idObject _ _ _ =
+            let evt = enum<WinEvent> event
+            // Top-level reordering is reported on the desktop's client area by the app thread.
+            // Other events in the same range, including hide, still concern only the window itself.
+            if evt=reorder then
+                if target=desktop then handler evt
+            elif target=hwnd && idObject=IntPtr.Zero then handler evt
         let hooks = new LifetimeScope(ignore)
         try
             for first,last in WinEventRanges.ofEvents events do
-                hooks.Own(os.setWinEventHook(first,last,receive,pid,tid)) |> ignore
+                let includeDesktop = first<=reorder && reorder<=last
+                hooks.Own(os.setWinEventHook(first,last,receive,pid,tid,anyObject=includeDesktop)) |> ignore
             hooks :> IDisposable
         with _ ->
             (hooks :> IDisposable).Dispose()

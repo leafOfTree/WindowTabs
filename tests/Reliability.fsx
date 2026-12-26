@@ -1649,9 +1649,9 @@ let main() =
         everywhere.Dispose(); everywhere.Dispose(); own.Dispose()
         check (ResourceCounters.hookCount()=hooks && ResourceCounters.globalHookCount()=desktop) "Removed event hooks were still counted"
         let moved,named = WinEvent.EVENT_OBJECT_LOCATIONCHANGE,WinEvent.EVENT_OBJECT_NAMECHANGE
-        let hidden = WinEvent.EVENT_OBJECT_HIDE
-        let events = [named;hidden;moved;named]
-        check (WinEventRanges.ofEvents events=[hidden,hidden; moved,named]) "Hook ranges included gaps or repeated events"
+        let hidden,reordered = WinEvent.EVENT_OBJECT_HIDE,WinEvent.EVENT_OBJECT_REORDER
+        let events = [named;hidden;moved;reordered;named]
+        check (WinEventRanges.ofEvents events=[hidden,reordered; moved,named]) "Hook ranges included gaps or repeated events"
         use target = new System.Windows.Forms.Form()
         use other = new System.Windows.Forms.Form()
         let hwnd,otherHwnd = target.Handle,other.Handle
@@ -1661,13 +1661,18 @@ let main() =
               "Adjacent events did not share a window-scoped hook"
         NotifyWinEvent(int named,otherHwnd,0,0)
         NotifyWinEvent(int named,hwnd,-4,0)
+        // Only a desktop reorder matters. A child being hidden or reordered is not a window event.
+        NotifyWinEvent(int hidden,hwnd,-4,0)
+        NotifyWinEvent(int reordered,hwnd,-4,0)
+        NotifyWinEvent(int reordered,hwnd,0,0)
+        NotifyWinEvent(int hidden,hwnd,0,0)
         NotifyWinEvent(int moved,hwnd,0,0)
         NotifyWinEvent(int named,hwnd,0,0)
         let wait = Diagnostics.Stopwatch.StartNew()
-        while received.Count<2 && wait.ElapsedMilliseconds<2000L do
+        while received.Count<3 && wait.ElapsedMilliseconds<2000L do
             System.Windows.Forms.Application.DoEvents()
             Thread.Sleep(5)
-        check (List.ofSeq received=[moved;named]) (sprintf "Merged hook changed event identity, order or scope: %A" received)
+        check (List.ofSeq received=[hidden;moved;named]) (sprintf "Merged hook changed event identity, order or scope: %A" received)
         subscription.Dispose()
         check (ResourceCounters.hookCount()=hooks) "Merged hooks survived disposal"
         let shared = ThreadWindowEvents(InvokerService.invoker :> IDispatcher)
