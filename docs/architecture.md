@@ -34,9 +34,15 @@
   removes the group from the main-thread registry and releases drag notifications.
   `WinEventRanges` combines only consecutive event IDs. For a known UI thread,
   the desktop shares one location and name hook across its windows. The other
-  five hooks stay with each member. Console hosts and unknown sources keep
-  all six hooks per member. Floating bar movement uses one hook per process
-  because an owned bar can run on another thread.
+  five hooks stay with each member. The hide hook on a known UI thread also
+  receives the adjacent desktop reorder event from that thread. Reports from
+  members on the same thread share one pending check on the group STA. An idle
+  group in the single layout follows a member raised by its own app without
+  moving keyboard focus. Windows marked `WS_EX_NOACTIVATE` and temporary
+  reordering during placement or restore leave the selection alone.
+  Console hosts and unknown sources keep all six hooks per member. Floating
+  bar movement uses one hook per process because an owned bar can run on
+  another thread.
   The desktop routes events by window handle (owner handle for floating bars)
   and posts to the group STA. Each membership has its own subscription so a
   transfer can attach the new group before detaching the old one. Disposal

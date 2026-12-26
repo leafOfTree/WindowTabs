@@ -1269,6 +1269,7 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
     let isVisibleCell = Cell.create(false)
     let locationGate = obj()
     let pendingLocations = Collections.Generic.HashSet<IntPtr>()
+    let pendingOrderThreads = Collections.Generic.HashSet<int>()
     let mutable nativePlacementVersion = 0
     let mutable nativeZorderVersion = 0
     let pendingMinimizeStates = Collections.Generic.Dictionary<IntPtr,bool * int64>()
@@ -3689,6 +3690,30 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
         this.updateIsVisible()
         this.syncGroupFrameOrder()
 
+    /// Opening a link can raise an existing browser window without changing keyboard focus.
+    /// Each member on that app thread hears the same notice on the group STA.
+    member private this.onMemberOrderChanged tid =
+        let canFollow() =
+            not isDestroyed.value && groupLayout=GroupLayout.Single && this.windows.count>1 &&
+            not (inMoveSize.value || isDraggingCell.value || heldByDrag.IsSome) &&
+            not reconcilePlacementState && not this.isChangingMinimizeState && restoreOrderTimers.Count=0
+        if canFollow() && pendingOrderThreads.Add tid then
+            this.invokeAsync(fun () ->
+                pendingOrderThreads.Remove tid |> ignore
+                if canFollow() && this.isPlacementIdle && not (ShowDesktopCoordinator.isBulkTransition()) then
+                    let members = this.windows
+                    let mutable front = IntPtr.Zero
+                    WinUserApi.EnumWindows(WNDENUMPROC(fun hwnd _ ->
+                        if members.contains hwnd then front <- hwnd
+                        front=IntPtr.Zero),IntPtr.Zero) |> ignore
+                    // An ordinary window can rise without requesting activation. A tool window
+                    // marked NOACTIVATE can rise just by resizing and should not select itself.
+                    if front<>IntPtr.Zero && front<>this.topWindow && Win32Helper.GetWindowThreadId(front)=tid &&
+                       this.ownsWindow front && isOpen front && isOpen this.topWindow &&
+                       not (this.os.windowFromHwnd(front).hasStyleEx WindowsExtendedStyles.WS_EX_NOACTIVATE) &&
+                       not (IndependentWindowParking.parked front || WindowCloaking.IsCloaked front || zorderCell.value.any isMinimized) then
+                        this.setZorder(zorderCell.value.where((<>) front).prepend front))
+
     member this.main(hwnd, evt) =
         let location = evt = WinEvent.EVENT_OBJECT_LOCATIONCHANGE
         let post = not location || lock locationGate (fun () ->
@@ -3978,6 +4003,7 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
             // size stood that much longer before it took the group's. A split places its panes once
             // the tab is in, below.
             if not this.isSplit then this.adjustWindowPlacement(hwnd)
+            let pid,tid = window.eventSource
             let events =
                 [
                     WinEvent.EVENT_OBJECT_NAMECHANGE
@@ -3987,12 +4013,14 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
                     WinEvent.EVENT_SYSTEM_MINIMIZESTART
                     WinEvent.EVENT_SYSTEM_MINIMIZEEND
                     WinEvent.EVENT_OBJECT_HIDE
+                    if pid<>0 && tid<>0 then WinEvent.EVENT_OBJECT_REORDER
                     WinEvent.EVENT_OBJECT_DESTROY
                     WinEvent.EVENT_OBJECT_CLOAKED
                     WinEvent.EVENT_OBJECT_UNCLOAKED
                 ]
-            let notify evt = this.main(hwnd,evt)
-            let pid,tid = window.eventSource
+            let notify evt =
+                if evt=WinEvent.EVENT_OBJECT_REORDER then this.onMemberOrderChanged tid
+                else this.main(hwnd,evt)
             let subscription =
                 match threadEvents with
                 | Some shared when pid<>0 && tid<>0 ->
