@@ -757,6 +757,46 @@ let checkEmojiPicker setPickerIcon =
     host.Controls.Remove input
     host.Close()
 
+let checkSharedThreadPlacement() =
+    // Two documents share a message pump. A blocked placement must keep the
+    // second one pending without tying up the worker for a different application.
+    use entered = new ManualResetEventSlim(false)
+    use resume = new ManualResetEventSlim(false)
+    use independent = new ManualResetEventSlim(false)
+    let applied = Collections.Concurrent.ConcurrentQueue<int>()
+    let queue = WindowPlacementQueue<int*int>((fun _ (_,value) valid ->
+        if value=1 then
+            entered.Set()
+            resume.Wait()
+            // A slow handler exhausts the batch so the next document needs a wake-up.
+            Thread.Sleep(30)
+        if valid() then applied.Enqueue(value)
+        if value=4 then independent.Set()),workerLimit=2,threadOf=fst)
+    let owner,other = obj(),obj()
+    let first,second,third,different = IntPtr(1),IntPtr(2),IntPtr(3),IntPtr(4)
+    for hwnd in [first;second;third;different] do queue.claim(owner,hwnd)
+    try
+        queue.submit(owner,first,(10,1))
+        check (entered.Wait(10000)) "Shared-thread placement did not start"
+        queue.submit(owner,second,(10,2))
+        queue.submit(owner,third,(10,3))
+        queue.submit(owner,different,(11,4))
+        check (independent.Wait(10000)) "A busy UI thread blocked an unrelated application"
+        check (applied.ToArray()=[|4|]) "Two native placements reached the same UI thread together"
+        queue.submit(owner,second,(10,5))
+        queue.mapPending(owner,second,fun (tid,n) -> Some(tid,n+1))
+        queue.cancel(owner,third)
+        queue.claim(other,first)
+        queue.submit(other,first,(10,7))
+        check (not(queue.isIdle owner) && not(queue.isIdle other)) "Waiting documents looked idle during transfer"
+        resume.Set()
+        pumpUntil(fun () -> queue.isIdle owner && queue.isIdle other)
+        check (applied.ToArray()=[|4;6;7|]) "Shared-thread placements lost their order or applied stale geometry"
+        queue.release(other,first)
+        for hwnd in [second;third;different] do queue.release(owner,hwnd)
+        check (queue.retainedCount=0) "The queue retained a released document"
+    finally resume.Set()
+
 let main() =
     // A pointer over a strip joins; over a group's window or a helper window owned by its
     // strip it previews a pane; anywhere else it floats.
@@ -1077,6 +1117,7 @@ let main() =
         check (ended()) "Two drags at once left one open"
     // Lasts until the test process exits.
     Timer.timeBeginPeriod 1u |> ignore
+    checkSharedThreadPlacement()
     // Hold a native-like call in flight, then replace its queued successors and
     // transfer the HWND. The old owner cannot publish its second phase or cancel
     // the new owner's work; removal also drops work that has not started.
@@ -2295,7 +2336,14 @@ let main() =
                     check (onGroup(fun group -> OS().windowFromHwnd(group.hwnd).isVisible)) "Location reconciliation left an externally hidden tab strip invisible"
                     onGroup(fun group -> group.removeWindow joining)
                     check (onGroup(fun group -> group.ts.visible)) "Closing the joined window minimized its group again"
-                    onGroup(fun group -> group.addWindow(joining,false))
+                    onGroup(fun group ->
+                        // Count the synchronous join only. The icon can arrive on a later turn.
+                        let rendered = typeof<TabStrip>.GetProperty("renderCount",flags ||| BindingFlags.Public)
+                        let frames() = rendered.GetValue(group.ts) :?> int64
+                        let before = frames()
+                        group.addWindow(joining,false)
+                        check (frames()=before+1L) "Joining a visible group did not paint its completed strip exactly once"
+                        check (group.ts.visibleTabs |> List.contains (Tab joining)) "The joined tab was missing from the strip")
                     pumpUntil(fun () -> onGroup(fun group -> group.windows.count=count && group.isPlacementIdle))
                     // The tab that starts a minimize or restore is already there. A request for it is
                     // never acknowledged, and while still queued that tab's next change looked like the
