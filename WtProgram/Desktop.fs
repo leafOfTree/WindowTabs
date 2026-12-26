@@ -163,7 +163,7 @@ type GroupInfo(enableSuperBar, settings:ISettings, desktopDispatcher:IDispatcher
                 try
                     let ts : TabStrip = _group.ts
                     Some { dock=ts.dock
-                           inheritTaskbar=not _group.isTaskbarChosen
+                           inheritTaskbar=false
                            inheritWidth=ts.widthChoice.IsNone; inheritIcons=ts.iconChoice.IsNone; columnWidth=ts.columnWidth
                            inheritDock=ts.dockChoice.IsNone
                            inheritAlignment=ts.inheritsAlignment && ts.position.IsNone
@@ -178,6 +178,7 @@ type GroupInfo(enableSuperBar, settings:ISettings, desktopDispatcher:IDispatcher
                            transparentMode=_group.transparentMode }
                 with _ -> None
             desktopDispatcher.Post(fun () ->
+                let shown = shown |> Option.map(fun s -> { s with inheritTaskbar=not this.isTaskbarChosen })
                 if shown.IsSome && this.shownChoices<>shown then
                     this.shownChoices <- shown
                     shownChoicesChangedEvent.Trigger()
@@ -206,7 +207,7 @@ type GroupInfo(enableSuperBar, settings:ISettings, desktopDispatcher:IDispatcher
     /// thread: the group it replaces still says otherwise until then. Main thread only.
     member val combiningTurnedTo : bool option = None with get,set
     /// The group's tab menu chose whether to combine its taskbar icons, so the setting leaves it alone. Main thread only.
-    member this.isTaskbarChosen with get() = _group.isTaskbarChosen and set value = _group.isTaskbarChosen <- value
+    member val isTaskbarChosen = false with get, set
     member this.taskbarChoice = if this.isTaskbarChosen then Some enableSuperBar else None
     /// Its windows are moving to a group that replaces it. Main thread only.
     member val isRetiring = false with get, set
@@ -282,10 +283,12 @@ type GroupInfo(enableSuperBar, settings:ISettings, desktopDispatcher:IDispatcher
                 if defaultArg draggedOut false then source.group.removeDraggedWindow hwnd
                 else source.group.removeWindow hwnd
             desktopDispatcher.Post attach)
-    member private this.destroy() = this.invokeGroup <| fun() ->
-        for hwnd in this.group.windows.items.list do
-            GroupRestartState.saveTaskbar hwnd this.taskbarChoice
-        this.group.destroy()
+    member private this.destroy() =
+        let taskbarChoice = this.taskbarChoice
+        this.invokeGroup <| fun() ->
+            for hwnd in this.group.windows.items.list do
+                GroupRestartState.saveTaskbar hwnd taskbarChoice
+            this.group.destroy()
     member private x.switchWindow(next, force) = this.invokeGroup <| fun() -> this.group.switchWindow(next, force)
 
     interface IGroup with

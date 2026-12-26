@@ -1287,7 +1287,6 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
         zorderCell.value.any((=) foregroundCell.value)
 
     member this.isSuperBarEnabled = enableSuperBar
-    member val isTaskbarChosen = false with get,set
     /// A tab was dragged into it, or it was made by dragging a tab out: only such groups are
     /// remembered after their windows close, as rules and auto grouping remake the others.
     member val restoringAfterRestart = false with get,set
