@@ -114,12 +114,31 @@ let nativeKeyboardRecovery() =
     let register() = OS().registerKeyboardLLHook((fun _ -> None),onReset=(fun () -> resets <- resets+1))
     let before = KeyboardHooks.counts()
     use first = register()
+    let ui = Thread.CurrentThread
+    let mutable owner = ui
+    KeyboardHooks.synchronize(fun () -> owner <- Thread.CurrentThread)
+    check (owner<>ui && owner.IsBackground && owner.GetApartmentState()=ApartmentState.STA)
+          "The keyboard chain needs a background STA independent of the main STA"
     use second = register()
+    first.Dispose()
+    // Neither the UI nor the sender pumps messages while waiting for the keyboard loop.
+    use delivered = new ManualResetEventSlim()
+    let sender = Thread(fun () ->
+        KeyboardHooks.synchronize(fun () ->
+            if Thread.CurrentThread=owner && Windows.Forms.Application.MessageLoop then delivered.Set()))
+    sender.IsBackground <- true
+    sender.Start()
+    check (delivered.Wait(2500) && sender.Join(2500)) "A busy UI blocked the remaining keyboard hook"
     Thread.Sleep(1100)
     Windows.Forms.Application.DoEvents()
     Thread.Sleep(100)
     Windows.Forms.Application.DoEvents()
     check (resets=0 && KeyboardHooks.counts()=before) "An idle UI stall reset healthy keyboard hooks"
+    second.Dispose()
+    check (not owner.IsAlive) "The keyboard pump survived its last registration"
+    use restarted = register()
+    KeyboardHooks.synchronize(fun () ->
+        check (Thread.CurrentThread<>owner && Thread.CurrentThread<>ui) "A new registration did not restart the keyboard pump")
 
 let main() =
     let lookup = OS()

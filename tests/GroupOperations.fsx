@@ -2313,13 +2313,14 @@ let main() =
                     waitOperation()
                     use outside = new Form(ShowInTaskbar=false)
                     outside.Show()
-                    OS().windowFromHwnd(outside.Handle).setForeground(true)
+                    let outsideHwnd = outside.Handle
+                    OS().windowFromHwnd(outsideHwnd).setForeground(true)
                     // A hidden desktop may refuse foreground activation altogether.
                     let foreground = WinUserApi.GetForegroundWindow()
                     onGroup(fun group ->
                         group.foreground <- group.topWindow
                         group.main(group.topWindow,WinEvent.EVENT_OBJECT_LOCATIONCHANGE)
-                        invoke "handleWindowEvent" group [|box outside.Handle; box WinEvent.EVENT_SYSTEM_FOREGROUND|] |> ignore
+                        invoke "handleWindowEvent" group [|box outsideHwnd; box WinEvent.EVENT_SYSTEM_FOREGROUND|] |> ignore
                         typeof<WindowGroup>.GetField("reconcilePlacementState",flags).SetValue(group,true)
                         invoke "finishPlacementReconciliation" group [||] |> ignore)
                     waitOperation()

@@ -248,6 +248,9 @@ let main() =
                 MouseGestureRules.save { MouseGestures.empty with everywhere=[binding] }
                 check (input.keyBinding code active=Some binding && (input.keyBinding code outside.Handle).IsNone)
                       "F5 must run Sort tabs inside the group and pass through outside it"
+                check (Map.tryFind code (input.keyBindings active)=Some binding.action &&
+                       Map.tryFind code (input.keyBindings outside.Handle)=None)
+                      "A disabled group command took F5 in a window without tabs"
             finally
                 MouseGestureRules.save original
                 api.setValue("enableMouseGestures",wasEnabled)

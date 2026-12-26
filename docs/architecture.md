@@ -3,6 +3,10 @@
 ## Ownership and threading
 
 - The main STA owns settings, window discovery and the desktop group registry.
+- One background STA owns the low-level keyboard hooks. Its message loop starts with
+  the first registration and stops after the last one is removed. The UI can wait for
+  registration or removal. The keyboard thread never sends a synchronous request to
+  the UI or to a group.
 - Each group retains its own STA and native message loop. `GroupInfo` posts changes
   back through the injected `IDispatcher`; it must not synchronously call back into
   a caller that is waiting for group creation. Group initialization receives an
@@ -511,11 +515,22 @@ gets it as opener and closes back to it.
 
 Plugins marked `IStartupInputPlugin` install global input hooks
 only after the initial window scan and synchronous group creation finish. The
-Alt+Tab replacement is likewise created after that scan, so the main STA's startup
-waits do not hold up desktop input through low-level hooks. This does not move
-subsequent input hooks or window reconciliation off the main STA.
-Initialization calls the owner-thread refresh directly; posting through the public
-service adapter would return before discovery and install hooks too early.
+Alt+Tab replacement is likewise created after that scan. The main STA retains
+the low-level mouse hooks, registered hotkeys and window reconciliation.
+Initialization calls the owner-thread refresh directly so discovery completes
+before input starts.
+
+The keyboard STA owns each press, repeat and release, including presses that
+pass through to Windows. It decides whether to swallow each event immediately.
+The main STA publishes immutable settings, tab order, foreground key bindings
+and switcher state. A gesture binding applies only while its published window
+is still in front. If the foreground changed before the UI could resolve the
+new bindings, pass the key through. Never read a UI cell, query a dispatched
+service or inspect a control from a keyboard callback. Post visual changes and command execution
+to the dispatcher captured on the owner thread. A queued switcher command
+can predict the next mode until the UI has processed it. This preserves fast
+chords and Alt releases that arrive before the first paint. Unregister hooks
+before disposing their target queues.
 
 Windows can silently remove a slow low-level keyboard hook. A failed registration,
 a callback taking at least one second or a physical event delayed by at least
@@ -559,9 +574,10 @@ recording ends. Saved shortcuts blocked at startup or on resumption are
 retried when the foreground or command scope changes. Dispatch ignores
 messages for keys currently released, suspended or unavailable.
 While a shortcut box has focus and records, a temporary keyboard hook detects chords
-already registered elsewhere before Windows dispatches them. A brief registration probe
-distinguishes a conflict from an ordinary key; only conflicts are swallowed and reported
-on the next UI turn. Ending recording disposes the hook and invalidates queued notices.
+already registered elsewhere before Windows dispatches them. The hook checks the
+native focus for the editor's thread and probes using its own thread queue.
+Only conflicts are swallowed and reported on the next UI turn. Ending recording
+disposes the hook and invalidates queued notices.
 
 Each command has a scope (`CommandScope`): a tab, group or split command's key is held only
 while the command is `enabled` for the window in front, one with tabs, and more than one for

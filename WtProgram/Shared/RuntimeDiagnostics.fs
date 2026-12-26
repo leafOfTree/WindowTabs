@@ -64,8 +64,7 @@ module RuntimeMetrics =
             maximumMilliseconds <- max maximumMilliseconds lastMilliseconds)
     let snapshot() = lock gate (fun () -> scans,lastMilliseconds,maximumMilliseconds)
 
-    /// The main STA handles both input callbacks and the diagnostic report. Keep
-    /// only aggregate delays, without allocating or taking a lock in the hooks.
+    /// Each input stream has one writer. The main STA can read its counters even on x86.
     type InputDelay() =
         let mutable maximum = 0
         let mutable over100 = 0L
@@ -74,13 +73,13 @@ module RuntimeMetrics =
         member _.record (sent:int) (now:int) =
             // Both ticks wrap at 32 bits. Ignore timestamps ahead of our clock.
             let delay = now - sent
-            if delay > maximum then maximum <- delay
-            if delay > 100 then over100 <- over100+1L
-            if delay > 300 then over300 <- over300+1L
-            if delay > 1000 then over1000 <- over1000+1L
+            if delay > maximum then Threading.Volatile.Write(&maximum,delay)
+            if delay > 100 then Threading.Interlocked.Increment(&over100) |> ignore
+            if delay > 300 then Threading.Interlocked.Increment(&over300) |> ignore
+            if delay > 1000 then Threading.Interlocked.Increment(&over1000) |> ignore
         member _.summary() =
-            JObject(JProperty("maxMs",maximum),JProperty("over100ms",over100),
-                    JProperty("over300ms",over300),JProperty("over1000ms",over1000))
+            JObject(JProperty("maxMs",Threading.Volatile.Read(&maximum)),JProperty("over100ms",Threading.Interlocked.Read(&over100)),
+                    JProperty("over300ms",Threading.Interlocked.Read(&over300)),JProperty("over1000ms",Threading.Interlocked.Read(&over1000)))
 
     let mouseDelay = InputDelay()
     let keyboardDelay = InputDelay()
@@ -88,16 +87,16 @@ module RuntimeMetrics =
     let mutable private skippedRestores = 0L
     let mutable private shortSends = 0L
     let mutable private failedReleases = 0L
-    let skippedModifierRestore() = skippedRestores <- skippedRestores+1L
-    let partialShortcutSend() = shortSends <- shortSends+1L
-    let failedShortcutRelease() = failedReleases <- failedReleases+1L
+    let skippedModifierRestore() = Threading.Interlocked.Increment(&skippedRestores) |> ignore
+    let partialShortcutSend() = Threading.Interlocked.Increment(&shortSends) |> ignore
+    let failedShortcutRelease() = Threading.Interlocked.Increment(&failedReleases) |> ignore
     let inputSummary() =
         let recoveries,failures = KeyboardHooks.counts()
         JObject(JProperty("mouse",mouseDelay.summary()),JProperty("keyboard",keyboardDelay.summary()),
                 JProperty("keyboardHookRecoveries",recoveries),JProperty("keyboardHookRecoveryFailures",failures),
                 JProperty("modifierRelease",modifierReleaseDelay.summary()),
-                JProperty("skippedModifierRestores",skippedRestores),JProperty("partialShortcutSends",shortSends),
-                JProperty("failedShortcutReleases",failedReleases))
+                JProperty("skippedModifierRestores",Threading.Interlocked.Read(&skippedRestores)),JProperty("partialShortcutSends",Threading.Interlocked.Read(&shortSends)),
+                JProperty("failedShortcutReleases",Threading.Interlocked.Read(&failedReleases)))
 
 /// What the Support page charts, in its order.
 type ResourceMetric =

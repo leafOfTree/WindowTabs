@@ -23,7 +23,7 @@ without overriding an application AppID. Explorer-only groups have no badge time
 
 | Trigger | Interval and stopping condition |
 | --- | --- |
-| [Keyboard hook recovery](../WtProgram/Shared/KeyboardHooks.fs) | One check per hook-owning STA 50 ms after a failed installation, a callback taking at least 1 s or a physical keyboard event delayed by at least 1 s. Defer until outside callbacks. A fresh callback clears the timeout for that hook. Retry failed repairs after 500 ms and 1 s. Stop after success, cleared timeouts, exhausted retries or removal of the last hook. No idle polling. |
+| [Keyboard hook recovery](../WtProgram/Shared/KeyboardHooks.fs) | One check on the shared keyboard STA 50 ms after a failed installation, a callback taking at least 1 s or a physical keyboard event delayed by at least 1 s. Defer until outside callbacks. A fresh callback clears the timeout for that hook. Retry failed repairs after 500 ms and 1 s. Stop after success, cleared timeouts, exhausted retries or removal of the last hook. No idle polling. |
 | [Group template capture](../WtProgram/GroupTemplateLauncher.fs) | Check Explorer queries every 100 ms during a save. Stop when all finish, after 3 s or on disposal. Keep completed results and report unavailable locations. |
 | [Explorer title change](../WtProgram/Shared/WindowIconCache.fs) | Read the icon immediately and once more after 250 ms because Explorer can update it after the title. A new navigation restarts the delay for that window. Removing the entry or closing the group cancels it. |
 | [Standalone outline changes](../WtProgram/WindowGroup.fs) | Coalesce WinEvents for 16 ms. Refresh affected windows on movement, visibility, minimization or destruction. A desktop stacking change refreshes all tracked windows. |

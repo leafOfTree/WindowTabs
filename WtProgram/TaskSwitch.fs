@@ -2896,6 +2896,16 @@ type TaskSwitchWheelView(windows:List2<TaskWindowItem>, ?workArea:Rectangle, ?gr
 [<RequireQualifiedAccess>]
 type internal SwitchKeyMode = Switching | Hints | Search | Browse
 
+/// The hook sees a complete selection and mode, never a partially updated view.
+type internal SwitchKeyState = {
+    mode: SwitchKeyMode
+    canHint: bool
+    canHoldWheel: bool
+    canSearch: bool
+    inGroup: bool
+    originGrouped: bool
+    targetGrouped: bool }
+
 type TaskSwitchAction(windows:List2<TaskWindowItem>, style:string, ?backward:bool, ?view:ITaskSwitchView,
                       ?activate:IntPtr -> unit, ?search:unit -> (string -> SwitchSearchResult list),
                       ?groupWindows:IntPtr -> TaskWindowItem list, ?origin:IntPtr, ?workArea:Rectangle, ?startInGroup:bool,
@@ -2942,6 +2952,28 @@ type TaskSwitchAction(windows:List2<TaskWindowItem>, style:string, ?backward:boo
     let mutable browseIndex = 0
     let mutable refreshSearch = ignore<string>
     let mutable searchGeneration = 0
+    let readKeyState() =
+        let mode =
+            if labels.Length>0 then SwitchKeyMode.Hints
+            elif searching then SwitchKeyMode.Search
+            elif stayOpen then SwitchKeyMode.Browse
+            else SwitchKeyMode.Switching
+        // The previous shortcut may already have queued a return to the outer list.
+        let items,index =
+            match parent with
+            | Some selection -> selection
+            | None -> windows,(if searching then browseIndex else switchIndex.value)
+        let canEnter = groupWindows.IsSome && not items.isEmpty
+        { mode=mode
+          canHint=shortcutsEnabled && not windows.isEmpty
+          canHoldWheel=shortcutsEnabled && form :? TaskSwitchWheelView
+          canSearch=search.IsSome
+          inGroup=parent.IsSome
+          originGrouped=canEnter && (groupMembers |> Option.forall(fun members -> members.Contains origin))
+          targetGrouped=canEnter && (groupMembers |> Option.forall(fun members ->
+              items.list |> List.tryItem index |> Option.exists(fun (TaskWindowItem(hwnd,_)) -> members.Contains hwnd))) }
+    let mutable published = readKeyState()
+    let publishKeys() = Threading.Volatile.Write(&published,readKeyState())
     let flushSearch() =
         match form with
         | :? TaskSwitchIconView as icons when searching && not finished -> icons.FlushSearch()
@@ -2955,6 +2987,7 @@ type TaskSwitchAction(windows:List2<TaskWindowItem>, style:string, ?backward:boo
             {window=item; title=os.windowFromHwnd(hwnd).text; highlights=[]})
     let restoreRows items index =
         switchIndex.set index
+        publishKeys()
         match form with
         | :? TaskSwitchIconView as cards -> cards.ReplaceSelected(rowsOf items,index)
         | :? TaskSwitchWheelView as wheel -> wheel.Restore(items,index,parent |> Option.map snd)
@@ -2975,6 +3008,7 @@ type TaskSwitchAction(windows:List2<TaskWindowItem>, style:string, ?backward:boo
         form.replaceRows (matches.[start..min (matches.Length-1) (start+pageSize-1)] |> List.ofArray)
     let setIndex index =
         switchIndex.set(index)
+        publishKeys()
         if searching && index/pageSize<>pageStart/pageSize then showPage (index/pageSize*pageSize)
         form.select(index-pageStart)
     let toggleSearchLayer() =
@@ -3069,7 +3103,7 @@ type TaskSwitchAction(windows:List2<TaskWindowItem>, style:string, ?backward:boo
 
         match form with
         | :? TaskSwitchWheelView as wheel ->
-            wheel.MenuOpening.Add(fun () -> stayOpen <- true; popupChord <- false)
+            wheel.MenuOpening.Add(fun () -> stayOpen <- true; popupChord <- false; publishKeys())
             wheel.TabsClosed.Add(fun gone ->
                 if not finished then
                     let apps,appPosition = wheel.RefreshApps gone
@@ -3100,6 +3134,7 @@ type TaskSwitchAction(windows:List2<TaskWindowItem>, style:string, ?backward:boo
                     if apps.isEmpty then this.switchEnd(true)
                     elif searching then
                         browseIndex <- next
+                        publishKeys()
                         refreshSearch (wheel.RefreshSearch(parent |> Option.map snd))
                     else restoreRows windows next)
             wheel.MemberClicked.Add(fun () -> this.switchEnd(false))
@@ -3131,7 +3166,7 @@ type TaskSwitchAction(windows:List2<TaskWindowItem>, style:string, ?backward:boo
                     let forward = key &&& Keys.Shift=Keys.None
                     if key &&& Keys.Alt<>Keys.None then
                         popupChord <- true
-                        if not searching then stayOpen <- false
+                        if not searching then stayOpen <- false; publishKeys()
                     doSwitch (not forward)
                     true
                 elif (key &&& Keys.KeyCode)=Keys.Escape then this.escape(); true
@@ -3145,19 +3180,12 @@ type TaskSwitchAction(windows:List2<TaskWindowItem>, style:string, ?backward:boo
             this.processKeys(e)
 
 
-    member internal _.keyMode =
-        if labels.Length>0 then SwitchKeyMode.Hints
-        elif searching then SwitchKeyMode.Search
-        elif stayOpen then SwitchKeyMode.Browse
-        else SwitchKeyMode.Switching
-    member internal _.canHint = shortcutsEnabled && not windows.isEmpty
-    member internal _.canHoldWheel = shortcutsEnabled && form :? TaskSwitchWheelView
+    member internal _.keyState = Threading.Volatile.Read(&published)
+    member internal _.keyMode = published.mode
     member internal _.hasPopupChord = popupChord
     member internal _.waitingForEditorAlt =
         searching && (popupChord || (match form.inputControl.FindForm() with :? TaskSwitchPopup as host -> host.FocusPending | _ -> false))
     member internal _.ToggleSearchLayer() = toggleSearchLayer() |> ignore
-    member internal _.canSearch = search.IsSome
-    member internal _.inGroup = parent.IsSome
     // A popup shown without activation cannot receive Deactivate on an outside click.
     member internal _.foregroundChanged hwnd =
         if not finished && hwnd<>IntPtr.Zero && hwnd<>origin && hwnd=WinUserApi.GetForegroundWindow() && not (wheelMenuBusy()) then
@@ -3174,17 +3202,6 @@ type TaskSwitchAction(windows:List2<TaskWindowItem>, style:string, ?backward:boo
                 | _ ->
                     if DebugLog.enabled then DebugLog.write "Switcher foreground changed"
                     this.switchEnd(true)
-    member internal _.canEnterGroup target =
-        // An earlier group shortcut may already have queued the return to this list.
-        let items,index =
-            match parent with
-            | Some selection -> selection
-            | None -> windows,(if searching then browseIndex else switchIndex.value)
-        groupWindows.IsSome && not items.isEmpty &&
-        (groupMembers |> Option.forall(fun members ->
-            if not target then members.Contains origin
-            else items.list |> List.tryItem index |> Option.exists(fun (TaskWindowItem(hwnd,_)) -> members.Contains hwnd)))
-
     member private _.changeGroup(target,loadGroup) =
         if finished || searching || labels.Length>0 then false
         else
@@ -3281,6 +3298,7 @@ type TaskSwitchAction(windows:List2<TaskWindowItem>, style:string, ?backward:boo
             let keys, codes = NumberLeaderKeys.hints keys windows.length
             alphabet <- keys
             labels <- codes
+            publishKeys()
             form.showHints labels
             true
         else false
@@ -3292,6 +3310,7 @@ type TaskSwitchAction(windows:List2<TaskWindowItem>, style:string, ?backward:boo
         elif SettingsShortcut.isModifier (enum<Keys> key) || key=int Keys.CapsLock then false
         elif key=int Keys.Escape then
             labels <- [||]
+            publishKeys()
             prefix <- ""
             form.showHints (Array.create windows.length "")
             true
@@ -3308,13 +3327,15 @@ type TaskSwitchAction(windows:List2<TaskWindowItem>, style:string, ?backward:boo
 
     member _.browsingWithoutAlt = stayOpen && labels.Length=0 && not searching
     member internal _.holdOpen() =
-        if shortcutsEnabled && not finished && not searching && labels.Length=0 then stayOpen <- true
+        if shortcutsEnabled && not finished && not searching && labels.Length=0 then
+            stayOpen <- true
+            publishKeys()
     member _.releaseAlt() =
         if popupChord then flushSearch()
         let commitSearch = searching && popupChord && count()>0
         popupChord <- false
         if commitSearch then this.switchEnd(false)
-        elif labels.Length>0 then stayOpen <- true
+        elif labels.Length>0 then stayOpen <- true; publishKeys()
         elif searching && not finished then
             match form.inputControl.FindForm() with
             | :? TaskSwitchPopup as host ->
@@ -3338,6 +3359,7 @@ type TaskSwitchAction(windows:List2<TaskWindowItem>, style:string, ?backward:boo
                 let generation = searchGeneration
                 let mutable originalRows = lazy (rowsOf windows)
                 searching <- true
+                publishKeys()
                 form.showGroupScope false
                 let filter = lazy (load())
                 let update query =
@@ -3381,6 +3403,7 @@ type TaskSwitchAction(windows:List2<TaskWindowItem>, style:string, ?backward:boo
             matches <- [||]
             pageStart <- 0
             switchIndex.set index
+            publishKeys()
             // Queued navigation must see browse rows as soon as it sees the browse index.
             form.endSearch()
             form.showGroupScope parent.IsSome
@@ -3396,6 +3419,7 @@ type TaskSwitchAction(windows:List2<TaskWindowItem>, style:string, ?backward:boo
 
     member internal _.resumeBrowse forward =
         if searching then popupChord <- true else stayOpen <- false
+        publishKeys()
         doSwitch (not forward)
 
     member this.selectedHwnd = targetHwnd()
@@ -3422,7 +3446,7 @@ type SwitchInputQueue() =
     let mutable generation = 0
     do control.CreateControl()
     member _.Reset() =
-        generation <- generation+1
+        Threading.Interlocked.Increment(&generation) |> ignore
         awaitingRelease <- false
         navigation.reset()
     member _.AwaitingRelease = awaitingRelease
@@ -3435,9 +3459,10 @@ type SwitchInputQueue() =
         (navigation.capture data.flags).take(data.vkCode,down,up,fun () -> eligible && (defaultArg editorTab false || not (KeyGestureRouting.claims data)))
     member internal _.navigationHeld vk flags = ((navigation.capture flags).previous vk).IsSome
     member _.Post(action:unit -> unit) =
-        if not disposed then
-            let version = generation
-            control.BeginInvoke(Action(fun () -> if not disposed && version=generation then action())) |> ignore
+        if not (Threading.Volatile.Read(&disposed)) then
+            let version = Threading.Volatile.Read(&generation)
+            control.BeginInvoke(Action(fun () ->
+                if not disposed && version=Threading.Volatile.Read(&generation) then action())) |> ignore
     // Alt can already be up before the first queued Tab has created the switcher.
     member this.PostSwitch action =
         awaitingRelease <- true
@@ -3448,7 +3473,7 @@ type SwitchInputQueue() =
             this.Post action
     interface IDisposable with
         member _.Dispose() =
-            disposed <- true
+            Threading.Volatile.Write(&disposed,true)
             control.Dispose()
 
 module SwitchModifiers =
@@ -3463,22 +3488,20 @@ module SwitchModifiers =
 type SwitchShortcutKeys(switcher:TaskSwitchAction, hintKeys:unit -> string, queue:SwitchInputQueue) =
     let held = KeyGestureSources()
     let mutable ended = false
-    let mutable pendingMode = None
-    let mutable pendingGroup = None
-    let mutable pending = 0
-    do switcher.ended.Add(fun () -> ended <- true)
-    let enqueue mode work =
-        pendingMode <- Some mode
-        pending <- pending+1
+    // Only the most recent prediction can be retired by its UI completion.
+    let mutable pending : (SwitchKeyMode * bool option) option = None
+    do switcher.ended.Add(fun () -> Threading.Volatile.Write(&ended,true))
+    let enqueue next work =
+        let predicted = Some next
+        Threading.Volatile.Write(&pending,predicted)
         queue.Post(fun () ->
-            pending <- pending-1
-            if pending=0 then
-                pendingMode <- None
-                pendingGroup <- None
-            if not ended then work())
+            try if not ended then work()
+            finally Threading.Interlocked.CompareExchange(&pending,None,predicted) |> ignore)
         true
-    let claim enqueue vk alt =
-        let mode = defaultArg pendingMode switcher.keyMode
+    let claim prediction schedule vk alt =
+        let state = switcher.keyState
+        let mode,group = defaultArg prediction (state.mode,None)
+        let enqueue mode work = schedule (mode,group) work
         let browse = mode=SwitchKeyMode.Browse
         let key = enum<Keys> vk
         if mode=SwitchKeyMode.Hints then
@@ -3487,20 +3510,19 @@ type SwitchShortcutKeys(switcher:TaskSwitchAction, hintKeys:unit -> string, queu
         elif not (alt || browse) then false
         else
             match key with
-            | Keys.Space when mode<>SwitchKeyMode.Search && switcher.canHoldWheel ->
+            | Keys.Space when mode<>SwitchKeyMode.Search && state.canHoldWheel ->
                 enqueue SwitchKeyMode.Browse switcher.holdOpen
-            | Keys.F when mode<>SwitchKeyMode.Search && switcher.canHint ->
+            | Keys.F when mode<>SwitchKeyMode.Search && state.canHint ->
                 enqueue SwitchKeyMode.Hints (fun () -> switcher.enterHints(hintKeys()) |> ignore)
-            | Keys.A when mode=SwitchKeyMode.Search && alt && switcher.canHoldWheel ->
+            | Keys.A when mode=SwitchKeyMode.Search && alt && state.canHoldWheel ->
                 enqueue mode switcher.ToggleSearchLayer
             | Keys.G | Keys.A when mode<>SwitchKeyMode.Search ->
                 let target = key=Keys.A
-                let inGroup = defaultArg pendingGroup switcher.inGroup
-                if inGroup || switcher.canEnterGroup target then
-                    pendingGroup <- Some(not inGroup)
-                    enqueue mode (fun () -> switcher.toggleGroup(target=target) |> ignore)
+                let inGroup = defaultArg group state.inGroup
+                if inGroup || (if target then state.targetGrouped else state.originGrouped) then
+                    schedule (mode,Some(not inGroup)) (fun () -> switcher.toggleGroup(target=target) |> ignore)
                 else false
-            | Keys.Q when switcher.canSearch ->
+            | Keys.Q when state.canSearch ->
                 let next = if mode=SwitchKeyMode.Search then SwitchKeyMode.Browse else SwitchKeyMode.Search
                 enqueue next switcher.toggleSearch
             | Keys.Escape | Keys.Enter when browse -> enqueue mode (fun () -> switcher.switchEnd((key=Keys.Escape)))
@@ -3514,23 +3536,20 @@ type SwitchShortcutKeys(switcher:TaskSwitchAction, hintKeys:unit -> string, queu
     // enqueue it a second time behind Alt-up.
     member _.Replay vk =
         if not ended then
-            claim (fun _ work -> work(); true) vk true |> ignore
-            pendingGroup <- None
+            claim None (fun _ work -> work(); true) vk true |> ignore
     member _.ResetPending() =
-        pending <- 0
-        pendingMode <- None
-        pendingGroup <- None
+        Threading.Volatile.Write(&pending,None)
         held.reset()
-    member _.Finished = ended && not held.hasTaken
+    member _.Finished = Threading.Volatile.Read(&ended) && not held.hasTaken
     member _.Handle(message,vk,flags) =
         if SettingsShortcut.isModifier (enum<Keys> vk) then None
         else
             let down = message=WindowMessages.WM_KEYDOWN || message=WindowMessages.WM_SYSKEYDOWN
             let up = message=WindowMessages.WM_KEYUP || message=WindowMessages.WM_SYSKEYUP
             let firstPress() =
-                not ended && not (SwitchModifiers.active()) && not (queue.navigationHeld vk flags || KeyGestureRouting.wasDown vk flags ||
+                not (Threading.Volatile.Read(&ended)) && not (SwitchModifiers.active()) && not (queue.navigationHeld vk flags || KeyGestureRouting.wasDown vk flags ||
                                   ShortcutRecording.routesToRecorder vk flags) &&
-                claim enqueue vk (flags &&& LlKeyboardHookFlags.LLKHF_ALTDOWN<>0)
+                claim (Threading.Volatile.Read(&pending)) enqueue vk (flags &&& LlKeyboardHookFlags.LLKHF_ALTDOWN<>0)
             if (held.capture flags).take(vk,down,up,firstPress) then Some 1 else None
 
 type TaskSwitcher(settings:Settings, desktop:ITaskSwitchDesktop, ?popupOrigin:PopupOrigin, ?search:IntPtr * List2<TaskWindowItem> -> (string -> SwitchSearchResult list), ?highlight:(string -> string -> (int*int) list)) as this=
@@ -3541,42 +3560,47 @@ type TaskSwitcher(settings:Settings, desktop:ITaskSwitchDesktop, ?popupOrigin:Po
     let mutable retiring = false
     let mutable disposed = false
     let switcherCell = Cell.create(None:TaskSwitchAction option)
+    let mutable active : TaskSwitchAction option = None
+    let mutable replaceAltTab = settings.settings.replaceAltTab
+    let replacement = (settings :> ISettings).notifyValue "replaceAltTab" (fun value ->
+        Threading.Volatile.Write(&replaceAltTab,unbox value))
     let mutable groupScope = false
     let mutable popupKeys : SwitchShortcutKeys option = None
     let mutable searchHook : IDisposable option = None
     let removeSearchHook() =
-        popupKeys <- None
         searchHook |> Option.iter(fun hook -> hook.Dispose())
         searchHook <- None
+        Threading.Volatile.Write(&popupKeys,None)
 
     let finishRetirement() =
-        if retiring && not disposed && not inputQueue.HasTaken && popupKeys.IsNone then
-            inputQueue.Post(fun () -> (this :> IDisposable).Dispose())
+        if retiring && not disposed && popupKeys.IsNone then
+            if not (KeyboardHooks.synchronize(fun () -> inputQueue.HasTaken)) then inputQueue.Post(fun () -> (this :> IDisposable).Dispose())
 
     let reset altHeld =
         // Keep the queued first Tab, held keys and any in-flight popup commands together.
         if not altHeld && inputQueue.AwaitingRelease then
             inputQueue.Reset()
-            popupKeys |> Option.iter(fun keys -> keys.ResetPending())
-            match switcherCell.value with
-            | Some switcher when switcher.hasPopupChord || switcher.keyMode=SwitchKeyMode.Search || switcher.browsingWithoutAlt ->
-                inputQueue.Post switcher.RecoverSearch
-            | current ->
-                removeSearchHook()
-                current.iter(fun switcher -> switcher.switchEnd(true))
-                finishRetirement()
-
-    let hook = os.registerKeyboardLLHook((fun (message,data) -> this.Handle(int message,data)),
-                                         onReset=(fun () -> reset (Win32Helper.IsKeyPressed VirtualKeyCodes.VK_MENU)))
+            Threading.Volatile.Read(&popupKeys) |> Option.iter(fun keys -> keys.ResetPending())
+            // Clear a stale search chord before the next queued Alt-up can commit it.
+            inputQueue.Post(fun () ->
+                match switcherCell.value with
+                | Some switcher when switcher.hasPopupChord || switcher.keyMode=SwitchKeyMode.Search || switcher.browsingWithoutAlt ->
+                    switcher.RecoverSearch()
+                | current ->
+                    removeSearchHook()
+                    current.iter(fun switcher -> switcher.switchEnd(true))
+                    finishRetirement())
 
     let releaseHook() =
-        if popupKeys |> Option.exists(fun keys -> keys.Finished) then
+        let finished() = Threading.Volatile.Read(&popupKeys) |> Option.exists(fun keys -> keys.Finished)
+        if KeyboardHooks.synchronize finished then
             removeSearchHook()
             finishRetirement()
     // Install when the switcher opens, ahead of shortcut hooks already running.
     let watchSearchChord (switcher:TaskSwitchAction) =
         removeSearchHook()
-        popupKeys <- Some(SwitchShortcutKeys(switcher,(fun () -> settings.settings.numberLeaderKeys),inputQueue))
+        let keys = SwitchShortcutKeys(switcher,(fun () -> settings.settings.numberLeaderKeys),inputQueue)
+        Threading.Volatile.Write(&popupKeys,Some keys)
         searchHook <- Some(os.registerKeyboardLLHook(fun (message,key) -> this.HandlePopup(int message,key)))
         switcher.ended.Add releaseHook
     let doTaskSwitch forward mouseMode =
@@ -3607,9 +3631,12 @@ type TaskSwitcher(settings:Settings, desktop:ITaskSwitchDesktop, ?popupOrigin:Po
                     |> Option.map(fun group -> group.orderedWindows.list |> List.filter WinUserApi.IsWindow |> List.map(fun memberHwnd -> TaskWindowItem(memberHwnd,None)))
                     |> Option.defaultValue []))
             switcher.ended.Add <| fun() ->
+                Threading.Volatile.Write(&active,None)
                 switcherCell.set(None)
             switcherCell.set(Some(switcher))
             if shortcuts || mouseMode then watchSearchChord switcher
+            // Until the popup hook is installed, the first hook must keep replaying fast chords.
+            Threading.Volatile.Write(&active,Some switcher)
         | Some switcher when switcher.browsingWithoutAlt || switcher.keyMode=SwitchKeyMode.Search -> switcher.resumeBrowse forward
         | Some switcher ->
             if forward then switcher.switchPrev() else switcher.switchNext()
@@ -3618,27 +3645,12 @@ type TaskSwitcher(settings:Settings, desktop:ITaskSwitchDesktop, ?popupOrigin:Po
         if DebugLog.enabled then DebugLog.write "Switcher received Alt release"
         switcherCell.value.iter(fun switcher -> switcher.releaseAlt())
 
-    /// A wheel notch may post several commands before the popup has painted.
-    member _.OpenForMouse() =
-        if switcherCell.value.IsNone then doTaskSwitch true true
-        switcherCell.value
-
-    member _.foregroundChanged hwnd =
-        switcherCell.value.iter(fun switcher -> switcher.foregroundChanged hwnd)
-
-    /// A mouse-only controller can outlive the popup until captured keys come up.
-    member _.Retire() =
-        retiring <- true
-        finishRetirement()
-
-    member internal _.HandlePopup(message:int, data:KBDLLHOOKSTRUCT) =
-        let result = popupKeys |> Option.bind(fun keys -> keys.Handle(message,data.vkCode,data.flags))
-        releaseHook()
-        result
-
-    member _.Handle(message:int, data:KBDLLHOOKSTRUCT) =
+    let handle (message:int, data:KBDLLHOOKSTRUCT) =
         let recording = ShortcutRecording.routesToRecorder data.vkCode data.flags
-        let editorTab = data.vkCode=VirtualKeyCodes.VK_TAB && (switcherCell.value |> Option.exists(fun s -> s.keyMode=SwitchKeyMode.Search))
+        let current = Threading.Volatile.Read(&active)
+        let retiring = Threading.Volatile.Read(&retiring)
+        let searching = current |> Option.exists(fun s -> s.keyState.mode=SwitchKeyMode.Search)
+        let editorTab = data.vkCode=VirtualKeyCodes.VK_TAB && searching
         let altDown = not recording && not retiring &&
                       (message=WindowMessages.WM_SYSKEYDOWN || message=WindowMessages.WM_KEYDOWN) &&
                       (data.flags &&& LlKeyboardHookFlags.LLKHF_ALTDOWN<>0 || (editorTab && Win32Helper.IsKeyPressed VirtualKeyCodes.VK_MENU)) &&
@@ -3650,12 +3662,13 @@ type TaskSwitcher(settings:Settings, desktop:ITaskSwitchDesktop, ?popupOrigin:Po
             else inputQueue.ReleaseAlt releaseAlt
         elif not recording && (message=WindowMessages.WM_SYSKEYUP || message=WindowMessages.WM_KEYUP) &&
              (data.vkCode=VirtualKeyCodes.VK_MENU || data.vkCode=VirtualKeyCodes.VK_LMENU || data.vkCode=VirtualKeyCodes.VK_RMENU) &&
-             SwitchAlt.released message data && (switcherCell.value |> Option.exists(fun s -> s.waitingForEditorAlt)) then
-            inputQueue.Post releaseAlt
+             SwitchAlt.released message data && searching then
+            inputQueue.Post(fun () ->
+                if switcherCell.value=current && current.Value.waitingForEditorAlt then releaseAlt())
         let key = enum<Keys> data.vkCode
         match key with
         | Keys.Tab | Keys.Left | Keys.Right | Keys.Up | Keys.Down | Keys.Escape ->
-            let eligible = altDown && (if key=Keys.Tab then settings.settings.replaceAltTab else switcherCell.value.IsSome || inputQueue.AwaitingRelease)
+            let eligible = altDown && (if key=Keys.Tab then Threading.Volatile.Read(&replaceAltTab) else current.IsSome || inputQueue.AwaitingRelease)
             let taken = inputQueue.TakeNavigation(message,data,eligible,editorTab)
             if editorTab && DebugLog.enabled then
                 inputQueue.Post(fun () -> DebugLog.write (sprintf "Switcher editor Tab msg=%d flags=%d eligible=%b taken=%b" message data.flags eligible taken))
@@ -3667,22 +3680,48 @@ type TaskSwitcher(settings:Settings, desktop:ITaskSwitchDesktop, ?popupOrigin:Po
                     // Passing Alt+Esc to Windows would change the foreground window on cancel.
                     inputQueue.Post(fun () -> switcherCell.value.iter(fun switcher -> switcher.escape()))
                 else inputQueue.Post(fun () -> switcherCell.value.iter(fun switcher -> switcher.moveArrow key |> ignore))
-            if retiring then finishRetirement()
+            if retiring && not inputQueue.HasTaken then inputQueue.Post finishRetirement
             if taken then Some 1 else None
         | Keys.CapsLock -> None
         | _ when SettingsShortcut.isModifier key -> None
         | _ ->
             // The foreground app retains focus during Alt+Tab. Protect it from
             // unbound Alt chords, including the interval before the popup hook exists.
-            let opening = inputQueue.AwaitingRelease && switcherCell.value.IsNone
-            let eligible = altDown && (opening || switcherCell.value.IsSome)
+            let opening = inputQueue.AwaitingRelease && current.IsNone
+            let eligible = altDown && (opening || current.IsSome)
             let first = not (inputQueue.navigationHeld data.vkCode data.flags)
             let taken = inputQueue.TakeNavigation(message,data,eligible)
             if first && taken && opening then
                 inputQueue.Post(fun () -> popupKeys |> Option.iter(fun keys -> keys.Replay data.vkCode))
-            if retiring then finishRetirement()
+            if retiring && not inputQueue.HasTaken then inputQueue.Post finishRetirement
             if taken then Some 1 else None
-    
+
+    let hook = os.registerKeyboardLLHook((fun (message,data) -> handle(int message,data)),
+                                         onReset=(fun () -> reset (Win32Helper.IsKeyPressed VirtualKeyCodes.VK_MENU)))
+
+    /// A wheel notch may post several commands before the popup has painted.
+    member _.OpenForMouse() =
+        if switcherCell.value.IsNone then doTaskSwitch true true
+        switcherCell.value
+
+    member _.foregroundChanged hwnd =
+        switcherCell.value.iter(fun switcher -> switcher.foregroundChanged hwnd)
+
+    /// A mouse-only controller can outlive the popup until captured keys come up.
+    member _.Retire() =
+        Threading.Volatile.Write(&retiring,true)
+        finishRetirement()
+
+    member internal _.HandlePopup(message:int, data:KBDLLHOOKSTRUCT) =
+        match Threading.Volatile.Read(&popupKeys) with
+        | None -> None
+        | Some keys ->
+            let result = keys.Handle(message,data.vkCode,data.flags)
+            if keys.Finished then inputQueue.Post releaseHook
+            result
+
+    member _.Handle(message,data) = handle(message,data)
+
     member this.windows =
         let windowsInZorder = os.windowsInZorder.where(fun w -> 
             // WindowTabs' own windows, such as Settings, are listed like any other, but not the
@@ -3732,7 +3771,8 @@ type TaskSwitcher(settings:Settings, desktop:ITaskSwitchDesktop, ?popupOrigin:Po
         member this.Dispose() =
             if not disposed then
                 disposed <- true
+                replacement.Dispose()
                 removeSearchHook()
-                (inputQueue :> IDisposable).Dispose()
                 hook.Dispose()
+                (inputQueue :> IDisposable).Dispose()
                 switcherCell.value.iter(fun switcher -> switcher.switchEnd(true))

@@ -1270,6 +1270,28 @@ let main() =
         try
             onSpare(fun group -> group.addWindow(firstHwnd,false); group.addWindow(secondHwnd,false))
             pumpUntil "The spare group's tabs did not join it" (fun () -> (Commands.find "next-tab").Value.enabled firstHwnd)
+            do
+                let mutable lookups = 0
+                let lookup _ =
+                    lookups <- lookups+1
+                    desktop.keyboardGroup firstHwnd
+                use input = new InputManagerPlugin(Set2(),lookup)
+                (input :> IPlugin).init()
+                // The UI waits for this callback. A dispatched settings or group lookup deadlocks it.
+                KeyboardHooks.synchronize(fun () ->
+                    let digit = KBDLLHOOKSTRUCT(vkCode=0x31,time=Environment.TickCount)
+                    let send msg = input.handleKey(nativeint msg,digit)
+                    check (send WindowMessages.WM_KEYDOWN=None && KeyGestureRouting.wasDown 0x31 0)
+                          "A disabled number shortcut consumed a press or lost its owner"
+                    check (send WindowMessages.WM_KEYDOWN=None && send WindowMessages.WM_KEYUP=None &&
+                           not (KeyGestureRouting.wasDown 0x31 0) && lookups=1)
+                          "A repeated digit was re-evaluated or kept after release")
+                let keyboardTabs() = KeyboardHooks.synchronize(fun () -> desktop.keyboardGroup firstHwnd)
+                let order = (spare :> IGroup).windows.list
+                check (keyboardTabs()=Some(spare,order) && order.Length=2) "The keyboard saw an incomplete group"
+                onSpare(fun group -> group.ts.moveTab(Tab order.[1],0))
+                pumpUntil "The keyboard kept the old tab order after a move" (fun () ->
+                    keyboardTabs()=Some(spare,List.rev order))
             second.Hide()
             check (not ((Commands.find "next-tab").Value.enabled firstHwnd)) "Next tab still counted a tab whose window is hidden"
             second.Show()
@@ -1280,6 +1302,7 @@ let main() =
             second.Dispose()
             (spare :> IGroup).destroy()
             pumpUntil "Spare group did not exit" (fun () -> desktop.retainedGroupCount=0)
+            check ((desktop.keyboardGroup firstHwnd).IsNone) "The keyboard retained an exited group"
         // Disposed groups must no longer receive settings callbacks.
         api.setValue("alignment",box "Left")
         api.setValue("autoHideMode",box "Never")

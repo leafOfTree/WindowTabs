@@ -442,6 +442,13 @@ type MouseGestureInput(pathFor:IntPtr -> string) =
             match Commands.resolveGestureAction binding.action with
             | GestureCommand id -> Commands.find id |> Option.exists(fun command -> command.enabled hwnd)
             | _ -> true)
+    /// Command availability can consult settings or a group. Resolve it on the UI thread.
+    member this.keyBindings hwnd =
+        if not this.HasKeyTriggers then Map.empty
+        else
+            triggers |> Map.toSeq |> Seq.choose(fun (code,_) ->
+                this.keyBinding code hwnd |> Option.map(fun binding -> code,binding.action))
+            |> Map.ofSeq
     /// A window in front for the first time: an app with a preset joins the list, while gestures are on.
     member _.seen(hwnd:IntPtr) =
         if enabled && hwnd<>IntPtr.Zero then

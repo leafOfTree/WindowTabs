@@ -1683,10 +1683,11 @@ let main() =
             pumpUntil "Recombining the group did not resume badges" combinedBadges
             // Unowned extra handles must not prevent owned members from keeping their badge group.
             use third = new Form(ShowInTaskbar=false)
+            let thirdHwnd = third.Handle
             onGroup permissionProbe (fun _ ->
                 let field = typeof<SuperBarPlugin>.GetField("taskbarButton",Reflection.BindingFlags.Instance ||| Reflection.BindingFlags.NonPublic)
                 let button = field.GetValue(permissionPlugin) :?> TaskBarButton
-                button.startBadges(set [first;second;third.Handle]))
+                button.startBadges(set [first;second;thirdHwnd]))
             check (combinedBadges()) "An unowned extra member cleared badges for owned members"
             onGroup permissionProbe (fun group -> group.alwaysOnTop <- true)
             check (permissionHandles |> List.forall(fun hwnd -> GroupTopmost.marked hwnd && (OS().windowFromHwnd hwnd).isTopMost))
@@ -1736,24 +1737,25 @@ let main() =
                       (sprintf "The test could not put a window over the isolated strip: cover %d, strip %d, window %d, strip topmost %b"
                           (rank cover.Handle) (rank strip) (rank isolated.Handle)
                           (WinUserApi.GetWindowLong(strip,WindowLongFieldOffset.GWL_EXSTYLE).ToInt64() &&& 8L <> 0L))
-                OS().windowFromHwnd(isolated.Handle).insertAfter(WindowHandleTypes.HWND_TOP)
-                onGroup fixture (fun group -> group.main(isolated.Handle,WinEvent.EVENT_SYSTEM_FOREGROUND))
-                pumpUntil (sprintf "An isolated window came to the front without its tabs: strip %d, window %d, cover %d" (rank strip) (rank isolated.Handle) (rank cover.Handle)) (fun () ->
-                    rank strip<rank isolated.Handle && rank strip<rank cover.Handle)
+                let isolatedHwnd = isolated.Handle
+                OS().windowFromHwnd(isolatedHwnd).insertAfter(WindowHandleTypes.HWND_TOP)
+                onGroup fixture (fun group -> group.main(isolatedHwnd,WinEvent.EVENT_SYSTEM_FOREGROUND))
+                pumpUntil (sprintf "An isolated window came to the front without its tabs: strip %d, window %d, cover %d" (rank strip) (rank isolatedHwnd) (rank cover.Handle)) (fun () ->
+                    rank strip<rank isolatedHwnd && rank strip<rank cover.Handle)
                 // Maximized, or its title bar clicked, a window already in front rises over the strip
                 // with no change of foreground; the strip goes back over it. The strip is put just
                 // under the window, where that leaves it.
                 // The group sees that change of order and may put the strip back before this
                 // thread can look, so only where it ends up is checked.
-                OS().windowFromHwnd(strip).insertAfter(isolated.Handle)
-                pumpUntil "An isolated window raised over its strip kept its tabs under it" (fun () -> rank strip<rank isolated.Handle)
+                OS().windowFromHwnd(strip).insertAfter(isolatedHwnd)
+                pumpUntil "An isolated window raised over its strip kept its tabs under it" (fun () -> rank strip<rank isolatedHwnd)
                 // A click on its tab raises the window and puts the strip back over it in the same
                 // step, read here before the group's thread could do anything else: the tabs did
                 // not flash.
-                OS().windowFromHwnd(strip).insertAfter(isolated.Handle)
+                OS().windowFromHwnd(strip).insertAfter(isolatedHwnd)
                 let afterClick = onGroup fixture (fun group ->
-                    group.tabActivate(Tab(isolated.Handle),false)
-                    rank strip,rank isolated.Handle)
+                    group.tabActivate(Tab(isolatedHwnd),false)
+                    rank strip,rank isolatedHwnd)
                 check (fst afterClick<snd afterClick) (sprintf "A tab clicked raised its window over the strip for a moment: strip %d, window %d" (fst afterClick) (snd afterClick))
             finally
                 (fixture :> IGroup).destroy()
@@ -1919,16 +1921,18 @@ let main() =
                 onGroup fixture (fun group -> group.keepWindowSizes <- true)
                 for form in forms do (fixture :> IGroup).addWindow(form.Handle,false)
                 let select (form:Form) =
-                    onGroup fixture (fun group -> group.tabActivate(Tab(form.Handle),true))
+                    let formHwnd = form.Handle
+                    onGroup fixture (fun group -> group.tabActivate(Tab(formHwnd),true))
                     pumpUntil "The independent window did not return" (fun () ->
-                        Mon.fromHwnd(form.Handle).IsSome && onGroup fixture (fun group -> group.topWindow=form.Handle))
+                        Mon.fromHwnd(formHwnd).IsSome && onGroup fixture (fun group -> group.topWindow=formHwnd))
                 let area = Screen.FromHandle(first.Handle).WorkingArea
                 let frames = forms |> List.mapi(fun i form ->
                     select form
                     let frame = Drawing.Rectangle(area.Left+40+i*90,area.Top+70+i*60,320+i*35,240+i*20)
                     form.Bounds <- frame
+                    let formHwnd = form.Handle
                     pumpUntil "The strip did not follow its moved window" (fun () ->
-                        onGroup fixture (fun group -> group.layoutFrame=(OS().windowFromHwnd form.Handle).visibleBounds))
+                        onGroup fixture (fun group -> group.layoutFrame=(OS().windowFromHwnd formHwnd).visibleBounds))
                     form,frame)
                 for form,frame in frames @ List.rev frames do
                     select form
@@ -1961,13 +1965,14 @@ let main() =
                     form.Show()
                     OS().windowFromHwnd(form.Handle).showWindow(ShowWindowCommands.SW_SHOWMAXIMIZED)
                 for form in [first;second] do (fixture :> IGroup).addWindow(form.Handle,false)
+                let firstHwnd,secondHwnd = first.Handle,second.Handle
                 pumpUntil "The maximized fixture did not form its group" (fun () -> (nativeOrder fixture).Length=2)
-                OS().windowFromHwnd(first.Handle).setForeground(false)
-                onGroup fixture (fun group -> group.main(first.Handle,WinEvent.EVENT_SYSTEM_FOREGROUND))
+                OS().windowFromHwnd(firstHwnd).setForeground(false)
+                onGroup fixture (fun group -> group.main(firstHwnd,WinEvent.EVENT_SYSTEM_FOREGROUND))
                 pumpUntil "The maximized fixture did not show its first tab" (fun () ->
-                    onGroup fixture (fun group -> group.topWindow=first.Handle && group.bounds.value.IsSome) &&
-                    OS().windowFromHwnd(second.Handle).isMaximized)
-                let work = (Mon.fromHwnd(first.Handle)).Value.workRect
+                    onGroup fixture (fun group -> group.topWindow=firstHwnd && group.bounds.value.IsSome) &&
+                    OS().windowFromHwnd(secondHwnd).isMaximized)
+                let work = (Mon.fromHwnd(firstHwnd)).Value.workRect
                 let frame,shown = onGroup fixture (fun group -> group.layoutFrame,group.bounds.value)
                 check (frame=work && shown=Some work) (sprintf "A maximized group's frame is %A, not its work area %A" frame work)
             finally
@@ -1984,52 +1989,53 @@ let main() =
             try
                 for form in [second;first] do form.Show()
                 for form in [first;second] do (fixture :> IGroup).addWindow(form.Handle,false)
+                let firstHwnd,secondHwnd = first.Handle,second.Handle
                 pumpUntil "The attention fixture did not form its group" (fun () -> (nativeOrder fixture).Length=2)
-                OS().windowFromHwnd(first.Handle).setForeground(false)
-                onGroup fixture (fun group -> group.main(first.Handle,WinEvent.EVENT_SYSTEM_FOREGROUND))
-                pumpUntil "The attention fixture did not show its first tab" (fun () -> onGroup fixture (fun group -> group.topWindow=first.Handle))
-                let colour() = onGroup fixture (fun group -> group.ts.attentionColor(Tab(second.Handle)))
+                OS().windowFromHwnd(firstHwnd).setForeground(false)
+                onGroup fixture (fun group -> group.main(firstHwnd,WinEvent.EVENT_SYSTEM_FOREGROUND))
+                pumpUntil "The attention fixture did not show its first tab" (fun () -> onGroup fixture (fun group -> group.topWindow=firstHwnd))
+                let colour() = onGroup fixture (fun group -> group.ts.attentionColor(Tab(secondHwnd)))
                 let attention = onGroup fixture (fun group -> group.tabAppearance.tabFlashBgColor)
                 let mutable changes = []
                 onGroup fixture (fun group ->
                     let watch = group.flash.Subscribe(fun (Tab hwnd,active) ->
-                        if hwnd=second.Handle then changes <- active::changes)
-                    let redraw() = group.shellEvents(second.Handle,ShellEvent.HSHELL_REDRAW)
+                        if hwnd=secondHwnd then changes <- active::changes)
+                    let redraw() = group.shellEvents(secondHwnd,ShellEvent.HSHELL_REDRAW)
                     redraw()
                     redraw()
-                    group.shellEvents(second.Handle,ShellEvent.HSHELL_FLASH)
+                    group.shellEvents(secondHwnd,ShellEvent.HSHELL_FLASH)
                     redraw()
                     redraw()
                     group.invokeAsync(fun () -> watch.Dispose()))
                 let observed = onGroup fixture (fun _ -> List.rev changes)
                 check (observed=[false;true;false]) (sprintf "Redraw batching lost shell event order: %A" observed)
                 onGroup fixture (fun group ->
-                    group.flashTab(Tab second.Handle,true)
-                    group.quietTemplateStart second.Handle
-                    group.shellEvents(second.Handle,ShellEvent.HSHELL_FLASH)
-                    group.shellEvents(first.Handle,ShellEvent.HSHELL_FLASH))
+                    group.flashTab(Tab secondHwnd,true)
+                    group.quietTemplateStart secondHwnd
+                    group.shellEvents(secondHwnd,ShellEvent.HSHELL_FLASH)
+                    group.shellEvents(firstHwnd,ShellEvent.HSHELL_FLASH))
                 pumpUntil "A template launch muted another tab's attention" (fun () ->
-                    onGroup fixture (fun group -> group.ts.attentionColor(Tab first.Handle)=Some attention))
+                    onGroup fixture (fun group -> group.ts.attentionColor(Tab firstHwnd)=Some attention))
                 check (colour()=None) "A template tab flashed during startup"
                 onGroup fixture (fun group ->
-                    group.flashTab(Tab first.Handle,false)
-                    group.shellEvents(second.Handle,ShellEvent.HSHELL_FLASH)
+                    group.flashTab(Tab firstHwnd,false)
+                    group.shellEvents(secondHwnd,ShellEvent.HSHELL_FLASH)
                     group.finishTemplateLaunch()
-                    group.shellEvents(second.Handle,ShellEvent.HSHELL_FLASH)
-                    group.shellEvents(first.Handle,ShellEvent.HSHELL_FLASH))
+                    group.shellEvents(secondHwnd,ShellEvent.HSHELL_FLASH)
+                    group.shellEvents(firstHwnd,ShellEvent.HSHELL_FLASH))
                 pumpUntil "Post-launch shell events did not drain" (fun () ->
-                    onGroup fixture (fun group -> group.ts.attentionColor(Tab first.Handle)=Some attention))
+                    onGroup fixture (fun group -> group.ts.attentionColor(Tab firstHwnd)=Some attention))
                 check (colour()=None) "A queued startup flash coloured the tab after launch"
-                OS().windowFromHwnd(second.Handle).setForeground(false)
-                onGroup fixture (fun group -> group.main(second.Handle,WinEvent.EVENT_SYSTEM_FOREGROUND))
-                OS().windowFromHwnd(first.Handle).setForeground(false)
-                onGroup fixture (fun group -> group.main(first.Handle,WinEvent.EVENT_SYSTEM_FOREGROUND))
+                OS().windowFromHwnd(secondHwnd).setForeground(false)
+                onGroup fixture (fun group -> group.main(secondHwnd,WinEvent.EVENT_SYSTEM_FOREGROUND))
+                OS().windowFromHwnd(firstHwnd).setForeground(false)
+                onGroup fixture (fun group -> group.main(firstHwnd,WinEvent.EVENT_SYSTEM_FOREGROUND))
                 onGroup fixture (fun group ->
-                    group.flashTab(Tab first.Handle,false)
-                    group.shellEvents(second.Handle,ShellEvent.HSHELL_FLASH))
+                    group.flashTab(Tab firstHwnd,false)
+                    group.shellEvents(secondHwnd,ShellEvent.HSHELL_FLASH))
                 pumpUntil "A template tab stayed muted after startup" (fun () -> colour()=Some attention)
-                OS().windowFromHwnd(second.Handle).setForeground(false)
-                onGroup fixture (fun group -> group.main(second.Handle,WinEvent.EVENT_SYSTEM_FOREGROUND))
+                OS().windowFromHwnd(secondHwnd).setForeground(false)
+                onGroup fixture (fun group -> group.main(secondHwnd,WinEvent.EVENT_SYSTEM_FOREGROUND))
                 pumpUntil "A tab brought to the front kept asking for attention" (fun () -> colour()=None)
             finally
                 (fixture :> IGroup).destroy()
@@ -2054,10 +2060,11 @@ let main() =
                 let stale (group:WindowGroup) =
                     typeof<WindowGroup>.GetField("staleFrames",Reflection.BindingFlags.Instance ||| Reflection.BindingFlags.NonPublic).GetValue(group)
                     :?> Collections.Generic.HashSet<IntPtr>
-                onGroup fixture (fun group -> (stale group).Add behind.Handle |> ignore)
+                let behindHwnd = behind.Handle
+                onGroup fixture (fun group -> (stale group).Add behindHwnd |> ignore)
                 let comeInFront () =
-                    OS().windowFromHwnd(behind.Handle).setForeground(false)
-                    onGroup fixture (fun group -> group.main(behind.Handle,WinEvent.EVENT_SYSTEM_FOREGROUND))
+                    OS().windowFromHwnd(behindHwnd).setForeground(false)
+                    onGroup fixture (fun group -> group.main(behindHwnd,WinEvent.EVENT_SYSTEM_FOREGROUND))
                 comeInFront()
                 pumpUntil "A marked tab was not minimized and maximized as it came in front" (fun () ->
                     states.Contains FormWindowState.Minimized && behind.WindowState=FormWindowState.Maximized)
@@ -2067,7 +2074,7 @@ let main() =
                     Thread.Sleep(10)
                 check (OS().windowFromHwnd(front.Handle).isMaximized && not(OS().windowFromHwnd(front.Handle).isMinimized))
                       "Refreshing a tab minimized the tab in front"
-                check (onGroup fixture (fun group -> not((stale group).Contains behind.Handle))) "A refreshed tab stayed marked"
+                check (onGroup fixture (fun group -> not((stale group).Contains behindHwnd))) "A refreshed tab stayed marked"
                 // Once only: the next time it comes in front it is left as it is.
                 let refreshes = states |> Seq.filter((=) FormWindowState.Minimized) |> Seq.length
                 comeInFront()
@@ -2708,7 +2715,9 @@ let main() =
                     onGroup combined (fun _ -> ())
                     pumpUntil "Background combined taskbar activation did not settle" (fun () -> onGroup combined (fun group -> group.isPlacementIdle))
                     check (before |> List.forall (WinUserApi.IsIconic >> not)) "SC_RESTORE on a background combined group minimized it"
-                    check (zorder() = before) "SC_RESTORE on a background combined group changed the tab order"
+                    let restored = zorder()
+                    check (restored=before)
+                          (sprintf "SC_RESTORE on a background combined group changed the tab order to %A, was %A" restored before)
                     standalone.Close()
                 // Win+D bulk minimize/restore preserves active tab order and suppresses transient red flashes.
                 do
@@ -3522,17 +3531,18 @@ let main() =
                 for shown in [pictured;other] do shown.Show()
                 Application.DoEvents()
                 let group = desktopApi.createGroup(false) :?> GroupInfo
-                for hwnd in [pictured.Handle;other.Handle] do (group :> IGroup).addWindow(hwnd,false)
+                let picturedHwnd,otherHwnd = pictured.Handle,other.Handle
+                for hwnd in [picturedHwnd;otherHwnd] do (group :> IGroup).addWindow(hwnd,false)
                 pumpUntil "The pictured pair did not form" (fun () -> nativeOrder group |> List.length = 2)
                 let wait (ms:int64) =
                     let clock = Diagnostics.Stopwatch.StartNew()
                     while clock.ElapsedMilliseconds<ms do Application.DoEvents(); Thread.Sleep(10)
-                onGroup group (fun g -> g.tabActivate(Tab pictured.Handle,false))
-                pumpUntil "The pictured tab did not come in front" (fun () -> onGroup group (fun g -> g.topWindow=pictured.Handle))
+                onGroup group (fun g -> g.tabActivate(Tab picturedHwnd,false))
+                pumpUntil "The pictured tab did not come in front" (fun () -> onGroup group (fun g -> g.topWindow=picturedHwnd))
                 wait 900L
                 // PrintWindow sends paint messages to the form's owner. Fetch the callback
                 // on the group STA, then render on the thread that owns the form.
-                let picturedTab = Tab pictured.Handle
+                let picturedTab = Tab picturedHwnd
                 let preview() =
                     let render = onGroup group (fun g -> g.ts.tabInfo(picturedTab).preview)
                     render()
@@ -3540,14 +3550,14 @@ let main() =
                 // It stops painting, and goes behind.
                 stripe.Visible <- false
                 pictured.Refresh()
-                onGroup group (fun g -> g.tabActivate(Tab other.Handle,false))
-                pumpUntil "The other tab did not come in front" (fun () -> onGroup group (fun g -> g.topWindow=other.Handle))
+                onGroup group (fun g -> g.tabActivate(Tab otherHwnd,false))
+                pumpUntil "The other tab did not come in front" (fun () -> onGroup group (fun g -> g.topWindow=otherHwnd))
                 let shows =
                     use bitmap = (preview()).bitmap
                     seq { for x in 1..7 do for y in 2..7 -> bitmap.GetPixel(bitmap.Width*x/8,bitmap.Height*y/8) }
                     |> Seq.exists(fun pixel -> pixel.G>100uy && pixel.R<80uy)
                 check shows "A tab behind that no longer paints did not show its last picture"
-                for hwnd in [pictured.Handle;other.Handle] do (group :> IGroup).removeWindow hwnd
+                for hwnd in [picturedHwnd;otherHwnd] do (group :> IGroup).removeWindow hwnd
                 (group :> IGroup).destroy()
                 pumpUntil "The pictured pair did not exit" (fun () -> group.isExited)
             // A split is kept with a workspace by the windows' places in the group, and the session,

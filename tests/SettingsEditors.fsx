@@ -851,16 +851,28 @@ let main() =
             assertTrue (not (capture.Handle(WindowMessages.WM_SYSKEYDOWN,blockedKeys)) &&
                         not (capture.Handle(WindowMessages.WM_SYSKEYUP,blockedKeys)))
                        "The conflict hook stole a passed key's repeat or release"
-            assertTrue (capture.Handle(WindowMessages.WM_SYSKEYDOWN,blockedKeys)) "A competing registered hotkey escaped the recorder"
+            KeyboardHooks.synchronize(fun () ->
+                assertTrue (capture.Handle(WindowMessages.WM_SYSKEYDOWN,blockedKeys)) "A competing registered hotkey escaped the recorder")
+            assertTrue next.Message.IsNone "The keyboard thread changed the editor directly"
             Application.DoEvents()
             assertTrue (next.IsRecording && next.Shortcut=3623 && next.LastPressed=SettingsShortcut.encode blockedKeys
                         && next.Message=Some(tr Strings.Shortcuts.inUseByAnotherApp)) "An occupied hotkey did not explain the refusal while preserving the old key"
             assertTrue (not (capture.Handle(WindowMessages.WM_SYSKEYUP,blockedKeys,flags=LlKeyboardHookFlags.LLKHF_INJECTED)) &&
                         capture.Handle(WindowMessages.WM_SYSKEYUP,blockedKeys)) "A simulated release ended a physical conflict"
         finally WinUserApi.UnregisterHotKey(competitor.Handle,73) |> ignore
-        assertTrue (not (capture.Handle(WindowMessages.WM_SYSKEYDOWN,blockedKeys))) "A free key was swallowed by the conflict hook"
+        KeyboardHooks.synchronize(fun () ->
+            assertTrue (not (capture.Handle(WindowMessages.WM_SYSKEYDOWN,blockedKeys)) &&
+                        not (capture.Handle(WindowMessages.WM_SYSKEYUP,blockedKeys))) "A free key was swallowed by the conflict hook")
         assertTrue (reserve blockedKeys) "The conflict probe leaked its temporary registration"
-        WinUserApi.UnregisterHotKey(competitor.Handle,73) |> ignore
+        try
+            KeyboardHooks.synchronize(fun () ->
+                assertTrue (capture.Handle(WindowMessages.WM_SYSKEYDOWN,blockedKeys) &&
+                            capture.Handle(WindowMessages.WM_SYSKEYUP,blockedKeys)) "The recorder lost the next conflict")
+            command next Keys.Escape |> ignore
+            next.StartRecording()
+            Application.DoEvents()
+            assertTrue (next.IsRecording && next.Message.IsNone) "An old conflict reached the next recording"
+        finally WinUserApi.UnregisterHotKey(competitor.Handle,73) |> ignore
         command next blockedKeys |> ignore
         assertTrue (not next.IsRecording && next.Message.IsNone) "A successful recording retained the previous conflict notice"
         next.Shortcut <- 3623

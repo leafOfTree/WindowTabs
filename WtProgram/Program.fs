@@ -295,7 +295,8 @@ type Program(lifetime:LifetimeScope, ?settings:Settings, ?readMergeDesktop:IntPt
                 if mergePending.Remove hwnd && mergePending.Count=0 && not inShutdown.value then
                     this.mergeAutoGroups false))) |> ignore
         Services.registerLocal launches
-        Desktop(this :> IDesktopNotification, Services.settings, invoker :> IDispatcher).ignore
+    let inputDesktop = Desktop(this :> IDesktopNotification, Services.settings, invoker :> IDispatcher)
+    do
         lifetime.Own({new IDisposable with
             member _.Dispose() = taskSwitchCell.value.iter(fun switcher -> (switcher :> IDisposable).Dispose())}) |> ignore
         lifetime.Own({new IDisposable with
@@ -2562,6 +2563,9 @@ type Program(lifetime:LifetimeScope, ?settings:Settings, ?readMergeDesktop:IntPt
                             if remaining=0 && not stopped then complete())))
         timer.Start()
 
+    member _.createInputPlugin() =
+        new InputManagerPlugin(Set2(List2([WindowMessages.WM_MOUSEWHEEL])),inputDesktop.keyboardGroup)
+
     member this.run(plugins:List2<IPlugin>) =
         if StartupTrace.enabled then this.measureStartup()
         this.initializePlugins plugins
@@ -2661,7 +2665,7 @@ module Bootstrap =
                                        mainThread.asyncInvoke(fun () -> Services.program.shutdown())),null,-1,true)
                 try
                     program.run(List2<IPlugin>([
-                        lifetime.Own(new InputManagerPlugin(Set2(List2([WindowMessages.WM_MOUSEWHEEL])))) :> IPlugin
+                        program.createInputPlugin() :> IPlugin
                         new NotifyIconPlugin() :> IPlugin ]))
                 finally replaced.Unregister(null) |> ignore
                 0

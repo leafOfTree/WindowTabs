@@ -721,11 +721,13 @@ let checkWheelView() =
             Application.DoEvents()
             check (action.selectedHwnd=third.Handle) "A captured wheel notch was lost or applied twice"
         finally Runtime.InteropServices.Marshal.FreeHGlobal mem)
+    use keyboard = OS().registerKeyboardLLHook(fun _ -> None)
     let tap (keys:SwitchShortcutKeys) (key:Keys) =
-        let press = keys.Handle(WindowMessages.WM_SYSKEYDOWN,int key,LlKeyboardHookFlags.LLKHF_ALTDOWN)
-        let release = keys.Handle(WindowMessages.WM_SYSKEYUP,int key,LlKeyboardHookFlags.LLKHF_UP)
-        check (press=release) (sprintf "The wheel split the press and release of %A" key)
-        press.IsSome
+        KeyboardHooks.synchronize(fun () ->
+            let press = keys.Handle(WindowMessages.WM_SYSKEYDOWN,int key,LlKeyboardHookFlags.LLKHF_ALTDOWN)
+            let release = keys.Handle(WindowMessages.WM_SYSKEYUP,int key,LlKeyboardHookFlags.LLKHF_UP)
+            check (press=release) (sprintf "The wheel split the press and release of %A" key)
+            press.IsSome)
     run true (fun action wheel activated _ _ ->
         use queue = new SwitchInputQueue()
         let keys = SwitchShortcutKeys(action,(fun () -> "123"),queue)
@@ -842,9 +844,10 @@ let checkWheelView() =
         let bounds = (wheel :> ITaskSwitchView).inputControl.Bounds
         use beforeSearch = wheel.Render()
         let plainA() =
-            let down = keys.Handle(WindowMessages.WM_KEYDOWN,int Keys.A,0)
-            let up = keys.Handle(WindowMessages.WM_KEYUP,int Keys.A,LlKeyboardHookFlags.LLKHF_UP)
-            down.IsNone && up.IsNone
+            KeyboardHooks.synchronize(fun () ->
+                let down = keys.Handle(WindowMessages.WM_KEYDOWN,int Keys.A,0)
+                let up = keys.Handle(WindowMessages.WM_KEYUP,int Keys.A,LlKeyboardHookFlags.LLKHF_UP)
+                down.IsNone && up.IsNone)
         check (tap keys Keys.Q && plainA()) "The pending wheel search lost A to the group shortcut"
         Application.DoEvents()
         action.releaseAlt()
@@ -1020,6 +1023,8 @@ let checkSwitcherKeys (settings:Settings) =
     let previousReplacement = settings.settings.replaceAltTab
     api.setValue("replaceAltTab",box true)
     use switcher = new TaskSwitcher(settings,desktop,search=(fun _ -> fun _ -> []))
+    // Production callbacks run without access to UI cells, even with shortcut hints disabled.
+    let fromKeyboard action = KeyboardHooks.synchronize action
     let run style shortcuts injected cancel =
         api.setValue("switcherStyle",box style)
         api.setValue("switcherShortcuts",box shortcuts)
@@ -1030,7 +1035,8 @@ let checkSwitcherKeys (settings:Settings) =
         check (original=third.Handle) "The Alt+Tab fixture could not activate the original window"
         let items = switcher.windows.list |> List.map(fun (TaskWindowItem(hwnd,_)) -> hwnd)
         check (items.Length>=3) "The repeated Alt+Tab fixture needs three windows"
-        let send msg (vk:Keys) flags = switcher.Handle(msg,KBDLLHOOKSTRUCT(vkCode=int vk,flags=(flags ||| injected)))
+        let send msg (vk:Keys) flags =
+            fromKeyboard(fun () -> switcher.Handle(msg,KBDLLHOOKSTRUCT(vkCode=int vk,flags=(flags ||| injected))))
         let alt,up = LlKeyboardHookFlags.LLKHF_ALTDOWN,LlKeyboardHookFlags.LLKHF_UP
         let tap vk =
             check (send WindowMessages.WM_SYSKEYDOWN vk alt=Some 1) (sprintf "Alt+%A press escaped to Windows" vk)
@@ -1070,7 +1076,7 @@ let checkSwitcherKeys (settings:Settings) =
             activated.Clear()
             let mouse = switcher.OpenForMouse().Value
             try
-                switcher.Handle(WindowMessages.WM_SYSKEYUP,KBDLLHOOKSTRUCT(vkCode=int Keys.LMenu,flags=LlKeyboardHookFlags.LLKHF_UP)) |> ignore
+                fromKeyboard(fun () -> switcher.Handle(WindowMessages.WM_SYSKEYUP,KBDLLHOOKSTRUCT(vkCode=int Keys.LMenu,flags=LlKeyboardHookFlags.LLKHF_UP))) |> ignore
                 Application.DoEvents()
                 check (mouse.browsingWithoutAlt && activated.Count=0) (style+" did not stay open for the mouse")
                 check (obj.ReferenceEquals(mouse,switcher.OpenForMouse().Value)) (style+" reopened on repeated wheel ticks")
@@ -1079,10 +1085,11 @@ let checkSwitcherKeys (settings:Settings) =
     api.setValue("switcherShortcuts",box true)
     let flags = Reflection.BindingFlags.Instance ||| Reflection.BindingFlags.NonPublic ||| Reflection.BindingFlags.Public
     let current = typeof<TaskSwitcher>.GetField("switcherCell",flags).GetValue(switcher) :?> Cell<TaskSwitchAction option>
-    let recover altHeld = typeof<TaskSwitcher>.GetMethod("reset",flags).Invoke(switcher,[|box altHeld|]) |> ignore
+    let recover altHeld =
+        fromKeyboard(fun () -> typeof<TaskSwitcher>.GetMethod("reset",flags).Invoke(switcher,[|box altHeld|])) |> ignore
     let reset() = recover false
     let key message vk flags =
-        switcher.Handle(message,KBDLLHOOKSTRUCT(vkCode=int vk,flags=flags)) |> ignore
+        fromKeyboard(fun () -> switcher.Handle(message,KBDLLHOOKSTRUCT(vkCode=int vk,flags=flags))) |> ignore
         Application.DoEvents()
     let openSwitcher() =
         key WindowMessages.WM_SYSKEYDOWN Keys.Tab LlKeyboardHookFlags.LLKHF_ALTDOWN
@@ -1092,11 +1099,17 @@ let checkSwitcherKeys (settings:Settings) =
     // No message pumping between the first ordinary Alt-marked Tab and Q/F.
     let guarded vk =
         let send msg flags =
-            switcher.Handle(msg,KBDLLHOOKSTRUCT(vkCode=int vk,flags=flags))
+            fromKeyboard(fun () -> switcher.Handle(msg,KBDLLHOOKSTRUCT(vkCode=int vk,flags=flags)))
         let alt = LlKeyboardHookFlags.LLKHF_ALTDOWN
         check (send WindowMessages.WM_KEYDOWN alt=Some 1 &&
                send WindowMessages.WM_KEYUP (alt ||| LlKeyboardHookFlags.LLKHF_UP)=Some 1)
               (sprintf "Alt+%A leaked through the switcher" vk)
+    guarded Keys.Tab
+    fromKeyboard(fun () -> switcher.Handle(WindowMessages.WM_SYSKEYUP,KBDLLHOOKSTRUCT(vkCode=int Keys.LMenu,flags=LlKeyboardHookFlags.LLKHF_UP))) |> ignore
+    check (current.value.IsNone && activated.Count=0) "A keyboard callback ran UI work before the UI queue drained"
+    Application.DoEvents()
+    check (current.value.IsNone && activated.Count=1) "Alt-up before first paint lost or duplicated the selection"
+    activated.Clear()
     for vk in [Keys.Q;Keys.F] do
         guarded Keys.Tab
         guarded vk
@@ -1122,8 +1135,10 @@ let checkSwitcherKeys (settings:Settings) =
         key WindowMessages.WM_SYSKEYUP Keys.LMenu LlKeyboardHookFlags.LLKHF_UP
         check (current.value.IsNone && activated.Count=1) (style+" missed Alt release after recovery")
         activated.Clear()
-    openSwitcher() |> ignore
+    let stale = openSwitcher()
     reset()
+    check (current.value=Some stale) "Keyboard recovery changed the popup before the UI drained"
+    Application.DoEvents()
     check (current.value.IsNone && activated.Count=0) "Recovery retained a stale Alt chord"
     for down,up in [WindowMessages.WM_SYSKEYDOWN,WindowMessages.WM_SYSKEYUP; WindowMessages.WM_KEYDOWN,WindowMessages.WM_KEYUP] do
         activated.Clear()
@@ -1135,7 +1150,7 @@ let checkSwitcherKeys (settings:Settings) =
         check (current.value=Some active && activated.Count=0) "Hook recovery closed the focused search editor"
         let before = active.selectedHwnd
         let tab msg flags =
-            check (switcher.Handle(msg,KBDLLHOOKSTRUCT(vkCode=int Keys.Tab,flags=flags))=Some 1)
+            check (fromKeyboard(fun () -> switcher.Handle(msg,KBDLLHOOKSTRUCT(vkCode=int Keys.Tab,flags=flags)))=Some 1)
                   "Alt+Tab escaped to the native switcher from search"
         tab down LlKeyboardHookFlags.LLKHF_ALTDOWN
         tab up (LlKeyboardHookFlags.LLKHF_ALTDOWN ||| LlKeyboardHookFlags.LLKHF_UP)
@@ -1215,7 +1230,7 @@ let checkSwitcherKeys (settings:Settings) =
     api.setValue("replaceAltTab",box false)
     use temporary = new TaskSwitcher(settings,desktop,search=testSearch)
     let mouse = temporary.OpenForMouse().Value
-    let sendTemp msg vk flags = temporary.Handle(msg,KBDLLHOOKSTRUCT(vkCode=int vk,flags=flags))
+    let sendTemp msg vk flags = fromKeyboard(fun () -> temporary.Handle(msg,KBDLLHOOKSTRUCT(vkCode=int vk,flags=flags)))
     let alt = LlKeyboardHookFlags.LLKHF_ALTDOWN
     let up = LlKeyboardHookFlags.LLKHF_UP
     check (sendTemp WindowMessages.WM_SYSKEYDOWN Keys.Tab alt=None &&
@@ -1243,7 +1258,7 @@ let checkSwitcherKeys (settings:Settings) =
     let popupKey message state =
         let data = KBDLLHOOKSTRUCT(vkCode=int Keys.Enter,flags=state)
         let methodInfo = typeof<TaskSwitcher>.GetMethod("HandlePopup",flags)
-        methodInfo.Invoke(enterController,[|box message;box data|]) :?> int option
+        fromKeyboard(fun () -> methodInfo.Invoke(enterController,[|box message;box data|]) :?> int option)
     let disposed() = typeof<TaskSwitcher>.GetField("disposed",flags).GetValue(enterController) :?> bool
     check (popupKey WindowMessages.WM_KEYDOWN 0=Some 1) "Mouse popup missed Enter"
     pump()

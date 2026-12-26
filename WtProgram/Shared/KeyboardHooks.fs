@@ -84,8 +84,10 @@ type KeyboardHookChain(install:KeyboardHookCallback -> IDisposable option, sched
                 let next = obj()
                 let replacements = current |> Array.map(fun slot -> attach slot next)
                 if DebugLog.enabled then
-                    DebugLog.writef "Keyboard hook repair: timed out=%d uninstalled=%d" expired.Length
-                        (current |> Array.filter(fun slot -> slot.handle.IsNone) |> Array.length)
+                    let missing = current |> Array.filter(fun slot -> slot.handle.IsNone) |> Array.length
+                    let count = expired.Length
+                    ThreadHelper.queueBackground(fun () ->
+                        DebugLog.writef "Keyboard hook repair: timed out=%d uninstalled=%d" count missing)
                 if Array.exists Option.isNone replacements then
                     // Keep any live hooks if even one replacement could not be installed.
                     replacements |> Array.iter release
@@ -120,7 +122,7 @@ type KeyboardHookChain(install:KeyboardHookCallback -> IDisposable option, sched
 module KeyboardHooks =
     let mutable private recovered = 0L
     let mutable private failures = 0L
-    let counts() = recovered,failures
+    let counts() = Threading.Interlocked.Read(&recovered),Threading.Interlocked.Read(&failures)
 
     let private install (callback:KeyboardHookCallback) =
         let proc nCode wParam lParam =
@@ -151,8 +153,8 @@ module KeyboardHooks =
             timer.Tick.Add(fun _ ->
                 timer.Stop()
                 match chain.Check() with
-                | Some true -> recovered <- recovered+1L
-                | Some false -> failures <- failures+1L
+                | Some true -> Threading.Interlocked.Increment(&recovered) |> ignore
+                | Some false -> Threading.Interlocked.Increment(&failures) |> ignore
                 | None -> ())
         member _.Chain = chain
         interface IDisposable with
@@ -160,22 +162,76 @@ module KeyboardHooks =
                 timer.Dispose()
                 (chain :> IDisposable).Dispose()
 
-    let private owner = new Threading.ThreadLocal<Owner option>(fun () -> None)
+    /// One message loop for the chain, including transient popup and recorder hooks.
+    /// Only lifecycle changes wait for this thread. It never waits for a UI dispatcher.
+    type private Pump() =
+        let mutable mailbox : Control = null
+        let mutable owner : Owner option = None
+        let thread =
+            use ready = new Threading.ManualResetEventSlim()
+            let mutable failure = None
+            let run() =
+                try
+                    use control = new Control()
+                    control.CreateControl()
+                    use hooks = new Owner()
+                    mailbox <- control
+                    owner <- Some hooks
+                    ready.Set()
+                    Application.Run()
+                with error ->
+                    if isNull mailbox then
+                        failure <- Some(Runtime.ExceptionServices.ExceptionDispatchInfo.Capture error)
+                        ready.Set()
+                    else reraise()
+            let worker = Threading.Thread(Threading.ThreadStart run,IsBackground=true,Name="WindowTabs keyboard")
+            worker.SetApartmentState(Threading.ApartmentState.STA)
+            worker.Start()
+            ready.Wait()
+            failure |> Option.iter(fun error -> error.Throw())
+            worker
+        member _.Send(action:unit -> 'a) =
+            if Threading.Thread.CurrentThread=thread then action()
+            else mailbox.Invoke(InvokeDelegate<'a>(action),null) :?> 'a
+        member this.Register(callback,reset) =
+            this.Send(fun () -> owner.Value.Chain.Register(callback,reset))
+        member this.Stop() =
+            this.Send(Application.ExitThread)
+            if Threading.Thread.CurrentThread<>thread then thread.Join()
+
+    // Retain the pump until an in-flight operation completes. Never wait for it under the lock.
+    let private gate = obj()
+    let mutable private pump : Pump option = None
+    let mutable private clients = 0
+    let private acquire start =
+        lock gate (fun () ->
+            if start && pump.IsNone then pump <- Some(Pump())
+            if pump.IsSome then clients <- clients+1
+            pump)
+    let private release (worker:Pump) =
+        let last =
+            lock gate (fun () ->
+                clients <- clients-1
+                if clients=0 then pump <- None
+                clients=0)
+        if last then worker.Stop()
+
+    /// Serialize changes to hook-owned state with physical input, including desktop switches.
+    let synchronize action =
+        match acquire false with
+        | Some worker ->
+            try worker.Send action
+            finally release worker
+        | None -> action()
+
     let register callback reset =
-        let current =
-            match owner.Value with
-            | Some value -> value
-            | None ->
-                let value = new Owner()
-                owner.Value <- Some value
-                value
-        let subscription = current.Chain.Register(callback,reset)
-        let mutable active = true
+        let worker = (acquire true).Value
+        let subscription =
+            try worker.Register(callback,reset)
+            with _ -> release worker; reraise()
+        let mutable disposed = 0
         { new IDisposable with
             member _.Dispose() =
-                if active then
-                    active <- false
-                    subscription.Dispose()
-                    if current.Chain.Count=0 then
-                        owner.Value <- None
-                        (current :> IDisposable).Dispose() }
+                if Threading.Interlocked.Exchange(&disposed,1)=0 then
+                    try worker.Send subscription.Dispose
+                    finally release worker }

@@ -672,8 +672,8 @@ type DragDropController(parent:IDragDropParent, ?buttonDown:unit -> bool) =
     let layoutTargetsCell = Cell.create(Map2())
     let notificationsCell = Cell.create(Set2())
     let dragActionCell = Cell.create(None)
-    /// The thread that began the drag; a cancel from a hook thread goes there.
-    let mutable dragInvoker : Invoker option = None
+    /// Escape posts to the drag owner without waiting for a drag or layout operation.
+    let mutable cancel : (unit -> unit) option = None
 
     /// Whether a drag over this window finds a group's panes.
     member x.isLayoutTarget hwnd = layoutTargetsCell.value.contains hwnd
@@ -710,7 +710,7 @@ type DragDropController(parent:IDragDropParent, ?buttonDown:unit -> bool) =
                     onCancel = fun() ->
                         withLock(fun () ->
                             dragActionCell.set(None)
-                            dragInvoker <- None)
+                            Threading.Volatile.Write(&cancel,None))
                     clicked = clicked
                     onBegin = fun() ->
                         parent.dragBegin()
@@ -720,15 +720,14 @@ type DragDropController(parent:IDragDropParent, ?buttonDown:unit -> bool) =
                         parent.dragEnd(stayedInStrip)
                         withLock(fun () ->
                             dragActionCell.set(None)
-                            dragInvoker <- None)
+                            Threading.Volatile.Write(&cancel,None))
                     buttonDown = buttonDown
                 })
                 dragActionCell.set(Some(dragAction))
-                dragInvoker <- Some InvokerService.invoker
+                let invoker = InvokerService.invoker
+                Threading.Volatile.Write(&cancel,Some(fun () -> invoker.asyncInvoke dragAction.cancel))
                 dragAction.start()
-        member x.cancelDrag() = lock lockObj <| fun() ->
-            match dragActionCell.value,dragInvoker with
-            | Some action,Some invoker ->
-                invoker.asyncInvoke(fun () -> action.cancel())
-                true
-            | _ -> false
+        member x.cancelDrag() =
+            match Threading.Volatile.Read(&cancel) with
+            | Some post -> post(); true
+            | None -> false

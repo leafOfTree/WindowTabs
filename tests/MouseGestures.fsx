@@ -650,11 +650,16 @@ let cancelling() =
         MouseGestureRules.save (MouseGestures.addApp globalTable "active.exe" [localKey])
         check (mapping.HasKeyTriggers && mapping.keyBinding code other.Handle=Some localKey &&
                mapping.keyBinding code underlying.Handle=Some globalKey) "Live key dispatch did not use the foreground app"
+        let active,background = mapping.keyBindings other.Handle,mapping.keyBindings underlying.Handle
+        use hook = OS().registerKeyboardLLHook(fun _ -> None)
+        KeyboardHooks.synchronize(fun () ->
+            check (Map.tryFind code active=Some localKey.action && Map.tryFind code background=Some globalKey.action)
+                  "The keyboard received another app's gesture binding")
         Services.settings.setValue("enableMouseGestures",box false)
-        check (not mapping.HasKeyTriggers && (mapping.keyBinding code other.Handle).IsNone) "Disabled key mappings were dispatched"
+        check (not mapping.HasKeyTriggers && (mapping.keyBinding code other.Handle).IsNone && (mapping.keyBindings other.Handle).IsEmpty) "Disabled key mappings were dispatched"
         Services.settings.setValue("enableMouseGestures",box true)
         MouseGestureRules.save { globalTable with everywhere=[] }
-        check (not mapping.HasKeyTriggers && (mapping.keyBinding code underlying.Handle).IsNone) "Deleted key mappings were dispatched"
+        check (not mapping.HasKeyTriggers && (mapping.keyBinding code underlying.Handle).IsNone && (mapping.keyBindings underlying.Handle).IsEmpty) "Deleted key mappings were dispatched"
     finally
         Services.settings.setValue("enableMouseGestures",box true)
         MouseGestureRules.save original
@@ -2557,7 +2562,22 @@ let main() =
                 check (not dialog.Keys.IsRecording && not pause.Enabled) "Recording did not end after the release pause"
                 dialog.Keys.StartRecording()
                 check (ShortcutRecording.routesToRecorder tab 0 && not (press tab false false false) && not (release tab)) "Unmodified Tab stopped navigating"
-                check (press tab false true false && release tab) "Alt+Tab was not recorded"
+                do
+                    use hook = OS().registerKeyboardLLHook(fun _ -> None)
+                    let ui = InvokerService.invoker :> IDispatcher
+                    KeyboardHooks.synchronize(fun () ->
+                        check (press tab false true false && raw.take(tab,false,true,(fun () -> false),postRelease=ui.Post))
+                              "Alt+Tab was not recorded on the keyboard thread")
+                    check (dialog.Keys.Sequence=[0x0241;0x0270]) "A keyboard callback wrote directly into the recorder"
+                    Application.DoEvents()
+                    check (dialog.Keys.Sequence=[0x0409]) "The UI missed a queued Alt+Tab"
+                    KeyboardHooks.synchronize(fun () ->
+                        check (press tab false true true && raw.take(tab,false,true,(fun () -> false),postRelease=ui.Post))
+                              "The next chord escaped the recorder")
+                    dialog.Keys.StartRecording()
+                    Application.DoEvents()
+                    check (dialog.Keys.Sequence=[0x0409]) "A queued shortcut leaked into a restarted recording"
+                    check (press tab false true false && release tab) "The new recording lost Alt+Tab"
                 let mask = int (AltMenuMask.inputs()).[0].mkhi.ki.wVk
                 check (not (press mask false true false)) "The recording hook swallowed the menu mask"
                 release mask |> ignore
