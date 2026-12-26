@@ -674,24 +674,111 @@ let main() =
         show (tr Strings.Pages.general)
         expectLayouts "General shown again" general 0
         expectLayouts "Appearance hidden" appearance 0
+        let beginMove() =
+            Native.SendMessage(pagesForm.Handle,WindowMessages.WM_ENTERSIZEMOVE,IntPtr.Zero,IntPtr.Zero) |> ignore
+            let mutable bounds = RECT.FromRectangle(pagesForm.Bounds)
+            WinUserApi.SendMessage(pagesForm.Handle,WindowMessages.WM_MOVING,0,&bounds) |> ignore
+        let endMove() =
+            Native.SendMessage(pagesForm.Handle,WindowMessages.WM_EXITSIZEMOVE,IntPtr.Zero,IntPtr.Zero) |> ignore
+        beginMove()
+        endMove()
+        expectLayouts "Moving on one monitor" general 0
+        expectLayouts "Moving on one monitor with a hidden page" appearance 0
+        let table = (general.control :?> SettingsPage).contentTable
+        table.PerformLayout()
+        check (layouts.[table]>0) "A move without a DPI change left layout suspended"
+        // A snap can change the client size before Windows leaves the move loop.
+        let normalWidth,contentWidth = pagesForm.Width,table.Width
+        beginMove()
+        pagesForm.Width <- normalWidth-Dpi.scale 80
+        check (table.Width<contentWidth) "Snapping during a move left the page at its previous width"
+        endMove()
+        pagesForm.Width <- normalWidth
+        check (table.Width=contentWidth) "Restoring after a snap left the settings page clipped"
+        let tiles = appearance.control.Controls.Find("theme",true).[0] :?> TableLayoutPanel
+        let initialRow = tiles.RowStyles.[0].Height
+        let mutable changes = 0
+        pagesForm.DpiChanged.Add(fun _ -> changes <- changes+1)
+        let roots = [ for child in pagesForm.Controls do if child.IsHandleCreated then yield child ]
+        let minimum = pagesForm.MinimumSize
+        let attached() =
+            roots |> List.forall(fun child ->
+                child.IsHandleCreated && WinUserApi.GetParent(child.Handle)=pagesForm.Handle)
+        let cross (target:int) =
+            let mutable size = RECT(Left=pagesForm.Width,Top=pagesForm.Height)
+            WinUserApi.SendMessage(pagesForm.Handle,0x02e4,target,&size) |> ignore
+            check (roots |> List.forall(fun child ->
+                       child.Parent=pagesForm && WinUserApi.GetParent(child.Handle)<>pagesForm.Handle))
+                  "The native child windows still cross monitors with the settings preview"
+            rescale target
         reset()
-        rescale (start*3/2)
+        beginMove()
+        cross (start*3/2)
+        cross start
+        endMove()
+        check (changes=0 && attached()) "Dragging back did not restore settings at their original DPI"
+        check (pagesForm.MinimumSize=minimum) "Dragging back lost the settings minimum size"
+        expectLayouts "Drag across and back without releasing" general 0
+        expectLayouts "Hidden page during a round trip" appearance 0
+        beginMove()
+        cross (start*3/2)
+        cross start
+        pagesForm.Width <- normalWidth-Dpi.scale 80
+        endMove()
+        check (table.Width<contentWidth && attached()) "Dropping the preview ignored the snapped bounds"
+        pagesForm.Width <- normalWidth
+        reset()
+        beginMove()
+        cross (start*3/2)
+        check (changes=0 && Dpi.value()=start) "Settings rescaled before the drag ended"
+        let drop = Point(pagesForm.Left+87,pagesForm.Top+31)
+        pagesForm.Location <- drop
+        endMove()
+        check (changes=1 && Dpi.value()=start*3/2 && attached()) "Settings did not apply the destination DPI once"
+        // WinForms caps MinimumSize to the work area on smaller displays.
+        let expectedMinimum =
+            use reference = new Form(Location=drop,MinimumSize=Size(Dpi.scale 840,Dpi.scale 580))
+            reference.MinimumSize
+        check (pagesForm.MinimumSize=expectedMinimum)
+              (sprintf "Settings minimum size on drop was %A, expected %A at %d DPI" pagesForm.MinimumSize expectedMinimum (Dpi.value()))
+        check (pagesForm.Location=drop) "Settings jumped back to the monitor boundary on drop"
+        let host = general.control.Parent.Handle
+        let waiting = WinUserApi.GetParent(appearance.control.Handle)
+        check (WinUserApi.GetParent(general.control.Handle)=host && waiting<>host && WinUserApi.IsWindow(waiting))
+              "Dropping should only bring the active page to the new DPI"
         expectLayouts "General moved to another scale" general 6
         expectLayouts "Appearance moved to another scale while hidden" appearance 0
+        check (tiles.RowStyles.[0].Height=initialRow) "WinForms rescaled the hidden theme tiles during the move"
         reset()
         show (tr Strings.Pages.appearance)
+        check (WinUserApi.GetParent(appearance.control.Handle)=host && not (WinUserApi.IsWindow(waiting)))
+              "Restoring the last hidden page did not release its temporary parent"
         expectLayouts "Appearance shown after moving to another scale" appearance 6
+        check (abs(tiles.RowStyles.[0].Height-float32(Dpi.scale 92))<=1.0f && abs(tiles.Height-Dpi.scale 92)<=1)
+              "The hidden theme tiles did not take the new scale when shown"
         rescale start
         // Moving back and forth while a page is hidden must not let its fixed sizes drift.
         show (tr Strings.Pages.general)
+        reset()
         for _ in 1..3 do
             rescale (start*3/2)
             rescale start
+        expectLayouts "Appearance hidden across repeated DPI changes" appearance 0
         show (tr Strings.Pages.appearance)
-        let tiles = appearance.control.Controls.Find("theme",true).[0] :?> TableLayoutPanel
         check (abs(tiles.RowStyles.[0].Height-float32(Dpi.scaleAt start 92))<=1.0f && abs(tiles.Height-Dpi.scaleAt start 92)<=1)
               (sprintf "Theme tiles drifted to %.0f (row) and %d px after moves while hidden, expected %d" tiles.RowStyles.[0].Height tiles.Height (Dpi.scaleAt start 92))
+        // Close while one page is waiting for its scale and another move is in progress.
+        beginMove()
+        cross (start*3/2)
+        endMove()
+        let waitingAtClose = WinUserApi.GetParent(general.control.Handle)
+        beginMove()
+        cross start
+        let parked = WinUserApi.GetParent(roots.Head.Handle)
         pagesForm.Close()
+        check (not (WinUserApi.IsWindow(parked)) && not (WinUserApi.IsWindow(waitingAtClose)) &&
+               (roots |> List.forall(fun child -> child.IsDisposed)))
+              "Closing during a drag left the temporary settings window or its children alive"
     finally
         Dpi.set originalDpi
         Native.SetThreadDpiAwarenessContext(previous) |> ignore

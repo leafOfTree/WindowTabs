@@ -1121,11 +1121,25 @@ every row below it. `SettingsPage` therefore keeps its panels' layout suspended 
 it is built, and `DesktopManagerForm` lays a new page out at the host's size before it
 has window handles (`Prepare`), so it lays out once. Showing a built page again drops
 the layout WinForms would run for every panel; a new size still arrives through the
-host. During `WM_DPICHANGED` every page is held (`HoldLayout`) and only the shown one
-is laid out afterwards (`ReleaseLayout`); a hidden page waits until shown, but is laid
-out before a second rescale, because WinForms rescales a table's last fixed row from
-its size at the last layout. Add rows through `SettingsUi` helpers and keep the
-release out of `OnLayout`: WinForms drops layouts a control asks for during its own.
+host. Add rows through `SettingsUi` helpers and keep the release out of `OnLayout`.
+WinForms drops layouts a control asks for during its own.
+
+Moving the settings window at the same scale needs no new layout. On a title-bar
+drag (`WM_MOVING`), the first `WM_GETDPISCALEDSIZE` arrives before PerMonitorV2
+updates child fonts. `SettingsDpiMove` copies the client area into a memory DC and
+temporarily reparents the top-level child HWNDs to a hidden window on the original
+monitor. The managed control tree stays intact. Windows moves, scales and snaps
+the real frame while the form paints the copy. Border resizing uses live layout.
+
+At the end of the drag, the form restores the children and applies the final
+`WM_DPICHANGED` once at the drop bounds, with redraw suspended until the frame
+and controls are ready. A round trip to the original DPI skips rescaling.
+`HoldForDpi` suspends panel layout while WinForms scales the visible page.
+On a drop at a new DPI, inactive `SettingsPage` HWNDs stay on the hidden window.
+Selecting a page restores its native parent and scales the children once from
+their last layout DPI before showing them, avoiding drift in fixed rows. The
+last page to return releases the hidden window. Closing settings also restores
+any remaining children before the form handle is destroyed.
 
 `DpiLayout` sends repeated `WM_DPICHANGED` transitions at 96/120/144/192 DPI to a real
 form under the production manifest and startup option, and checks that a settings page

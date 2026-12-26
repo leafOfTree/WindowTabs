@@ -6,6 +6,89 @@ open System.Windows.Forms
 module SettingsWindowNative =
     [<System.Runtime.InteropServices.DllImport("user32.dll", CharSet=System.Runtime.InteropServices.CharSet.Unicode, EntryPoint="SendMessageW")>]
     extern IntPtr SetCue(IntPtr hwnd, int message, IntPtr wParam, string text)
+    [<Literal>]
+    let WM_DPICHANGED = 0x02E0
+    [<Literal>]
+    let WM_GETDPISCALEDSIZE = 0x02E4
+
+/// Keep the settings HWNDs on the original monitor during the move. Even when their
+/// layout is suspended, PerMonitorV2 visits every child twice on each crossing.
+type private SettingsDpiMove(form:Form) =
+    inherit NativeWindow()
+    let original = form.DeviceDpi
+    let size = form.ClientSize
+    let minimum = form.MinimumSize
+    let children = [ for child in form.Controls do if child.IsHandleCreated then yield child ]
+    let mutable target = original
+    let preview = new LayeredSurface()
+    member _.Defer(dpi) = target <- dpi
+    member this.Park(page:Control) =
+        page.IsHandleCreated && WinUserApi.SetParent(page.Handle,this.Handle)<>IntPtr.Zero
+    member private this.ReleaseIfEmpty() =
+        if this.Handle<>IntPtr.Zero && WinUserApi.GetWindow(this.Handle,GetWindowConstants.GW_CHILD)=IntPtr.Zero then
+            this.DestroyHandle()
+    member this.RestorePage(page:Control) =
+        if page.IsHandleCreated && not (isNull page.Parent) && page.Parent.IsHandleCreated &&
+           WinUserApi.GetParent(page.Handle)=this.Handle then
+            WinUserApi.SetParent(page.Handle,page.Parent.Handle) |> ignore
+        this.ReleaseIfEmpty()
+    member this.Restore() =
+        try
+            if this.Handle<>IntPtr.Zero then
+                for child in List.rev children do
+                    if child.IsHandleCreated && WinUserApi.GetParent(child.Handle)=this.Handle then
+                        WinUserApi.SetParent(child.Handle,form.Handle) |> ignore
+                this.ReleaseIfEmpty()
+                form.ResumeLayout(false)
+        finally preview.Dispose()
+    member this.Start() =
+        let mutable ok = false
+        try
+            if size.Width>0 && size.Height>0 && preview.CaptureClient(form.Handle,size) then
+                let screen = Screen.FromHandle(form.Handle).Bounds
+                let options = CreateParams(Style=WindowsStyles.WS_POPUP,
+                                            ExStyle=(WindowsExtendedStyles.WS_EX_NOACTIVATE ||| WindowsExtendedStyles.WS_EX_TOOLWINDOW),
+                                            X=screen.Left+1,Y=screen.Top+1,Width=1,Height=1)
+                try this.CreateHandle(options)
+                with :? ComponentModel.Win32Exception -> ()
+                if this.Handle<>IntPtr.Zero then
+                    form.SuspendLayout()
+                    ok <- children |> List.forall(fun child -> WinUserApi.SetParent(child.Handle,this.Handle)=form.Handle)
+                    // The old monitor's minimum would clamp the preview on a smaller scale.
+                    if ok then form.MinimumSize <- Size.Empty
+            ok
+        finally
+            if not ok then this.Restore()
+    member _.Paint(e:PaintEventArgs) =
+        let dc = e.Graphics.GetHdc()
+        let painted =
+            try preview.PaintOpaque(dc,form.ClientSize)
+            finally e.Graphics.ReleaseHdc(dc)
+        if not painted then e.Graphics.Clear(form.BackColor)
+    member this.Finish(prepare) =
+        if target=original then
+            this.Restore()
+            form.MinimumSize <- minimum
+            if form.ClientSize<>size then form.PerformLayout()
+            form.Invalidate(true)
+        else
+            // Keep the preview on screen until every control has its final size.
+            let hwnd = form.Handle
+            let redraw on = WinUserApi.SendMessage(hwnd,WindowMessages.WM_SETREDRAW,IntPtr(if on then 1 else 0),IntPtr.Zero) |> ignore
+            let visible = WinUserApi.IsWindowVisible(hwnd)
+            if visible then redraw false
+            try
+                try prepare this
+                finally this.Restore()
+                // The final bounds include snapping and any movement beyond the seam.
+                let mutable rect = RECT.FromRectangle(form.Bounds)
+                WinUserApi.SendMessage(hwnd,SettingsWindowNative.WM_DPICHANGED,target ||| (target <<< 16),&rect) |> ignore
+            finally
+                if visible && form.IsHandleCreated && form.Handle=hwnd then
+                    redraw true
+                    // Include the frame and the child windows in the repaint.
+                    WinUserApi.RedrawWindow(hwnd,IntPtr.Zero,IntPtr.Zero,0x0400 ||| 0x0080 ||| 0x0004 ||| 0x0001) |> ignore
+
 /// Panels and labels do not normally take focus when clicked, so clear search
 /// focus before dispatching a click elsewhere inside the settings window.
 type SettingsSearchFocusFilter(form:Form, search:TextBox, results:Control) =
@@ -17,12 +100,59 @@ type SettingsSearchFocusFilter(form:Form, search:TextBox, results:Control) =
                     results.Hide()
                     if search.Focused then form.ActiveControl <- null
             false
-/// Raises Rescaled once WinForms has rescaled every control for a monitor with another scale;
+/// Raises Rescaled once WinForms has rescaled the window for a monitor with another scale;
 /// DpiChanged comes before.
 type SettingsWindow() =
     inherit Form()
     let rescaled = Event<EventArgs>()
+    let dropping = Event<Control -> unit>()
+    let parked = Collections.Generic.Dictionary<Control,SettingsDpiMove>()
+    let prepare (move:SettingsDpiMove) =
+        dropping.Trigger(fun page ->
+            if not (parked.ContainsKey(page)) && move.Park(page) then parked.Add(page,move))
+    let mutable moving = false
+    let mutable crossing : SettingsDpiMove option = None
+    member internal _.Dropping = dropping.Publish
+    member internal _.RestorePage(page:Control) =
+        match parked.TryGetValue(page) with
+        | true,move ->
+            parked.Remove(page) |> ignore
+            move.RestorePage(page)
+        | _ -> ()
     member _.Rescaled = rescaled.Publish
+    override this.WndProc(message:Message byref) =
+        match message.Msg,crossing with
+        // Border resizing enters the same modal loop but needs live layout.
+        | WindowMessages.WM_MOVING,_ ->
+            moving <- true
+            base.WndProc(&message)
+        | SettingsWindowNative.WM_GETDPISCALEDSIZE,None when moving ->
+            let move = SettingsDpiMove(this)
+            if move.Start() then crossing <- Some move
+            base.WndProc(&message)
+        | SettingsWindowNative.WM_DPICHANGED,Some move ->
+            move.Defer(int message.WParam &&& 0xffff)
+            message.Result <- IntPtr.Zero
+        | WindowMessages.WM_DESTROY,pending ->
+            moving <- false
+            crossing <- None
+            for page in List.ofSeq parked.Keys do this.RestorePage(page)
+            pending |> Option.iter(fun move -> move.Restore())
+            base.WndProc(&message)
+        | _ -> base.WndProc(&message)
+    override this.OnPaintBackground(e) =
+        match crossing with
+        | Some move -> move.Paint(e)
+        | None -> base.OnPaintBackground(e)
+    override this.OnResize(e) =
+        base.OnResize(e)
+        if crossing.IsSome then this.Invalidate()
+    override this.OnResizeEnd(e) =
+        let change = crossing
+        crossing <- None
+        moving <- false
+        try change |> Option.iter(fun pending -> pending.Finish(prepare))
+        finally base.OnResizeEnd(e)
     override this.OnDpiChanged(e) =
         base.OnDpiChanged(e)
         rescaled.Trigger(EventArgs.Empty)
@@ -106,13 +236,13 @@ type DesktopManagerForm(?views:ISettingsView list, ?viewFactories:(SettingsViewT
                 // Construct before suspending layout: a failed page must not freeze navigation.
                 let nextControl = page.control
                 // A new page is themed and laid out before it has windows, which then open in place.
-                if nextControl.Parent<>host then
-                    if not (themedPages.Contains(key)) then
-                        SettingsUi.apply nextControl
-                        themedPages.Add(key) |> ignore
-                    match nextControl with
-                    | :? SettingsPage as settingsPage -> settingsPage.Prepare(host.DisplayRectangle.Size)
-                    | _ -> ()
+                if nextControl.Parent<>host && not (themedPages.Contains(key)) then
+                    SettingsUi.apply nextControl
+                    themedPages.Add(key) |> ignore
+                form.RestorePage(nextControl)
+                match nextControl with
+                | :? SettingsPage as settingsPage -> settingsPage.Prepare(host.DisplayRectangle.Size)
+                | _ -> ()
                 host.SuspendLayout()
                 try
                     nextControl.Dock <- DockStyle.Fill
@@ -137,21 +267,45 @@ type DesktopManagerForm(?views:ISettingsView list, ?viewFactories:(SettingsViewT
     do
         form.AutoScaleDimensions <- SizeF(float32(Dpi.value()),float32(Dpi.value()))
         form.AutoScaleMode <- AutoScaleMode.Dpi
-        // WinForms lays every control out again, bottom up, as it rescales each; the pages are
-        // laid out once afterwards instead, and a hidden page only when it is shown.
+        let minimum() = Size(Dpi.scale 840,Dpi.scale 580)
         let settingsPages() = pages |> List.choose(fun page ->
             if page.isCreated then (match page.control with :? SettingsPage as p -> Some p | _ -> None) else None)
+        form.Dropping.Add(fun park ->
+            // Keep inactive HWNDs at their original DPI until the page is selected.
+            for page in settingsPages() do
+                page.HoldForDpi(form.DeviceDpi)
+                if page.Parent=host && not page.Visible then park page)
+        form.Rescaled.Add(fun _ ->
+            form.MinimumSize <- minimum()
+            for page in settingsPages() do page.ReleaseLayout())
+        if DebugLog.enabled then
+            // Distinguish a slow rescale from delayed mouse input during a same-scale move.
+            let delayed() = int64 (RuntimeMetrics.mouseDelay.summary().["over100ms"])
+            let scaling = Diagnostics.Stopwatch()
+            let mutable initial,late,changes,sizes = 0,0L,0,0
+            form.ResizeBegin.Add(fun _ ->
+                initial <- Dpi.value()
+                late <- delayed()
+                changes <- 0
+                sizes <- 0
+                scaling.Reset())
+            form.DpiChanged.Add(fun _ -> changes <- changes+1; scaling.Start())
+            form.Rescaled.Add(fun _ -> scaling.Stop())
+            form.SizeChanged.Add(fun _ -> sizes <- sizes+1)
+            form.ResizeEnd.Add(fun _ ->
+                let line = sprintf "Settings move/resize: DPI %d to %d, %d changes, %d ms scaling, %d sizes, %d mouse events over 100 ms"
+                                initial (Dpi.value()) changes scaling.ElapsedMilliseconds sizes (delayed()-late)
+                ThreadHelper.queueBackground(fun () -> DebugLog.write line))
         form.DpiChanged.Add(fun e ->
             Dpi.set e.DeviceDpiNew
-            for page in settingsPages() do page.HoldLayout()
+            for page in settingsPages() do page.HoldForDpi(e.DeviceDpiOld)
             searchResults.Hide()
             results.ItemHeight <- Dpi.scale 48
             form.Invalidate(true))
-        form.Rescaled.Add(fun _ -> for page in settingsPages() do page.ReleaseLayout())
         form.StartPosition <- FormStartPosition.CenterScreen
         form.FormBorderStyle <- FormBorderStyle.Sizable
         form.Padding <- Padding.Empty
-        form.MinimumSize <- Size(Dpi.scale 840,Dpi.scale 580)
+        form.MinimumSize <- minimum()
         form.Size <- Size(Dpi.scale 980,Dpi.scale 760)
         form.Icon <- Services.openIcon(ThemeService.appIconName)
         let searchBox = new SettingsSearchBox(search,Width=Dpi.scale 164,Height=Dpi.scale 36,

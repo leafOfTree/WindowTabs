@@ -1273,6 +1273,17 @@ let checkSwitcherKeys (settings:Settings) =
 let main() =
     checkWheelLayout()
     // The dropdown halo exists; its exact shape is a matter of looks.
+    let originalDpi = Dpi.value()
+    try
+        use owner = new Form(ClientSize=Size(180,100),FormBorderStyle=FormBorderStyle.None)
+        owner.Location <- Point(-3000,-3000)
+        Dpi.set 144
+        use halo = new SettingsPopupShadow(owner)
+        for dpi in [144;96;192;96] do
+            Dpi.set dpi
+            halo.Show()
+            check (halo.Covers(Point(90,-1)) && not (halo.Covers(Point(90,1)))) "Popup shadow shifted after a DPI change"
+    finally Dpi.set originalDpi
     check (SettingsPopupShadowPixels.create 96 180 340 |> Array.exists(fun value -> value>0uy)) "Dropdown halo is missing"
     // The halo's inside follows the popup's corners: around a 6px corner the pixel two in from the
     // popup's corner, outside a 10px one, is left clear, so none of the shadow falls on the popup itself.

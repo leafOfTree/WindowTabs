@@ -28,6 +28,8 @@ type SettingsPage() as this =
     let mutable holding = true
     /// Held by HoldLayout: kept until ReleaseLayout, even while shown.
     let mutable pinned = false
+    /// A hidden page keeps its children at their last laid-out scale until it is shown.
+    let mutable deferredDpi = None
     /// Outermost first, as they are resumed.
     let held = Collections.Generic.List<Control>()
     let heldSet = Collections.Generic.HashSet<Control>(HashIdentity.Reference)
@@ -124,6 +126,12 @@ type SettingsPage() as this =
     /// meanwhile.
     member private this.Release(?anywhere) =
         if holding && not pinned && (defaultArg anywhere false || shown()) then
+            match deferredDpi with
+            | Some dpi when dpi <> Dpi.value() ->
+                let factor = float32 (Dpi.value()) / float32 dpi
+                deferredDpi <- None
+                for child in this.Controls do child.Scale(SizeF(factor,factor))
+            | _ -> deferredDpi <- None
             holding <- false
             this.PerformLayout()
             // A row's height is only known once its text has wrapped at the row's width. So widths
@@ -148,9 +156,18 @@ type SettingsPage() as this =
             this.Size <- size
             this.Release(true)
             this.Hold()
-    /// Holds the page's layout until ReleaseLayout, as WinForms rescales it for another monitor.
-    /// A page still held from the last rescale is laid out first: WinForms rescales a table's
-    /// last fixed row from its size at the last layout, so two rescales in a row would drift.
+        elif deferredDpi.IsSome then
+            // Finish scaling before showing the child windows at their new sizes.
+            this.Size <- size
+            this.Release(true)
+    /// Skip the hidden controls on each crossing. Scaling once from their last layout also
+    /// keeps fixed table rows from drifting as the window moves back and forth.
+    member this.HoldForDpi(oldDpi:int) =
+        if not this.Visible && deferredDpi.IsNone then deferredDpi <- Some oldDpi
+        pinned <- true
+        this.Hold()
+    override _.ScaleChildren = deferredDpi.IsNone
+    /// Holds the page's layout until ReleaseLayout.
     member this.HoldLayout() =
         if holding && not pinned then this.Release(true)
         pinned <- true
