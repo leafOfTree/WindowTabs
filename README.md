@@ -204,6 +204,18 @@ right-drag asks, and **Ctrl + Z** in Explorer undoes it.
 
 - **Appearance:** light, dark or follow Windows; horizontal or vertical tabs;
   Joined, Folder or Floating styles; per-tab, per-app or per-group colors.
+- **[Tab themes](docs/tab-themes.md)** — Open **Settings → Appearance → Manage themes…**
+  to compare themes in one scrollable list. Each preview follows the current
+  interface mode. Click a row to apply it. Set the default active tab
+  indicator in **Appearance** or choose one for a theme under **Effects**.
+  **Frosted Glass** blurs windows behind your tabs on supported Windows 11
+  desktops. Try **Carbon Fiber**, **Holographic Foil**, **Blueprint** or
+  **Filmstrip** for a textured fill. Use **Effects → Tab fill → Custom image**
+  to crop a picture from a file, the clipboard or an HTTPS image link.
+  Tile it across the row or use one picture across the strip or on each tab.
+  Tabs use the system font, with a fixed-width face for Retro Terminal.
+  Click the pencil to edit a built-in theme. You can restore its original
+  settings or share both variants in a single JSON file.
 - **Custom icons** — Right-click a tab and open **Tab icon** to choose an app,
   file, emoji or character. Under **Choose website icon**, paste a site or image
   URL, or paste an image directly. Drag the square to crop it or turn off
@@ -295,6 +307,7 @@ Run the same commands from PowerShell in the folder containing `WindowTabs.exe`:
 ```powershell
 .\WindowTabs.exe --command next-tab
 .\WindowTabs.exe --command tab-color Blue
+.\WindowTabs.exe --command browse-tab-themes
 .\WindowTabs.exe --workspace "Project A"
 .\WindowTabs.exe --group "C:\Program Files\App\app.exe" notepad.exe
 .\WindowTabs.exe --commands

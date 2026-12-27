@@ -1,0 +1,108 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "WindowTabs theme v1",
+  "type": "object",
+  "additionalProperties": false,
+  "anyOf": [{ "required": ["light"] }, { "required": ["dark"] }],
+  "properties": {
+    "$schema": { "type": "string" },
+    "schemaVersion": { "type": "integer", "const": 1, "default": 1 },
+    "id": { "type": "string", "description": "Local identity. Omitted on export.", "pattern": "^[A-Za-z0-9]([A-Za-z0-9_-]*[A-Za-z0-9])?$" },
+    "name": { "type": "string", "minLength": 1, "maxLength": 100, "pattern": "\\S" },
+    "category": { "enum": ["classic", "editor", "vivid", "styled", "user"], "description": "Local catalogue group. Omitted on export." },
+    "author": { "type": "string" },
+    "light": { "$ref": "#/$defs/variant" },
+    "dark": { "$ref": "#/$defs/variant" }
+  },
+  "$defs": {
+    "color": {
+      "type": "string",
+      "pattern": "^(#?[0-9A-Fa-f]{6}|@systemAccent|@adaptiveAccent)$"
+    },
+    "variant": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "colors": { "oneOf": [{ "const": "accentTints" }, { "$ref": "#/$defs/palette" }] },
+        "effects": { "$ref": "#/$defs/effects" }
+      }
+    },
+    "palette": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "base": { "const": "accentTints", "description": "Keep unedited colours linked to the Windows tint palette." },
+        "activeBg": { "$ref": "#/$defs/color" },
+        "hoverBg": { "$ref": "#/$defs/color" },
+        "inactiveBg": { "$ref": "#/$defs/color" },
+        "flashBg": { "$ref": "#/$defs/color" },
+        "border": { "$ref": "#/$defs/color" },
+        "text": { "$ref": "#/$defs/color" },
+        "activeText": { "$ref": "#/$defs/color" },
+        "inactiveText": { "$ref": "#/$defs/color" },
+        "accent": { "$ref": "#/$defs/color" }
+      }
+    },
+    "effects": {
+      "type": "object",
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": { "required": ["fill"], "properties": { "fill": { "const": "gradient" } } },
+          "then": { "required": ["gradientEnd"] }
+        },
+        {
+          "if": { "required": ["fill"], "properties": { "fill": { "const": "image" } } },
+          "then": { "required": ["imagePng"] },
+          "else": { "not": { "anyOf": [{ "required": ["imagePng"] }, { "required": ["imageLayout"] }] } }
+        }
+      ],
+      "properties": {
+        "fill": { "enum": ["solid", "gradient", "glass", "metal", "wood", "carbon", "foil", "blueprint", "film", "image"], "default": "solid" },
+        "imageLayout": { "enum": ["tile", "strip", "active", "tab"], "default": "tile" },
+        "imagePng": {
+          "type": "string", "contentEncoding": "base64", "contentMediaType": "image/png",
+          "minLength": 44, "maxLength": 120152, "pattern": "^[A-Za-z0-9+/]+={0,2}$",
+          "description": "Cropped PNG pixels, up to 2304 by 192 pixels and 88 KiB per variant."
+        },
+        "blurRadius": {
+          "type": "integer", "minimum": 4, "maximum": 64, "default": 18,
+          "description": "Wallpaper blur radius in logical pixels for glass."
+        },
+        "tintOpacity": {
+          "type": "integer", "minimum": 0, "maximum": 100, "default": 30,
+          "description": "Glass tint opacity in percent. Text contrast can increase the tint."
+        },
+        "gradientEnd": { "$ref": "#/$defs/color" },
+        "gradientAngle": {
+          "type": "number",
+          "description": "Clockwise degrees from the right, normalized modulo 360.",
+          "default": 0
+        },
+        "indicator": {
+          "enum": [null, "Edge", "Bar", "Side", "Outline", "Off"],
+          "description": "Omit or set to null to use Appearance. An explicit value overrides Appearance for this variant."
+        },
+        "inactiveEdgeAccent": { "type": "boolean", "default": false },
+        "stroke": { "$ref": "#/$defs/stroke" }
+      }
+    },
+    "stroke": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "properties": {
+        "activeWidth": { "$ref": "#/$defs/width" },
+        "inactiveWidth": { "$ref": "#/$defs/width" },
+        "activeColor": { "$ref": "#/$defs/color" },
+        "inactiveColor": { "$ref": "#/$defs/color" }
+      }
+    },
+    "width": {
+      "type": "integer",
+      "description": "Stroke width in logical pixels.",
+      "minimum": 0,
+      "maximum": 4,
+      "default": 0
+    }
+  }
+}

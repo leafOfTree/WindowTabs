@@ -2,11 +2,16 @@
 
 ## Data flow
 
-`Settings` → `AppearancePreferences` → `ThemeService` → `Theme.resolve` → renderer snapshot
+`Settings` → `AppearancePreferences` → `ThemeService` → `ThemePresets.profile` → `Theme.resolveWith` → renderer snapshot
 
 - `AppearanceModel.fs` defines `TabGeometry`, `TabPalette`, `ThemeMode` and `AppearancePreferences`. Palettes cannot contain layout fields.
-- `Theme.fs` contains shared defaults, presets and resolution functions. It does not access `Services`, the registry or event subscriptions.
-- `ThemeService.fs` bridges settings and system preferences. It caches the system theme and owns the change event and system monitoring lifetime.
+- `Theme.fs` contains shared defaults and pure resolution functions. It handles system high contrast and gradient readability.
+- [The theme framework](theme-framework-design.md) keeps token-based definitions in `TabTheme.fs` and `TabThemeBuiltins.fs`. `ThemeRegistry` lists variants by profile and resolves their stable IDs using cached Windows colours. The settings page and the command palette both use `PaletteEditing`.
+- [Tab themes](tab-themes.md) are stored as individual UTF-8 files by `TabThemeLibrary.fs`. `TabThemeGallery` compares built-ins and user files. `TabThemeEditor` holds both variants in a local draft. Each interface mode remembers a theme ID, a variant and fallback colours. The optional `tabLightPresetDark` and `tabDarkPresetDark` flags default to false and true. Both modes can use any available variant and share quick edits to the same variant.
+- `tabTextWeight` controls bold tab titles. The system font applies to every theme except the built-in Retro Terminal. Saving settings drops any legacy `tabFont` override.
+- `activeTabIndicator` supplies the default style. A variant can set its own indicator, including `Off`. Omitting it uses the default. Theme strokes are independent of this choice.
+- `tabColorSources` stores per-field links alongside the fallback palettes, keyed by variant and theme ID. Both `@systemAccent` and `@adaptiveAccent` resolve from the cached Windows palette. The same values can be stored as tab, app, group and border colour choices. A fixed RGB can also override a built-in link even when the current shades match.
+- `ThemeService.fs` bridges settings and system preferences. It caches the system theme and owns the change event and system monitoring lifetime. Choosing a gallery row immediately saves the matching or sole variant. Restore uses the previous pair of colour profiles while preserving the current geometry and interface mode.
 - `AppearanceJson.fs` is the legacy persistence boundary. The on-disk `tabAppearance`, `tabLightColors`, `tabDarkColors`, `tabThemeMode` and `tabUseCustomColors` names remain compatible. Unknown top-level settings are retained. Invalid individual appearance fields fall back independently.
 - `TabAppearanceInfo` is a rendering/compatibility snapshot, not a stored palette. `WindowGroup` uses one scaled snapshot for rendering and placement; geometry changes notify `TabStripDecorator`, palette-only changes do not reposition windows.
 
@@ -91,6 +96,7 @@ Every `notifyValue` subscription returns `IDisposable`. The owner must dispose i
 - `SettingsCatalog.fs`: stable IDs, localized labels/descriptions and search keywords.
 - `SettingsStyle.fs`: palettes and drawing shapes.
 - `SettingsControls.fs`: navigation, toggles, theme previews, instant choice popup and scrollbar.
+- `SettingsColorSources.fs` shares the linked colour picker across the editor, Appearance, borders, menu popups and the command palette.
 - `SettingsPage.fs`: layout, scrolling and revealing search targets.
 - `SettingsUi.fs`: row/card construction, shared fonts and applying styles.
 - `SettingsBindings.fs`: preference-backed controls.
@@ -129,7 +135,7 @@ The global alignment changes only directions without a group override.
 | Hover activation; Shift + scroll; middle-click closes a tab | Used on the next matching pointer/wheel event. | `TabStrip.processMouse`; `MouseScrollPlugin`; `TabStripDecorator` |
 | Preview a tab's window on hover | Off by default. Read as the pointer rests on a tab behind, whose window then shows under its title in the tip. | `TabStrip.showTitle`; `TabTitleTip` |
 | Group taskbar icon | Chosen from the tab menu of a group with combined taskbar icons (an .ico, a picture or a program's icon) and shown on its taskbar button at once, without the other apps' icons beside it. Kept in `groupIcons` by a named group's id, a dragged group's token, or the app of an automatic group. A dragged group's icon is dropped once the group is ungrouped or forgotten. | `Program.setGroupIcon`; `SuperBarPlugin.chosenIcon` |
-| Theme, colors, presets, layout and resets | Updates existing tab strips and settings UI immediately. Color changes affect the current light/dark profile; state-specific colors appear when that state occurs. Centered tabs use the side margin when they fill the row. | `ThemeService.changed` → `WindowGroup`; `ThemeBinding` |
+| Theme, colors, presets, layout and resets | Updates existing tab strips and settings UI immediately. Color changes affect the current light/dark profile. Centered tabs use the side margin when they fill the row. | `ThemeService.changed` → `WindowGroup`, `ThemeBinding` |
 | Language | Recreates the open settings window on the same page and rebuilds tray text; tab menus use the language when opened. | `Program`, `ManagerViewService`, `NotifyIconPlugin` |
 | Per-app automatic grouping | Enabling requests regrouping of current windows. Disabling affects future grouping and preserves existing groups; the UI explains this. | `Program.setAutoGroupingEnabled` |
 | Settings file | Location shows the file chosen at startup: `WindowTabsSettings.json` next to `WindowTabs.exe` when it or the legacy `WindowTabsSettings.txt` is there (portable), else `%AppData%\WindowTabs`; debug and test runs use the working directory. Until the `.json` file exists, settings are read from `WindowTabsSettings.txt`, which is never written. Import keeps the current file as `WindowTabsSettings.before-import.json`, replaces the in-memory settings and restarts (`--restart` waits for the old instance to exit and write them). | `Settings`, `DiagnosticsView` (Support page), `Bootstrap.main` |
@@ -165,7 +171,7 @@ resizing, transfer and placement checks.
 
 ## Validation
 
-Build Debug into `tests/Debug`, then run `tests/SettingsTheme.fsx` using F# Interactive. The harness uses isolated settings files and off-screen windows. It covers legacy migration, typed round-trips, reset isolation, disposable/coalesced callbacks, geometry calculations, lazy loading, search, themes, choice-menu sizing, and keyboard cancellation/commit.
+Run `tests/Run-Tests.ps1 -Suites SettingsTheme,TabThemes,SettingsEditors` from PowerShell. The harness uses isolated settings files and off-screen windows. It covers legacy migration, typed round-trips, reset isolation, disposable/coalesced callbacks, geometry calculations, lazy loading, search, themes, choice-menu sizing, and keyboard cancellation/commit. `TabThemes` exercises the gallery, live editor, file operations and changes to the catalogue while the app is running.
 
 `tests/Architecture.fsx` also checks live settings on an existing group thread: both tab positions, per-group overrides, numeric shortcut enable/disable and key filtering, maximized auto-hide collapse/expansion, and cleanup over 100 group lifetimes. `tests/SettingsTheme.fsx` checks the visible and accessible taskbar scope label.
 
