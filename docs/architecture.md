@@ -299,6 +299,16 @@ modifiers leave new presses available to other handlers, including AltGr input.
 With replacement enabled, Alt+Tab and Alt+Shift+Tab cycle through search results and releasing Alt
 activates the selected result. Plain Tab and Shift+Tab keep the editor open.
 Magic Cards applies pending search text before navigation or activation.
+Pressing a card fixes the mouse target until release. The first 6 logical
+pixels allow click jitter. Dragging up 64 logical pixels arms the gold
+rim and returning below 48 disarms it. A separate click-through surface
+follows the pointer beyond the hand. The popup keeps ownership of input
+and the card bitmap. While a card is held, the UI ignores navigation and
+switcher shortcuts except Esc, which cancels the switch. Releasing Alt
+defers the choice to mouse-up and still gives a pending search editor
+focus. Cancelling a drag also cancels the pending Alt choice until another
+selection. A successful drop starts the existing play animation at the
+released position.
 Esc or Alt+Q restores the pre-search rows and selection together
 in latched browsing. A second Esc cancels the switch.
 Only an Alt key release ends the chord. An unrelated event without the Alt

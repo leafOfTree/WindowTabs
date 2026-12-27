@@ -49,8 +49,28 @@ without overriding an application AppID. Explorer-only groups have no badge time
   or list every 15 ms for 165 ms when entering or leaving a group. Changing
   direction restarts the fade from the visible frame. Finishing the fade,
   opening search or hints, or hiding the popup releases the timer and bitmap.
-  Magic cards use their existing animation tick for a 180 ms slide. Group
-  transitions respect the Windows menu animation and high contrast settings.
+  Magic Cards uses an 8 ms UI timer from show until hide for the 220 ms
+  opening draw, 180 ms group slide, 200 ms row movement, pointer tilt,
+  preview completion and search caret. During a physical card press the
+  same timer checks pointer position and release outside the non-activating
+  popup. A cancelled drag returns to the hand over 140 ms. The first draw
+  starts when the popup is visible. A selection queues one immediate frame
+  and a timer tick can satisfy it first. Cards slide out from under their neighbours and lift
+  along their original angles. Draws adapt from 140 ms to 200 ms as the
+  interval between selections grows from 100 ms to 180 ms. Up to two
+  cards ease back over at most 180 ms. The older one has at most 90 ms
+  left after the next handoff. The hand samples up to 12 ms ahead to
+  account for half of the previous paint. On confirmation, a single click-through
+  overlay starts with the last visible frame and draws the hand and played
+  card together on one 8 ms UI timer. The hand fades in place over 140 ms,
+  even on a quick release. The rim turns from cyan to gold over 60 ms.
+  An upward drag already has a gold rim and continues from the drop point.
+  The card peaks at 160 ms and eases back as it fades out by 260 ms.
+  Window activation proceeds immediately. After at least 250 ms of
+  browsing, Esc instead folds the entire hand over 140 ms on an 8 ms
+  timer. Both paths release the timer and bitmaps when the animation
+  ends or the overlay closes. Group transitions respect the
+  Windows menu animation and high contrast settings.
 
 - The [Alt+Tab wheel](../WtProgram/TaskSwitch.fs) uses one 15 ms animation timer
   for a new selection (135 ms) and for moving focus between the application

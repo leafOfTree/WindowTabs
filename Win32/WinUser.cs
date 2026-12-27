@@ -271,6 +271,14 @@ namespace Bemo
 		public ushort atomWindowType;
 		public ushort wCreatorVersion;
 	}
+    [StructLayout(LayoutKind.Sequential)]
+    public struct TITLEBARINFO
+    {
+        public uint cbSize;
+        public RECT rcTitleBar;
+        [MarshalAs(UnmanagedType.ByValArray, SizeConst=6)]
+        public uint[] rgstate;
+    }
 	[StructLayout(LayoutKind.Sequential, CharSet=CharSet.Auto)]
 	public struct PAINTSTRUCT
 	{
@@ -1789,6 +1797,8 @@ namespace Bemo
         public static extern int WaitForInputIdle(IntPtr hProcess, int dwMiliseconds);
         [DllImport("user32.dll", CharSet = CharSet.Auto)]
         public static extern int GetSystemMetrics(int nIndex);
+        [DllImport("user32.dll")]
+        public static extern int GetSystemMetricsForDpi(int nIndex, uint dpi);
         [DllImport("user32.dll", CharSet = CharSet.Auto)]
         public static extern IntPtr GetActiveWindow();
         [DllImport("user32.dll", CharSet = CharSet.Auto)]
@@ -2114,6 +2124,8 @@ namespace Bemo
 		public static extern void SetActiveWindow(IntPtr hWnd);
 		[DllImport("user32.dll", CharSet=CharSet.Auto)]
 		public static extern bool GetWindowInfo(IntPtr hWnd, out WINDOWINFO windowInfo);
+        [DllImport("user32.dll")]
+        public static extern bool GetTitleBarInfo(IntPtr hWnd, ref TITLEBARINFO info);
         [DllImport("user32.dll", CharSet=CharSet.Auto)]
         public static extern IntPtr SetParent(IntPtr hWndChild, IntPtr hWndNewParent);
 		[DllImport("user32.dll", CharSet=CharSet.Auto)]

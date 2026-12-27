@@ -938,114 +938,167 @@ module private LayeredSwitchSearch =
                 g.DrawPath(border,boundary)
 
 module MagicCardLayout =
-    /// Reserve a full preview and an exposed icon for every other column.
+    let focusScale = 1.24f
+    let tierAngle = 3.5f
+    /// Only the work area sets the face size. Additional windows use overlap and rows.
+    let cardSize (area:Size) =
+        let compact = area.Height<Dpi.scale 640 || area.Width<Dpi.scale 960
+        let width = min (Dpi.scale (if compact then 176 else 240)) (area.Width/3)
+        let height = min (Dpi.scale (if compact then 248 else 370)) (area.Height*2/3)
+        Size(width,min height (width*5/3))
+    let raisedHeight height = int(ceil(float32 height*focusScale))
+    let tierBaseHeight height = raisedHeight height+Dpi.scale 100
+    /// Reserve one enlarged face and the last card. Every other slot only
+    /// needs the exposed strip containing its left-aligned icon.
     let tiers count availableWidth availableHeight cardWidth cardHeight =
-        let stride = Dpi.scale 64
-        let fit = max 2 (2+(availableWidth-2*cardWidth-Dpi.scale 20)/stride)
-        let room = max 0 (availableHeight-cardHeight-Dpi.scale 140)
+        let reserved = int(ceil (float32 cardWidth*(1.0f+focusScale)))+Dpi.scale 4
+        let fit = max 2 (2+(availableWidth-reserved)/Dpi.scale 60)
+        let room = max 0 (availableHeight-tierBaseHeight cardHeight)
         let limit = 1+room / Dpi.scale 68
-        let rows = if count<=max 12 fit then 1 else min limit ((count+fit-1)/fit)
+        let rows = max 1 (min limit ((count+fit-1)/fit))
         let columns = max 1 ((count+rows-1)/rows)
         let pitch = if rows=1 then 0 else min (Dpi.scale 88) (room/(rows-1))
         columns,rows,pitch
-    /// Finish the lateral extraction before lifting above the neighbouring card.
-    let extraction progress = max 0.0f (min 1.0f (progress/0.7f))
-    let elevation progress =
-        let p = max 0.0f (min 1.0f ((progress-0.7f)/0.3f))
-        p*p*(3.0f-2.0f*p)
-    /// A small hand stays almost straight; a crowded hand needs a wider fan.
-    let stackOrder count (lifts:float32 array) =
-        [0..count-1] |> List.sortBy(fun index ->
-            let lift = if index<lifts.Length then lifts.[index] else 0.0f
-            if lift>0.001f then 1,lift,index else 0,0.0f,index)
-    /// Keep each tier behind the rows below it while still lifting active cards within their row.
-    let tierStackOrder count columns (raises:float32 array) =
-        [0..count-1] |> List.sortBy(fun index ->
-            let row = index/max 1 columns
-            let raised = if index<raises.Length then raises.[index] else 0.0f
-            if raised>0.001f then row,1,raised,index else row,0,0.0f,index)
-    /// Keep returning cards in fan order even when selection moves to another tier.
-    /// Only the selected card comes forward once its gap has opened.
-    let handoffOrder columns selected (raises:float32 array) =
-        let depth = raises |> Array.mapi(fun i value -> if i=selected then value else 0.0f)
-        if columns=0 then stackOrder raises.Length depth
-        else tierStackOrder raises.Length columns depth
-
-    /// Lower in visual height space so extraction staging does not shorten the descent.
-    let transitionValue incoming start progress =
-        let p = max 0.0f (min 1.0f progress)
-        let amount = p*p*(3.0f-2.0f*p)
-        if p=0.0f then start
-        elif p=1.0f then (if incoming then 1.0f else 0.0f)
-        elif incoming then start+(1.0f-start)*amount
-        elif start<=0.7f then start*(1.0f-amount)
-        else
-            let height = elevation start*(1.0f-amount)
-            let inverse = 0.5-Math.Sin(Math.Asin(max -1.0 (min 1.0 (1.0-2.0*float height)))/3.0)
-            0.7f+0.3f*float32 inverse
-    /// In multi-row mode, wait briefly while neighbours ease out of the way before rising above them.
-    let tierElevation progress =
-        let p = max 0.0f (min 1.0f ((progress-0.45f)/0.55f))
-        p*p*(3.0f-2.0f*p)
-    /// Lower in visual height space so staged multi-row elevation descends smoothly without snapping.
-    let tierTransition incoming start progress =
-        let p = max 0.0f (min 1.0f progress)
-        let amount = p*p*(3.0f-2.0f*p)
-        if p=0.0f then start
-        elif p=1.0f then (if incoming then 1.0f else 0.0f)
-        elif incoming then start+(1.0f-start)*amount
-        elif start<=0.45f then start*(1.0f-amount)
-        else
-            let height = tierElevation start*(1.0f-amount)
-            let inverse = 0.5-Math.Sin(Math.Asin(max -1.0 (min 1.0 (1.0-2.0*float height)))/3.0)
-            0.45f+0.55f*float32 inverse
-    /// A new selection only retargets the two affected cards; earlier descents keep their deadlines.
-    let retarget (values:float32 array) (starts:float32 array) (times:float array) previous selected now =
-        for index in [previous;selected] do
-            if index>=0 && index<values.Length then
-                starts.[index] <- values.[index]
-                times.[index] <- now
-    let glowAmount lift =
-        let progress = max 0.0f (min 1.0f lift)
-        progress*progress*(3.0f-2.0f*progress)
-    /// Selection feedback must not wait for extraction, even when Tab repeats rapidly.
-    let selectionGlow selected lift =
-        if selected then 1.0f else 0.15f*glowAmount(elevation lift)
-    let slideOffset lift = -16.0f*lift
+    /// Keep the headings near the ends of a wide hand easy to read.
     let fanAngle count =
-        if count<=1 then 0.0f
-        else min 7.0f (1.5f+float32(max 0 (count-3))*0.7f)
-    /// Keep every resting gap equal; reserve slide-out room outside the hand.
-    let restingOffset count step width index =
-        if count<3 then float32 index*step
+        if count<=1 then 0.0f else min 6.0f (2.0f+float32(count-2)*0.5f)
+
+    type Fan = { step: float32; room: float32; leading: float32 }
+    /// Stack left to right. Open one gap after the chosen card, leaving the
+    /// next icon clear of its rim even when the hand is densely packed.
+    let fan count span width =
+        if count<=1 then { step=width; room=0.0f; leading=0.0f }
+        elif count=2 then { step=min span (width*focusScale); room=0.0f; leading=0.0f }
         else
-            let span = float32(count-1)*step
-            let reserve = min (max 0.0f (width*1.06f+16.0f-step)) (max 0.0f (span-float32(count-1)*16.0f))
-            let rest = (span-reserve)/float32(count-1)
-            reserve+float32 index*rest
-    let retainedOffset previous current = min previous current
-    let cycleOffset offset progress =
-        let p = max 0.0f (min 1.0f progress)
-        offset*(1.0f-p*p*(3.0f-2.0f*p))
-    let offsetForLift count step width height lift index =
-        if lift<=0.0f || count<2 then 0.0f
-        else
-            let angle i = (float i/float(count-1)*2.0-1.0)*float(fanAngle count)*Math.PI/180.0
-            let current,next = angle index,angle (min (count-1) (index+1))
-            let right = (width*float32(cos current)-height*float32(sin current))*0.53f
-            let nextLeft = (-width*float32(cos next)-height*float32(sin next))*0.5f
-            let gapIndex = min index (count-2)
-            let gap = restingOffset count step width (gapIndex+1)-restingOffset count step width gapIndex
-            -max 16.0f (right-nextLeft-gap-6.0f)*lift
-    let focusOffset count step width height (lifts:float32 array) index =
-        offsetForLift count step width height (if index<lifts.Length then lifts.[index] else 0.0f) index
-    /// Each card's position depends only on its own animation, never its neighbours.
-    let horizontalPosition count step center index lift =
-        center-step*float32(max 0 (count-1))/2.0f+float32 index*step+slideOffset lift
-    /// Preserve readable pixels instead of fitting the whole desktop into a portrait card.
+            let leading = width*(focusScale-1.0f)/2.0f+float32(Dpi.scale 2)
+            let gaps = float32(count-2)
+            let overlap = if span-width-2.0f*leading>=gaps*float32(Dpi.scale 60) then float32(Dpi.scale 16) else 0.0f
+            let extra = min (span*0.60f) (width+2.0f*leading-overlap)
+            let step = max 1.0f (min (width*0.73f) ((span-extra)/gaps))
+            let room = max 0.0f (extra-step)
+            { step=step; room=room; leading=min leading room }
+    let fanPosition count fan selected index =
+        let offset = (float32 index-float32(count-1)/2.0f)*fan.step
+        if selected<0 then offset
+        else offset-fan.room/2.0f+(if index>selected then fan.room elif index=selected then fan.leading else 0.0f)
+
+    let elevation (progress:float32) = max 0.0f (min 1.0f progress)
+    /// The new rim appears on the exposed strip first. Bring the card to the
+    /// front of its own row once it has slipped out from under its neighbour.
+    let handoffOrder count columns selected lift =
+        if lift<0.18f || selected<0 || selected>=count then [0..count-1] else
+        let last = min count ((selected/columns+1)*columns)-1
+        [0..selected-1] @ [selected+1..last] @ [selected] @ [last+1..count-1]
+
+    let openingMs = 220.0
+    let riseMs = 200.0
+    let fallMs = 180.0
+    let riseDuration interval =
+        let pace = max 0.0 (min 1.0 ((interval-100.0)/80.0))
+        140.0+(riseMs-140.0)*pace
+    /// Predict only part of the last paint so the first few poses stay visible.
+    let presentationLead paintMs = min 12.0 (paintMs*0.5)
+    let extraction progress =
+        let remaining = 1.0f-elevation progress
+        1.0f-remaining*remaining
+    let glowAmount lift =
+        let progress = elevation lift
+        progress*progress*(3.0f-2.0f*progress)
+    /// Open the gap before the lift. A reversal should pick up the returning
+    /// card where it is instead of putting it back under the stack first.
+    let transitionValue incoming start progress =
+        let p = elevation progress
+        if incoming then
+            let delay = 0.07f*(1.0f-start)
+            let t = elevation ((p-delay)/(1.0f-delay))
+            let ease = t*(1.0f-t)
+            elevation (start+(1.0f-start)*(glowAmount t+ease*ease))
+        else start*(1.0f-p)*(1.0f-p)*(1.0f+p)
+
+    /// Reverse from the last visible height. Let two cards settle behind the
+    /// focus, without extending the older card's deadline on every keystroke.
+    let retarget (values:float32 array) (ends:float array) earlier previous selected now liftMs =
+        for i in 0..values.Length-1 do
+            ends.[i] <-
+                if i=selected then now+liftMs*sqrt(1.0-float values.[i])
+                elif i=previous then now+fallMs*sqrt(float values.[i])
+                elif previous<0 then now+90.0
+                elif i=earlier then min ends.[i] (now+90.0)
+                else now
+    /// Move along the card's local vertical axis, including when it leaves the hand.
+    let drawOffset (angle:float32) rise = rise*float32(tan(float angle*Math.PI/180.0))
+    /// Keep the incoming rim legible from the first frame. The previous
+    /// card can retain a softer halo until it settles behind its neighbour.
+    let selectionGlow selected lift =
+        if selected then 0.76f+0.24f*glowAmount(lift/0.65f)
+        else 0.20f*glowAmount(lift*lift)
+    /// A small dead zone keeps clicks reliable. Once gold, allow a little
+    /// movement back towards the hand without flickering across the boundary.
+    let isDrag (offset:Point) = max (abs offset.X) (abs offset.Y)>=Dpi.scale 6
+    let playReady armed (offset:Point) = -offset.Y>=Dpi.scale (if armed then 48 else 64)
+    /// Keep the original dominant hue. Neighbouring shades can make up a
+    /// second colour together, including reds on opposite sides of 0 degrees.
+    let frameColors (image:Bitmap) =
+        let buckets = Collections.Generic.Dictionary<int,int * int * int * int>()
+        let mutable opaque,vivid = 0,0
+        for y in 0..2..image.Height-1 do
+            for x in 0..2..image.Width-1 do
+                let c = image.GetPixel(x,y)
+                if c.A>180uy then
+                    opaque <- opaque+1
+                    if c.GetSaturation()>0.28f && c.GetBrightness()>0.12f && c.GetBrightness()<0.9f then
+                        vivid <- vivid+1
+                        let key = int(c.GetHue()/30.0f)
+                        let n,r,g,b = match buckets.TryGetValue key with true,v -> v | _ -> 0,0,0,0
+                        buckets.[key] <- n+1,r+int c.R,g+int c.G,b+int c.B
+        if vivid=0 then Color.SlateGray,Color.SlateGray else
+        let ranked = buckets.Values |> Seq.sortByDescending(fun (n,_,_,_) -> n) |> Seq.toArray
+        let color (n,r,g,b) = Color.FromArgb(r/n,g/n,b/n)
+        let first = color ranked.[0]
+        let distance (a:Color) (b:Color) =
+            let delta = abs(a.GetHue()-b.GetHue())
+            min delta (360.0f-delta)
+        let other = ranked |> Array.filter(fun bucket -> distance first (color bucket)>=55.0f)
+        if other.Length=0 then first,first else
+        let nearby seed =
+            let center = color seed
+            other |> Array.filter(fun bucket -> distance center (color bucket)<=40.0f)
+            |> Array.reduce(fun (n,r,g,b) (m,x,y,z) -> n+m,r+x,g+y,b+z)
+        let n,r,g,b = other |> Array.map nearby |> Array.maxBy(fun (n,_,_,_) -> n)
+        // Ignore small accents on both colourful and mostly neutral icons.
+        if n>=3 && n*6>=vivid && n*8>=opaque then first,color(n,r,g,b) else first,first
+    let cycleOffset offset progress = offset*(1.0f-glowAmount progress)
+    /// Custom frames can report a standard caption even when their tabs occupy it.
+    /// Only use the client area if it starts exactly below a separate system caption.
+    let previewContent (visible:Rectangle) (target:Size) (info:WINDOWINFO) (caption:Rectangle) captionHeight =
+        let client = info.rcClient.ToRectangle()
+        let style = uint32 WindowsStyles.WS_CAPTION
+        if info.dwStyle &&& style=style && info.dwStyle &&& uint32 WindowsStyles.WS_CHILD=0u &&
+           captionHeight>0 && caption.Width>0 && caption.Height=captionHeight &&
+           caption.Top=info.rcWindow.Top+int info.cyWindowBorders && caption.Bottom=client.Top &&
+           visible.Contains(caption) && visible.Contains(client) &&
+           client.Width>=target.Width && client.Height>=target.Height then client
+        else visible
+
+    /// PrintWindow includes invisible resize borders. Fall back to the bitmap
+    /// if the window changed size during capture.
+    let captureBounds (image:Size) (window:Rectangle) (visible:Rectangle) (target:Size) =
+        let frame =
+            if window.Size=image && visible.Width>0 && visible.Height>0 && window.Contains(visible) then
+                Rectangle(visible.Left-window.Left,visible.Top-window.Top,visible.Width,visible.Height)
+            else Rectangle(Point.Empty,image)
+        Rectangle(frame.X,frame.Y,min frame.Width target.Width,min frame.Height target.Height)
+
+    /// The destination is in raised-face pixels. Only a smaller window needs scaling.
     let previewSource (source:Size) (target:Size) =
-        let scale = max 0.65 (max (float target.Width/float(max 1 source.Width)) (float target.Height/float(max 1 source.Height)))
+        let scale = max 1.0 (max (float target.Width/float(max 1 source.Width)) (float target.Height/float(max 1 source.Height)))
         RectangleF(0.0f,0.0f,float32(float target.Width/scale),float32(float target.Height/scale))
+
+    /// Round both edges against the raster, including when DPI rounding made it odd-sized.
+    let previewPixels (card:Size) (raster:Size) (box:Rectangle) =
+        let x n = int(round(float n*float raster.Width/float card.Width))
+        let y n = int(round(float n*float raster.Height/float card.Height))
+        Rectangle.FromLTRB(x box.Left,y box.Top,x box.Right,y box.Bottom)
 
 /// Cached previews own their pixels; each popup receives an independent copy.
 module MagicPreviewCache =
@@ -1086,49 +1139,223 @@ module MagicPreviewCache =
 module private MagicCapture =
     let slots = new Threading.SemaphoreSlim(2,2)
 
+    let contentBounds hwnd (window:Rectangle) (visible:Rectangle) target =
+        try
+            let mutable info = WINDOWINFO(cbSize=uint32(Marshal.SizeOf<WINDOWINFO>()))
+            if not(WinUserApi.GetWindowInfo(hwnd,&info)) || info.rcWindow.ToRectangle()<>window ||
+               not(window.Contains visible) || info.rcClient.Top<=visible.Top || WinUserApi.GetMenu(hwnd)<>IntPtr.Zero then visible
+            else
+                let mutable bar = TITLEBARINFO(cbSize=uint32(Marshal.SizeOf<TITLEBARINFO>()),rgstate=Array.zeroCreate 6)
+                let hidden = uint32 (AccessibleStates.Invisible ||| AccessibleStates.Offscreen)
+                if not(WinUserApi.GetTitleBarInfo(hwnd,&bar)) || bar.rgstate.[0] &&& hidden<>0u then visible
+                else
+                    let metric =
+                        if info.dwExStyle &&& uint32 WindowsExtendedStyles.WS_EX_TOOLWINDOW<>0u then SystemMetrics.SM_CYSMCAPTION
+                        else SystemMetrics.SM_CYCAPTION
+                    let height = WinUserApi.GetSystemMetricsForDpi(metric,uint32(Dpi.forMonitor hwnd))
+                    MagicCardLayout.previewContent visible target info (bar.rcTitleBar.ToRectangle()) height
+        with :? EntryPointNotFoundException -> visible
+
+/// The play overlay picks up the same outline as the selected card.
+module private MagicRim =
+    let depth (g:Graphics) (path:Drawing2D.GraphicsPath) raised =
+        let saved = g.Save()
+        g.TranslateTransform(0.0f,float32(Dpi.scale 4)+raised*float32(Dpi.scale 9))
+        for band in 10 .. -1 .. 1 do
+            let thickness = float32(Dpi.scale (2*band))*(1.0f+min 1.5f raised*0.8f)
+            use shade = new Pen(Color.FromArgb(2+(11-band)*2,5,8,14),thickness)
+            g.DrawPath(shade,path)
+        use underside = new SolidBrush(Color.FromArgb(40,4,6,11))
+        g.FillPath(underside,path)
+        g.Restore(saved)
+        let edge = g.Save()
+        g.TranslateTransform(0.0f,float32(Dpi.scale 3))
+        use layer = new SolidBrush(Color.FromArgb(255,29,27,28))
+        g.FillPath(layer,path)
+        g.Restore(edge)
+    let halo (g:Graphics) path (color:Color) amount =
+        if amount>0.001f then
+            for band in 16 .. -1 .. 1 do
+                let alpha = amount*(2.0f+62.0f*float32(exp(-0.26*float band)))
+                if alpha>=1.0f then
+                    use haze = new Pen(Color.FromArgb(int alpha,color),float32(Dpi.scale (band*2)))
+                    g.DrawPath(haze,path)
+    let edge (g:Graphics) width height (color:Color) amount =
+        if amount>0.001f then
+            use path = SettingsShapes.rounded (RectangleF(-1.0f,-1.0f,width+2.0f,height+2.0f)) (float32(Dpi.scale 11))
+            use edge = new Pen(Color.FromArgb(int(255.0f*amount),color),float32(Dpi.scale 3))
+            g.DrawPath(edge,path)
+            use core = new Pen(Color.FromArgb(int(225.0f*amount),Theme.blend 0.88 Color.White color),float32(Dpi.scale 1))
+            g.DrawPath(core,path)
+    let cyan = Color.FromArgb(64,236,255)
+
 /// A detached, click-through confirmation effect never delays window activation.
 module MagicCardPlay =
+    let durationMs = 260.0
+    let private zoom = 1.16f
+    let private gold = Color.FromArgb(255,168,38)
+    let rimColor progress =
+        let ms = progress*float32 durationMs
+        Theme.blend (float (MagicCardLayout.glowAmount (ms/60.0f))) gold MagicRim.cyan
     let progressValues progress =
-        let p = max 0.0f (min 1.0f progress)
-        let eased = p*p*(3.0f-2.0f*p)
-        1.0f+0.12f*eased,32.0f*eased,byte(int(255.0f*(1.0f-eased)))
-    let show (picture:Bitmap) (center:PointF) initialScale =
-        let margin = Dpi.scale 64
-        let size = Size(int(float32 picture.Width*initialScale*1.12f)+margin*2,int(float32 picture.Height*initialScale*1.12f)+margin*2)
+        // Reach the crest at full opacity, then ease back into the target.
+        let ms = progress*float32 durationMs
+        let travel = MagicCardLayout.glowAmount (ms/160.0f)
+        let settle = MagicCardLayout.glowAmount ((ms-160.0f)/100.0f)
+        let scale = 1.0f+(zoom-1.0f)*travel-0.12f*settle
+        scale,112.0f*travel-16.0f*settle,byte(int(255.0f*(1.0f-settle)))
+    let foldValues progress =
+        let eased = MagicCardLayout.glowAmount progress
+        1.0f-0.26f*eased,-56.0f*eased,byte(int(255.0f*(1.0f-eased)))
+    let private overlayWindow (bounds:Rectangle) =
         let overlay =
             { new Form() with
                 override _.ShowWithoutActivation = true
                 override this.CreateParams =
                     let cp = base.CreateParams
-                    cp.ExStyle <- cp.ExStyle ||| WindowsExtendedStyles.WS_EX_LAYERED ||| WindowsExtendedStyles.WS_EX_TOOLWINDOW ||| WindowsExtendedStyles.WS_EX_NOACTIVATE ||| WindowsExtendedStyles.WS_EX_TRANSPARENT
+                    // Form.TopMost activates the new handle during creation, dismissing
+                    // the focused search popup as soon as a card starts to move.
+                    cp.ExStyle <- cp.ExStyle ||| WindowsExtendedStyles.WS_EX_TOPMOST ||| WindowsExtendedStyles.WS_EX_LAYERED
+                                  ||| WindowsExtendedStyles.WS_EX_TOOLWINDOW ||| WindowsExtendedStyles.WS_EX_NOACTIVATE
+                                  ||| WindowsExtendedStyles.WS_EX_TRANSPARENT
                     cp
                 override _.OnPaintBackground _ = () }
         overlay.FormBorderStyle <- FormBorderStyle.None
         overlay.ShowInTaskbar <- false
         overlay.StartPosition <- FormStartPosition.Manual
-        overlay.TopMost <- true
-        overlay.Bounds <- Rectangle(int center.X-size.Width/2,int center.Y-size.Height/2,size.Width,size.Height)
+        overlay.Bounds <- bounds
+        overlay
+    let private overlayAt (bounds:Rectangle) duration paint release =
+        let overlay = overlayWindow bounds
         let timer = new Timer(Interval=8)
-        let clock = Diagnostics.Stopwatch.StartNew()
-        let frame = new Bitmap(size.Width,size.Height,Imaging.PixelFormat.Format32bppPArgb)
-        let paint progress =
-            let zoom,rise,alpha = progressValues progress
-            use g = Graphics.FromImage(frame)
-            g.Clear(Color.Transparent)
-            g.InterpolationMode <- Drawing2D.InterpolationMode.Bilinear
-            let width,height = float32 picture.Width*initialScale*zoom,float32 picture.Height*initialScale*zoom
-            g.DrawImage(picture,RectangleF((float32 size.Width-width)/2.0f,(float32 size.Height-height)/2.0f-rise*float32(Dpi.scale 100)/100.0f,width,height))
-            Win32Helper.UpdateLayeredWindow(overlay.Handle,overlay.Location,frame,alpha)
-        overlay.Disposed.Add(fun _ -> timer.Stop(); timer.Dispose(); frame.Dispose(); picture.Dispose())
+        let clock = Diagnostics.Stopwatch()
+        overlay.Disposed.Add(fun _ -> timer.Stop(); timer.Dispose(); release())
         timer.Tick.Add(fun _ ->
-            let progress = float32(clock.Elapsed.TotalMilliseconds/180.0)
-            if progress>=1.0f then overlay.Close() else paint progress)
+            let progress = float32(clock.Elapsed.TotalMilliseconds/duration)
+            if progress>=1.0f then overlay.Close() else paint overlay.Handle progress)
         try
-            paint 0.0f
+            OS().windowFromHwnd(overlay.Handle).dwmSetAttribute DWMWINDOWATTRIBUTE.DWMWA_TRANSITIONS_FORCEDISABLED 1
+            paint overlay.Handle 0.0f
             overlay.Show()
-            paint 0.0f
+            clock.Start()
             timer.Start()
         with _ -> overlay.Dispose()
+    /// Start with the precise popup pixels. The next frames always contain
+    /// both layers, so a neighbour can never flash over the played card.
+    let drawHand (g:Graphics) (first:Bitmap) (rest:Bitmap) (at:Point) progress =
+        if progress<=0.0f then g.DrawImageUnscaled(first,at)
+        else
+            let opacity = 1.0f-MagicCardLayout.glowAmount (progress*float32 durationMs/140.0f)
+            if opacity>0.0f then
+                use fade = new Imaging.ImageAttributes()
+                let matrix = Imaging.ColorMatrix()
+                matrix.Matrix33 <- opacity
+                fade.SetColorMatrix(matrix)
+                g.DrawImage(rest,Rectangle(at,rest.Size),0,0,rest.Width,rest.Height,GraphicsUnit.Pixel,fade)
+
+    let private paintCard (g:Graphics) (picture:Bitmap) (center:PointF) angle initialScale scale color glow =
+        let width,height = float32 picture.Width*initialScale*scale,float32 picture.Height*initialScale*scale
+        g.InterpolationMode <- Drawing2D.InterpolationMode.Bilinear
+        g.SmoothingMode <- Drawing2D.SmoothingMode.AntiAlias
+        g.TranslateTransform(center.X,center.Y)
+        g.RotateTransform(angle)
+        g.TranslateTransform(-width/2.0f,-height/2.0f)
+        use path = SettingsShapes.rounded (RectangleF(0.0f,0.0f,width,height)) (float32(Dpi.scale 11))
+        MagicRim.depth g path (1.0f+(scale-1.0f)*10.0f)
+        MagicRim.halo g path color glow
+        g.DrawImage(picture,RectangleF(0.0f,0.0f,width,height))
+        MagicRim.edge g width height color glow
+
+    /// A captured card can leave the popup. Move its existing layered surface
+    /// with the pointer; only a rim colour change needs a new bitmap.
+    type internal Drag(picture:Bitmap, origin:Point, angle:float32) =
+        let sine = abs(float32(sin(float angle*Math.PI/180.0)))
+        let extent a b = int(ceil ((float32 a+float32 b*sine)/2.0f))+Dpi.scale 36
+        let halfW,halfH = extent picture.Width picture.Height,extent picture.Height picture.Width
+        let size = Size(2*halfW,2*halfH)
+        let location (point:Point) = Point(point.X-halfW,point.Y-halfH)
+        let overlay = overlayWindow (Rectangle(location origin,size))
+        let mutable armed = false
+        let mutable offset = Point.Empty
+        member _.Armed = armed
+        member _.Origin = origin
+        member _.Offset = offset
+        member _.Angle = angle
+        member _.Center = Point(origin.X+offset.X,origin.Y+offset.Y)
+        member this.Move(delta:Point,?returning:bool) =
+            let ready = not (defaultArg returning false) && MagicCardLayout.playReady armed delta
+            let changed = not overlay.Visible || ready<>armed
+            let moved = delta<>offset
+            armed <- ready
+            offset <- delta
+            let at = location this.Center
+            if changed then
+                use image = new Bitmap(size.Width,size.Height,Imaging.PixelFormat.Format32bppPArgb)
+                use g = Graphics.FromImage(image)
+                paintCard g picture (PointF(float32 halfW,float32 halfH)) angle 1.0f 1.0f (if ready then gold else MagicRim.cyan) 1.0f
+                if not overlay.Visible then
+                    OS().windowFromHwnd(overlay.Handle).dwmSetAttribute DWMWINDOWATTRIBUTE.DWMWA_TRANSITIONS_FORCEDISABLED 1
+                Win32Helper.UpdateLayeredWindow(overlay.Handle,at,image,255uy)
+                if not overlay.Visible then overlay.Show()
+            elif moved then Win32Helper.UpdateLayeredWindow(overlay.Handle,at)
+        interface IDisposable with
+            member _.Dispose() = overlay.Dispose()
+
+    let private fly (picture:Bitmap) (center:PointF) initialScale angle (origin:Point) (first:Bitmap option) (rest:Bitmap) =
+        let travel = Dpi.scale 112
+        let dx = MagicCardLayout.drawOffset angle (float32 travel)
+        let sine = abs(float32(sin(float angle*Math.PI/180.0)))
+        let extent a b = int(ceil ((float32 a+float32 b*sine)*initialScale*zoom/2.0f))+Dpi.scale 36
+        let halfWidth = extent picture.Width picture.Height+int(ceil(abs dx))
+        let halfHeight = extent picture.Height picture.Width
+        let flight = Rectangle(int center.X-halfWidth,int center.Y-halfHeight-travel,2*halfWidth,2*halfHeight+travel)
+        let bounds = Rectangle.Union(Rectangle(origin,rest.Size),flight)
+        let handAt = Point(origin.X-bounds.X,origin.Y-bounds.Y)
+        let frame = new Bitmap(bounds.Width,bounds.Height,Imaging.PixelFormat.Format32bppPArgb)
+        let paint hwnd progress =
+            let scale,rise,alpha = progressValues progress
+            use g = Graphics.FromImage(frame)
+            g.Clear(Color.Transparent)
+            drawHand g (defaultArg first rest) rest handAt progress
+            if progress>0.0f || first.IsNone then
+                let at = PointF(center.X-float32 bounds.X+rise*dx/112.0f,center.Y-float32 bounds.Y-rise*float32 travel/112.0f)
+                paintCard g picture at angle initialScale scale (if first.IsNone then gold else rimColor progress) (float32 alpha/255.0f)
+            Win32Helper.UpdateLayeredWindow(hwnd,bounds.Location,frame,alpha)
+        overlayAt bounds durationMs paint (fun () ->
+            frame.Dispose()
+            picture.Dispose()
+            first |> Option.iter(fun image -> image.Dispose())
+            rest.Dispose())
+
+    let show picture center initialScale angle origin first rest =
+        fly picture center initialScale angle origin (Some first) rest
+    let internal release (card:Drag) picture origin rest =
+        let center = card.Center
+        fly picture (PointF(float32 center.X,float32 center.Y)) 1.0f card.Angle origin None rest
+
+    let fold (picture:Bitmap) (origin:Point) =
+        let size = picture.Size
+        let frame = new Bitmap(size.Width,size.Height,Imaging.PixelFormat.Format32bppPArgb)
+        let paint hwnd progress =
+            let scale,rise,alpha = foldValues progress
+            let width,height = float32 size.Width*scale,float32 size.Height*scale
+            use g = Graphics.FromImage(frame)
+            g.Clear(Color.Transparent)
+            g.CompositingMode <- Drawing2D.CompositingMode.SourceCopy
+            g.InterpolationMode <- Drawing2D.InterpolationMode.NearestNeighbor
+            g.PixelOffsetMode <- Drawing2D.PixelOffsetMode.Half
+            if progress=0.0f then g.DrawImageUnscaled(picture,0,0)
+            else g.DrawImage(picture,RectangleF((float32 size.Width-width)/2.0f,(float32 size.Height-height)/2.0f,width,height))
+            let location = Point(origin.X,origin.Y-int(round(rise*float32(Dpi.scale 100)/100.0f)))
+            Win32Helper.UpdateLayeredWindow(hwnd,location,frame,alpha)
+        overlayAt (Rectangle(origin,size)) 140.0 paint (fun () -> frame.Dispose(); picture.Dispose())
+
+type private CardPress = { index:int; start:Point; physical:bool }
+type private CardPointer =
+    | Idle
+    | Pressed of CardPress
+    | Dragging of CardPress * MagicCardPlay.Drag
+    | Returning of MagicCardPlay.Drag * Point * float
 
 type TaskSwitchIconView(windows:List2<TaskWindowItem>, ?workArea:Rectangle, ?search:unit -> unit, ?magic:bool, ?highlight:(string -> string -> (int*int) list), ?frosted:bool) =
     let background = SwitchPanelBackground(defaultArg frosted false && not (defaultArg magic false))
@@ -1140,39 +1367,45 @@ type TaskSwitchIconView(windows:List2<TaskWindowItem>, ?workArea:Rectangle, ?sea
     let completed = new Collections.Concurrent.ConcurrentQueue<IntPtr * Bitmap>()
     let captureGate = obj()
     let mutable captureClosed = false
-    let sprites = Collections.Generic.Dictionary<int,Bitmap>()
+    let sprites = Collections.Generic.Dictionary<int,struct(Bitmap * Bitmap)>()
+    let paired = Collections.Generic.LinkedList<int>()
+    let disposeSprite (struct(face:Bitmap,rest:Bitmap)) =
+        if not (isNull face) then face.Dispose()
+        if not (isNull rest) then rest.Dispose()
     let mutable deferred = false
     let mutable lastCanvas : Bitmap = null
     let mutable lastCards : struct(float32 * float32 * float32 * bool * Bitmap) array = [||]
     let mutable lastActiveTier = -1
-    let mutable lastTierAnimating = false
+    let mutable lastExpanding = false
     let clearSprites() =
         deferred <- false
         lastCanvas <- null
         lastCards <- [||]
         lastActiveTier <- -1
-        lastTierAnimating <- false
-        for image in sprites.Values do image.Dispose()
+        lastExpanding <- false
+        for sprite in sprites.Values do disposeSprite sprite
         sprites.Clear()
+        paired.Clear()
     let animation = new Timer(Interval=8)
     let mutable lifts : float32 array = [||]
-    let parkedOffsets = Collections.Generic.Dictionary<int,float32>()
-    let cycleClock = Diagnostics.Stopwatch()
-    let mutable cycleStart : (int*float32) array = [||]
+    let mutable opening = 0.0f
+    let mutable tilt = PointF.Empty
+    let mutable targetTilt = PointF.Empty
     let motionClock = Diagnostics.Stopwatch.StartNew()
-    let mutable lastTick = motionClock.Elapsed.TotalMilliseconds
+    let mutable motionStart = Double.NegativeInfinity
+    let mutable returning = -1
+    let mutable liftMs = MagicCardLayout.riseMs
+    let mutable paintLead = 0.0
     let mutable transitionStart : float32 array = [||]
-    let mutable transitionTimes : float array = [||]
-    let mutable transitionElapsed = 260.0f
+    let mutable transitionEnds : float array = [||]
     let mutable tierAnimating = false
-    let mutable tierStartTime = 0.0
     let mutable tierStartX : float32 array = [||]
     let mutable tierTargetX : float32 array = [||]
+    let mutable tierTravelMs : float array = [||]
     let mutable tierCurrentX : float32 array = [||]
     let mutable tierStartExpand : float32 array = [||]
     let mutable tierTargetExpand : float32 array = [||]
     let mutable tierCurrentExpand : float32 array = [||]
-    let tierDuration = 180.0
     let mutable repaint = fun () -> ()
     let mutable exitTimer : Timer option = None
     let shownClock = Diagnostics.Stopwatch()
@@ -1194,34 +1427,20 @@ type TaskSwitchIconView(windows:List2<TaskWindowItem>, ?workArea:Rectangle, ?sea
             match palette.TryGetValue image with
             | true,value -> value
             | _ ->
-                let buckets = Collections.Generic.Dictionary<int,int * int * int * int>()
-                for y in 0..2..image.Height-1 do
-                    for x in 0..2..image.Width-1 do
-                        let c = image.GetPixel(x,y)
-                        if c.A>180uy && c.GetSaturation()>0.28f && c.GetBrightness()>0.12f && c.GetBrightness()<0.9f then
-                            let key = int(c.GetHue()/30.0f)
-                            let n,r,g,b = match buckets.TryGetValue key with true,v -> v | _ -> 0,0,0,0
-                            buckets.[key] <- n+1,r+int c.R,g+int c.G,b+int c.B
-                let ranked = buckets.Values |> Seq.sortByDescending(fun (n,_,_,_) -> n) |> Seq.toArray
-                let color (n,r,g,b) = Color.FromArgb(r/n,g/n,b/n)
-                let value =
-                    if ranked.Length=0 then Color.SlateGray,Color.SlateGray
-                    else
-                        let first = color ranked.[0]
-                        let second = ranked |> Array.skip 1 |> Array.tryFind(fun (n,r,g,b) -> let top,_,_,_ = ranked.[0] in n*3>=top && abs((color(n,r,g,b)).GetHue()-first.GetHue())>45.0f)
-                        first,(second |> Option.map color |> Option.defaultValue first)
+                let value = MagicCardLayout.frameColors image
                 palette.[image] <- value
                 value
     let mutable groupScope = false
     let mutable hints : string array = [||]
     let iconSize = Dpi.scale 64
     let area = SwitcherArea.resolve workArea
-    // Short displays need a smaller preview to leave the other rows' icons visible.
-    let compact = magic && windows.length>12 && area.Height<Dpi.scale 800
-    let cell = if magic then min (Dpi.scale (if compact then 176 else 240)) (area.Width/3) else Dpi.scale 96
-    let cardHeight = if magic then min (Dpi.scale (if compact then 248 else 370)) (area.Height*2/3) else cell
     let gap = Dpi.scale 8
     let padding = Dpi.scale (if magic then 50 else 20)
+    let cell,cardHeight =
+        if magic then
+            let size = MagicCardLayout.cardSize area.Size
+            size.Width,size.Height
+        else Dpi.scale 96,Dpi.scale 96
     let titleHeight = Dpi.scale 36
     let radius = Dpi.scale 12
     let mutable startLayeredInput : (string -> unit) -> (KeyEventArgs -> unit) -> (unit -> unit) * (unit -> unit) = fun _ _ -> ignore,ignore
@@ -1250,9 +1469,9 @@ type TaskSwitchIconView(windows:List2<TaskWindowItem>, ?workArea:Rectangle, ?sea
     let tierLayout count = MagicCardLayout.tiers count (width-padding*2) area.Height cell cardHeight
     let mutable tierColumns,tierRows,tierPitch = tierLayout items.Length
     let tierHeight() =
-        if tierRows=1 then singleHeight else cardHeight+Dpi.scale 136+(tierRows-1)*tierPitch
+        if tierRows=1 then singleHeight else MagicCardLayout.tierBaseHeight cardHeight+(tierRows-1)*tierPitch
     do if magic then height <- tierHeight()
-    let shadowPadding = Dpi.scale 32
+    let shadowPadding() = Dpi.scale (if tierRows=1 then 46 else 20)
     let mutable lastSearchPaint = Environment.TickCount
     let caretClock = Diagnostics.Stopwatch.StartNew()
     let mutable caretVisible = true
@@ -1261,12 +1480,17 @@ type TaskSwitchIconView(windows:List2<TaskWindowItem>, ?workArea:Rectangle, ?sea
     let mutable selected = 0
     let mutable closed = false
     let mutable shadow : TaskSwitchShadow option = None
+    let mutable pointer = Idle
+    let cardDetached() = match pointer with Dragging _ | Returning _ -> true | _ -> false
+    let mutable pointerTick = fun () -> false
+    let dragCancelled = Event<unit>()
     let hovered = Event<int>()
     let clicked = Event<int>()
     /// The panel as last rendered, which the window paints.
     let mutable frame : Bitmap = null
     let mutable searchPrevious : Bitmap = null
     let searchMotion = Diagnostics.Stopwatch()
+    let mutable searchReveal = 1.0f
     let mutable groupSlide = false
     let transition = SwitchGroupTransition()
     let groupOffset() = if groupScope then Dpi.scale 24 else -Dpi.scale 24
@@ -1305,6 +1529,13 @@ type TaskSwitchIconView(windows:List2<TaskWindowItem>, ?workArea:Rectangle, ?sea
             use shape = SettingsShapes.rounded (RectangleF(0.0f,0.0f,float32 width,float32 height)) (float32 radius)
             f.Region <- new Region(shape)
         f
+    let resetPointer() =
+        let previous = pointer
+        pointer <- Idle
+        match previous with
+        | Dragging(_,card) | Returning(card,_,_) -> (card :> IDisposable).Dispose()
+        | _ -> ()
+        if previous<>Idle && form.Capture then form.Capture <- false
     let updateRegion (bounds:Rectangle) =
         if not SystemCorners.supported.Value then
             let previous = form.Region
@@ -1335,256 +1566,380 @@ type TaskSwitchIconView(windows:List2<TaskWindowItem>, ?workArea:Rectangle, ?sea
             let inset = if searchFieldHeight>0 then max 0 (searchFieldHeight+gap-gridTop) else 0
             Rectangle(left+int(float index*step),gridTop+inset+(if index=selected then 0 else Dpi.scale 12),cell,cardHeight-inset-Dpi.scale 16)
         else Rectangle(left+column*(cell+gap),gridTop+row*(cell+gap),cell,cell)
-    let cardRaise lift = if tierRows=1 then MagicCardLayout.elevation lift else MagicCardLayout.tierElevation lift
+    let fanSpan() = float32(max 0 (width-2*padding-cell))
+    let rowCount row = min tierColumns (items.Length-row*tierColumns)
+    let rowFan row = MagicCardLayout.fan (rowCount row) (fanSpan()) (float32 cell)
     let drawOrder() =
         if not magic then [0..items.Length-1]
         else
-            let raises = Array.init items.Length (fun i -> if i<lifts.Length then cardRaise lifts.[i] else 0.0f)
-            MagicCardLayout.handoffOrder (if tierRows=1 then 0 else tierColumns) selected raises
+            let lift = if selected>=0 && selected<lifts.Length then lifts.[selected] else 1.0f
+            MagicCardLayout.handoffOrder items.Length tierColumns selected lift
     let targetTierX targetSelected index =
         let row,column = index/tierColumns,index%tierColumns
-        let count = min tierColumns (items.Length-row*tierColumns)
-        let activeRow = row=targetSelected/tierColumns
-        let expanded = activeRow && targetSelected%tierColumns<count-1
-        let gaps = count-1-(if expanded then 1 else 0)
-        let preview = cell+Dpi.scale 20
-        let space = max 0 (width-2*padding-cell-(if expanded then preview else 0))
-        let step = min (float32(cell+gap)) (float32 space/float32(max 1 gaps))
-        let span = step*float32 gaps+(if expanded then float32 preview else 0.0f)
-        let shift = if expanded && index>targetSelected then float32 preview-step else 0.0f
-        (float32 width-span)/2.0f+float32 column*step+shift
+        let focus = if row=targetSelected/tierColumns then targetSelected%tierColumns else -1
+        float32 width/2.0f+MagicCardLayout.fanPosition (rowCount row) (rowFan row) focus column
+    let targetPositions focus = Array.init items.Length (targetTierX focus)
     let snapTierLayout() =
-        if tierRows>1 then
-            tierStartX <- Array.init items.Length (targetTierX selected)
-            tierTargetX <- Array.copy tierStartX
-            tierCurrentX <- Array.copy tierStartX
-            tierStartExpand <- Array.init tierRows (fun r -> if r=selected/tierColumns then 1.0f else 0.0f)
-            tierTargetExpand <- Array.copy tierStartExpand
-            tierCurrentExpand <- Array.copy tierStartExpand
-        else
-            tierStartX <- [||]; tierTargetX <- [||]; tierCurrentX <- [||]
-            tierStartExpand <- [||]; tierTargetExpand <- [||]; tierCurrentExpand <- [||]
+        tierStartX <- targetPositions selected
+        tierTargetX <- Array.copy tierStartX
+        tierTravelMs <- Array.zeroCreate items.Length
+        tierCurrentX <- Array.copy tierStartX
+        tierStartExpand <- Array.init tierRows (fun r -> if r=selected/tierColumns then 1.0f else 0.0f)
+        tierTargetExpand <- Array.copy tierStartExpand
+        tierCurrentExpand <- Array.copy tierStartExpand
         tierAnimating <- false
-        lastTierAnimating <- false
+        lastExpanding <- false
     do if magic then snapTierLayout()
-    let advanceTierMotion now =
-        if tierAnimating && tierRows>1 && tierCurrentX.Length=items.Length && tierCurrentExpand.Length=tierRows then
-            let p = max 0.0f (min 1.0f (float32((now-tierStartTime)/tierDuration)))
-            let eased = 1.0f-(1.0f-p)*(1.0f-p)*(1.0f-p)
+    let beginMotion previous focus =
+        let now = motionClock.Elapsed.TotalMilliseconds
+        liftMs <- if previous<0 then MagicCardLayout.riseMs else MagicCardLayout.riseDuration (now-motionStart)
+        motionStart <- now
+        transitionStart <- Array.copy lifts
+        if transitionEnds.Length<>lifts.Length then transitionEnds <- Array.zeroCreate lifts.Length
+        MagicCardLayout.retarget lifts transitionEnds returning previous focus now liftMs
+        returning <- previous
+    let advanceTierMotion elapsed =
+        if tierAnimating && tierCurrentX.Length=items.Length && tierCurrentExpand.Length=tierRows then
+            let p = MagicCardLayout.elevation (float32(elapsed/MagicCardLayout.riseMs))
+            let eased = MagicCardLayout.extraction p
             for i in 0..tierCurrentX.Length-1 do
-                tierCurrentX.[i] <- tierStartX.[i]+(tierTargetX.[i]-tierStartX.[i])*eased
+                if tierCurrentX.[i]<>tierTargetX.[i] then
+                    let duration = tierTravelMs.[i]
+                    if elapsed>=duration then tierCurrentX.[i] <- tierTargetX.[i]
+                    else
+                        let moved = MagicCardLayout.extraction (float32(elapsed/duration))
+                        tierCurrentX.[i] <- tierStartX.[i]+(tierTargetX.[i]-tierStartX.[i])*moved
             for r in 0..tierCurrentExpand.Length-1 do
                 tierCurrentExpand.[r] <- tierStartExpand.[r]+(tierTargetExpand.[r]-tierStartExpand.[r])*eased
             if p>=1.0f then
                 tierAnimating <- false
             true
         else false
+    // Keep the heading in its lane as the card moves along the fan.
+    // Painting and hit testing use this same pose.
+    let fanPose x restY y rotation scale =
+        let pivot = (float32 cardHeight/2.0f-float32(Dpi.scale 24))*float32(sin(float rotation*Math.PI/180.0))
+        x-pivot+MagicCardLayout.drawOffset rotation (restY-y),y,rotation,scale
     let singlePose index =
         let n = items.Length
         let t = if n<2 then 0.0f else float32 index/float32(n-1)*2.0f-1.0f
-        let lift = if index<lifts.Length then lifts.[index] else (if index=selected then 1.0f else 0.0f)
-        let step = if n<2 then 0.0f else min (float32(cell+gap)) (float32(width-2*padding-cell)/float32(n-1))
-        let dpi = float32(Dpi.scale 100)/100.0f
-        let elevation = MagicCardLayout.elevation lift
-        let movingOffset = MagicCardLayout.offsetForLift n (step/dpi) (float32 cell/dpi) (float32 cardHeight/dpi) (MagicCardLayout.extraction lift) index
-        let previous =
-            match parkedOffsets.TryGetValue index with
-            | true,value -> value
-            | _ when index=0 && n>1 ->
-                MagicCardLayout.offsetForLift n (step/dpi) (float32 cell/dpi) (float32 cardHeight/dpi) 1.0f 0
-            | _ -> 0.0f
-        let offset = MagicCardLayout.retainedOffset previous movingOffset
-        parkedOffsets.[index] <- offset
-        let anchor = MagicCardLayout.restingOffset n (step/dpi) (float32 cell/dpi) index
-        let cx = float32 width/2.0f-step*float32(max 0 (n-1))/2.0f+(anchor+offset)*dpi
-        let cy = float32(gridTop+cardHeight/2+Dpi.scale 38)+t*t*float32(Dpi.scale 22)-elevation*float32(Dpi.scale 8)
+        let raised = if index<lifts.Length then lifts.[index] else (if index=selected then 1.0f else 0.0f)
+        let angle = MagicCardLayout.fanAngle n
+        // Rotation already drops the left-aligned heading near the edge of the fan.
+        let arch = t*t*angle*float32(Dpi.scaleF 2.5)
+        let rotation = t*angle
         let slide = if groupSlide && searchMotion.IsRunning then MagicCardLayout.cycleOffset (float32(groupOffset())) (float32 searchMotion.Elapsed.TotalMilliseconds/180.0f) else 0.0f
-        cx+slide,cy,t*MagicCardLayout.fanAngle n,1.0f+elevation*0.06f
+        let offset = float32(Dpi.scale 8)*opening
+        let half = float32 cardHeight/2.0f
+        let rest = float32(Dpi.scale 118)+arch+half+offset
+        // Growing the face already raises its heading. Lift from its own slot
+        // so the outer cards never have to climb to the centre of the fan.
+        let lift = min (float32(Dpi.scale 22)) (float32(Dpi.scale 58)-half*(MagicCardLayout.focusScale-1.0f))
+        let travel =
+            if searchFieldHeight=0 then lift else
+            let corner = float32 cell/2.0f*abs(float32(sin(float rotation*Math.PI/180.0)))
+            let limit = float32(Dpi.scale 64)+(half+corner)*MagicCardLayout.focusScale+offset
+            min lift (max 0.0f (rest-limit))
+        let y = rest-travel*raised
+        fanPose (tierCurrentX.[index]+slide) rest y rotation (1.0f+(MagicCardLayout.focusScale-1.0f)*raised)
     let tierExpand r =
         if r<tierCurrentExpand.Length then tierCurrentExpand.[r]
         elif r=selected/tierColumns then 1.0f
         else 0.0f
+    // Reserve the full raised face once, sharing the space between rows during a handoff.
+    let tierGrowth = float32 cardHeight*(MagicCardLayout.focusScale-1.0f)/2.0f
+    let tierLift = max 0.0f (float32(Dpi.scale 44)-tierGrowth)
+    let tierHeadroom = tierGrowth+tierLift+float32(Dpi.scale 8)
     let tierTopF row =
-        let extra = float32(cardHeight+Dpi.scale 28-tierPitch)
-        let mutable y = float32(Dpi.scale 68)
+        let extra = float32(MagicCardLayout.raisedHeight cardHeight+Dpi.scale 28-tierPitch)
+        let mutable y = float32(Dpi.scale 56)+tierHeadroom*tierExpand row
         for r in 0..row-1 do y <- y+float32 tierPitch+extra*tierExpand r
         y
     let tierBounds row =
         let top = int(round(tierTopF row))
         let weight = tierExpand row
-        let collapsedSpan = float32(tierPitch-Dpi.scale 9)
-        let expandedSpan = float32(cardHeight+Dpi.scale 26)
+        // Preserve the lower corners of the tilted icons even at the minimum row pitch.
+        let gap = min (Dpi.scale 9) (tierPitch-Dpi.scale 66)
+        let collapsedSpan = float32(tierPitch-gap)
+        let expandedSpan = float32(cardHeight+Dpi.scale 20)+tierGrowth
         let bottom =
-            if row<tierRows-1 then int(round(tierTopF(row+1)))-int(round(float32(Dpi.scale 9)-float32(Dpi.scale 7)*weight))
+            if row<tierRows-1 then int(round(tierTopF(row+1)))-int(round(float32 gap+float32(Dpi.scale 2-gap)*weight))
             else top+int(round(collapsedSpan+(expandedSpan-collapsedSpan)*weight))
-        Rectangle(0,top-Dpi.scale 28,width,max 1 (bottom-top+Dpi.scale 28))
+        let clipTop = top-int(ceil tierHeadroom)-Dpi.scale 18
+        Rectangle(0,clipTop,width,max 1 (bottom-clipTop))
     let pose index =
         if tierRows=1 then singlePose index
         else
             let row,column = index/tierColumns,index%tierColumns
             let count = min tierColumns (items.Length-row*tierColumns)
             let t = if count<2 then 0.0f else float32 column/float32(count-1)*2.0f-1.0f
-            let lift = if index<lifts.Length then lifts.[index] else (if index=selected then 1.0f else 0.0f)
-            let raised = cardRaise lift
+            let raised = if index<lifts.Length then lifts.[index] else (if index=selected then 1.0f else 0.0f)
             let x = if index<tierCurrentX.Length then tierCurrentX.[index] else targetTierX selected index
-            let y = tierTopF row+float32 cardHeight/2.0f+t*t*float32(Dpi.scale 5)-raised*float32(Dpi.scale 8)
-            x,y,t*2.0f,1.0f+raised*0.06f
+            // A fast lift can outpace the space opening above a new row.
+            let rise = min raised (tierExpand row)
+            let arch = t*t*float32(Dpi.scale 5)
+            let rest = tierTopF row+float32 cardHeight/2.0f+arch
+            let y = rest+(tierGrowth-arch)*raised-(tierGrowth+tierLift)*rise
+            fanPose x rest y (t*MagicCardLayout.tierAngle) (1.0f+raised*(MagicCardLayout.focusScale-1.0f))
     let transform index =
         let x,y,angle,scale = pose index
         let matrix = new Drawing2D.Matrix()
         matrix.Translate(x,y)
         matrix.Rotate(angle)
+        if tierRows=1 && index=selected && not tilt.IsEmpty then
+            matrix.Shear(tilt.Y*0.018f,tilt.X*0.032f)
         matrix.Scale(scale,scale)
         matrix.Translate(-float32 cell/2.0f,-float32 cardHeight/2.0f)
         matrix
     // The deterministic paper grain is the same on every card, including preview refreshes.
-    let paperGrain =
+    let makeGrain() =
+        let image = new Bitmap(cell,cardHeight,Imaging.PixelFormat.Format32bppPArgb)
+        use cg = Graphics.FromImage(image)
+        let inner = Rectangle(Dpi.scale 9,Dpi.scale 9,cell-Dpi.scale 18,cardHeight-Dpi.scale 18)
+        use inset = SettingsShapes.rounded (RectangleF(float32 inner.X,float32 inner.Y,float32 inner.Width,float32 inner.Height)) (float32(Dpi.scale 6))
+        let grain = Random(73)
+        let texture (bounds:Rectangle) count =
+            use light = new SolidBrush(Color.FromArgb(15,255,249,225))
+            use dark = new SolidBrush(Color.FromArgb(10,60,39,18))
+            for i in 0..count do
+                let x,y = bounds.Left+grain.Next(max 1 bounds.Width),bounds.Top+grain.Next(max 1 bounds.Height)
+                cg.FillRectangle((if i%2=0 then light else dark),x,y,max 1 (Dpi.scale 1),max 1 (Dpi.scale 1))
+        let frameState = cg.Save()
+        cg.SetClip(inset)
+        texture inner (cell*cardHeight/16)
+        use fiber = new Pen(Color.FromArgb(10,244,232,206),float32(Dpi.scale 1))
+        for _ in 0..cell*cardHeight/280 do
+            let x,y = inner.Left+grain.Next(inner.Width),inner.Top+grain.Next(inner.Height)
+            cg.DrawLine(fiber,x,y,x+Dpi.scale(grain.Next(2,5)),y)
+        cg.Restore(frameState)
+        image
+    let header = Rectangle(Dpi.scale 18,Dpi.scale 18,cell-Dpi.scale 36,Dpi.scale 44)
+    let footer = Rectangle(header.X,cardHeight-Dpi.scale 72,header.Width,Dpi.scale 53)
+    let preview = Rectangle(header.X,header.Bottom,header.Width,footer.Top-header.Bottom)
+    // The same native crop covers the raised card in every row.
+    let captureSize =
+        let pixels n = int(ceil(float32 n*MagicCardLayout.focusScale))+1
+        Size(pixels preview.Width,pixels preview.Height)
+    let cardIconBounds index =
+        let fan = rowFan (index/tierColumns)
+        let size = max 1 (min (Dpi.scale 25) (int fan.step-Dpi.scale 4))
+        let left = min (Dpi.scale 23) (max 0 (int fan.step-size-Dpi.scale 2))
+        Rectangle(left,header.Y+(header.Height-size)/2,size,size)
+    /// Text, icon and hints belong to the face. Their anchors and wrapping
+    /// are independent of the selection, including on a wrap or reversal.
+    let drawLabels (cg:Graphics) index =
+        let title,titleRuns,_ = items.[index]
+        let icon = cardIconBounds index
+        iconFor sourceWindows.[index] |> Option.iter(fun picture ->
+            cg.InterpolationMode <- Drawing2D.InterpolationMode.HighQualityBicubic
+            cg.DrawImage(picture,icon))
+        let face = SettingsUi.font (UiFace.semibold()) 11.0f FontStyle.Regular
+        use format = new StringFormat(Trimming=StringTrimming.EllipsisCharacter,FormatFlags=StringFormatFlags.NoWrap,LineAlignment=StringAlignment.Center)
+        let marked (value:string) runs font (box:RectangleF) (layout:StringFormat) =
+            let state = cg.Save()
+            cg.SetClip(box,Drawing2D.CombineMode.Intersect)
+            for chunk in runs |> List.filter(fun (start,length) -> start>=0 && length>0 && start+length<=value.Length) |> List.chunkBySize 32 do
+                use measuring = layout.Clone() :?> StringFormat
+                measuring.SetMeasurableCharacterRanges(chunk |> List.map(fun (start,length) -> CharacterRange(start,length)) |> List.toArray)
+                let regions = cg.MeasureCharacterRanges(value,font,box,measuring)
+                use fill = new SolidBrush(Color.FromArgb(145,245,191,65))
+                for region in regions do
+                    use region = region
+                    let bounds = region.GetBounds(cg)
+                    if bounds.Width>0.0f && bounds.Height>0.0f then
+                        use mark = SettingsShapes.rounded bounds (float32(Dpi.scale 3))
+                        cg.FillPath(fill,mark)
+            cg.DrawString(value,font,Brushes.Black,box,layout)
+            cg.Restore(state)
+        let nameBox = RectangleF(float32(header.X+Dpi.scale 35),float32 header.Y,float32(header.Width-Dpi.scale 40),float32 header.Height)
+        if nameBox.Width>=float32(Dpi.scale 22) then
+            marked (appName index) (highlight query (appName index)) face nameBox format
+        let titleBox = RectangleF(float32(footer.X+Dpi.scale 7),float32(footer.Y+Dpi.scale 3),float32(footer.Width-Dpi.scale 14),float32(footer.Height-Dpi.scale 6))
+        if titleBox.Width>=float32(Dpi.scale 22) then
+            use titleFormat = new StringFormat(Trimming=StringTrimming.EllipsisWord,LineAlignment=StringAlignment.Center,FormatFlags=StringFormatFlags.LineLimit)
+            marked title titleRuns (SettingsUi.font (SettingsUi.defaultFamily()) 10.5f FontStyle.Regular) titleBox titleFormat
+    let drawHint (cg:Graphics) index =
+        if index<hints.Length && hints.[index]<>"" then
+            let fan = rowFan (index/tierColumns)
+            let face = SettingsUi.font (UiFace.semibold()) 11.0f FontStyle.Regular
+            let label = hints.[index]
+            let badgeWidth = max (Dpi.scale 28) (int(Math.Ceiling(float(cg.MeasureString(label,face).Width)))+Dpi.scale 12)
+            let badgeX = max 0 (min (preview.Left+Dpi.scale 4) (int fan.step-badgeWidth-Dpi.scale 2))
+            let badge = RectangleF(float32 badgeX,float32(preview.Top+Dpi.scale 4),float32 badgeWidth,float32(Dpi.scale 26))
+            for spread in 4 .. -1 .. 1 do
+                let radius = float32(Dpi.scale spread)
+                let shadowBox = RectangleF(badge.X-radius,badge.Y+float32(Dpi.scale 2)-radius,badge.Width+radius*2.0f,badge.Height+radius*2.0f)
+                use shadow = SettingsShapes.rounded shadowBox (float32(Dpi.scale 5)+radius)
+                use shade = new SolidBrush(Color.FromArgb(28,0,0,0))
+                cg.FillPath(shade,shadow)
+            use outline = SettingsShapes.rounded badge (float32(Dpi.scale 5))
+            use fill = new SolidBrush(Color.FromArgb(245,27,30,35))
+            use edge = new Pen(Color.FromArgb(190,230,225,205),float32(Dpi.scale 1))
+            cg.FillPath(fill,outline)
+            cg.DrawPath(edge,outline)
+            use centered = new StringFormat(Alignment=StringAlignment.Center,LineAlignment=StringAlignment.Center)
+            cg.DrawString(label,face,Brushes.White,badge,centered)
+
+    let cardColor index =
+        let icon = iconFor sourceWindows.[index]
+        let c1,c2 = colors icon
+        let mute (c:Color) =
+            let gray = (int c.R*3+int c.G*6+int c.B)/10
+            let channel value = (int value*55+gray*10)/100+7
+            Color.FromArgb(channel c.R,channel c.G,channel c.B)
+        c1,mute c1,mute c2
+    let panelOutline() =
+        let box = RectangleF(float32 header.X,float32 header.Y,float32 header.Width,float32(footer.Bottom-header.Top))
+        SettingsShapes.rounded box (float32(Dpi.scale 5))
+    let faceGraphics (image:Bitmap) =
+        let cg = Graphics.FromImage(image)
+        cg.ScaleTransform(float32 image.Width/float32 cell,float32 image.Height/float32 cardHeight)
+        cg.SmoothingMode <- Drawing2D.SmoothingMode.AntiAlias
+        cg.TextRenderingHint <- Drawing.Text.TextRenderingHint.AntiAliasGridFit
+        cg
+    let blankFace() =
+        let pixels size = int(round(float32 size*MagicCardLayout.focusScale))
+        new Bitmap(pixels cell,pixels cardHeight,Imaging.PixelFormat.Format32bppPArgb)
+    // Scale the grain and panels to raised pixels just once. Only the
+    // coloured frame underneath and the window details differ per card.
+    let cardPaper =
         lazy (
-            let image = new Bitmap(cell,cardHeight,Imaging.PixelFormat.Format32bppPArgb)
-            use cg = Graphics.FromImage(image)
-            let inner = Rectangle(Dpi.scale 9,Dpi.scale 9,cell-Dpi.scale 18,cardHeight-Dpi.scale 18)
-            use inset = SettingsShapes.rounded (RectangleF(float32 inner.X,float32 inner.Y,float32 inner.Width,float32 inner.Height)) (float32(Dpi.scale 6))
-            let grain = Random(73)
-            let texture (bounds:Rectangle) count =
-                use light = new SolidBrush(Color.FromArgb(15,255,249,225))
-                use dark = new SolidBrush(Color.FromArgb(10,60,39,18))
-                for i in 0..count do
-                    let x,y = bounds.Left+grain.Next(max 1 bounds.Width),bounds.Top+grain.Next(max 1 bounds.Height)
-                    cg.FillRectangle((if i%2=0 then light else dark),x,y,max 1 (Dpi.scale 1),max 1 (Dpi.scale 1))
-            let frameState = cg.Save()
-            cg.SetClip(inset)
-            texture inner (cell*cardHeight/16)
-            use fiber = new Pen(Color.FromArgb(10,244,232,206),float32(Dpi.scale 1))
-            for _ in 0..cell*cardHeight/280 do
-                let x,y = inner.Left+grain.Next(inner.Width),inner.Top+grain.Next(inner.Height)
-                cg.DrawLine(fiber,x,y,x+Dpi.scale(grain.Next(2,5)),y)
-            cg.Restore(frameState)
-            image)
-    let rotatedSprite index =
-        let drawFace() =
-            let title,titleRuns,_ = items.[index]
-            let icon = iconFor sourceWindows.[index]
-            let (TaskWindowItem(hwnd,_)) = sourceWindows.[index]
-            if not(captures.ContainsKey hwnd) then
-                MagicPreviewCache.load hwnd |> Option.iter(fun image -> captures.[hwnd] <- image)
-            let image = new Bitmap(cell,cardHeight,Imaging.PixelFormat.Format32bppPArgb)
-            use cg = Graphics.FromImage(image)
-            cg.SmoothingMode <- Drawing2D.SmoothingMode.AntiAlias
-            cg.TextRenderingHint <- Drawing.Text.TextRenderingHint.AntiAliasGridFit
-            let rect = RectangleF(0.5f,0.5f,float32 cell-1.0f,float32 cardHeight-1.0f)
-            use shell = SettingsShapes.rounded rect (float32(Dpi.scale 10))
-            cg.FillPath(Brushes.Black,shell)
-            use rimBrush = new Drawing2D.LinearGradientBrush(rect,Color.FromArgb(125,170,180,190),Color.FromArgb(115,170,180,190),90.0f)
-            use rim = new Pen(rimBrush,float32(Dpi.scale 1))
-            cg.DrawPath(rim,shell)
-            let inner = Rectangle(Dpi.scale 9,Dpi.scale 9,cell-Dpi.scale 18,cardHeight-Dpi.scale 18)
-            let c1,_ = colors icon
-            let mute (c:Color) =
-                let gray = (int c.R*3+int c.G*6+int c.B)/10
-                let channel value = (int value*55+gray*10)/100+7
-                Color.FromArgb(channel c.R,channel c.G,channel c.B)
-            let baseColor = mute c1
-            let light c = min 255 (int c+22)
-            let dark c = int c*3/4
-            use tint = new Drawing2D.LinearGradientBrush(inner,Color.FromArgb(light baseColor.R,light baseColor.G,light baseColor.B),Color.FromArgb(dark baseColor.R,dark baseColor.G,dark baseColor.B),45.0f)
-            use inset = SettingsShapes.rounded (RectangleF(float32 inner.X,float32 inner.Y,float32 inner.Width,float32 inner.Height)) (float32(Dpi.scale 6))
-            cg.FillPath(tint,inset)
-            let header = Rectangle(Dpi.scale 18,Dpi.scale 18,cell-Dpi.scale 36,Dpi.scale 35)
-            let footer = Rectangle(header.X,cardHeight-Dpi.scale 72,header.Width,Dpi.scale 53)
-            cg.DrawImageUnscaled(paperGrain.Value,0,0)
+            use grain = makeGrain()
+            let image = blankFace()
+            use cg = faceGraphics image
+            cg.DrawImage(grain,Rectangle(0,0,cell,cardHeight))
             // All three panels share one contour; only the outside corners are rounded.
-            let cardFace = RectangleF(float32 header.X,float32 header.Y,float32 header.Width,float32(footer.Bottom-header.Top))
-            use faceOutline = SettingsShapes.rounded cardFace (float32(Dpi.scale 5))
-            let faceState = cg.Save()
+            use faceOutline = panelOutline()
             cg.SetClip(faceOutline,Drawing2D.CombineMode.Intersect)
             for box in [header;footer] do
                 use paper = new Drawing2D.LinearGradientBrush(box,Color.FromArgb(240,230,207),Color.FromArgb(219,204,175),90.0f)
                 cg.FillRectangle(paper,box)
-                cg.DrawImage(paperGrain.Value,box,box,GraphicsUnit.Pixel)
-            let preview = Rectangle(header.X,header.Bottom,header.Width,footer.Top-header.Bottom)
+                cg.DrawImage(grain,box,box,GraphicsUnit.Pixel)
             use bg = new SolidBrush(Color.FromArgb(26,29,34))
             cg.FillRectangle(bg,preview)
-            match captures.TryGetValue hwnd with
-            | true,picture ->
-                let source = MagicCardLayout.previewSource picture.Size preview.Size
+            image)
+    let drawStock (baseColor:Color) (accent:Color) =
+        let image = blankFace()
+        use cg = faceGraphics image
+        let rect = RectangleF(0.5f,0.5f,float32 cell-1.0f,float32 cardHeight-1.0f)
+        use shell = SettingsShapes.rounded rect (float32(Dpi.scale 10))
+        cg.FillPath(Brushes.Black,shell)
+        use rimBrush = new Drawing2D.LinearGradientBrush(rect,Color.FromArgb(125,170,180,190),Color.FromArgb(115,170,180,190),90.0f)
+        use rim = new Pen(rimBrush,float32(Dpi.scale 1))
+        cg.DrawPath(rim,shell)
+        let inner = Rectangle(Dpi.scale 9,Dpi.scale 9,cell-Dpi.scale 18,cardHeight-Dpi.scale 18)
+        let light c = min 255 (int c+22)
+        let dark c = int c*3/4
+        use tint = new Drawing2D.LinearGradientBrush(inner,Color.FromArgb(light baseColor.R,light baseColor.G,light baseColor.B),Color.FromArgb(dark accent.R,dark accent.G,dark accent.B),45.0f)
+        if baseColor<>accent then
+            let blend = Drawing2D.Blend(4)
+            blend.Positions <- [|0.0f;0.28f;0.72f;1.0f|]
+            blend.Factors <- [|0.0f;0.10f;0.90f;1.0f|]
+            tint.Blend <- blend
+        use inset = SettingsShapes.rounded (RectangleF(float32 inner.X,float32 inner.Y,float32 inner.Width,float32 inner.Height)) (float32(Dpi.scale 6))
+        cg.FillPath(tint,inset)
+        use bevel = new Drawing2D.LinearGradientBrush(inner,Color.FromArgb(154,255,242,207),Color.FromArgb(155,20,14,13),65.0f)
+        use lip = new Pen(bevel,float32(Dpi.scaleF 1.5))
+        cg.DrawPath(lip,inset)
+        cg.ResetTransform()
+        cg.DrawImageUnscaled(cardPaper.Value,0,0)
+        image
+    let printFace index (c1:Color) (baseColor:Color) (image:Bitmap) =
+        let title,_,_ = items.[index]
+        let (TaskWindowItem(hwnd,_)) = sourceWindows.[index]
+        if not(captures.ContainsKey hwnd) then
+            MagicPreviewCache.load hwnd |> Option.iter(fun image -> captures.[hwnd] <- image)
+        let icon = iconFor sourceWindows.[index]
+        use cg = faceGraphics image
+        use faceOutline = panelOutline()
+        let faceState = cg.Save()
+        cg.SetClip(faceOutline,Drawing2D.CombineMode.Intersect)
+        match captures.TryGetValue hwnd with
+        | true,picture ->
+            // Copy native text directly. The final card transform handles movement and tilt.
+            let target = MagicCardLayout.previewPixels (Size(cell,cardHeight)) image.Size preview
+            let state = cg.Save()
+            cg.ResetTransform()
+            if picture.Width>=target.Width && picture.Height>=target.Height then
+                cg.DrawImageUnscaledAndClipped(picture,target)
+            else
+                let source = MagicCardLayout.previewSource picture.Size target.Size
                 cg.InterpolationMode <- Drawing2D.InterpolationMode.HighQualityBicubic
-                cg.DrawImage(picture,preview,source.X,source.Y,source.Width,source.Height,GraphicsUnit.Pixel)
-            | _ ->
-                let toned = Color.FromArgb(30+int c1.R/6,30+int c1.G/6,30+int c1.B/6)
-                use backdrop = new Drawing2D.LinearGradientBrush(preview,toned,Color.FromArgb(22,24,29),90.0f)
-                cg.FillRectangle(backdrop,preview)
-                icon |> Option.iter(fun picture -> cg.DrawImage(picture,Rectangle(preview.X+(preview.Width-iconSize)/2,preview.Y+(preview.Height-iconSize)/2-Dpi.scale 18,iconSize,iconSize)))
-                use fallbackFormat = new StringFormat(Alignment=StringAlignment.Center,Trimming=StringTrimming.EllipsisWord)
-                cg.DrawString(title,SettingsUi.defaultBodyFont(),Brushes.White,RectangleF(float32(preview.X+Dpi.scale 10),float32(preview.Y+preview.Height/2+Dpi.scale 28),float32(preview.Width-Dpi.scale 20),float32(Dpi.scale 50)),fallbackFormat)
-            cg.Restore(faceState)
-            use joiningEdge = new Pen(Color.FromArgb(max 18 (int baseColor.R*2/5),max 16 (int baseColor.G*2/5),max 14 (int baseColor.B*2/5)),float32(Dpi.scaleF 1.1))
-            cg.DrawPath(joiningEdge,faceOutline)
-            for y in [header.Bottom;footer.Top] do
-                cg.DrawLine(joiningEdge,header.Left,y,header.Right,y)
-            icon |> Option.iter(fun picture -> cg.DrawImage(picture,Rectangle(header.X+Dpi.scale 5,header.Y+Dpi.scale 5,Dpi.scale 25,Dpi.scale 25)))
-            let face = SettingsUi.font (UiFace.semibold()) 11.0f FontStyle.Regular
-            use format = new StringFormat(Trimming=StringTrimming.EllipsisCharacter,FormatFlags=StringFormatFlags.NoWrap,LineAlignment=StringAlignment.Center)
-            let marked (value:string) runs font (box:RectangleF) (layout:StringFormat) =
-                let state = cg.Save()
-                cg.SetClip(box,Drawing2D.CombineMode.Intersect)
-                for chunk in runs |> List.filter(fun (start,length) -> start>=0 && length>0 && start+length<=value.Length) |> List.chunkBySize 32 do
-                    use measuring = layout.Clone() :?> StringFormat
-                    measuring.SetMeasurableCharacterRanges(chunk |> List.map(fun (start,length) -> CharacterRange(start,length)) |> List.toArray)
-                    let regions = cg.MeasureCharacterRanges(value,font,box,measuring)
-                    use fill = new SolidBrush(Color.FromArgb(145,245,191,65))
-                    for region in regions do
-                        use region = region
-                        let bounds = region.GetBounds(cg)
-                        if bounds.Width>0.0f && bounds.Height>0.0f then
-                            use mark = SettingsShapes.rounded bounds (float32(Dpi.scale 3))
-                            cg.FillPath(fill,mark)
-                cg.DrawString(value,font,Brushes.Black,box,layout)
-                cg.Restore(state)
-            let nameBox = RectangleF(float32(header.X+Dpi.scale 35),float32 header.Y,float32(header.Width-Dpi.scale 40),float32 header.Height)
-            marked (appName index) (highlight query (appName index)) face nameBox format
-            use titleFormat = new StringFormat(Trimming=StringTrimming.EllipsisWord,LineAlignment=StringAlignment.Center,FormatFlags=StringFormatFlags.LineLimit)
-            let titleBox = RectangleF(float32(footer.X+Dpi.scale 7),float32(footer.Y+Dpi.scale 3),float32(footer.Width-Dpi.scale 14),float32(footer.Height-Dpi.scale 6))
-            marked title titleRuns (SettingsUi.font (SettingsUi.defaultFamily()) 10.5f FontStyle.Regular) titleBox titleFormat
-            if index<hints.Length && hints.[index]<>"" then
-                let label = hints.[index]
-                let badgeWidth = max (Dpi.scale 28) (int(Math.Ceiling(float(cg.MeasureString(label,face).Width)))+Dpi.scale 12)
-                let badge = RectangleF(float32(preview.Left+Dpi.scale 4),float32(preview.Top+Dpi.scale 4),float32 badgeWidth,float32(Dpi.scale 26))
-                for spread in 4 .. -1 .. 1 do
-                    let radius = float32(Dpi.scale spread)
-                    let shadowBox = RectangleF(badge.X-radius,badge.Y+float32(Dpi.scale 2)-radius,badge.Width+radius*2.0f,badge.Height+radius*2.0f)
-                    use shadow = SettingsShapes.rounded shadowBox (float32(Dpi.scale 5)+radius)
-                    use shade = new SolidBrush(Color.FromArgb(28,0,0,0))
-                    cg.FillPath(shade,shadow)
-                use outline = SettingsShapes.rounded badge (float32(Dpi.scale 5))
-                use fill = new SolidBrush(Color.FromArgb(245,27,30,35))
-                use edge = new Pen(Color.FromArgb(190,230,225,205),float32(Dpi.scale 1))
-                cg.FillPath(fill,outline)
-                cg.DrawPath(edge,outline)
-                use centered = new StringFormat(Alignment=StringAlignment.Center,LineAlignment=StringAlignment.Center)
-                cg.DrawString(label,face,Brushes.White,badge,centered)
-            image
-        match sprites.TryGetValue index with
-        | true,image -> image
+                cg.DrawImage(picture,target,source.X,source.Y,source.Width,source.Height,GraphicsUnit.Pixel)
+            cg.Restore(state)
         | _ ->
-            // Only the rotated raster is needed after the first paint.
-            use source = drawFace()
-            let image = new Bitmap(cell+shadowPadding*2,cardHeight+shadowPadding*2,Imaging.PixelFormat.Format32bppPArgb)
-            use g = Graphics.FromImage(image)
-            g.InterpolationMode <- Drawing2D.InterpolationMode.Bilinear
-            let _,_,angle,_ = pose index
-            g.TranslateTransform(float32 image.Width/2.0f,float32 image.Height/2.0f)
-            g.RotateTransform(angle)
-            g.TranslateTransform(-float32 cell/2.0f,-float32 cardHeight/2.0f)
-            g.SmoothingMode <- Drawing2D.SmoothingMode.AntiAlias
-            if not SystemInformation.HighContrast then
-                for spread in 6 .. -1 .. 1 do
-                    let amount = float32(Dpi.scale spread)
-                    use contour = SettingsShapes.rounded (RectangleF(-amount,-amount,float32 cell+amount*2.0f,float32 cardHeight+amount*2.0f)) (float32(Dpi.scale 10)+amount)
-                    use shade = new SolidBrush(Color.FromArgb(6,0,0,0))
-                    g.FillPath(shade,contour)
-            g.DrawImage(source,Rectangle(0,0,cell,cardHeight))
-            sprites.[index] <- image
-            image
+            let toned = Color.FromArgb(30+int c1.R/6,30+int c1.G/6,30+int c1.B/6)
+            use backdrop = new Drawing2D.LinearGradientBrush(preview,toned,Color.FromArgb(22,24,29),90.0f)
+            cg.FillRectangle(backdrop,preview)
+            icon |> Option.iter(fun picture -> cg.DrawImage(picture,Rectangle(preview.X+(preview.Width-iconSize)/2,preview.Y+(preview.Height-iconSize)/2-Dpi.scale 18,iconSize,iconSize)))
+            use fallbackFormat = new StringFormat(Alignment=StringAlignment.Center,Trimming=StringTrimming.EllipsisWord)
+            cg.DrawString(title,SettingsUi.defaultBodyFont(),Brushes.White,RectangleF(float32(preview.X+Dpi.scale 10),float32(preview.Y+preview.Height/2+Dpi.scale 28),float32(preview.Width-Dpi.scale 20),float32(Dpi.scale 50)),fallbackFormat)
+        cg.Restore(faceState)
+        use glint = new Pen(Color.FromArgb(140,255,246,224),float32(Dpi.scale 2))
+        cg.DrawPath(glint,faceOutline)
+        use joiningEdge = new Pen(Color.FromArgb(max 18 (int baseColor.R*2/5),max 16 (int baseColor.G*2/5),max 14 (int baseColor.B*2/5)),float32(Dpi.scaleF 1.1))
+        cg.DrawPath(joiningEdge,faceOutline)
+        // Keep the preview flush with the paper, separated only by a fine rule.
+        for y in [header.Bottom;footer.Top] do
+            cg.DrawLine(joiningEdge,header.Left,y,header.Right,y)
+        drawLabels cg index
+    let restingCard pad angle (source:Bitmap) =
+        let image = new Bitmap(cell+pad*2,cardHeight+pad*2,Imaging.PixelFormat.Format32bppPArgb)
+        use g = Graphics.FromImage(image)
+        g.InterpolationMode <- Drawing2D.InterpolationMode.Bilinear
+        g.TranslateTransform(float32 image.Width/2.0f,float32 image.Height/2.0f)
+        g.RotateTransform(angle)
+        g.TranslateTransform(-float32 cell/2.0f,-float32 cardHeight/2.0f)
+        g.SmoothingMode <- Drawing2D.SmoothingMode.AntiAlias
+        use path = SettingsShapes.rounded (RectangleF(0.0f,0.0f,float32 cell,float32 cardHeight)) (float32(Dpi.scale 10))
+        MagicRim.depth g path 0.0f
+        CardRaster.Draw(image,g,source,Size(cell,cardHeight),Rectangle(Point.Empty,image.Size))
+        use dim = new SolidBrush(Color.FromArgb(32,6,11,21))
+        g.FillPath(dim,path)
+        image
+
+    // Keep both poses for recently used cards, even when the whole hand
+    // would exceed the 16 MiB allowance for the second raster.
+    let remember index upright (face:Bitmap) (rest:Bitmap) =
+        sprites.[index] <- struct(face,rest)
+        if not(isNull face || isNull rest) then
+            if upright || index=returning then paired.AddFirst(index) |> ignore
+            else paired.AddLast(index) |> ignore
+            let bytes = 4L*int64(max (face.Width*face.Height) (rest.Width*rest.Height))
+            if bytes*int64 paired.Count>16L*1024L*1024L then
+                let old = paired.Last.Value
+                paired.RemoveLast()
+                let struct(front,back) = sprites.[old]
+                if old=selected || (old<lifts.Length && lifts.[old]>0.0f) then
+                    back.Dispose()
+                    sprites.[old] <- struct(front,null)
+                else
+                    front.Dispose()
+                    sprites.[old] <- struct(null,back)
+    let cardSprite index upright =
+        let _,struct(face,rest) = sprites.TryGetValue index
+        let cached = if upright then face else rest
+        if not (isNull cached) then
+            if upright && not(isNull rest) && paired.First.Value<>index then
+                paired.Remove(index) |> ignore
+                paired.AddFirst(index) |> ignore
+            cached
+        else
+            let source =
+                if not(isNull face) then face else
+                let c1,baseColor,accent = cardColor index
+                let image = drawStock baseColor accent
+                printFace index c1 baseColor image
+                image
+            if upright then
+                remember index true source rest
+                source
+            else
+                let _,_,angle,_ = pose index
+                let image = restingCard (shadowPadding()) angle source
+                remember index false source image
+                image
+
     // Prioritize the selected window and stop polling once the capture workers are busy.
     let requestCaptures() =
         let mutable offset = 0
@@ -1595,7 +1950,7 @@ type TaskSwitchIconView(windows:List2<TaskWindowItem>, ?workArea:Rectangle, ?sea
             if sprites.ContainsKey index && not(pending.Contains hwnd) && not(WinUserApi.IsIconic hwnd) && MagicCapture.slots.Wait(0) then
                 pending.Add hwnd |> ignore
                 let identity = MagicPreviewCache.identity hwnd
-                let target = Size(cell-Dpi.scale 36,cardHeight-Dpi.scale 129)
+                let target = captureSize
                 Threading.ThreadPool.QueueUserWorkItem(fun _ ->
                     try
                         try
@@ -1608,62 +1963,79 @@ type TaskSwitchIconView(windows:List2<TaskWindowItem>, ?workArea:Rectangle, ?sea
                                         let pixel = original.GetPixel(x,y)
                                         if int pixel.R+int pixel.G+int pixel.B>35 then nonBlack <- true
                             if ok && nonBlack then
-                                let source = MagicCardLayout.previewSource original.Size target
-                                let bounds = Rectangle(0,0,min original.Width (int(Math.Ceiling(float source.Width))),min original.Height (int(Math.Ceiling(float source.Height))))
+                                let window = Win32Helper.GetWindowRectangle(hwnd)
+                                let visible = Win32Helper.GetVisibleWindowRectangle(hwnd)
+                                let content = MagicCapture.contentBounds hwnd window visible target
+                                let bounds = MagicCardLayout.captureBounds original.Size window content target
                                 let picture = original.Clone(bounds,Imaging.PixelFormat.Format32bppPArgb)
                                 MagicPreviewCache.save hwnd identity picture
                                 lock captureGate (fun () -> if captureClosed || MagicPreviewCache.identity hwnd<>identity then picture.Dispose() else completed.Enqueue(hwnd,picture))
                         with _ -> ()
                     finally MagicCapture.slots.Release() |> ignore) |> ignore
-    do
-        animation.Tick.Add(fun _ ->
-            if not closed then
-                let now = Environment.TickCount
-                let motionNow = motionClock.Elapsed.TotalMilliseconds
-                transitionElapsed <- min 260.0f (transitionElapsed+float32(max 0.0 (motionNow-lastTick)))
-                let progress = transitionElapsed/260.0f
-                lastTick <- motionNow
-                let mutable changed = searchMotion.IsRunning || cycleClock.IsRunning
-                if advanceTierMotion motionNow then changed <- true
-                if cycleClock.IsRunning then
-                    let progress = min 1.0f (float32 cycleClock.Elapsed.TotalMilliseconds/260.0f)
-                    for index,offset in cycleStart do
-                        parkedOffsets.[index] <- MagicCardLayout.cycleOffset offset progress
-                    if progress>=1.0f then cycleClock.Stop(); cycleStart <- [||]
-                if searchMotion.IsRunning && searchMotion.ElapsedMilliseconds>=180L then
-                    searchMotion.Stop()
-                    if not(isNull searchPrevious) then searchPrevious.Dispose(); searchPrevious <- null
-                for i in 0..lifts.Length-1 do
-                    let target = if i=selected then 1.0f else 0.0f
-                    if lifts.[i]<>target then
-                        let start = if i<transitionStart.Length then transitionStart.[i] else lifts.[i]
-                        let cardProgress = if i<transitionTimes.Length then float32((motionNow-transitionTimes.[i])/260.0) else progress
-                        let next =
-                            if tierRows=1 then MagicCardLayout.transitionValue (i=selected) start cardProgress
-                            else MagicCardLayout.tierTransition (i=selected) start cardProgress
-                        if next<>lifts.[i] then
-                            lifts.[i] <- next
-                            changed <- true
-                let mutable result = Unchecked.defaultof<IntPtr * Bitmap>
-                if transitionElapsed>=260.0f && completed.TryDequeue(&result) then
-                    let hwnd,image = result
-                    match captures.TryGetValue hwnd with true,old -> old.Dispose() | _ -> ()
-                    captures.[hwnd] <- image
-                    for i in 0..sourceWindows.Length-1 do
-                        let (TaskWindowItem(window,_)) = sourceWindows.[i]
-                        if window=hwnd then
-                            match sprites.TryGetValue i with
-                            | true,sprite -> sprite.Dispose(); sprites.Remove i |> ignore
-                            | _ -> ()
-                            rotatedSprite i |> ignore
-                            changed <- true
-                requestCaptures()
-                let nextCaret = caretInterval=0u || caretInterval=UInt32.MaxValue || (caretClock.ElapsedMilliseconds/int64 caretInterval)%2L=0L
-                let caretDue = searchFieldHeight>0 && (nextCaret<>caretVisible || now-lastSearchPaint>=500)
-                caretVisible <- nextCaret
-                if changed || caretDue || deferred then
-                    lastSearchPaint <- now
-                    repaint())
+    let mutable queuedSelection = false
+    let advanceFrame() =
+        queuedSelection <- false
+        if not closed && not(pointerTick()) then
+            let now = Environment.TickCount
+            // Sample the pose for presentation. A queued timer can fire
+            // immediately after Tab, before a single pixel has moved.
+            let elapsed = motionClock.Elapsed.TotalMilliseconds-motionStart+paintLead
+            let mutable changed = searchMotion.IsRunning
+            if advanceTierMotion elapsed then changed <- true
+            if opening>0.0f then
+                opening <- 1.0f-MagicCardLayout.extraction (float32(shownClock.Elapsed.TotalMilliseconds/MagicCardLayout.openingMs))
+                changed <- true
+            if tilt<>targetTilt then
+                let approach a b = if abs(b-a)<0.01f then b else a+(b-a)*0.35f
+                tilt <- PointF(approach tilt.X targetTilt.X,approach tilt.Y targetTilt.Y)
+                lastCanvas <- null
+                changed <- true
+            if searchMotion.IsRunning && searchMotion.ElapsedMilliseconds>=180L then
+                searchMotion.Stop()
+                if not(isNull searchPrevious) then searchPrevious.Dispose(); searchPrevious <- null
+            for i in 0..lifts.Length-1 do
+                let target = if i=selected then 1.0f else 0.0f
+                if lifts.[i]<>target then
+                    let duration = transitionEnds.[i]-motionStart
+                    let progress = if duration<=elapsed then 1.0f else float32(elapsed/duration)
+                    let next = MagicCardLayout.transitionValue (i=selected) transitionStart.[i] progress
+                    if next<>lifts.[i] then
+                        lifts.[i] <- next
+                        changed <- true
+            let mutable result = Unchecked.defaultof<IntPtr * Bitmap>
+            // A detached card borrows its current face. Let the rest of the
+            // hand settle, but defer replacing previews until the drop.
+            if not(cardDetached()) && elapsed>=MagicCardLayout.riseMs && completed.TryDequeue(&result) then
+                let hwnd,image = result
+                match captures.TryGetValue hwnd with true,old -> old.Dispose() | _ -> ()
+                captures.[hwnd] <- image
+                for i in 0..sourceWindows.Length-1 do
+                    let (TaskWindowItem(window,_)) = sourceWindows.[i]
+                    if window=hwnd then
+                        match sprites.TryGetValue i with
+                        | true,sprite ->
+                            paired.Remove(i) |> ignore
+                            disposeSprite sprite
+                            sprites.Remove i |> ignore
+                        | _ -> ()
+                        changed <- true
+            requestCaptures()
+            let nextCaret = caretInterval=0u || caretInterval=UInt32.MaxValue || (caretClock.ElapsedMilliseconds/int64 caretInterval)%2L=0L
+            let caretDue = searchFieldHeight>0 && (nextCaret<>caretVisible || now-lastSearchPaint>=500)
+            caretVisible <- nextCaret
+            if changed || caretDue || deferred then
+                lastSearchPaint <- now
+                repaint()
+    do animation.Tick.Add(fun _ -> advanceFrame())
+    // Don't wait for a low-priority WM_TIMER after an idle hand. Coalesce
+    // queued navigation and let a normal motion tick satisfy the request.
+    let requestSelectionFrame() =
+        if not queuedSelection then
+            queuedSelection <- true
+            form.BeginInvoke(Action(fun () ->
+                if queuedSelection && not closed && animation.Enabled then advanceFrame())) |> ignore
+    member internal _.PointerHeld = match pointer with Pressed _ | Dragging _ -> true | _ -> false
+    member internal _.DragCancelled = dragCancelled.Publish
     member _.HasDeferredCards = deferred
     member _.FlushSearch() =
         if searchDelay.Enabled then
@@ -1671,7 +2043,8 @@ type TaskSwitchIconView(windows:List2<TaskWindowItem>, ?workArea:Rectangle, ?sea
             applySearch()
     member _.CardIconCenter index =
         use matrix = transform index
-        let points = [|PointF(float32(Dpi.scale 35),float32(Dpi.scale 35))|]
+        let icon = cardIconBounds index
+        let points = [|PointF(float32(icon.X+icon.Width/2),float32(icon.Y+icon.Height/2))|]
         matrix.TransformPoints points
         Point.Round points.[0]
     member _.Size = Size(width,height)
@@ -1692,7 +2065,7 @@ type TaskSwitchIconView(windows:List2<TaskWindowItem>, ?workArea:Rectangle, ?sea
                 RectangleF(0.0f,0.0f,float32 cell,float32 cardHeight).Contains(points.[0])
             else (cellBounds index).Contains(point))
     /// The panel as drawn, transparent outside its rounded shape.
-    member _.Render(?target:Bitmap) =
+    member _.Render(?target:Bitmap,?omitSelection:bool) =
         // Opaque, like the list: the window's rounded region trims the corners. With no alpha
         // channel the title can be drawn with ClearType as everywhere else in the settings UI;
         // text drawn over transparency only gets greyscale smoothing, and looks washed out.
@@ -1712,41 +2085,57 @@ type TaskSwitchIconView(windows:List2<TaskWindowItem>, ?workArea:Rectangle, ?sea
             use border = new Pen(p.border)
             g.DrawPath(border,outline)
         if magic then
-            let progress = if searchMotion.IsRunning then min 1.0f (float32 searchMotion.Elapsed.TotalMilliseconds/180.0f) else 1.0f
-            let reveal = progress*progress*(3.0f-2.0f*progress)
+            g.TextRenderingHint <- Drawing.Text.TextRenderingHint.AntiAliasGridFit
+            let folding = defaultArg omitSelection false
+            if not folding then
+                let progress = if searchMotion.IsRunning then min 1.0f (float32 searchMotion.Elapsed.TotalMilliseconds/180.0f) else 1.0f
+                searchReveal <- progress*progress*(3.0f-2.0f*progress)
             // In a crowded fan only a narrow edge shows. Paint those backs immediately,
             // then fill the faces between input events, starting with the exposed cards.
             deferred <- false
             let crowded = items.Length>16 && width-2*padding-cell < (items.Length-1)*cell/2 && hints.Length=0
             let moving = form.Visible && (tierAnimating || (lifts |> Array.exists(fun lift -> lift>0.0f && lift<1.0f)))
-            let order = drawOrder()
+            let first = sprites.Count=0 && not folding
+            let exposed i = i=items.Length-1 || abs(i-selected)<=1
+            let previouslyDrawn i =
+                if i>=lastCards.Length then false else
+                let struct(_,_,_,_,image) = lastCards.[i]
+                not(isNull image)
+            let order = if folding then drawOrder() |> List.filter ((<>) selected) else drawOrder()
             let states = Array.init items.Length (fun index ->
                 let lift = if index<lifts.Length then lifts.[index] else 0.0f
                 let x,y,_,_ = pose index
                 let raster =
                     match sprites.TryGetValue index with
-                    | true,image -> image
-                    | _ when crowded && index<>items.Length-1 && abs(index-selected)>1 && lift=0.0f -> null
-                    | _ -> rotatedSprite index
+                    | true,_ -> cardSprite index (index=selected || lift>0.0f)
+                    | _ when crowded && index<>selected && lift=0.0f && not(previouslyDrawn index) &&
+                             (folding || moving || not(exposed index)) -> null
+                    | _ -> cardSprite index (index=selected || lift>0.0f)
                 struct(x,y,lift,(index=selected),raster))
-            if crowded then
+            // Filling a placeholder on release makes it flash before the hand fades.
+            if crowded && not folding then
                 let budget = Diagnostics.Stopwatch.StartNew()
                 let mutable offset = 0
                 while offset<items.Length do
                     let index = (max 0 selected+offset)%items.Length
                     let struct(x,y,lift,active,raster) = states.[index]
                     if isNull raster then
-                        if (not moving && budget.ElapsedMilliseconds<3L) ||
-                           (moving && tierRows>1 && index/tierColumns=selected/tierColumns && budget.ElapsedMilliseconds<2L) then
-                            states.[index] <- struct(x,y,lift,active,rotatedSprite index)
+                        let nearby = index/tierColumns=selected/tierColumns && (returning<0 || exposed index)
+                        let ready = motionClock.Elapsed.TotalMilliseconds-motionStart>=50.0
+                        if budget.ElapsedMilliseconds<3L && (not moving || (not first && nearby && ready)) then
+                            states.[index] <- struct(x,y,lift,active,cardSprite index false)
                         else deferred <- true
                     offset <- offset+1
             // Recompose only the strip covered by a changed card, in the original stack order.
-            // Search overlays and fresh targets always need a complete frame.
+            // A group snapshot or a fresh target still needs a complete frame.
             let activeTier = if tierRows>1 then selected/tierColumns else -1
-            let sameFrame = searchFieldHeight=0 && isNull searchPrevious && items.Length>0
-            let reuse = sameFrame && (tierRows<=1 || (lastActiveTier=activeTier && not tierAnimating && not lastTierAnimating))
-            let radiusX = int(ceil(float(cell+2*shadowPadding)*0.53))+2
+            let sameFrame = isNull searchPrevious && items.Length>0
+            // Only a vertical expansion moves the clipping boundary between rows.
+            let expanding = tierRows>1 && tierAnimating && tierStartExpand<>tierTargetExpand
+            let reuse = sameFrame && lastActiveTier=activeTier && not expanding && not lastExpanding
+            // Include the far corner of a tilted, enlarged card on narrow repaints.
+            let maxAngle = if tierRows=1 then MagicCardLayout.fanAngle items.Length else MagicCardLayout.tierAngle
+            let radiusX = int(ceil ((float32 cell+float32 cardHeight*float32(sin(float maxAngle*Math.PI/180.0)))*MagicCardLayout.focusScale/2.0f))+Dpi.scale 30
             let mutable left,right = 0,width
             if reuse && Object.ReferenceEquals(lastCanvas,bitmap) && lastCards.Length=states.Length then
                 left <- width
@@ -1754,27 +2143,33 @@ type TaskSwitchIconView(windows:List2<TaskWindowItem>, ?workArea:Rectangle, ?sea
                 for i in 0..states.Length-1 do
                     let struct(x,y,lift,active,raster) = states.[i]
                     let struct(px,py,oldLift,wasActive,oldRaster) = lastCards.[i]
-                    if x<>px || y<>py || lift<>oldLift || active<>wasActive || not(Object.ReferenceEquals(raster,oldRaster)) then
+                    if (folding && i=selected) || x<>px || y<>py || lift<>oldLift || active<>wasActive || not(Object.ReferenceEquals(raster,oldRaster)) then
                         left <- min left (int(min x px)-radiusX)
                         right <- max right (int(max x px)+radiusX)
+                if searchFieldHeight>0 then
+                    for input in form.Controls do
+                        left <- min left (input.Left-Dpi.scale 6)
+                        right <- max right (input.Right+Dpi.scale 6)
                 let strip = Rectangle(left,0,max 0 (right-left),height)
                 g.SetClip strip
                 g.CompositingMode <- Drawing2D.CompositingMode.SourceCopy
                 g.FillRectangle(Brushes.Transparent,strip)
                 g.CompositingMode <- Drawing2D.CompositingMode.SourceOver
             else g.Clear(Color.Transparent)
-            lastCanvas <- if sameFrame then bitmap else null
+            lastCanvas <- if sameFrame && not folding then bitmap else null
             lastCards <- states
             lastActiveTier <- if sameFrame then activeTier else -1
-            lastTierAnimating <- if sameFrame then tierAnimating else false
+            lastExpanding <- sameFrame && expanding
             use back = SettingsShapes.rounded (RectangleF(0.5f,0.5f,float32 cell-1.0f,float32 cardHeight-1.0f)) (float32(Dpi.scale 10))
             use rim = new Pen(Color.FromArgb(115,125,140),float32(Dpi.scale 1))
             use paper = new SolidBrush(Color.FromArgb(37,42,50))
             let stripClip = g.ClipBounds
             for index in order do
                 let struct(x,y,lift,_,raster) = states.[index]
-                if tierRows>1 then
-                    g.SetClip(RectangleF.Intersect(stripClip,RectangleF.op_Implicit(tierBounds (index/tierColumns))))
+                let clip =
+                    if tierRows=1 then stripClip
+                    else RectangleF.Intersect(stripClip,RectangleF.op_Implicit(tierBounds (index/tierColumns)))
+                if tierRows>1 then g.SetClip(clip)
                 if int x+radiusX<=left || int x-radiusX>=right then ()
                 elif isNull raster then
                     let saved = g.Save()
@@ -1784,33 +2179,52 @@ type TaskSwitchIconView(windows:List2<TaskWindowItem>, ?workArea:Rectangle, ?sea
                     g.DrawPath(rim,back)
                     g.Restore(saved)
                 else
-                    let scale = 1.0f+cardRaise lift*0.06f
-                    if scale=1.0f then
+                    if index<>selected && lift=0.0f then
                         g.DrawImageUnscaled(raster,int(round x)-raster.Width/2,int(round y)-raster.Height/2)
+                        if hints.Length>0 then
+                            let saved = g.Save()
+                            use matrix = transform index
+                            g.Transform <- matrix
+                            drawHint g index
+                            g.Restore(saved)
                     else
-                        g.DrawImage(raster,RectangleF(x-float32 raster.Width*scale/2.0f,y-float32 raster.Height*scale/2.0f,float32 raster.Width*scale,float32 raster.Height*scale))
-                    let glowAmount =
-                        if tierRows=1 then MagicCardLayout.selectionGlow (index=selected) lift
-                        elif index=selected then 1.0f
-                        else 0.15f*MagicCardLayout.glowAmount(cardRaise lift)
-                    if glowAmount>0.001f then
                         let saved = g.Save()
                         use matrix = transform index
                         g.Transform <- matrix
-                        use path = SettingsShapes.rounded (RectangleF(-1.0f,-1.0f,float32 cell+2.0f,float32 cardHeight+2.0f)) (float32(Dpi.scale 11))
-                        for band in 12 .. -1 .. 1 do
-                            use glow = new Pen(Color.FromArgb(int(24.0f*glowAmount),0,220,255),float32(Dpi.scale band))
-                            g.DrawPath(glow,path)
-                        use edge = new Pen(Color.FromArgb(int(255.0f*glowAmount),80,245,255),float32(Dpi.scale 3))
-                        g.DrawPath(edge,path)
+                        let raised = lift
+                        let glow = MagicCardLayout.selectionGlow (index=selected) raised
+                        MagicRim.depth g back raised
+                        MagicRim.halo g back MagicRim.cyan glow
+                        // Focus can change before the next motion tick. Keep the same sampling
+                        // until the previous face actually starts to descend.
+                        if raised=1.0f then
+                            let _,_,angle,_ = pose index
+                            if angle=0.0f && tilt.IsEmpty then
+                                // Even a fractional translation softens one-pixel strokes.
+                                g.ResetTransform()
+                                g.DrawImageUnscaled(raster,int(round(x-float32 raster.Width/2.0f)),int(round(y-float32 raster.Height/2.0f)))
+                                g.Transform <- matrix
+                            else
+                                g.InterpolationMode <- Drawing2D.InterpolationMode.HighQualityBicubic
+                                g.DrawImage(raster,Rectangle(0,0,cell,cardHeight))
+                        else CardRaster.Draw(bitmap,g,raster,Size(cell,cardHeight),Rectangle.Round clip)
+                        drawHint g index
+                        if index<>selected then
+                            use dim = new SolidBrush(Color.FromArgb(int(32.0f*(1.0f-raised)),6,11,21))
+                            g.FillPath(dim,back)
                         g.Restore(saved)
+                        if glow>0.001f then
+                            let state = g.Save()
+                            g.Transform <- matrix
+                            MagicRim.edge g (float32 cell) (float32 cardHeight) MagicRim.cyan glow
+                            g.Restore(state)
             g.ResetClip()
             if not(isNull searchPrevious) then
                 use outgoing = new Imaging.ImageAttributes()
                 let matrix = new Imaging.ColorMatrix()
-                matrix.Matrix33 <- 1.0f-reveal
+                matrix.Matrix33 <- 1.0f-searchReveal
                 outgoing.SetColorMatrix(matrix)
-                g.DrawImage(searchPrevious,Rectangle((width-searchPrevious.Width)/2+(if groupSlide then -int(float32(groupOffset())*reveal) else 0),(height-searchPrevious.Height)/2,searchPrevious.Width,searchPrevious.Height),0,0,searchPrevious.Width,searchPrevious.Height,GraphicsUnit.Pixel,outgoing)
+                g.DrawImage(searchPrevious,Rectangle((width-searchPrevious.Width)/2+(if groupSlide then -int(float32(groupOffset())*searchReveal) else 0),(height-searchPrevious.Height)/2,searchPrevious.Width,searchPrevious.Height),0,0,searchPrevious.Width,searchPrevious.Height,GraphicsUnit.Pixel,outgoing)
             if searchFieldHeight>0 then LayeredSwitchSearch.draw form g caretVisible
         else
             let glass = defaultArg frosted false && not highContrast
@@ -1848,24 +2262,125 @@ type TaskSwitchIconView(windows:List2<TaskWindowItem>, ?workArea:Rectangle, ?sea
         // The pointer may already rest over an icon when Alt+Tab opens; only moving it chooses.
         let mutable start = Cursor.Position
         form.Shown.Add(fun _ -> start <- Cursor.Position)
+        let offset press (point:Point) = Point(point.X-press.start.X,point.Y-press.start.Y)
+        let restore() =
+            resetPointer()
+            this.present()
+        let cancel() =
+            match pointer with
+            | Dragging(_,card) when SystemInformation.IsMenuAnimationEnabled && not card.Offset.IsEmpty ->
+                pointer <- Returning(card,card.Offset,motionClock.Elapsed.TotalMilliseconds)
+                form.Capture <- false
+            | _ -> restore()
+            dragCancelled.Trigger()
+        let move point =
+            start <- Cursor.Position
+            match pointer with
+            | Pressed press when MagicCardLayout.isDrag (offset press point) ->
+                // Keep the point grabbed on the card under the cursor, even
+                // if the press caught the card part way through a lift.
+                let x,y,angle,scale = pose press.index
+                let anchor p center = p+int(round((center-float32 p)*MagicCardLayout.focusScale/scale))
+                let origin = form.PointToScreen(Point(anchor press.start.X x,anchor press.start.Y y))
+                let card = new MagicCardPlay.Drag(cardSprite press.index true,origin,angle)
+                pointer <- Dragging(press,card)
+                tilt <- PointF.Empty
+                targetTilt <- PointF.Empty
+                card.Move(offset press point)
+                this.present()
+            | Dragging(press,card) -> card.Move(offset press point)
+            | _ -> ()
+        let release point =
+            move point
+            match pointer with
+            | Pressed press when this.IndexAt(point)=Some press.index ->
+                resetPointer()
+                clicked.Trigger press.index
+            | Dragging(press,card) when card.Armed ->
+                // PlayCard takes the same gold card from its last screen position.
+                clicked.Trigger press.index
+                if not closed then restore()
+            | Pressed _ | Dragging _ -> cancel()
+            | _ -> ()
+        if magic then
+            form.MouseDown.Add(fun e ->
+                if e.Button=MouseButtons.Left && not closed then
+                    if pointer<>Idle then restore()
+                    this.FlushSearch()
+                    this.IndexAt(e.Location) |> Option.iter(fun index ->
+                        if index<>selected then hovered.Trigger index
+                        pointer <- Pressed { index=index; start=e.Location; physical=Win32Helper.IsKeyPressed VirtualKeyCodes.VK_LBUTTON }
+                        form.Capture <- true))
+            form.MouseUp.Add(fun e -> if not closed && e.Button=MouseButtons.Left && this.PointerHeld then release e.Location)
+            form.MouseCaptureChanged.Add(fun _ ->
+                if not closed && not form.Capture && this.PointerHeld then cancel())
+            pointerTick <- fun () ->
+                match pointer with
+                | Idle -> false
+                | Returning(card,delta,started) ->
+                    let t = float32((motionClock.Elapsed.TotalMilliseconds-started)/140.0)
+                    if t>=1.0f then restore()
+                    else
+                        let x,y,_,_ = pose selected
+                        let target = form.PointToScreen(Point.Round(PointF(x,y)))
+                        let ease a b = a+int(round(float32(b-a)*MagicCardLayout.extraction t))
+                        card.Move(Point(ease delta.X (target.X-card.Origin.X),ease delta.Y (target.Y-card.Origin.Y)),returning=true)
+                    false
+                | Pressed press | Dragging(press,_) ->
+                    // A non-activating popup can miss moves and button-up
+                    // outside its bounds. Poll only during a physical press.
+                    if press.physical then
+                        let point = form.PointToClient(Cursor.Position)
+                        if Win32Helper.IsKeyPressed VirtualKeyCodes.VK_LBUTTON then move point
+                        else release point
+                    closed
+        else
+            form.MouseClick.Add(fun e ->
+                if e.Button=MouseButtons.Left then this.IndexAt(e.Location) |> Option.iter clicked.Trigger)
         form.MouseMove.Add(fun e ->
-            if Cursor.Position<>start then
-                this.IndexAt(e.Location) |> Option.iter(fun index -> if index<>selected then hovered.Trigger(index)))
-        form.MouseClick.Add(fun e ->
-            if e.Button=MouseButtons.Left then this.IndexAt(e.Location) |> Option.iter clicked.Trigger)
+            if this.PointerHeld then move e.Location
+            elif pointer=Idle && Cursor.Position<>start then
+                if magic then start <- Cursor.Position
+                let hit = this.IndexAt(e.Location)
+                hit |> Option.iter(fun index -> if index<>selected then hovered.Trigger(index))
+                if magic && tierRows=1 && SystemInformation.IsMenuAnimationEnabled then
+                    targetTilt <-
+                        if hit<>Some selected then PointF.Empty else
+                        let x,y,_,scale = pose selected
+                        let relative v center extent = max -1.0f (min 1.0f ((float32 v-center)*2.0f/(float32 extent*scale)))
+                        PointF(relative e.X x cell,relative e.Y y cardHeight))
+        form.MouseLeave.Add(fun _ -> targetTilt <- PointF.Empty)
     member private this.renderFrame() =
         let previous = frame
-        frame <- this.Render(?target=(if isNull previous then None else Some previous))
+        frame <- this.Render(?target=(if isNull previous then None else Some previous),omitSelection=cardDetached())
         if not (isNull previous) && not(Object.ReferenceEquals(previous,frame)) then previous.Dispose()
     member private this.present() =
+        let start = motionClock.Elapsed.TotalMilliseconds
         this.renderFrame()
-        if magic && form.IsHandleCreated then Win32Helper.UpdateLayeredWindow(form.Handle,form.Location,frame,255uy)
+        if magic && form.IsHandleCreated then
+            Win32Helper.UpdateLayeredWindow(form.Handle,form.Location,frame,255uy)
+            paintLead <- MagicCardLayout.presentationLead (motionClock.Elapsed.TotalMilliseconds-start)
         else form.Invalidate()
-    member _.PlayCard() =
-        if magic && form.Visible && selected>=0 && selected<items.Length && SystemInformation.IsMenuAnimationEnabled then
-            let x,y,_,scale = pose selected
-            let picture = (rotatedSprite selected).Clone() :?> Bitmap
-            MagicCardPlay.show picture (PointF(float32 form.Left+x,float32 form.Top+y)) scale
+    member _.FoldHand() =
+        if magic && form.Visible && not(isNull frame) && shownClock.ElapsedMilliseconds>=250L &&
+           SystemInformation.IsMenuAnimationEnabled && items.Length>0 then
+            animation.Stop()
+            MagicCardPlay.fold frame form.Location
+            frame <- null
+    member this.PlayCard() =
+        if magic && form.Visible && not(isNull frame) && selected>=0 && selected<items.Length && SystemInformation.IsMenuAnimationEnabled then
+            animation.Stop()
+            let picture = (cardSprite selected true).Clone() :?> Bitmap
+            match pointer with
+            | Dragging(_,card) when card.Armed ->
+                MagicCardPlay.release card picture form.Location frame
+            | _ ->
+                let x,y,angle,scale = pose selected
+                let first = frame.Clone() :?> Bitmap
+                let rest = this.Render(target=frame,omitSelection=true)
+                let center = PointF(float32 form.Left+x,float32 form.Top+y)
+                MagicCardPlay.show picture center (scale*float32 cell/float32 picture.Width) angle form.Location first rest
+            frame <- null
     member this.FadeOut(completed:unit -> unit) =
         if magic && form.Visible && shownClock.ElapsedMilliseconds>=250L && SystemInformation.IsMenuAnimationEnabled then
             animation.Stop()
@@ -1895,6 +2410,7 @@ type TaskSwitchIconView(windows:List2<TaskWindowItem>, ?workArea:Rectangle, ?sea
                 form.AccessibleDescription <- if enabled then tr Strings.SwitchScope.group else null
                 if form.Visible then this.present()
         member this.beginSearch(changed,keys) =
+            resetPointer()
             transition.Stop()
             let onChanged value =
                 if magic then
@@ -1920,18 +2436,21 @@ type TaskSwitchIconView(windows:List2<TaskWindowItem>, ?workArea:Rectangle, ?sea
                 searchFieldHeight <- SwitchSearchField.height()
                 stopInput <- startFloatingInput onChanged onKeyDown
         member this.endSearch() =
+            resetPointer()
             searchDelay.Stop()
             applySearch <- ignore
             query <- ""
+            lastCanvas <- null
             searchFieldHeight <- 0
             stopInput()
             stopInput <- ignore
             form.Focus() |> ignore
-        member this.showHints labels = transition.Stop(); hints <- labels; clearSprites(); this.present()
+        member this.showHints labels = resetPointer(); transition.Stop(); hints <- labels; lastCanvas <- null; this.present()
         member _.navigationSteps =
             if magic then 1,(if tierRows>1 then tierColumns else 1)
             else 1,(if items.Length>columns then columns else 1)
         member this.replaceRows results =
+            resetPointer()
             let nextWindows = results |> List.map(fun result -> result.window) |> Array.ofList
             let layoutChanged = nextWindows<>sourceWindows
             if layoutChanged && magic && form.Visible && not(isNull frame) && SystemInformation.IsMenuAnimationEnabled && not SystemInformation.HighContrast then
@@ -1947,21 +2466,17 @@ type TaskSwitchIconView(windows:List2<TaskWindowItem>, ?workArea:Rectangle, ?sea
             hints <- [||]
             let previous = if selected>=0 && selected<sourceWindows.Length then Some sourceWindows.[selected] else None
             let oldLifts = Array.zip sourceWindows (Array.init sourceWindows.Length (fun i -> if i<lifts.Length then lifts.[i] else 0.0f))
-            if layoutChanged then
-                cycleClock.Stop()
-                cycleStart <- [||]
-                parkedOffsets.Clear()
+            opening <- 0.0f
+            tilt <- PointF.Empty
+            targetTilt <- PointF.Empty
             sourceWindows <- nextWindows
             selected <- replacementSelection |> Option.defaultWith(fun () -> sourceWindows |> Array.tryFindIndex(fun item -> Some item=previous) |> Option.defaultValue 0)
             lifts <- sourceWindows |> Array.mapi(fun index item ->
                 if replacementSelection.IsSome then (if index=selected then 1.0f else 0.0f)
                 else oldLifts |> Array.tryFind(fun (old,_) -> old=item) |> Option.map snd |> Option.defaultValue (if index=selected then 1.0f else 0.0f))
-            transitionStart <- Array.copy lifts
-            transitionTimes <- Array.create lifts.Length motionClock.Elapsed.TotalMilliseconds
-            transitionElapsed <- 0.0f
-            lastTick <- motionClock.Elapsed.TotalMilliseconds
             items <- results |> List.map(fun result -> result.title,result.highlights,(if magic then None else iconFor result.window)) |> Array.ofList
             if magic then
+                beginMotion -1 selected
                 width <- max width (magicWidth items.Length)
                 let cols,rows,pitch = tierLayout items.Length
                 tierColumns <- cols
@@ -1995,17 +2510,24 @@ type TaskSwitchIconView(windows:List2<TaskWindowItem>, ?workArea:Rectangle, ?sea
             // Upload the first layered frame before Show, even on a cold start.
             if magic then form.Handle |> ignore
             background.Capture(form)
+            let drawFirst = magic && SystemInformation.IsMenuAnimationEnabled && selected>=0 && selected<items.Length
             if magic then
-                lifts <- Array.init items.Length (fun i -> if i=selected then 1.0f else 0.0f)
+                lifts <- Array.init items.Length (fun i -> if i=selected && not drawFirst then 1.0f else 0.0f)
                 snapTierLayout()
+                if tierRows=1 && drawFirst then opening <- 1.0f
                 repaint <- this.present
-                lastTick <- motionClock.Elapsed.TotalMilliseconds
-                animation.Start()
             this.present()
             // Built while hidden, like the list's, so it cannot delay the first paint.
             if not magic && not SystemInformation.HighContrast then shadow <- Some(new TaskSwitchShadow(form))
             form.ShowPopup()
             shownClock.Restart()
+            if magic && not closed then
+                // The cold paint can take most of the lift. Start from the first visible frame.
+                if drawFirst then
+                    beginMotion -1 selected
+                    transitionEnds.[selected] <- motionStart+MagicCardLayout.openingMs
+                    paintLead <- 0.0
+                animation.Start()
 
             form.Update()
             shadow |> Option.iter(fun item -> item.Show())
@@ -2013,6 +2535,7 @@ type TaskSwitchIconView(windows:List2<TaskWindowItem>, ?workArea:Rectangle, ?sea
           // Ending a switch can hide twice: once for the choice, again as the panel loses focus.
           if not closed then
             closed <- true
+            resetPointer()
             stopInput()
             stopInput <- ignore
             background.Clear()
@@ -2030,7 +2553,7 @@ type TaskSwitchIconView(windows:List2<TaskWindowItem>, ?workArea:Rectangle, ?sea
                 let mutable result = Unchecked.defaultof<IntPtr * Bitmap>
                 while completed.TryDequeue(&result) do (snd result).Dispose())
             clearSprites()
-            if paperGrain.IsValueCreated then paperGrain.Value.Dispose()
+            if cardPaper.IsValueCreated then cardPaper.Value.Dispose()
             for image in captures.Values do image.Dispose()
             form.Hide()
             form.Dispose()
@@ -2038,35 +2561,24 @@ type TaskSwitchIconView(windows:List2<TaskWindowItem>, ?workArea:Rectangle, ?sea
             for icon in cache.Values do icon |> Option.iter(fun image -> image.Dispose())
         member this.select index =
             if magic && index<>selected then
-                let motionNow = motionClock.Elapsed.TotalMilliseconds
-                if tierRows=1 && form.Visible && selected>=0 && selected<items.Length then
-                    let count = items.Length
-                    let dpi = float32(Dpi.scale 100)/100.0f
-                    let step = if count<2 then 0.0f else min (float32(cell+gap)) (float32(width-2*padding-cell)/float32(count-1))
-                    parkedOffsets.[selected] <- MagicCardLayout.offsetForLift count (step/dpi) (float32 cell/dpi) (float32 cardHeight/dpi) 1.0f selected
-                    // A new pass must not keep resetting a card that has just been visited.
-                    cycleStart <- cycleStart |> Array.filter(fun (i,_) -> i<>selected)
-                elif tierRows>1 && form.Visible && SystemInformation.IsMenuAnimationEnabled then
-                    advanceTierMotion motionNow |> ignore
+                resetPointer()
+                targetTilt <- PointF.Empty
+                tilt <- PointF.Empty
+                if form.Visible && SystemInformation.IsMenuAnimationEnabled then
                     if tierCurrentX.Length<>items.Length || tierCurrentExpand.Length<>tierRows then
                         snapTierLayout()
+                    beginMotion selected index
                     tierStartX <- Array.copy tierCurrentX
-                    tierTargetX <- Array.init items.Length (targetTierX index)
+                    tierTargetX <- targetPositions index
+                    for i in 0..tierStartX.Length-1 do
+                        let delta = abs(tierTargetX.[i]-tierStartX.[i])
+                        if delta>0.0f then
+                            let distance = max 1.0f (rowFan (i/tierColumns)).room
+                            tierTravelMs.[i] <- liftMs*0.80*max 0.6 (min 1.0 (float(delta/distance)))
                     tierStartExpand <- Array.copy tierCurrentExpand
                     tierTargetExpand <- Array.init tierRows (fun r -> if r=index/tierColumns then 1.0f else 0.0f)
-                    tierStartTime <- motionNow
                     tierAnimating <- true
-                if selected=items.Length-1 && index=0 then
-                    if form.Visible && SystemInformation.IsMenuAnimationEnabled then
-                        cycleStart <- parkedOffsets |> Seq.map(fun pair -> pair.Key,pair.Value) |> Array.ofSeq
-                        cycleClock.Restart()
-                    else parkedOffsets.Clear()
-                if transitionStart.Length<>lifts.Length || transitionTimes.Length<>lifts.Length then
-                    transitionStart <- Array.copy lifts
-                    transitionTimes <- Array.create lifts.Length motionNow
-                MagicCardLayout.retarget lifts transitionStart transitionTimes selected index motionNow
-                transitionElapsed <- 0.0f
-                lastTick <- motionNow
+                    requestSelectionFrame()
             selected <- index
             if magic && (not form.Visible || not SystemInformation.IsMenuAnimationEnabled) then
                 lifts <- Array.init items.Length (fun i -> if i=selected then 1.0f else 0.0f)
@@ -2949,6 +3461,8 @@ type TaskSwitchAction(windows:List2<TaskWindowItem>, style:string, ?backward:boo
     let mutable prefix = ""
     let mutable stayOpen = mouseAnchor.IsSome
     let mutable popupChord = false
+    let mutable altReleasedDuringDrag = false
+    let mutable cancelledDrag = false
     let mutable browseIndex = 0
     let mutable refreshSearch = ignore<string>
     let mutable searchGeneration = 0
@@ -2956,7 +3470,7 @@ type TaskSwitchAction(windows:List2<TaskWindowItem>, style:string, ?backward:boo
         let mode =
             if labels.Length>0 then SwitchKeyMode.Hints
             elif searching then SwitchKeyMode.Search
-            elif stayOpen then SwitchKeyMode.Browse
+            elif stayOpen || altReleasedDuringDrag then SwitchKeyMode.Browse
             else SwitchKeyMode.Switching
         // The previous shortcut may already have queued a return to the outer list.
         let items,index =
@@ -2974,6 +3488,10 @@ type TaskSwitchAction(windows:List2<TaskWindowItem>, style:string, ?backward:boo
               items.list |> List.tryItem index |> Option.exists(fun (TaskWindowItem(hwnd,_)) -> members.Contains hwnd))) }
     let mutable published = readKeyState()
     let publishKeys() = Threading.Volatile.Write(&published,readKeyState())
+    let cardHeld() =
+        match form with
+        | :? TaskSwitchIconView as cards -> cards.PointerHeld
+        | _ -> false
     let flushSearch() =
         match form with
         | :? TaskSwitchIconView as icons when searching && not finished -> icons.FlushSearch()
@@ -2997,6 +3515,13 @@ type TaskSwitchAction(windows:List2<TaskWindowItem>, style:string, ?backward:boo
     let pageSize = if form :? TaskSwitchWheelView then Int32.MaxValue else max 1 windows.length
     let mutable pageStart = 0
     let count() = if searching then matches.Length else windows.length
+    // Changing rows or selection releases mouse capture. Keep the grabbed
+    // card until the button is released, including across an Alt-up.
+    let navigationCount() =
+        if cardHeld() then 0
+        else
+            flushSearch()
+            count()
     let selectedWindow() = if searching then matches.[switchIndex.value].window else windows.at switchIndex.value
     let targetHwnd() =
         let (TaskWindowItem(hwnd,_)) = selectedWindow()
@@ -3007,6 +3532,8 @@ type TaskSwitchAction(windows:List2<TaskWindowItem>, style:string, ?backward:boo
         pageStart <- start
         form.replaceRows (matches.[start..min (matches.Length-1) (start+pageSize-1)] |> List.ofArray)
     let setIndex index =
+        cancelledDrag <- false
+        altReleasedDuringDrag <- false
         switchIndex.set(index)
         publishKeys()
         if searching && index/pageSize<>pageStart/pageSize then showPage (index/pageSize*pageSize)
@@ -3023,8 +3550,7 @@ type TaskSwitchAction(windows:List2<TaskWindowItem>, style:string, ?backward:boo
             | None -> false
         | _ -> false
     let doSwitch next =
-        flushSearch()
-        let len = count()
+        let len = navigationCount()
         if len > 0 then
             let index = 
                 let index = switchIndex.value + (if next then -1 else 1)
@@ -3102,6 +3628,19 @@ type TaskSwitchAction(windows:List2<TaskWindowItem>, style:string, ?backward:boo
                 this.switchEnd(false)
 
         match form with
+        | :? TaskSwitchIconView as cards when style="Magic" ->
+            cards.DragCancelled.Add(fun () ->
+                // A search chord may already be waiting for Alt-up when the
+                // mouse takes over. Returning the card cancels that choice too.
+                popupChord <- false
+                if not finished && not stayOpen && not searching && labels.Length=0 then
+                    if altReleasedDuringDrag then this.switchEnd(true)
+                    else cancelledDrag <- true
+                altReleasedDuringDrag <- false
+                if not finished then publishKeys())
+        | _ -> ()
+
+        match form with
         | :? TaskSwitchWheelView as wheel ->
             wheel.MenuOpening.Add(fun () -> stayOpen <- true; popupChord <- false; publishKeys())
             wheel.TabsClosed.Add(fun gone ->
@@ -3150,12 +3689,13 @@ type TaskSwitchAction(windows:List2<TaskWindowItem>, style:string, ?backward:boo
         | :? TaskSwitchPopup as host ->
             host.Navigation <- fun key ->
                 if finished || labels.Length>0 then false
+                elif key=Keys.Menu && popupChord then
+                    this.releaseAlt()
+                    true
+                elif this.HandleCardKey key then true
                 elif key=(Keys.Alt ||| Keys.Menu) && (searching || stayOpen) then
                     // If foreground transfer fails, the editor still handles the chord locally.
                     host.ReturnFocus origin |> ignore
-                    true
-                elif key=Keys.Menu && popupChord then
-                    this.releaseAlt()
                     true
                 elif key=(Keys.Alt ||| Keys.A) && searching then toggleSearchLayer()
                 elif key=(Keys.Alt ||| Keys.Q) && search.IsSome then
@@ -3237,7 +3777,7 @@ type TaskSwitchAction(windows:List2<TaskWindowItem>, style:string, ?backward:boo
         this.changeGroup(defaultArg target false,groupWindows)
 
     member _.moveArrow(key:Keys) =
-        flushSearch()
+        let len = navigationCount()
         let horizontal,vertical = form.navigationSteps
         let step =
             match key with
@@ -3246,7 +3786,7 @@ type TaskSwitchAction(windows:List2<TaskWindowItem>, style:string, ?backward:boo
             | Keys.Up -> -vertical
             | Keys.Down -> vertical
             | _ -> 0
-        if step<>0 && count()>0 then
+        if step<>0 && len>0 then
             match form with
             | :? TaskSwitchWheelView as wheel when key=Keys.Up || key=Keys.Down ->
                 // Direction is absolute so a held arrow cannot bounce between layers.
@@ -3257,8 +3797,8 @@ type TaskSwitchAction(windows:List2<TaskWindowItem>, style:string, ?backward:boo
                     this.changeGroup(true,wheelGroups) |> ignore
             | _ ->
                 let index = switchIndex.value+step
-                if index<0 then setIndex (switchIndex.value+(count()-1-switchIndex.value)/abs(step)*abs(step))
-                elif index>=count() then setIndex (switchIndex.value%step)
+                if index<0 then setIndex (switchIndex.value+(len-1-switchIndex.value)/abs(step)*abs(step))
+                elif index>=len then setIndex (switchIndex.value%step)
                 else setIndex index
         step<>0
 
@@ -3331,10 +3871,16 @@ type TaskSwitchAction(windows:List2<TaskWindowItem>, style:string, ?backward:boo
             stayOpen <- true
             publishKeys()
     member _.releaseAlt() =
-        if popupChord then flushSearch()
-        let commitSearch = searching && popupChord && count()>0
+        let held = cardHeld()
+        let commitSearch = searching && popupChord && navigationCount()>0
         popupChord <- false
-        if commitSearch then this.switchEnd(false)
+        // A held card defers activation, but search still needs its pending
+        // editor focus so a cancelled drop leaves the user able to type.
+        if held && not searching then
+            altReleasedDuringDrag <- true
+            publishKeys()
+        elif cancelledDrag && not searching && not stayOpen && labels.Length=0 then this.switchEnd(true)
+        elif commitSearch then this.switchEnd(false)
         elif labels.Length>0 then stayOpen <- true; publishKeys()
         elif searching && not finished then
             match form.inputControl.FindForm() with
@@ -3380,6 +3926,7 @@ type TaskSwitchAction(windows:List2<TaskWindowItem>, style:string, ?backward:boo
                     update query
                 let keys (e:KeyEventArgs) =
                     match e.KeyCode with
+                    | key when this.HandleCardKey key -> e.SuppressKeyPress <- true
                     | key when e.Modifiers=Keys.None && this.moveArrow key -> e.SuppressKeyPress <- true
                     | Keys.Enter | Keys.Escape ->
                         e.SuppressKeyPress <- true
@@ -3415,12 +3962,25 @@ type TaskSwitchAction(windows:List2<TaskWindowItem>, style:string, ?backward:boo
     member internal _.escape() =
         match form with
         | :? TaskSwitchWheelView as wheel when wheel.CloseMenu.IsSome -> wheel.CloseMenu.Value.Close()
-        | _ -> if searching then this.leaveSearch() else this.switchEnd(true)
+        | :? TaskSwitchIconView as cards when cards.PointerHeld -> this.switchEnd(true)
+        | _ when searching -> this.leaveSearch()
+        | :? TaskSwitchIconView as cards when style="Magic" && not finished ->
+            cards.FoldHand()
+            this.switchEnd(true)
+        | _ -> this.switchEnd(true)
 
     member internal _.resumeBrowse forward =
-        if searching then popupChord <- true else stayOpen <- false
-        publishKeys()
-        doSwitch (not forward)
+        if not (cardHeld()) then
+            if searching then popupChord <- true else stayOpen <- false
+            publishKeys()
+            doSwitch (not forward)
+
+    /// Both the native editor and queued switcher shortcuts run this on the UI thread.
+    member internal _.HandleCardKey(key:Keys) =
+        if not (cardHeld()) then false
+        else
+            if key &&& Keys.KeyCode=Keys.Escape then this.escape()
+            true
 
     member this.selectedHwnd = targetHwnd()
 
@@ -3501,9 +4061,11 @@ type SwitchShortcutKeys(switcher:TaskSwitchAction, hintKeys:unit -> string, queu
     let claim prediction schedule vk alt =
         let state = switcher.keyState
         let mode,group = defaultArg prediction (state.mode,None)
+        let key = enum<Keys> vk
+        let schedule next work =
+            schedule next (fun () -> if not (switcher.HandleCardKey key) then work())
         let enqueue mode work = schedule (mode,group) work
         let browse = mode=SwitchKeyMode.Browse
-        let key = enum<Keys> vk
         if mode=SwitchKeyMode.Hints then
             let next = if key<>Keys.Escape then mode elif alt then SwitchKeyMode.Switching else SwitchKeyMode.Browse
             key<>Keys.CapsLock && enqueue next (fun () -> switcher.hintKey vk |> ignore)
