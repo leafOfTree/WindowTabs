@@ -25,7 +25,7 @@ let pixels (bitmap:Bitmap) =
 let strip count dpi font =
     Dpi.set dpi
     let appearance : TabAppearanceInfo = {
-        tabStyle=JoinedTabs; tabHeight=Dpi.scale 26; tabMaxWidth=Dpi.scale 210; tabOverlap=0; tabHeightOffset=0
+        tabEffects=TabEffects.plain; tabStyle=JoinedTabs; tabHeight=Dpi.scale 26; tabMaxWidth=Dpi.scale 210; tabOverlap=0; tabHeightOffset=0
         tabIndentFlipped=0; tabIndentNormal=0; tabTextColor=Color.Black; tabFlashBgColor=Color.Orange
         tabNormalBgColor=Color.FromArgb(204,204,204); tabActiveBgColor=Color.White
         tabHighlightBgColor=Color.FromArgb(228,228,228); tabBorderColor=Color.FromArgb(168,168,168) }
@@ -73,6 +73,16 @@ let measureWith name iterations (setup:int -> 'state) (action:'state -> unit) (c
 
 let measure name iterations (action:int -> unit) = measureWith name iterations id action ignore
 
+/// Reuse a synthetic screen for the whole run. Neither disk access nor the
+/// current user's wallpaper should be part of a hover frame measurement.
+let glassWallpaper native =
+    let bounds = if native then Rectangle(-20640,-20060,3840,240) else Rectangle(-640,-60,3840,240)
+    use image = new Bitmap(bounds.Width,bounds.Height)
+    use g = Graphics.FromImage(image)
+    use brush = new Drawing2D.LinearGradientBrush(Rectangle(Point.Empty,image.Size),Color.DodgerBlue,Color.Coral,25.f)
+    g.FillRectangle(brush,Rectangle(Point.Empty,image.Size))
+    GlassWallpaper.FromImage(bounds,bounds,WallpaperPosition.Fill,Color.Black,image)
+
 [<STAThread;EntryPoint>]
 let main args =
     try
@@ -89,6 +99,7 @@ let main args =
         if Array.contains "verify" args then RenderingOwnership.verify()
         let results,images = JArray(),JArray()
         let native = Array.contains "native" args
+        let wallpaper = if Array.contains "glass" args then Some(glassWallpaper native) else None
         for dpi in (if native || settingsWindow then [] else [96;144;192]) do
             Dpi.set dpi
             use font = TabMetrics.font (Dpi.scale 26) FontStyle.Regular
@@ -107,8 +118,15 @@ let main args =
                     if forceGc then GC.Collect()))
                 results.Add(measure (key+"-hit") iterations (fun i ->
                     ts.tryHit(Pt(i%ts.size.width,Dpi.scale 14)) |> ignore))
+                wallpaper |> Option.iter(fun picture ->
+                    let settings = {TabEffects.plain with fill=GlassFill GlassOptions.defaults; glassLayer=Some {wallpaper=picture;origin=Point.Empty}}
+                    let glass = {ts with appearance={ts.appearance with tabEffects=settings}}
+                    results.Add(measure (key+"-glass") iterations (fun i ->
+                        let image = {glass with hover=Some(1+i%count,TabClose)}.render
+                        image.bitmap.Dispose()
+                        if forceGc then GC.Collect())))
         if native then
-            NativeRenderingPerf.run measure iterations |> Seq.iter(fun result -> results.Add(result))
+            NativeRenderingPerf.run measure iterations wallpaper |> Seq.iter(fun result -> results.Add(result))
         if settingsWindow then
             try SettingsWindowPerf.run measureWith iterations pixels results images
             finally (InvokerService.invoker :> IDisposable).Dispose()

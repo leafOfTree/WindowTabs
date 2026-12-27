@@ -25,6 +25,459 @@ let settleSwitcherResize() =
         Application.DoEvents()
         Threading.Thread.Sleep(10)
 
+let pairedGradients =
+    ["sunrise-gradient"; "sakura-gradient"; "iris-gradient"; "lagoon-gradient"
+     "lime-gradient"; "moonlight-gradient"; "sunset-gradient"; "aurora-gradient"; "celadon-gradient"]
+
+let verifyThemeDefinitions() =
+    let all = ThemeRegistry.all()
+    check (all.Length=42 && (all |> List.forall ThemeRegistry.paired) &&
+           (ThemeRegistry.forProfile false).Length=all.Length && (ThemeRegistry.forProfile true).Length=all.Length)
+          "Every selectable built-in must have both variants"
+    for id in ["underline";"minimal-outline"] do
+        check (all |> List.forall (fun theme -> theme.id<>id)) ("Retired theme is still in the picker: "+id)
+        check (ThemeRegistry.paired (ThemeRegistry.tryFind id).Value) ("Lost a saved preset: "+id)
+    for dark in [false;true] do
+        let variant = snd (ThemeRegistry.tryForProfile dark "adaptive-accent").Value
+        let neutral = if dark then Theme.darkPalette else Theme.lightPalette
+        let current = PaletteEditing.original dark "adaptive-accent"
+        check (current={neutral with tabActiveBgColor=SystemAccent.fill dark} && TabTheme.followsAccent variant.palette)
+              "Adaptive accent must use the Windows shade on the active tab only"
+        for shade in [Color.Gold;Color.MidnightBlue;Color.Crimson] do
+            let palette,_ = TabTheme.resolve dark Color.ForestGreen shade variant
+            check (palette={neutral with tabActiveBgColor=shade}) "Adaptive accent did not track a new Windows shade"
+        let editors = all |> List.filter(fun t -> t.category=EditorTheme)
+        for t in editors do
+            let palette,effects = (ThemeRegistry.resolveVariant dark t.id).Value
+            let ink = effects.activeTextColor.Value
+            let _,a,b = Theme.OkLab.ofColor ink
+            check (sqrt(a*a+b*b)>0.04 && TextContrast.ratio ink palette.tabActiveBgColor>=4.5 &&
+                   TextContrast.ratio ink palette.tabHighlightBgColor>=4.5)
+                  ("Editor emphasis must be visible on both selected and hovered tabs for "+t.id)
+            for other in editors do
+                if t.id<other.id then
+                    let p,e = (ThemeRegistry.resolveVariant dark other.id).Value
+                    check (Theme.OkLab.distance ink e.activeTextColor.Value>0.05 ||
+                           Theme.OkLab.distance palette.tabActiveBgColor p.tabActiveBgColor>0.05)
+                          (sprintf "Editor selections look alike for %s and %s, dark=%b" t.id other.id dark)
+    for id in ["nord";"dracula";"gruvbox";"tokyo-night";"one-dark";"high-contrast-mono"] do
+        let light,_ = (ThemeRegistry.resolveVariant false id).Value
+        let dark,_ = (ThemeRegistry.resolveVariant true id).Value
+        check (TextContrast.luminance light.tabActiveBgColor>0.8 && TextContrast.luminance light.tabNormalBgColor>0.65 &&
+               Theme.darkBar dark.tabNormalBgColor) ("Missing distinct light and dark palettes for "+id)
+    for id in ["vivid-green";"vivid-orange";"vivid-sky";"vivid-red";"retro-terminal"] do
+        let light,fx = (ThemeRegistry.resolveVariant false id).Value
+        let dark,night = (ThemeRegistry.resolveVariant true id).Value
+        check (TextContrast.luminance light.tabNormalBgColor>0.8 && TextContrast.luminance light.tabHighlightBgColor>0.65 &&
+               light.tabNormalBgColor<>light.tabHighlightBgColor && Theme.darkBar dark.tabNormalBgColor)
+              ("Missing distinct pale inactive and hover fills for "+id)
+        if id="retro-terminal" then
+            let green (ink:Color) = ink.G>ink.R && ink.G>ink.B
+            check (fx.font=MonospaceFont && fx.stroke.IsSome && green fx.activeTextColor.Value &&
+                   green fx.inactiveTextColor.Value && TextContrast.luminance light.tabActiveBgColor>0.7)
+                  "Light Retro Terminal lost its green text, outline, pale background or monospace font"
+        else
+            check (not fx.inactiveEdgeAccent && not night.inactiveEdgeAccent && fx.accentColor=night.accentColor &&
+                   light.tabActiveBgColor=dark.tabActiveBgColor && light.tabActiveBgColor.GetSaturation()>0.45f &&
+                   fx.accentColor.IsSome)
+                  ("Vivid themes should share a bright active colour without an inactive line for "+id)
+    for id in pairedGradients do
+        let theme = (ThemeRegistry.tryFind id).Value
+        check (ThemeRegistry.paired theme && theme.category=StyledTheme && theme.light<>theme.dark)
+              ("Missing gradient pair or unexpected file category: "+id)
+    check (ThemeRegistry.resolveVariant true "unknown"=None) "A missing theme resolved to a built-in"
+    check ((ThemeRegistry.tryFind "oCEAN").Value.id="Ocean") "Lookup lost the canonical preset key"
+    let parse value = TabThemeJson.tryParse value |> Option.defaultWith(fun () -> failwith ("Could not parse "+value))
+    let roundTrip definition =
+        let json = TabThemeJson.serialize definition
+        let read = parse json
+        check (TabThemeJson.serialize read=json) ("Theme JSON lost fields for "+definition.id)
+        read
+    for theme in all do
+        let read = roundTrip theme
+        for dark in [false;true] do
+            let variant = if dark then read.dark else read.light
+            match variant,ThemeRegistry.resolveVariant dark theme.id with
+            | Some v,Some(palette,effects) ->
+                let p,e = ThemeRegistry.resolveTheme dark (read,v)
+                match v.accent with
+                | Some(FixedColor accent) ->
+                    check (TextContrast.ratio accent p.tabActiveBgColor>=TextContrast.minimum)
+                          (sprintf "A built-in indicator needs a contrast adjustment: %s, dark=%b" theme.id dark)
+                | _ -> ()
+                let face = if theme.id="retro-terminal" then MonospaceFont else SystemFont
+                check (effects.font=face) ("Unexpected built-in tab font: "+theme.id)
+                check (PaletteEditing.values p=PaletteEditing.values palette && e=effects) ("Theme changed during export: "+theme.id)
+                if theme.category=ClassicTheme then check (effects=TabEffects.plain) "A classic preset acquired visual effects"
+                let high = Theme.resolveWith dark true true Theme.defaultGeometry palette effects
+                check (high.tabEffects=TabEffects.plain && high.tabTextColor=SystemColors.WindowText && high.tabActiveBgColor=SystemColors.Window)
+                      ("High contrast kept a theme effect: "+theme.id)
+            | None,None -> ()
+            | _ -> failwith ("Inconsistent profile for "+theme.id)
+    for invalid in ["{";"[]";"{}";"""{"light":null,"dark":"dark"}"""] do
+        check (TabThemeJson.tryParse invalid=None) ("Invalid theme accepted: "+invalid)
+    let legacy = parse """{"name":"My ../ Theme!","light":{"colors":{"activeBg":"bad","hoverBg":"0088aa"},
+                          "effects":{"fill":"unknown","indicator":"Unknown","font":"unknown"}}}"""
+    let palette,effects = TabTheme.resolve false Color.Red Color.Green legacy.light.Value
+    check (legacy.schemaVersion=1 && legacy.id="My-Theme" && legacy.dark.IsNone && effects=TabEffects.plain &&
+           palette.tabActiveBgColor=Theme.lightPalette.tabActiveBgColor && palette.tabHighlightBgColor=Color.FromRGB 0x0088AA)
+          "A bad field affected its neighbours, the profile default, slug or version"
+    let glass =
+        parse """{"id":"ice","light":{"effects":{"fill":"glass"}},
+                  "dark":{"effects":{"fill":"glass","blurRadius":90,"tintOpacity":-1}}}"""
+        |> roundTrip
+    check (glass.light.Value.fill=GlassSpec GlassOptions.defaults &&
+           glass.dark.Value.fill=GlassSpec {blurRadius=GlassOptions.maxBlur;tintOpacity=0})
+          "Glass defaults or tolerant range handling changed"
+    let dynamicTheme =
+        parse """{"schemaVersion":2,"name":"Changing","id":"changing","author":"Test","future":true,
+                  "dark":{"colors":{"text":"@systemAccent","activeBg":"@adaptiveAccent","inactiveBg":"@systemAccent",
+                    "hoverBg":"@adaptiveAccent","border":"@systemAccent","flashBg":"@adaptiveAccent",
+                    "activeText":"@systemAccent","inactiveText":"@adaptiveAccent","accent":"@systemAccent"},
+                    "effects":{"fill":"gradient","gradientEnd":"@systemAccent","gradientAngle":-480.5,
+                      "stroke":{"activeWidth":19,"inactiveWidth":-2,"activeColor":"@adaptiveAccent","inactiveColor":"@systemAccent"},
+                      "font":"monospace","inactiveEdgeAccent":true,"indicator":"Edge"}}}"""
+        |> roundTrip
+    check (dynamicTheme.schemaVersion=2 && dynamicTheme.author=Some "Test" && dynamicTheme.light.IsNone) "Theme metadata changed"
+    for accent,fill in [Color.Purple,Color.Blue; Color.Red,Color.Yellow] do
+        let p,e = TabTheme.resolve true accent fill dynamicTheme.dark.Value
+        check ([p.tabTextColor;p.tabNormalBgColor;p.tabBorderColor] |> List.forall ((=) accent)) "Accent token was frozen"
+        check ([p.tabActiveBgColor;p.tabHighlightBgColor;p.tabFlashBgColor] |> List.forall ((=) fill)) "Fill token was frozen"
+        check (e.activeTextColor=Some accent && e.inactiveTextColor=Some fill && e.accentColor=Some accent &&
+               e.fill=GradientFill(accent,239.5f) && e.font=SystemFont && e.indicator=Some "Edge" && e.inactiveEdgeAccent)
+              "Effect tokens or angle did not survive export"
+        check (e.stroke=Some {activeWidth=4;inactiveWidth=0;activeColor=Some fill;inactiveColor=Some accent})
+              "Stroke tokens or width clamps failed"
+
+let verifyThemeEditing (s:AppearancePreferences) =
+    let original =
+        {s with mode=SystemTheme; lightPreset=""; darkPreset=""; lightPresetDark=false; darkPresetDark=true
+                presetEdits=Map.empty; useCustomColors=false
+                lightPalette=Theme.lightPalette; darkPalette=Theme.darkPalette
+                geometry={s.geometry with style=FolderTabs; height=39; overlap= -4}}
+    let pick = PaletteEditing.chooseTheme false "Catppuccin"
+    let adaptive = PaletteEditing.chooseTheme false "adaptive-accent" original
+    let before = PaletteEditing.activePalette false adaptive
+    let pinned = PaletteEditing.setColor false "tabActiveBgColor" (FixedColor before.tabActiveBgColor) adaptive
+    let swapped = PaletteEditing.swapColors false pinned
+    let after = PaletteEditing.activePalette false swapped
+    let shared = ThemeDraft.current false swapped |> TabThemeJson.share |> TabThemeJson.tryParse |> Option.get
+    let moved,_ = TabTheme.resolve false Color.Red Color.Gold shared.light.Value
+    check (after.tabActiveBgColor=before.tabNormalBgColor && after.tabNormalBgColor=before.tabActiveBgColor &&
+           moved.tabActiveBgColor.ToArgb()=before.tabNormalBgColor.ToArgb() &&
+           moved.tabNormalBgColor.ToArgb()=before.tabActiveBgColor.ToArgb())
+          "Swapping a fixed copy of the system colour left it attached to the wrong tab"
+    let back = PaletteEditing.swapColors false swapped
+    check (PaletteEditing.activePalette false back=before &&
+           PaletteEditing.colorToken false "tabActiveBgColor" back=FixedColor before.tabActiveBgColor &&
+           not (PaletteEditing.setColor false "tabActiveBgColor" (AccentToken AdaptiveAccent) back |> PaletteEditing.canReset false))
+          "Swapping twice lost a fixed colour or left a stale edit after restoring the source"
+    let windows = PaletteEditing.chooseTheme false "Accent" original
+    let tintColor = (PaletteEditing.activePalette false windows).tabNormalBgColor
+    let frozen = windows |> PaletteEditing.setColor false "tabNormalBgColor" (FixedColor tintColor)
+                         |> ThemeDraft.current false
+    let newTint,_ = TabTheme.resolve false Color.Red Color.Blue frozen.light.Value
+    check (newTint.tabNormalBgColor=tintColor && newTint.tabActiveBgColor=(TabTheme.accentTints false Color.Red).tabActiveBgColor)
+          "Fixing a generated tint to its current RGB changed other Windows colour links"
+    let tweaked = adaptive |> PaletteEditing.edit false (fun p -> {p with tabNormalBgColor=Color.Snow})
+    let draft = ThemeDraft.current false tweaked
+    let imported = TabThemeJson.serialize draft |> TabThemeJson.tryParse |> Option.get
+    let daylight,_ = TabTheme.resolve false Color.Purple Color.MidnightBlue imported.light.Value
+    let night,_ = TabTheme.resolve true Color.Purple Color.Gold imported.dark.Value
+    check (draft.id="adaptive-accent" && adaptive.darkPreset=adaptive.lightPreset &&
+           daylight.tabActiveBgColor=Color.MidnightBlue && daylight.tabNormalBgColor.ToArgb()=Color.Snow.ToArgb() &&
+           night.tabActiveBgColor=Color.Gold && night.tabNormalBgColor=Theme.darkPalette.tabNormalBgColor)
+          "Editing or exporting Adaptive accent froze a linked shade or lost an independent edit"
+    let paired = pick original
+    let second = paired |> PaletteEditing.chooseTheme false "github"
+    check (second.lightPreset="github" && second.darkPreset="github") "A second quick choice split the automatic pair"
+    let separate = paired |> PaletteEditing.setColor true "tabActiveBgColor" (AccentToken AdaptiveAccent)
+    check ((PaletteEditing.chooseTheme false "github" separate).darkPreset=paired.darkPreset)
+          "A second quick choice replaced an independently linked opposite profile"
+    let tint = original |> PaletteEditing.chooseTheme false "Accent"
+                        |> PaletteEditing.setColor false "tabTextColor" (FixedColor Color.Navy)
+                        |> PaletteEditing.setColor false "tabActiveBgColor" (AccentToken AdaptiveAccent)
+    let tinted = ThemeDraft.current false tint |> TabThemeJson.share |> TabThemeJson.tryParse |> Option.get
+    for primary,adjusted in [Color.Red,Color.Pink; Color.Blue,Color.Navy] do
+        let p,_ = TabTheme.resolve false primary adjusted tinted.light.Value
+        let expected = TabTheme.accentTints false primary
+        check (p.tabTextColor.ToArgb()=Color.Navy.ToArgb() && p.tabActiveBgColor=adjusted &&
+               p.tabNormalBgColor=expected.tabNormalBgColor && p.tabHighlightBgColor=expected.tabHighlightBgColor)
+              "Editing and sharing a Windows tint froze unrelated slots"
+    let stale = {paired with darkPalette=Theme.darkPalette}
+    check (ThemePresets.profile true stale=(ThemeRegistry.resolveVariant true "catppuccin").Value)
+          "An existing editor choice kept its obsolete colours after an update"
+    check (paired.lightPreset="catppuccin" && paired.darkPreset="catppuccin" && paired.geometry=original.geometry &&
+           paired.lightCustomPalette=original.lightCustomPalette && paired.darkCustomPalette=original.darkCustomPalette)
+          "A paired choice missed the opposite profile or changed custom colours or layout"
+    let both = PaletteEditing.chooseTheme true "github" {original with lightPreset="Default";lightPalette={Theme.lightPalette with tabActiveBgColor=Color.FromArgb(Color.White.ToArgb())}}
+    check (both.lightPreset="github" && both.darkPreset="github") "ARGB-equivalent default was skipped when pairing from dark"
+    let changed = {Theme.darkPalette with tabFlashBgColor=Color.Coral}
+    for saved in [ {original with darkPalette=changed}
+                   {original with darkPreset="Default";darkPalette=changed;useCustomColors=true}
+                   {original with darkPreset="custom"}
+                   {original with darkPreset="Ocean"}
+                   {original with presetEdits=Map.ofList ["dark:Default",changed]}
+                   {original with mode=LightTheme} ] do
+        let selected = pick saved
+        check (selected.darkPreset=saved.darkPreset && selected.darkPalette=saved.darkPalette && selected.presetEdits=saved.presetEdits)
+              "Pairing overwrote an independent profile"
+    let nord = PaletteEditing.chooseTheme false "nord" original
+    check (nord.lightPreset="nord" && not nord.lightPresetDark && nord.darkPreset="nord" && nord.darkPresetDark &&
+           ThemePresets.profile false nord=(ThemeRegistry.resolveVariant false "nord").Value &&
+           ThemePresets.profile true nord=(ThemeRegistry.resolveVariant true "nord").Value)
+          "A paired Nord selection failed to follow the interface mode"
+    let cross = PaletteEditing.chooseVariant false true "github" original
+    check (cross.lightPresetDark && cross.darkPreset="" && cross.darkPalette=original.darkPalette &&
+           PaletteEditing.chooseVariant false false "unknown" cross=cross) "An explicit cross-mode choice auto-paired or accepted a missing theme"
+    let distinct = PaletteEditing.chooseVariant true false "github" cross
+    let recolor = PaletteEditing.edit false (fun p -> {p with tabActiveBgColor=Color.Orchid})
+    let editedDark = recolor distinct
+    check (editedDark.presetEdits.ContainsKey("dark:github") && not (editedDark.presetEdits.ContainsKey("light:github")) &&
+           editedDark.darkPalette=distinct.darkPalette && PaletteEditing.canReset false editedDark &&
+           PaletteEditing.resetColors false editedDark=distinct) "A quick edit or reset used the interface mode instead of the selected variant"
+    let shared = cross |> PaletteEditing.chooseTheme true "github" |> recolor
+    check (shared.darkPalette=shared.lightPalette && shared.darkPalette.tabActiveBgColor=Color.Orchid &&
+           ThemePresets.profile false shared=ThemePresets.profile true shared) "Two explicit selections of one variant disagreed about its edit"
+    let custom = distinct |> PaletteEditing.chooseCustomVariant false true |> recolor
+    check (custom.lightPreset=ThemePresets.customKey && custom.lightPresetDark &&
+           custom.darkCustomPalette.tabActiveBgColor=Color.Orchid && custom.lightCustomPalette=original.lightCustomPalette &&
+           custom.darkPalette=distinct.darkPalette) "A custom edit changed the other version or replaced a different theme"
+    let effects s = ThemePresets.profile false s |> snd
+    let editText text = PaletteEditing.edit false (fun p -> {p with tabTextColor=text})
+    let hot = PaletteEditing.edit false (fun p -> {p with tabHighlightBgColor=Color.Pink}) paired
+    check (effects hot=effects paired) "A background edit erased state text colours"
+    let edited = editText Color.Navy hot
+    let again = edited |> PaletteEditing.chooseTheme false "github" |> pick
+    let ink = effects again
+    check (ink.activeTextColor=Some Color.Navy && ink.inactiveTextColor=Some Color.Navy &&
+           again.lightPalette.tabHighlightBgColor=Color.Pink && again.darkPalette=paired.darkPalette)
+          "Reselecting a theme lost manual overrides"
+    let reverted = editText paired.lightPalette.tabTextColor again
+    let reset = PaletteEditing.resetColors false edited
+    check (effects reverted=effects paired && effects reset=effects paired && reset.lightPalette=paired.lightPalette &&
+           not (PaletteEditing.canReset false reset)) "Revert or reset failed to restore theme colours"
+    let raw = {TabEffects.plain with fill=GradientFill(Color.White,90.f);activeTextColor=Some Color.White}
+    let fallback = Theme.resolveWith true false true original.geometry {Theme.darkPalette with tabActiveBgColor=Color.Black} raw
+    check (fallback.tabEffects.fill=SolidFill) "An unreadable black-to-white gradient was kept"
+    check (TextContrast.gradient Color.White Color.Red (Color.FromRGB 0x009000)=None)
+          "The darker middle of an opposing-channel gradient was ignored"
+
+let verifyThemeRendering() =
+    use font = TabMetrics.fontWith MonospaceFont 26 FontStyle.Regular
+    use fallback = FontFamily.GenericMonospace
+    check (List.contains font.Name ["Cascadia Mono";"Consolas";fallback.Name]) "A fixed-width tab font fell back to a proportional face"
+    let appearance dark id =
+        let palette,effects = ThemeRegistry.resolveVariant dark id |> Option.get
+        Theme.resolveWith dark false true Theme.defaultGeometry palette effects
+    let tab a : TabSprite<int> =
+        { id=1; isTop=true; appearance=a; size=Sz(180,32); dock=TabDockTop; direction=TabUp; onlyIcon=true
+          displayInfo={ tint=None; colorStyle="Stripe"; bgColor=None; numberBadge=None; activeIndicator="Off"; closeButton="Never"
+                        selected=false; stack=None; pinnedStack=false
+                        text=""; textFont=font; textBrush=SystemBrushes.MenuText; icon=SystemIcons.Application
+                        splitOwner=IntPtr.Zero; splitTrail=None; isPinned=false }
+          hover=None; captured=None; showLeftSeparator=false; omitLeftStroke=false; omitRightStroke=false
+          roundLeft=false; roundRight=false }
+    let render (t:TabSprite<int>) = (t :> ISprite).image.bitmap
+    let same (a:Color) (b:Color) = a.ToArgb()=b.ToArgb()
+    let withInfo (t:TabSprite<int>) change = {t with displayInfo=change t.displayInfo}
+    let indicator t style = withInfo t (fun info -> {info with activeIndicator=style})
+    let fill t = withInfo t (fun info -> {info with tint=Some Color.Navy; colorStyle="Fill"})
+    let stripe t = withInfo t (fun info -> {info with tint=Some Color.Crimson; colorStyle="Stripe"})
+    if not SystemInformation.HighContrast then
+        for dark in [false;true] do
+            for theme,_ in ThemeRegistry.forProfile dark do
+                let a = appearance dark theme.id
+                let active = tab a
+                let back = {active with isTop=false}
+                for state in [active;back;{back with hover=Some TabBackground}] do
+                    use plain = render (indicator state "Off")
+                    use outlined = render (indicator state "Outline")
+                    let changed x y = not (same (plain.GetPixel(x,y)) (outlined.GetPixel(x,y)))
+                    let added = state.isTop && a.tabEffects.indicator.IsNone && not (a.tabEffects.stroke |> Option.exists(fun s -> s.activeWidth>0))
+                    check (not (changed 90 16) && changed 90 0=added && changed 90 31=added &&
+                           changed 0 16=added && changed 179 16=added)
+                          (sprintf "Outline changed the wrong surface for %s dark=%b active=%b hover=%A" theme.id dark state.isTop state.hover)
+                    if state.isTop && a.tabEffects.indicator.IsNone then
+                        check (TextContrast.ratio (outlined.GetPixel(90,0)) (outlined.GetPixel(90,10))>1.15)
+                              ("Invisible active outline for "+theme.id)
+                    if theme.id="retro-terminal" || theme.id="high-contrast-mono" then
+                        let stroke = a.tabEffects.stroke.Value
+                        let width,ink =
+                            if state.isTop then Dpi.scale stroke.activeWidth,stroke.activeColor.Value
+                            else Dpi.scale stroke.inactiveWidth,stroke.inactiveColor.Value
+                        for style in ["Theme";"Side";"Edge";"Bar";"Outline";"Off"] do
+                            use frame = render (indicator state style)
+                            check (same (frame.GetPixel(90,width-1)) ink && same (frame.GetPixel(90,width)) state.fillColor &&
+                                   same (frame.GetPixel(0,16)) ink && same (frame.GetPixel(179,16)) ink && same (frame.GetPixel(90,31)) ink)
+                                  (sprintf "%s changed %s's frame, dark=%b active=%b hover=%A" style theme.id dark state.isTop state.hover)
+                            if state.isTop && style="Side" then
+                                check (not (same (frame.GetPixel(width+Dpi.scale 2,16)) state.fillColor))
+                                      ("The theme frame hid the side bar for "+theme.id)
+                let flash = withInfo back (fun info -> {info with bgColor=Some a.tabFlashBgColor})
+                for state in [active;back;{back with hover=Some TabBackground};{back with captured=Some TabBackground};flash;fill active;fill back] do
+                    check (TextContrast.ratio state.textColor state.fillColor>=TextContrast.minimum)
+                          ("Unreadable tab state for "+theme.id)
+                let expected = defaultArg a.tabEffects.activeTextColor a.tabTextColor
+                check (same active.textColor (TextContrast.readable expected active.fillColor)) ("Active text ignored for "+theme.id)
+                a.tabEffects.inactiveTextColor |> Option.iter(fun ink ->
+                    check (same back.textColor (TextContrast.readable ink back.fillColor)) ("Inactive text ignored for "+theme.id))
+                if theme.id="retro-terminal" then check (a.tabEffects.font=MonospaceFont) "Terminal font missing"
+        for id in ["sunset-gradient";"aurora-gradient"] do
+            let a = appearance true id
+            let changed =
+                Theme.resolveWith true false true Theme.defaultGeometry (TabPalette.fromAppearance a)
+                    {a.tabEffects with activeTextColor=Some Color.White}
+                |> tab
+            let hover = {changed with isTop=false;hover=Some TabBackground}
+            check (not (same changed.textColor Color.White) && same hover.textColor Color.White)
+                  "A gradient correction changed the user's text on a solid hover background"
+        for dark in [false;true] do
+            for id,kind in ["brushed-metal",BrushedMetal; "wood-grain",WoodGrain; "black-gold",BrushedMetal
+                            "carbon-fiber",CarbonFiber; "holographic-foil",HolographicFoil
+                            "blueprint",Blueprint; "filmstrip",Filmstrip] do
+                let a = appearance dark id
+                check (a.tabEffects.fill=MaterialFill(kind,Point.Empty)) ("Wrong texture for "+id)
+                for shape in [JoinedTabs;FolderTabs;FloatingTabs] do
+                    let t = tab {a with tabStyle=shape}
+                    let back = {t with isTop=false}
+                    for state in [t;back;{back with hover=Some TabBackground}] do
+                        use image = render state
+                        use again = render state
+                        use marked = render (stripe state)
+                        let ink = state.textColor
+                        let levels = Collections.Generic.HashSet<int>()
+                        for x in 18..162 do
+                            for y in 9..22 do
+                                let pixel = image.GetPixel(x,y)
+                                levels.Add(pixel.ToArgb()) |> ignore
+                                check (pixel.A=255uy && TextContrast.ratio ink pixel>=TextContrast.minimum)
+                                      ("Unreadable or translucent grain for "+id)
+                                check (same pixel (again.GetPixel(x,y)) && same pixel (marked.GetPixel(x,y)))
+                                      ("Repainting or applying a stripe moved the grain for "+id)
+                        let minimum = match kind with Blueprint -> 3 | CarbonFiber -> 6 | _ -> 12
+                        check (levels.Count>=minimum) (sprintf "Missing texture %s on %A, got %d colours" id shape levels.Count)
+                    for state in [fill t;withInfo t (fun info -> {info with bgColor=Some Color.Orange})] do
+                        use image = render state
+                        check ([18..162] |> List.forall(fun x -> same (image.GetPixel(x,16)) state.fillColor))
+                              "A material showed through an alert or a custom fill"
+                let saved = Dpi.value()
+                try
+                    for dpi in [96;120;144;192] do
+                        Dpi.set dpi
+                        match kind with
+                        | HolographicFoil | Filmstrip ->
+                            // Reflections and sprockets fit the individual tab.
+                            for w,h in [32,22; 93,25; 210,36] do
+                                use image = render {tab a with size=Sz(Dpi.scale w,Dpi.scale h)}
+                                if kind=Filmstrip then
+                                    let inset = min (Dpi.scale 2) (image.Height/16)
+                                    let slots y = [for x in 4..image.Width-5 -> int (image.GetPixel(x,y)).G]
+                                    let threshold = List.min (slots (image.Height/2))-12
+                                    for y in [inset;image.Height-1-inset] do
+                                        let row = slots y
+                                        check (List.min row<threshold && List.max row>threshold)
+                                              (sprintf "Missing film holes at %d DPI on row %d" dpi y)
+                                else
+                                    let row = [for x in 3..image.Width-4 -> image.GetPixel(x,image.Height/2)]
+                                    check ((row |> List.exists(fun c -> c.B>c.R)) && (row |> List.exists(fun c -> c.R>c.B)))
+                                          (sprintf "Foil lost its colour shift on a %d px tab" w)
+                        | BrushedMetal | WoodGrain | CarbonFiber | Blueprint ->
+                            use whole = render {tab a with size=Sz(Dpi.scale 220,Dpi.scale 32)}
+                            let dx = Dpi.scale 56
+                            use part = render {tab (TabMaterials.offset dx 0 a) with size=Sz(Dpi.scale 132,Dpi.scale 32)}
+                            let y = Dpi.scale 16
+                            // Stay clear of the blueprint arcs at the right edge.
+                            for x in Dpi.scale 14..Dpi.scale 80 do
+                                check (same (whole.GetPixel(dx+x,y)) (part.GetPixel(x,y)))
+                                      "The texture restarted at a seam"
+                finally Dpi.set saved
+        for dark,id in List.allPairs [false;true] pairedGradients do
+            let a = appearance dark id
+            let active = tab a
+            match a.tabEffects.fill with
+            | SolidFill | GlassFill _ | MaterialFill _ -> failwith ("Unexpected gradient fallback: "+id)
+            | GradientFill(last,_) ->
+                for i in 0..1000 do
+                    let background = Theme.blend (float i/1000.0) last a.tabActiveBgColor
+                    check (TextContrast.ratio active.textColor background>=TextContrast.minimum) ("Gradient text became unreadable: "+id)
+            for style in [JoinedTabs;FolderTabs;FloatingTabs] do
+                let t = {active with appearance={a with tabStyle=style}}
+                use image = render t
+                let point i = if id="celadon-gradient" then 90,8+i*16/132 else 24+i,16
+                let sample (bitmap:Bitmap) i = let x,y = point i in bitmap.GetPixel(x,y)
+                check (not (same (sample image 0) (sample image 132))) (sprintf "%s missing on %A" id style)
+                for i in 0..132 do
+                    check (TextContrast.ratio t.textColor (sample image i)>=TextContrast.minimum) (sprintf "%s gradient pixel %d fails contrast" id i)
+                use marked = render (stripe t)
+                check (not (same (sample marked 0) (sample marked 132))) "Stripe suppressed a gradient"
+                for other in [fill t; {t with isTop=false}; withInfo t (fun info -> {info with bgColor=Some Color.Orange})] do
+                    use flat = render other
+                    check (same (flat.GetPixel(24,16)) other.fillColor && same (flat.GetPixel(156,16)) other.fillColor)
+                          "A gradient leaked into a filled, inactive or attention tab"
+            let caption = UnifiedBar.matchCaption Color.Teal a
+            check (caption.tabEffects.fill=SolidFill && caption.tabEffects.gradientTextColor.IsNone &&
+                   caption.tabEffects.activeTextColor.IsNone && caption.tabEffects.inactiveTextColor.IsNone)
+                  "Caption sampling retained a colour effect"
+        let saved = Dpi.value()
+        try
+            for dpi in [96;144;192] do
+                Dpi.set dpi
+                for dark in [false;true] do
+                    let outline = (appearance dark "high-contrast-mono").scaled
+                    check (outline.tabEffects.stroke.Value.activeWidth=2 && outline.tabEffects.stroke.Value.inactiveWidth=1)
+                          "Scaling the layout scaled stroke widths twice"
+                    for top in [false;true] do
+                        let t = {tab outline with isTop=top}
+                        use image = render t
+                        let expected =
+                            if top then Color.FromRGB(if dark then 0xFFD400 else 0x0057D8)
+                            elif dark then Color.White else Color.Black
+                        let width = Dpi.scale (if top then 2 else 1)
+                        check (same (image.GetPixel(90,width-1)) expected && same (image.GetPixel(90,width)) t.fillColor)
+                              (sprintf "Wrong theme stroke at %d DPI, active=%b, dark=%b" dpi top dark)
+                        let sample = {tab (appearance dark "github").scaled with isTop=top}
+                        use marked = render (indicator sample "Outline")
+                        check ((not (same (marked.GetPixel(90,width-1)) sample.fillColor))=top &&
+                               same (marked.GetPixel(90,width)) sample.fillColor)
+                              (sprintf "Wrong global outline at %d DPI, active=%b, dark=%b" dpi top dark)
+                        for style,dock in [FolderTabs,TabDockTop;FloatingTabs,TabDockBottom;JoinedTabs,TabDockLeft;JoinedTabs,TabDockRight] do
+                            let t = {sample with appearance={sample.appearance with tabStyle=style};dock=dock}
+                            use plain = render (indicator t "Off")
+                            use framed = render (indicator t "Outline")
+                            let changed = [0..15] |> List.exists(fun y -> not (same (plain.GetPixel(90,y)) (framed.GetPixel(90,y))))
+                            check (changed=top) (sprintf "Wrong active outline for %A %A at %d DPI, active=%b" style dock dpi top)
+                for dock,direction in [TabDockTop,TabUp;TabDockBottom,TabDown;TabDockLeft,TabUp;TabDockRight,TabUp] do
+                    let facing (image:Bitmap) =
+                        match dock with
+                        | TabDockTop -> image.GetPixel(90,31)
+                        | TabDockBottom -> image.GetPixel(90,0)
+                        | TabDockLeft -> image.GetPixel(179,16)
+                        | TabDockRight -> image.GetPixel(0,16)
+                    let underline = {tab (appearance true "underline") with dock=dock;direction=direction}
+                    let custom = {tab (appearance true "retro-terminal") with dock=dock;direction=direction}
+                    let effects = custom.appearance.tabEffects
+                    let frame = {effects.stroke.Value with activeColor=Some Color.Orange; inactiveWidth=0}
+                    let custom = {custom with appearance={custom.appearance with tabEffects={effects with stroke=Some frame}}}
+                    use edge = render (indicator custom "Edge")
+                    check (same (facing edge) Color.Orange) (sprintf "A long bar covered a custom stroke at %A, %d DPI" dock dpi)
+                    use inactive = render (indicator {custom with isTop=false} "Outline")
+                    check (same (facing inactive) custom.appearance.tabNormalBgColor) "A disabled inactive frame reappeared"
+                    let vivid = {tab (appearance true "vivid-green") with dock=dock;direction=direction;isTop=false}
+                    let lightVivid = {vivid with appearance=appearance false "vivid-green"}
+                    let accent = {vivid with appearance={vivid.appearance with tabEffects={vivid.appearance.tabEffects with inactiveEdgeAccent=true}}}
+                    for t in [underline;indicator underline "Outline";indicator {vivid with isTop=true} "Edge";accent;indicator accent "Outline"] do
+                        use image = render t
+                        let expected = TextContrast.readable t.appearance.tabEffects.accentColor.Value t.fillColor
+                        check (same (facing image) expected) (sprintf "Missing window-facing edge on %A at %d DPI" dock dpi)
+                        use both = render (stripe t)
+                        check (same (facing both) expected) "A colour stripe covered a theme indicator"
+                    let disabled = {underline with appearance={underline.appearance with tabEffects={underline.appearance.tabEffects with indicator=Some "Off"}}}
+                    for t in [indicator disabled "Edge"; vivid; lightVivid; fill accent; tab Theme.dark] do
+                        use image = render t
+                        check (same (facing image) t.fillColor) "A theme drew an unwanted indicator"
+        finally Dpi.set saved
+
 let checkMagicColors() =
     let colors (bands:(int*Color) list) =
         use image = new Bitmap(100,20)
@@ -206,6 +659,9 @@ let main() =
     try
         use settings = new Settings(true, saveDelay=0)
         let api = settings :> ISettings
+        verifyThemeDefinitions()
+        verifyThemeEditing api.appearance
+        verifyThemeRendering()
         check (not (api.getValue("showIconsOnly") :?> bool)) "Missing icon-only setting did not preserve title visibility"
         api.setValue("showIconsOnly", box true)
         settings.Flush() |> ignore
@@ -344,8 +800,9 @@ let main() =
         check (closest inactive>=0.05) (sprintf "Two inactive tab colours are hard to tell apart (%.3f)" (closest inactive))
         // Nor may one sink into the dark bar behind it.
         check (inactive |> Array.forall(fun shade -> Theme.OkLab.distance shade Theme.dark.tabNormalBgColor>=0.02)) "An inactive tab colour disappears into the dark bar"
-        let presetNames = ThemePresets.names |> Array.map(fun name -> name.en)
-        check (presetNames=[|"Default";"Windows accent";"Blue";"Teal";"Green";"Sand";"Amber";"Rose";"Purple";"Slate"|])
+        let classics = ThemeRegistry.all() |> List.filter(fun theme -> theme.category=ClassicTheme) |> List.toArray
+        let presetNames = classics |> Array.map(fun theme -> theme.name.en)
+        check (presetNames=[|"Default";"Windows (all tabs)";"Windows (active tab)";"Blue";"Teal";"Green";"Sand";"Amber";"Rose";"Purple";"Slate"|])
               "Theme presets do not use colour names in the shared colour order"
         // A preset named after a tab colour is a quiet version of the same hue: Rose sat 14° off.
         let hueDegrees (c:Color) = let _,a,b = Theme.OkLab.ofColor c in atan2 b a*180.0/Math.PI
@@ -353,17 +810,17 @@ let main() =
         for index,name in Array.indexed presetNames do
             match Array.tryFindIndex ((=) name) tabNames with
             | Some colour ->
-                let gap = abs(hueDegrees (ThemePresets.palettes true).[index].tabNormalBgColor-hueDegrees (Theme.tabPalette true).[colour])
+                let gap = abs(hueDegrees (PaletteEditing.original true classics.[index].id).tabNormalBgColor-hueDegrees (Theme.tabPalette true).[colour])
                 check (min gap (360.0-gap)<10.0) (sprintf "The %s theme is %.0f° from the %s tab colour" name (min gap (360.0-gap)) name)
             | None -> ()
         for key,name in ["Ocean","Blue";"Forest","Green";"Slate","Slate";"Plum","Purple"] do
-            let index = ThemePresets.keys |> Array.findIndex ((=) key)
-            check (ThemePresets.names.[index].en=name) "Renaming a preset changed its stored identity"
+            check ((ThemeRegistry.tryFind key).Value.name.en=name) "Renaming a preset changed its stored identity"
         if not SystemInformation.HighContrast then
             // A preset's dot keeps its hue with more colour than the muted tab, where only
             // brightened the dark ones came out grey-white; a grey preset stays grey.
             for dark in [true;false] do
-                for palette in ThemePresets.palettes dark do
+                for theme in classics do
+                    let palette = PaletteEditing.original dark theme.id
                     let color = palette.tabNormalBgColor
                     let preview = ThemePresets.previewColor dark color
                     if dark then check (max preview.R (max preview.G preview.B)>=174uy) "Dark preset preview is too dim to distinguish"
@@ -431,26 +888,26 @@ let main() =
         check (api.root.getBool("minimalMode").IsNone && api.root.getBool("autoHide").IsNone) "Legacy auto-hide keys were kept after saving"
         // The chosen preset and its edited colours are saved and read back.
         do
-            let key = "light:"+ThemePresets.keys.[1]
-            let edited = {(ThemePresets.palettes false).[1] with tabTextColor=Color.FromArgb(0x12,0x34,0x56)}
-            api.updateAppearance(fun s -> {s with lightPreset=ThemePresets.keys.[1];presetEdits=s.presetEdits.Add(key,edited)})
+            let key = "light:"+ThemePresets.accentKey
+            let edited = {PaletteEditing.original false ThemePresets.accentKey with tabTextColor=Color.FromArgb(0x12,0x34,0x56)}
+            api.updateAppearance(fun s -> {s with lightPreset=ThemePresets.accentKey;presetEdits=s.presetEdits.Add(key,edited)})
             settings.clearCaches()
             let reloaded = settings.settings.appearance
-            check (reloaded.lightPreset=ThemePresets.keys.[1] && reloaded.darkPreset=""
+            check (reloaded.lightPreset=ThemePresets.accentKey && reloaded.darkPreset=""
                    && reloaded.presetEdits.[key].tabTextColor.ToArgb()=edited.tabTextColor.ToArgb()) "Preset choice or edits were not saved"
             api.updateAppearance(fun s -> {s with lightPreset="";presetEdits=Map.empty})
         // The Windows accent preset is worked out afresh each time the tabs read it, so they follow
         // Windows when its accent changes; once edited it keeps its colours, as any preset does.
         do
-            let index = ThemePresets.keys |> Array.findIndex ((=) ThemePresets.accentKey)
-            check (index=1) "The Windows accent preset is not listed after Default"
-            let live = (ThemePresets.palettes false).[index]
+            let key = ThemePresets.accentKey
+            check (classics.[1].id=key) "The Windows accent preset is not listed after Default"
+            let live = PaletteEditing.original false key
             let stale = {live with tabNormalBgColor=Color.FromArgb(1,2,3)}
             let chosen = {settings.settings.appearance with useCustomColors=true;lightPreset=ThemePresets.accentKey;lightPalette=stale;presetEdits=Map.empty}
-            check ((ThemePresets.following false chosen stale).tabNormalBgColor=live.tabNormalBgColor && (PaletteEditing.activePalette false chosen).tabNormalBgColor=live.tabNormalBgColor)
+            check ((fst (ThemePresets.profile false chosen)).tabNormalBgColor=live.tabNormalBgColor && (PaletteEditing.activePalette false chosen).tabNormalBgColor=live.tabNormalBgColor)
                   "The Windows accent preset kept colours from before the accent changed"
             let edited = {chosen with presetEdits=Map.ofList ["light:"+ThemePresets.accentKey,stale]}
-            check (ThemePresets.following false edited stale=stale) "An edited Windows accent preset saved without its tints did not keep its colours"
+            check (fst (ThemePresets.profile false edited)=stale) "An edited Windows accent preset saved without its tints did not keep its colours"
             // Swapped, it still follows the accent: the swap made on an older accent's tints comes
             // out as the swap of the current accent's, its picked colours kept.
             let swap (p:TabPalette) = {p with tabActiveBgColor=p.tabNormalBgColor;tabNormalBgColor=p.tabActiveBgColor}
@@ -463,8 +920,8 @@ let main() =
             let expected = {(Theme.followSeparator (Some live) live (swap live)) with tabHighlightBgColor=picked}
             let shown = PaletteEditing.activePalette false earlier
             check (PaletteEditing.values shown=PaletteEditing.values expected) (sprintf "A swapped Windows accent preset did not follow the accent: %A, not %A" shown expected)
-            check (PaletteEditing.values (PaletteEditing.presetPalette false earlier index)=PaletteEditing.values expected) "The Windows accent preset's dot kept the colours of an earlier accent"
-            check ((PaletteEditing.withoutEdit false index earlier.presetEdits).IsEmpty) "Resetting the Windows accent preset left its tints behind"
+            check (PaletteEditing.values (PaletteEditing.presetPalette false earlier key)=PaletteEditing.values expected) "The Windows accent preset's dot kept the colours of an earlier accent"
+            check ((PaletteEditing.withoutEdit false key earlier.presetEdits).IsEmpty) "Resetting the Windows accent preset left its tints behind"
             // Tints of the accent: the tabs behind in its hue, the front one paler.
             let _,a,b = Theme.OkLab.ofColor (SystemAccent.chosen())
             if sqrt(a*a+b*b)>0.03 then
@@ -568,6 +1025,46 @@ let main() =
                                JProperty("tabDarkColors",AppearanceJson.writePalette Theme.bluePalette))
         api.root <- distinct
         check (samePalette api.appearance.lightPalette Theme.lightPalette && samePalette api.appearance.darkPalette Theme.bluePalette) "Upgrade replaced explicit per-theme colours"
+        api.updateAppearance(PaletteEditing.chooseTheme false "github")
+        settings.clearCaches()
+        check (api.appearance.darkPreset="" && samePalette api.appearance.darkPalette Theme.bluePalette)
+              "Choosing a light theme replaced keyless dark colours from disk"
+        let ocean = PaletteEditing.original false "Ocean"
+        let editedOcean = {ocean with tabTextColor=Color.Navy}
+        let saved = JObject(JProperty("tabUseCustomColors",true),JProperty("tabThemeMode","system"),
+                            JProperty("tabFont","family:Consolas"),
+                            JProperty("tabLightPreset","Ocean"),JProperty("tabDarkPreset","Accent"),
+                            JProperty("tabLightColors",AppearanceJson.writePalette editedOcean),
+                            JProperty("tabPresetEdits",JObject(JProperty("light:Ocean",AppearanceJson.writePalette editedOcean))),
+                            JProperty("activeTabIndicator","Off"))
+        api.root <- saved
+        check (not api.appearance.lightPresetDark && api.appearance.darkPresetDark &&
+               samePalette (PaletteEditing.activePalette false api.appearance) editedOcean &&
+               samePalette (PaletteEditing.activePalette true api.appearance) (PaletteEditing.original true "Accent"))
+              "A legacy edited preset or dynamic accent was lost"
+        api.updateAppearance(fun s ->
+            {s with mode=DarkTheme} |> PaletteEditing.chooseTheme true "retro-terminal"
+            |> PaletteEditing.edit true (fun p -> {p with tabTextColor=Color.Gold}))
+        settings.clearCaches()
+        let restored = ThemeService.currentAppearance()
+        check (api.appearance.darkPreset="retro-terminal" && api.appearance.lightPreset="Ocean" &&
+               api.appearance.presetEdits.ContainsKey("light:Ocean") && api.getValue "activeTabIndicator"=box "Off" &&
+               api.root.["tabDarkColors"].["tabEffects"]=null) "Theme persistence changed the legacy settings schema"
+        check (api.root.["tabFont"]=null) "A settings save kept the obsolete font override"
+        if not SystemInformation.HighContrast then
+            check (restored.tabEffects.font=MonospaceFont &&
+                   restored.tabEffects.activeTextColor.Value.ToArgb()=Color.Gold.ToArgb() &&
+                   restored.tabEffects.inactiveTextColor.Value.ToArgb()=Color.Gold.ToArgb())
+                  "Reloading lost a theme's font or text edit"
+        api.updateAppearance(fun s ->
+            {s with mode=LightTheme} |> ThemeDraft.apply true "frosted-glass" |> PaletteEditing.chooseVariant true false "Accent")
+        settings.clearCaches()
+        let mixed = api.appearance
+        check (mixed.mode=LightTheme && mixed.lightPresetDark && not mixed.darkPresetDark &&
+               mixed.lightPreset="frosted-glass" && mixed.darkPreset="Accent" &&
+               ThemePresets.profile false mixed=(ThemeRegistry.resolveVariant true "frosted-glass").Value &&
+               ThemePresets.profile true mixed=(ThemeRegistry.resolveVariant false "Accent").Value)
+              "Reloading cross-mode variants lost the glass effect or used the wrong Windows accent tints"
         api.root <- legacyJson
         check (api.hotKey "nextTab" = None) "Unchanged shortcut reported as customised"
         // Read from one parse of the file, the palette's rows each asking for their key: parsed for
@@ -603,11 +1100,18 @@ let main() =
         api.setValue("tabAddButton",box "invalid")
         check (api.getValue "tabAddButton"=box "Hover") "Unknown add button visibility did not fall back to hover"
         // Bold tab text and the tabs' opacity are written and read back, the opacity within its range.
-        check (api.getValue "activeTabIndicator"=box "Off") "Active tab indicator should default to Off"
+        check (api.getValue "activeTabIndicator"=box "Off" && SettingsCatalog.normalizeChoice "activeTabIndicator" "Theme"="Off")
+              "The default should add no indicator to a theme that does not define one"
         check (SettingsCatalog.normalizeChoice "activeTabIndicator" "Dot"="Side") "Existing dot settings should switch to the side bar"
+        api.setValue("activeTabIndicator",box "Outline")
+        settings.Flush() |> ignore
+        settings.clearCaches()
+        check (api.getValue "activeTabIndicator"=box "Outline") "The active outline did not survive reloading"
         api.setValue("activeTabIndicator",box "Side")
         check (string api.root.["activeTabIndicator"]="Side") "Active indicator was not persisted"
         api.setValue("activeTabIndicator",box "Off")
+        settings.clearCaches()
+        check (api.getValue "activeTabIndicator"=box "Off") "An explicit Off must survive reloading"
         check (api.getValue "tabTextWeight"=box "Active") "Tab text is not bold on the active tab by default"
         api.setValue("tabTextWeight",box "All")
         api.setValue("tabOpacity",box 10)
@@ -2852,6 +3356,20 @@ let main() =
             editor.ColorInput.OpenPicker()
             Application.DoEvents()
             check (editor.Visible && editor.ColorInput.PickerOpen) "The color picker dismissed the border editor"
+            let pick source = editor.ColorInput.Picker.Controls.Find("border-color-"+source,true).[0] :?> SettingsRadio
+            for name,link in ["windows",WindowsAccent;"adaptive",AdaptiveAccent] do
+                (pick name).PerformClick()
+                Application.DoEvents()
+                let saved = api.getValue "groupBorderStyle" :?> GroupBorderStyle
+                check (saved.color=Some(AccentColor link) && editor.ColorInput.SourceLabel=tr (SystemAccent.label link) &&
+                       edit.AccessibleDescription.Contains(tr (SystemAccent.label link)))
+                      "The border did not keep its system colour or report the link in Appearance"
+            (pick "fixed").PerformClick()
+            let pinned = api.getValue "groupBorderStyle" :?> GroupBorderStyle
+            check (pinned.color=Theme.parseTabColor editor.HexInput.Text && editor.ColorInput.SourceLabel="")
+                  "Pinning a border colour to its current value retained the dynamic source"
+            (pick "windows").PerformClick()
+            Application.DoEvents()
             let dismiss = editor.Controls.["border-footer-close"] :?> Button
             check (dismiss.Text=tr Strings.TabMenu.close && dismiss.Top>editor.ColorInput.Bottom &&
                    dismiss.Right=editor.ClientSize.Width-Dpi.scale 16 && dismiss.Bottom=editor.ClientSize.Height-Dpi.scale 16)
@@ -2859,7 +3377,9 @@ let main() =
             dismiss.PerformClick()
             check editor.IsDisposed "The footer close button left the border editor open"
             Application.DoEvents()
-            check (api.getValue "groupBorderStyle" :?> GroupBorderStyle = style) "Closing discarded the saved global style"
+            settings.clearCaches()
+            check (api.getValue "groupBorderStyle" :?> GroupBorderStyle = {style with color=Some(AccentColor WindowsAccent)})
+                  "Closing or reloading discarded the saved global style or its Windows source"
             try
                 for code,_,_ in Localization.languages do
                     Localization.setPreference code
@@ -3042,7 +3562,7 @@ let main() =
             let before = settings.settings.appearance
             let button name = controls appearance.control |> Seq.pick(function :? SettingsResetButton as b when b.Name=name -> Some b | _ -> None)
             let colors,layout = button "reset-colors",button "reset-tab-layout"
-            api.updateAppearance(fun s -> {s with lightPalette=Theme.lightPalette;lightPreset=ThemePresets.keys.[0];presetEdits=Map.empty
+            api.updateAppearance(fun s -> {s with lightPalette=Theme.lightPalette;lightPreset="Default";presetEdits=Map.empty
                                                   useCustomColors=true;geometry=Theme.defaultGeometry})
             Application.DoEvents()
             check (not colors.Offered && not layout.Offered) "Reset buttons are offered with nothing to reset"

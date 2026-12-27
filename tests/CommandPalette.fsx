@@ -189,6 +189,8 @@ let main() =
         let closeRequests = ResizeArray<IntPtr * (IntPtr * string * string) list>()
         Services.register<IWindowSwitcher>({new IWindowSwitcher with
             member _.OpenForMouse() = calls.Enqueue("open-window-switcher")})
+        Services.register<ITabThemeActions>({new ITabThemeActions with
+            member _.Run action = calls.Enqueue(sprintf "themes %A" action)})
         Services.register<IWindowClosePicker>({new IWindowClosePicker with
             member _.show(owner,windows) = closeRequests.Add(owner,windows)})
         let picks = ConcurrentQueue<int>()
@@ -340,6 +342,43 @@ let main() =
             note (Commands.forGestures() |> List.exists(fun c -> c.id="open-window-switcher")) "Switcher missing from gestures")
         attempt "switch-groups" (fun () -> runDone "switch-groups" active; note (called (sprintf "toggleSearch %A" (Some GroupScope))) "Switch groups did not open the group search")
         attempt "command-palette" (fun () -> runDone "command-palette" active; note (called (sprintf "toggleSearch %A" (Some ActionScope))) "Command palette did not open the palette")
+        for id,_,action in TabThemeActions.entries do
+            attempt id (fun () ->
+                runDone id IntPtr.Zero
+                note (called (sprintf "themes %A" action)) ("Did not open "+id))
+        attempt "Apply and restore a theme on open groups" (fun () ->
+            let before = api.appearance
+            let tabs hwnd = onGroupOf hwnd (fun group -> group.tabAppearance)
+            let openGroups = [active;hwndOf "Delta"] |> List.map(fun hwnd -> hwnd,tabs hwnd)
+            let methods = Reflection.BindingFlags.NonPublic ||| Reflection.BindingFlags.Instance
+            let command = typeof<Form>.GetMethod("ProcessCmdKey",methods)
+            let down = typeof<Control>.GetMethod("OnKeyDown",methods)
+            try
+                for dark in [false;true] do
+                    let baseline = {before with mode=(if dark then DarkTheme else LightTheme)}
+                    api.updateAppearance(fun _ -> baseline)
+                    use gallery = new TabThemeGallery(api,ShowInTaskbar=false,StartPosition=FormStartPosition.Manual,Location=Point(-10000,-10000))
+                    gallery.Show()
+                    command.Invoke(gallery,[|box(Message());box(Keys.Control ||| Keys.F)|]) |> ignore
+                    let search = gallery.Controls.Find("theme-search",true).[0]
+                    let table = gallery.Controls.["theme-table"]
+                    for id in ["sunset-gradient";"aurora-gradient";"retro-terminal";"vivid-red";"vivid-green";"nord";"high-contrast-mono"] do
+                        search.Text <- id
+                        down.Invoke(table,[|box(KeyEventArgs(Keys.Enter))|]) |> ignore
+                        check (api.appearance=PaletteEditing.chooseTheme dark id baseline)
+                              "Selecting a row did not apply the matching variant immediately"
+                        let expected = ThemeService.currentAppearance()
+                        pumpUntil "Theme change on both group threads" (fun () ->
+                            openGroups |> List.forall(fun (hwnd,_) ->
+                                let actual = tabs hwnd
+                                actual.tabNormalBgColor=expected.tabNormalBgColor && actual.tabActiveBgColor=expected.tabActiveBgColor &&
+                                actual.tabEffects=expected.tabEffects))
+                    (gallery.Controls.["theme-restore"] :?> Button).PerformClick()
+                    check (api.appearance=baseline) "Restore failed to undo a sequence of choices"
+                    gallery.Close()
+            finally api.updateAppearance(fun _ -> before)
+            pumpUntil "Restoring both group threads" (fun () ->
+                openGroups |> List.forall(fun (hwnd,saved) -> tabs hwnd=saved)))
         attempt "new-tab" (fun () -> runDone "new-tab" active; note (called (sprintf "newTab %d" active)) "New tab did not start the app again")
         attempt "number-leader" (fun () -> runDone "number-leader" active)
         attempt "rename-tab" (fun () ->
@@ -1420,6 +1459,129 @@ let main() =
                     pumpUntil "Add button mode reaching the open group" (fun () -> onGroupOf active (fun g -> g.ts.addButtonMode)=mode)
                 api.setValue("tabAddButton",previous)
             | _ -> issues.Add "The add button visibility row did not offer its choices")
+        attempt "theme choices" (fun () ->
+            let saved = api.appearance
+            let indicator = api.getValue "activeTabIndicator"
+            let optionsFor (caption:LocalizedText) =
+                let page = CommandPalette.actionsPage active
+                let row = page.entries |> List.find(fun entry -> entry.title=tr caption)
+                match page.choose row with
+                | Choose choices -> row,choices
+                | _ -> failwith ("No choices for "+tr caption)
+            let presets() = optionsFor Strings.Settings.tabColorPreset.caption
+            let choice id (choices:CommandChoice list) =
+                let key = ChoiceShortcut.key SettingRows.presetId id
+                note ((Commands.byShortcut key).IsSome) ("Missing theme shortcut for "+id)
+                choices |> List.find(fun item -> item.shortcutKey=Some key)
+            try
+                api.updateAppearance(fun s -> {s with mode=DarkTheme; presetEdits=Map.empty})
+                for id,name in ["catppuccin","Catppuccin";"nord","Nord";"sunset-gradient","Sunset Gradient"
+                                "Accent",tr Strings.Themes.windowsAllTabs; "adaptive-accent",tr Strings.Themes.windowsActiveTab
+                                "lagoon-gradient",tr Strings.Appearance.lagoonGradient
+                                "frosted-glass",tr Strings.Themes.glass
+                                "carbon-fiber",tr Strings.Themes.carbon; "holographic-foil",tr Strings.Themes.foil
+                                "blueprint",tr Strings.Themes.blueprint; "filmstrip",tr Strings.Themes.film
+                                "celadon-gradient",tr Strings.Themes.celadon; "black-gold",tr Strings.Themes.gold] do
+                    let before = api.appearance
+                    let row,choices = presets()
+                    let option = choice id choices
+                    let label = if ThemeRegistry.paired (ThemeRegistry.tryFind id).Value then PaletteEditing.variantLabel true name else name
+                    note (TabSearch.matches name row && option.label=label) ("Search did not find "+name)
+                    if id="Accent" then
+                        note (TabSearch.matches "Windows accent" row && TabSearch.matches "Adaptive accent" row)
+                             "The palette lost the previous Windows theme names"
+                    if id="frosted-glass" then
+                        note (TabSearch.matches "Frosted Glass" row && TabSearch.matches "毛玻璃" row)
+                             "The palette did not find the glass theme across languages"
+                    option.preview.Value()
+                    note (api.appearance.darkPreset=id) ("Preview ignored "+name)
+                    option.undo.Value()
+                    note (api.appearance=before) ("Preview undo lost preferences for "+name)
+                    option.run() |> ignore
+                    note (api.appearance.darkPreset=id && api.appearance.lightPalette=before.lightPalette) ("Could not apply "+name)
+                api.updateAppearance(fun s -> {s with mode=LightTheme})
+                let lightRow,lightChoices = presets()
+                let lightBefore = api.appearance
+                for id in ["vivid-green";"vivid-orange";"vivid-sky";"vivid-red";"retro-terminal"
+                           "nord";"dracula";"gruvbox";"tokyo-night";"one-dark";"high-contrast-mono"] do
+                    let name = tr (ThemeRegistry.tryFind id).Value.name
+                    note ((choice id lightChoices).label=PaletteEditing.variantLabel false name &&
+                          (choice (ThemeRegistry.alternateKey id) lightChoices).label=PaletteEditing.variantLabel true name)
+                         ("Missing matching or alternate variant for "+id)
+                let nord = choice "nord" lightChoices
+                note (TabSearch.matches "Nord" lightRow && nord.label=PaletteEditing.variantLabel false "Nord") "The light interface hid light Nord"
+                nord.preview.Value()
+                note (api.appearance.lightPreset="nord" && not api.appearance.lightPresetDark && api.appearance.mode=LightTheme &&
+                      api.appearance.darkPreset=lightBefore.darkPreset) "Previewing Nord changed the interface or the other profile"
+                let other = choice (ThemeRegistry.alternateKey "github") lightChoices
+                note (other.label=PaletteEditing.variantLabel true "GitHub") "The other version was not labelled"
+                other.preview.Value()
+                note (api.appearance.lightPreset="github" && api.appearance.lightPresetDark) "The chosen preview used the wrong variant"
+                other.undo.Value()
+                note (api.appearance=lightBefore) "Cancelling a cross-mode preview kept the other variant"
+                other.run() |> ignore
+                let _,updated = presets()
+                note ((choice (ThemeRegistry.alternateKey "github") updated).detail="✓" && (choice "github" updated).detail="" &&
+                      api.appearance.mode=LightTheme) "The palette ticked the wrong variant after applying a dark sample"
+                let oldKey = ChoiceShortcut.key SettingRows.presetId "underline"
+                note (lightChoices |> List.forall(fun item -> item.shortcutKey<>Some oldKey)) "Underline is still listed as a colour theme"
+                let legacy = (Commands.byShortcut oldKey).Value
+                legacy.run active |> ignore
+                note (api.appearance.lightPreset="underline" && (snd (ThemePresets.profile false api.appearance)).indicator=Some "Edge")
+                     "The old Underline shortcut lost its indicator"
+                legacy.run active |> ignore
+                note (api.appearance.lightPreset="github" && api.appearance.lightPresetDark) "The old shortcut did not restore the previous variant"
+                let oldOutline = ChoiceShortcut.key SettingRows.presetId "minimal-outline"
+                note (lightChoices |> List.forall(fun item -> item.shortcutKey<>Some oldOutline))
+                     "Minimal Outline is still listed as a colour theme"
+                let legacyOutline = (Commands.byShortcut oldOutline).Value
+                legacyOutline.run active |> ignore
+                note (api.appearance.lightPreset="minimal-outline" &&
+                      (snd (ThemePresets.profile false api.appearance)).stroke.Value.activeWidth=2)
+                     "The saved Minimal Outline shortcut no longer selects its original theme"
+                legacyOutline.run active |> ignore
+                note (api.appearance.lightPreset="github" && api.appearance.lightPresetDark)
+                     "Minimal Outline did not restore the previous variant"
+                api.updateAppearance(fun s ->
+                    {s with mode=SystemTheme; lightPreset="";darkPreset="";lightPalette=Theme.lightPalette;darkPalette=Theme.darkPalette})
+                let before = api.appearance
+                let _,choices = presets()
+                (choice "catppuccin" choices).preview.Value()
+                let github = choice "github" choices
+                github.preview.Value()
+                note (api.appearance.lightPreset="github" && api.appearance.darkPreset="github") "Preview inherited a previous preview's paired theme"
+                github.undo.Value()
+                note (api.appearance=before) "Cancelling a paired preview kept one of its profiles"
+                let layout = {before.geometry with height=34}
+                api.updateAppearance(fun s -> {s with geometry=layout})
+                github.preview.Value()
+                github.undo.Value()
+                note (api.appearance.geometry=layout) "A stale preview reset a newer layout"
+                api.setValue("activeTabIndicator",box "Off")
+                let row,options = optionsFor Strings.Settings.activeTabIndicator.caption
+                note (options |> List.forall(fun o -> o.shortcutKey<>Some(ChoiceShortcut.key "active-tab-indicator" "Theme")))
+                     "The default indicator should not offer Follow theme"
+                note (TabSearch.matches "Underline" row && TabSearch.matches "下划线" row &&
+                      SettingsCatalog.matches "下划线" (SettingsCatalog.find "active-tab-indicator"))
+                     "Underline should lead to the indicator setting in both search boxes"
+                note (TabSearch.matches "极简描边" row && TabSearch.matches "Outline" row &&
+                      SettingsCatalog.matches "描边" (SettingsCatalog.find "active-tab-indicator"))
+                     "Outline searches did not lead to the shared indicator setting"
+                let outline = options |> List.find(fun option -> option.shortcutKey=Some(ChoiceShortcut.key "active-tab-indicator" "Outline"))
+                let prefs = api.appearance
+                outline.run() |> ignore
+                note (api.getValue "activeTabIndicator"=box "Outline" && api.appearance=prefs)
+                     "The active outline changed the chosen palette or failed to apply"
+                pumpUntil "Global outline reaching the open group" (fun () ->
+                    onGroupOf active (fun group -> group.ts.activeIndicator)="Outline")
+                let off = options |> List.find(fun option -> option.shortcutKey=Some(ChoiceShortcut.key "active-tab-indicator" "Off"))
+                off.run() |> ignore
+                note (api.getValue "activeTabIndicator"=box "Off") "Off did not change the default indicator"
+                pumpUntil "Turning off the default outline" (fun () ->
+                    onGroupOf active (fun group -> group.ts.activeIndicator)="Off")
+            finally
+                api.updateAppearance(fun _ -> saved)
+                api.setValue("activeTabIndicator",indicator))
         // Bold tab text reaches each group's strip as it is turned, and back.
         attempt "tab text bold" (fun () ->
             let weight = api.getValue "tabTextWeight"
@@ -1696,13 +1858,15 @@ let main() =
                     let before = api.appearance
                     match page.choose entry with
                     | Choose options ->
-                        note (options.Length=ThemePresets.names.Length+1 && (options |> List.filter(fun option -> option.detail="✓")).Length=1)
+                        let available = (ThemeRegistry.forProfile false).Length+(ThemeRegistry.forProfile true).Length
+                        note (options.Length=available+2 && (options |> List.filter(fun option -> option.detail="✓")).Length=1)
                              (sprintf "The color presets do not list each preset and Custom, the one chosen ticked: %A" (options |> List.map(fun option -> option.label,option.detail)))
                         note (options |> List.forall(fun option -> option.swatch.IsSome)) "A color preset has no dot"
                         note (not (called ("setting "+item.id))) "The color presets opened the settings window"
                         let dark = ThemeService.currentIsDark()
-                        options.[1].run() |> ignore
-                        note (PaletteEditing.selection dark api.appearance=Some 1) "Choosing a color preset did not choose it"
+                        let accent = ChoiceShortcut.key SettingRows.presetId ThemePresets.accentKey
+                        (options |> List.find(fun item -> item.shortcutKey=Some accent)).run() |> ignore
+                        note (PaletteEditing.selection dark api.appearance=Some ThemePresets.accentKey) "Choosing a color preset did not choose it"
                     | outcome -> issues.Add(sprintf "The color presets answered %A" outcome)
                     api.updateAppearance(fun _ -> before))
             | Some item ->
@@ -1752,7 +1916,12 @@ let main() =
                         note (question.accept "aa").IsSome (sprintf "%s took repeated keys" item.id)
                         note (question.accept question.value).IsNone (sprintf "%s refused the value it had" item.id)
                     | Colour,Ask question ->
-                        note (question.kind=ColorQuestion) (sprintf "%s does not ask for a colour" item.id)
+                        note (match question.kind with ColorQuestion _ -> true | _ -> false) (sprintf "%s does not ask for a colour" item.id)
+                        let previous = api.appearance
+                        for token in ["@systemAccent";"@adaptiveAccent"] do
+                            note ((question.accept token).IsNone && (PaletteEditing.colorToken (ThemeService.currentIsDark()) item.id api.appearance |> Theme.formatColorToken)=token)
+                                 (sprintf "%s did not keep the accent source" item.id)
+                        api.updateAppearance(fun _ -> previous)
                         note (question.accept question.value).IsNone (sprintf "%s refused the colour it had" item.id)
                         note (question.accept "#12").IsSome (sprintf "%s took a colour that is no colour" item.id)
                     | Navigation,Done ->

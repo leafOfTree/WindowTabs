@@ -4,10 +4,12 @@ param(
     [switch]$VerifyOwnership,
     [switch]$Native,
     [switch]$Settings,
+    [switch]$Glass,
     [ValidateRange(100,10000)][int]$Iterations = 300,
     [ValidateRange(30,3600)][int]$TimeoutSeconds = 300
 )
 $ErrorActionPreference = 'Stop'
+if ($Glass -and $Settings) { throw '-Glass measures sprite or native strips.' }
 if ($Native -and $ForceGc) { throw '-ForceGc applies to sprite mode; native mode uses production collection behavior.' }
 if ($Settings -and ($Native -or $ForceGc -or $VerifyOwnership)) { throw '-Settings measures the settings window on its own.' }
 $repo = Split-Path $PSScriptRoot -Parent
@@ -26,6 +28,7 @@ $arguments = @(('"'+$json+'"'), $ForceGc.IsPresent.ToString(), $Iterations)
 if ($VerifyOwnership) { $arguments += 'verify' }
 if ($Native) { $arguments += 'native' }
 if ($Settings) { $arguments += 'settings' }
+if ($Glass) { $arguments += 'glass' }
 $process = Start-Process -FilePath (Join-Path $output 'RenderingPerf.exe') -WorkingDirectory $output -WindowStyle Hidden -PassThru -ArgumentList $arguments -RedirectStandardOutput $stdout -RedirectStandardError $stderr
 $processHandle = $process.Handle
 if (-not $process.WaitForExit($TimeoutSeconds*1000)) {
