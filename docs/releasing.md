@@ -115,6 +115,31 @@ reviewed draft only after approval. Drafts never appear in the updater.
    includes the expected beta suffix. Without a digest the button opens the
    GitHub release page for manual download.
 
+## Package managers (WinGet and Scoop)
+
+Stable releases are also distributed through Windows package managers:
+
+- **WinGet (`leafOfTree.WindowTabs`):**
+  1. For the initial submission, open a PR against `microsoft/winget-pkgs` with the
+     manifests under [packaging/winget/](../packaging/winget/manifests/l/leafOfTree/WindowTabs/2026.11.20/).
+     On Windows, validate them first with
+     `winget validate --manifest packaging/winget/manifests/l/leafOfTree/WindowTabs/2026.11.20`.
+  2. For automatic updates on every future stable release, fork `microsoft/winget-pkgs`
+     into the token owner's account and add a classic Personal Access Token with the
+     `public_repo` scope as the repository secret `WINGET_TOKEN`.
+  3. Once `WINGET_TOKEN` is set, [the WinGet workflow](../.github/workflows/winget.yml)
+     runs automatically when a non-prerelease GitHub Release is published (and can also
+     be triggered manually via `workflow_dispatch`). Pre-releases are skipped.
+- **Scoop (`extras/windowtabs`):**
+  1. For the initial submission, open a PR against `ScoopInstaller/Extras` adding
+     [packaging/scoop/windowtabs.json](../packaging/scoop/windowtabs.json) at
+     `bucket/windowtabs.json`.
+  2. Once merged, Scoop's Excavator bot uses `checkver` and `autoupdate` to pick up
+     future stable GitHub Releases automatically; no GitHub Actions token is needed.
+
+Once both upstream PRs are merged, add the `winget install leafOfTree.WindowTabs` and
+`scoop bucket add extras && scoop install windowtabs` commands to [README.md](../README.md).
+
 ## Website and localized guide
 
 Edit [the homepage](../website/index.html) and the Markdown under

@@ -1,0 +1,59 @@
+name: winget
+
+# Submit stable GitHub releases to microsoft/winget-pkgs after the draft is published.
+# Requires a classic PAT with `public_repo` scope in the WINGET_TOKEN secret and a fork
+# of microsoft/winget-pkgs under the token owner's account.
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Stable release tag to submit (e.g. v2026.11.20)'
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    if: github.event_name == 'workflow_dispatch' || !github.event.release.prerelease
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check configuration and release tag
+        id: preflight
+        shell: bash
+        env:
+          WINGET_TOKEN: ${{ secrets.WINGET_TOKEN }}
+          EVENT_NAME: ${{ github.event_name }}
+          INPUT_TAG: ${{ inputs.tag }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: |
+          if [ -z "$WINGET_TOKEN" ]; then
+            if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
+              echo "::error::WINGET_TOKEN secret is not configured."
+              exit 1
+            fi
+            echo "::notice::WINGET_TOKEN secret is not configured; skipping WinGet submission."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          TAG="${INPUT_TAG:-$RELEASE_TAG}"
+          if [[ ! "$TAG" =~ ^v([0-9]+\.[0-9]+\.[0-9]+)$ ]]; then
+            echo "::error::Tag '$TAG' is not a stable vMAJOR.MINOR.PATCH release."
+            exit 1
+          fi
+
+          echo "skip=false" >> "$GITHUB_OUTPUT"
+          echo "version=${BASH_REMATCH[1]}" >> "$GITHUB_OUTPUT"
+
+      - name: Submit updated manifest to winget-pkgs
+        if: steps.preflight.outputs.skip != 'true'
+        uses: vedantmgoyal9/winget-releaser@v2
+        with:
+          identifier: leafOfTree.WindowTabs
+          version: ${{ steps.preflight.outputs.version }}
+          installers-regex: '^WindowTabs\.exe$'
+          token: ${{ secrets.WINGET_TOKEN }}
