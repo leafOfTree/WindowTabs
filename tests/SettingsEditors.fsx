@@ -42,7 +42,7 @@ let mutable preferences = {
     geometry=Theme.defaultGeometry;legacyPalette=Theme.lightPalette
     lightPalette=Theme.lightPalette;darkPalette=Theme.darkPalette
     lightCustomPalette=Theme.lightPalette;darkCustomPalette=Theme.darkPalette
-    mode=DarkTheme;useCustomColors=true;lightPreset="";darkPreset="";presetEdits=Map.empty }
+    mode=DarkTheme;useCustomColors=true;lightPreset="";darkPreset="";lightPresetDark=false;darkPresetDark=true;presetEdits=Map.empty; colorSources=Map.empty }
 let settingValues = Collections.Generic.Dictionary<string,obj>(dict ["tabPosition",box "Horizontal";"tabColumnWidth",box SettingsCatalog.columnWidthDefault;"appTabColors",box(Map.empty<string,string>);"tabColorMode",box "Off";"tabColorStyle",box "Stripe";"numberLeaderKeys",box "123456789";"numberHotKeyModifier",box "Ctrl";"disabledNumberShortcutPaths",box(Set2<string>());"enabledNumberShortcutPaths",box(Set2<string>())])
 do settingValues.["appGroupingRules"] <- box ([] : AppGroupingRule list)
 do
@@ -408,6 +408,19 @@ let main() =
         Application.DoEvents()
         assertTrue (List.ofSeq results=[false] && window.IsDisposed) "Esc did not close the colour picker giving the colour back"
         let window,_,results = open'()
+        let sources = ResizeArray<ThemeColorToken>()
+        window.TokenChanged.Add(sources.Add)
+        let linked source = window.Picker.Controls.Find("tab-color-"+source,true).[0] :?> SettingsRadio
+        let accent = linked "windows"
+        assertTrue (accent.Parent.Top>=window.Picker.CodeBox.Value.Parent.Bottom && accent.Parent.Bottom<=window.Picker.Height)
+                   "System colour sources cover the hex field or extend below the tab picker"
+        accent.PerformClick()
+        assertTrue (List.ofSeq sources=[AccentToken WindowsAccent] && window.Picker.CodeBox.Value.Text=SettingsHex.format (SystemAccent.chosen()))
+                   "The tab picker replaced a Windows source with a fixed RGB"
+        (linked "adaptive").PerformClick()
+        assertTrue (Seq.last sources=AccentToken AdaptiveAccent && (linked "adaptive").Checked) "Adaptive link was not previewed"
+        window.Picker.CodeBox.Value.Text <- "#12ABCD"
+        assertTrue ((linked "fixed").Checked && Seq.last sources=FixedColor(Color.FromArgb(18,171,205))) "Typing a code left a tab linked"
         esc.Invoke(window,[|box(Message());box Keys.Enter|]) |> ignore
         Application.DoEvents()
         assertTrue (List.ofSeq results=[true] && window.IsDisposed) "Enter did not close the colour picker keeping its colour"
@@ -430,14 +443,28 @@ let main() =
         assertTrue (layoutRows |> List.forall(fun row -> row.Parent=layoutCard)) "Tab layout settings are split across cards"
         assertTrue (layoutRows |> List.map layoutCard.GetRow = [0..4]) "Vertical tab width is not last in tab layout"
         let preset = view.control.Controls.Find("palette-preset",true).[0] :?> SettingsCombo
-        // The preset list shows every name in full, its dot and an edit's * too, where it cut
-        // "Windows accent" short at a fixed width, and lines up with the text lists below it.
-        do
-            let rec combos (c:Control) = seq { match c with :? SettingsCombo as combo -> yield combo | _ -> (); for child in c.Controls do yield! combos child }
-            let bold = combos view.control |> Seq.find(fun combo -> combo.ItemText(0)=(SettingsBindings.labels "tab-text-bold").[0])
-            let longest = ThemePresets.names |> Array.map(fun name -> TextRenderer.MeasureText(tr name+"*",preset.Font).Width) |> Array.max
-            assertTrue (preset.Width>=longest+Dpi.scale 22+Dpi.scale 60) (sprintf "The preset list is %dpx, too narrow for its names" preset.Width)
-            assertTrue (preset.Width=bold.Width) (sprintf "The preset list is %dpx, the lists below it %dpx" preset.Width bold.Width)
+        let themes = ThemeRegistry.all() |> List.toArray
+        assertTrue (preset.ItemColors.Length=themes.Length+1) "The dropdown hid themes with just one variant"
+        let beforeSwitch = preferences
+        settings.updateAppearance(fun s -> {s with mode=if mode=DarkTheme then LightTheme else DarkTheme})
+        Application.DoEvents()
+        assertTrue (preset.ItemColors.Length=themes.Length+1 && preset.ItemText(10)=tr themes.[10].name)
+                   "Switching the interface mode hid a single-variant theme"
+        settings.updateAppearance(fun _ -> beforeSwitch)
+        Application.DoEvents()
+        assertTrue (preset.ItemColors.Length=themes.Length+1 && preferences=beforeSwitch) "Refreshing the dropdown changed a profile"
+        // The closed field grows with the selected name independently of the popup.
+        let compact = preset.Width
+        let coding = view.control.Controls.Find("tab-color-mode",true).[0]
+        let left (c:Control) = c.PointToScreen(Point.Empty).X
+        assertTrue (left preset=left coding) (sprintf "Short theme starts at %d, colour coding at %d" (left preset) (left coding))
+        let longest = themes |> Array.mapi(fun i theme -> i,TextRenderer.MeasureText(tr theme.name,preset.Font).Width) |> Array.maxBy snd
+        preset.SelectedIndex <- fst longest
+        Application.DoEvents()
+        assertTrue (preset.Width>compact && preset.Width<=Dpi.scale 250 &&
+                    preset.Width>=min (Dpi.scale 250) (snd longest+Dpi.scale 80)) "A long theme did not expand the compact field"
+        settings.updateAppearance(fun _ -> beforeSwitch)
+        Application.DoEvents()
         // Filled by automatic colours, tabs ignore the background rows: hide them, and judge
         // readability on the automatic colours, which give way to the text.
         let comboNamed name = view.control.Controls.Find(name,true).[0] :?> SettingsCombo
@@ -473,10 +500,14 @@ let main() =
         (comboNamed "tab-color-style").SelectedIndex <- 1
         Application.DoEvents()
         let otherPalette = if mode=DarkTheme then preferences.lightPalette else preferences.darkPalette
-        for index in [1..ThemePresets.names.Length-1] @ [0] do
+        for index in [1..themes.Length-1] @ [0] do
             preset.SelectedIndex <- index
             Application.DoEvents()
             assertTrue (preset.SelectedIndex=index) "Preset selection survives refresh"
+            assertTrue (PaletteEditing.selection (mode=DarkTheme) preferences=Some themes.[index].id) "Dropdown index chose the wrong theme key"
+            let expected = ThemeRegistry.availableSide (mode=DarkTheme) themes.[index]
+            assertTrue (preferences.mode=mode && ThemePresets.variantForProfile (mode=DarkTheme) preferences=expected)
+                       "Quick choice changed modes or used an unavailable variant"
             assertTrue ((if mode=DarkTheme then preferences.lightPalette else preferences.darkPalette)=otherPalette) "Preset preserves other theme"
         let color = all.[0] :?> SettingsColorInput
         let swatch = color.Controls |> Seq.cast<Control> |> Seq.pick(function :? Button as b -> Some b | _ -> None)
@@ -550,8 +581,8 @@ let main() =
         preset.SelectedIndex <- 0
         Application.DoEvents()
         assertTrue (isBlue (active()) && preset.SelectedIndex=0) "A preset lost its edit after switching away"
-        let name = tr ThemePresets.names.[0]
-        assertTrue (preset.Text=name+"*" && preset.ItemText(1)=tr ThemePresets.names.[1])
+        let name = tr themes.[0].name
+        assertTrue (preset.Text=name+"*" && preset.ItemText(1)=tr themes.[1].name)
                    (sprintf "Edited preset is not marked: %s" preset.Text)
         // Reset restores the chosen preset's own colours, and it stays chosen.
         (findReset view.control).Value.PerformClick()
@@ -563,14 +594,14 @@ let main() =
         Application.DoEvents()
         assertTrue (same (active()) defaults) "Reset edit came back"
         // Editing while Custom is chosen changes Custom, typed in the short hex form.
-        preset.SelectedIndex <- ThemePresets.names.Length
+        preset.SelectedIndex <- themes.Length
         Application.DoEvents()
         let colorText = color.Controls |> Seq.cast<Control> |> Seq.pick(function :? TextBox as t -> Some t | _ -> None)
         colorText.Text <- "#f00"
         key colorText Keys.Enter
         Application.DoEvents()
         assertTrue (custom().tabTextColor.ToArgb()=Color.Red.ToArgb() && active().tabTextColor.ToArgb()=Color.Red.ToArgb()
-                    && preset.SelectedIndex=ThemePresets.names.Length) "Custom did not take the edit"
+                    && preset.SelectedIndex=themes.Length) "Custom did not take the edit"
         preset.SelectedIndex <- 0
         Application.DoEvents()
         (findReset view.control).Value.PerformClick()

@@ -545,7 +545,7 @@ Settings.tabOpacity.caption	Непрозорість вкладок (%)
 Settings.tabOpacity.description	За значення нижче 100 % вкладки напівпрозорі, а при наведенні стають непрозорими.
 Settings.tabOpacity.keywords	прозорість прозорий напівпрозорий альфа
 Settings.activeTabIndicator.caption	Індикатор активної вкладки
-Settings.activeTabIndicator.description	Виберіть, як виділяти активну вкладку.
+Settings.activeTabIndicator.description	Стандартний стиль, якщо тему не налаштовано на певний індикатор.
 Settings.activeTabIndicator.keywords	вибрана вкладка підсвічування
 Settings.indicatorStyles.0	Довга смуга
 Settings.indicatorStyles.1	Коротка смуга
@@ -637,7 +637,7 @@ Appearance.tabColors	Кольори вкладок
 Appearance.show	Показати
 Appearance.tabBar	Панель вкладок
 Appearance.colorPreset	Набір кольорів
-Appearance.custom	Власний
+Appearance.custom	Кольори вручну
 Appearance.switcherMagic	Магічні картки
 Appearance.wheelArc	Дуга
 Appearance.wheelCards	Горизонтальні картки
@@ -1426,3 +1426,132 @@ Diagnostics.eventHooks	Перехоплювачі подій
 Diagnostics.desktopHooks	Глобальні перехоплювачі
 Diagnostics.groups	Групи
 Diagnostics.tabs	Вкладки
+Themes.title	Теми вкладок
+Themes.browse	Керувати темами…
+Themes.edit	Редагувати тему вкладок…
+Themes.duplicate	Копіювати до «Мої теми»
+Themes.saveAs	Зберегти тему як…
+Themes.importFile	Імпортувати файл теми…
+Themes.paste	Вставити JSON теми…
+Themes.copy	Копіювати JSON теми
+Themes.exportFile	Експортувати тему…
+Themes.folder	Відкрити папку тем
+Themes.reload	Перезавантажити теми
+Themes.remove	Видалити тему…
+Themes.search	Пошук тем
+Themes.all	Усі теми
+Themes.classic	Кольори
+Themes.editors	Редактори
+Themes.vivid	Яскраві
+Themes.gradients	Градієнти
+Themes.styled	Особливі стилі
+Themes.tryEffects	Клацніть рядок, щоб застосувати градієнт, матове скло або інші ефекти.
+Themes.collapseAll	Згорнути все
+Themes.expandAll	Розгорнути все
+Themes.restore	Відновити
+Themes.restoreBuiltin	Відновити вбудовану тему…
+Themes.confirmRestore	Відновити початкові кольори й ефекти світлої та темної версій? Зміни цієї теми буде втрачено.
+Themes.inUse	Поточна тема
+Themes.personal	Мої теми
+Themes.noneFound	Відповідних тем немає
+Themes.alert	Сповіщення
+Themes.active	Активна
+Themes.inactive	Неактивна
+Themes.hover	Наведення
+Themes.alternate	Інший варіант
+Themes.more	Ще
+Themes.editCopy	Дублювати й редагувати
+Themes.newTheme	Нова тема
+Themes.preview	Попередній перегляд
+Themes.effects	Ефекти
+Themes.accent	Колір індикатора
+Themes.border	Роздільник
+Themes.activeInk	Текст активної вкладки
+Themes.inactiveInk	Текст неактивної вкладки
+Themes.fixedColor	Власний колір
+Themes.autoColor	Автоматично
+Themes.followText	Колір тексту
+Themes.followAccent	Колір акценту
+Themes.followBorder	Колір роздільника
+Themes.byBackground	За яскравістю тла
+Themes.startColor	Початок градієнта
+Themes.systemAccent	Акцент Windows
+Themes.adaptiveAccent	Адаптивний акцент
+Themes.windowsAllTabs	Windows (усі вкладки)
+Themes.windowsActiveTab	Windows (активна вкладка)
+Themes.gradient	Градієнт
+Themes.solid	Суцільний
+Themes.fill	Заливка вкладок
+Themes.imageFit	Вмістити
+Themes.imageZoomIn	Збільшити
+Themes.imageZoomOut	Зменшити
+Themes.imagePan	Змінюйте масштаб коліщатком. Щоб перемістити зображення, перетягуйте його за межами рамки.
+Themes.imageCrop	Тягніть за край рамки, щоб обрізати. Масштаб змінюйте коліщатком.
+Themes.imageText	На строкатих зображеннях під заголовками з’являється напівпрозоре тло.
+Themes.imagePaste	Вставити зображення
+Themes.imageUrl	Посилання на зображення (HTTPS)
+Themes.imageLoad	Завантажити
+Themes.imageLoading	Завантаження зображення…
+Themes.imageLinkError	Не вдалося завантажити зображення. Перевірте посилання або вставте зображення.
+Themes.imageLayout	Розміщення
+Themes.imageTile	Плиткою
+Themes.imageStrip	На всю панель
+Themes.imageActive	Лише активна вкладка
+Themes.imageEach	На кожній вкладці
+Themes.imageAdjust	Замінити або обрізати…
+Themes.imageDrop	Перетягніть зображення сюди або вставте його за допомогою Ctrl+V.
+Themes.imageError	Виберіть зображення PNG, JPEG, GIF або BMP розміром до 32 МБ і 48 мегапікселів.
+Themes.glass	Матове скло
+Themes.materials	Матеріали
+Themes.metal	Шліфований метал
+Themes.wood	Деревина
+Themes.carbon	Вуглеволокно
+Themes.foil	Голографічна фольга
+Themes.blueprint	Креслення
+Themes.film	Кіноплівка
+Themes.celadon	Селадонова полива
+Themes.gold	Шліфоване золото
+Themes.blurRadius	Розмиття шпалер
+Themes.tintOpacity	Непрозорість кольору (%)
+Themes.glassFallback	Ефект скла наразі недоступний. Буде використано суцільну заливку.
+Themes.endColor	Кінцевий колір
+Themes.angle	Кут (°)
+Themes.activeStroke	Активна рамка
+Themes.inactiveStroke	Неактивна рамка
+Themes.both	Світлий і темний
+Themes.variants	Варіанти
+Themes.editing	Редагування
+Themes.invalid	Перевірте файл теми
+Themes.nameRequired	Введіть назву теми до 100 символів.
+Themes.nameUsed	Ця назва теми вже використовується.
+Themes.changed	Файл теми змінено. Оновіть список тем перед редагуванням.
+Themes.tooLarge	Розмір файлу теми не може перевищувати 256 КБ.
+Themes.confirmDelete	Видалити цей файл теми? Вкладки з цією темою повернуться до стандартної теми.
+Themes.copied	JSON теми скопійовано.
+Themes.skipped	Пропущено файлів тем
+Themes.badGradient	Із цим градієнтом текст важко читати. Буде використано суцільну заливку.
+Themes.highContrast	Висока контрастність Windows має пріоритет над темами вкладок.
+Themes.nord	Nord
+Themes.dracula	Dracula
+Themes.solarized	Solarized
+Themes.gruvbox	Gruvbox
+Themes.catppuccin	Catppuccin
+Themes.tokyoNight	Tokyo Night
+Themes.oneDark	One Dark
+Themes.github	GitHub
+Themes.vividGreen	Яскраво-зелений
+Themes.vividOrange	Яскраво-помаранчевий
+Themes.vividSky	Небесно-блакитний
+Themes.vividRed	Яскраво-червоний
+Themes.underline	Підкреслення
+Themes.minimalOutline	Тонкий контур
+Themes.sunsetGradient	Градієнт заходу сонця
+Themes.auroraGradient	Північне сяйво
+Themes.sunriseGradient	Градієнт світанку
+Themes.sakuraGradient	Цвіт сакури
+Themes.irisGradient	Ірис
+Themes.lagoonGradient	Лагуна
+Themes.limeGradient	Лайм
+Themes.moonlightGradient	Місячне сяйво
+Themes.highContrastMono	Контрастний монохром
+Themes.retroTerminal	Ретротермінал

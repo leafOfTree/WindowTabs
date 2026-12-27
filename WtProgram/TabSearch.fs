@@ -723,7 +723,7 @@ type TabSearchForm(tabs:TabSearchEntry list, group:IntPtr list, ?settings:ISetti
     let mutable askBox : (SettingsInputFrame * TextBox) option = None
     /// The colour box, while a colour is asked for: its picker is a popup the palette must not
     /// close for.
-    let mutable colorBox : SettingsColorInput option = None
+    let mutable colorBox : LinkedColorInput option = None
     let form =
         let f =
             { new Form() with
@@ -1097,7 +1097,8 @@ type TabSearchForm(tabs:TabSearchEntry list, group:IntPtr list, ?settings:ISetti
     let answer() =
         match asking,askBox with
         | Some(question,_),Some(_,text) ->
-            match question.accept (text.Text.Trim()) with
+            let value = match colorBox with Some color -> color.Code | None -> text.Text.Trim()
+            match question.accept value with
             | None -> finish None
             | Some reason ->
                 asking <- Some(question,Some reason)
@@ -1118,9 +1119,13 @@ type TabSearchForm(tabs:TabSearchEntry list, group:IntPtr list, ?settings:ISetti
             | TextQuestion ->
                 let text = new TextBox(Font=SettingsUi.defaultBodyFont(),Text=question.value)
                 (new SettingsTextInput(text,Width=Dpi.scale SettingsShapes.editorWidth) :> SettingsInputFrame),text
-            | ColorQuestion ->
-                let color = new SettingsColorInput(Font=SettingsUi.defaultBodyFont())
-                (color :> IPropEditor).value <- box (try ColorTranslator.FromHtml question.value with _ -> Color.White)
+            | ColorQuestion dark ->
+                let color = new LinkedColorInput("command-color",Font=SettingsUi.defaultBodyFont(),AccessibleName=question.prompt)
+                color.ShowToken(dark,Theme.parseColorToken question.value |> Option.defaultValue (FixedColor Color.White))
+                color.FitSource()
+                color.TokenChanged.Add(fun token ->
+                    color.FitSource()
+                    if question.live then token |> Option.iter(fun value -> question.accept (Theme.formatColorToken value) |> ignore))
                 colorBox <- Some color
                 // Back to the palette once a colour is picked, so a click elsewhere still closes it.
                 color.PickerClosed.Add(fun _ -> if not closed && form.Visible then form.Activate())
@@ -1161,7 +1166,8 @@ type TabSearchForm(tabs:TabSearchEntry list, group:IntPtr list, ?settings:ISetti
             // Saved as typed or stepped with − and +, as the settings pages save: a value not yet
             // one is left alone, and Enter says why.
             match asking with
-            | Some(question,_) when question.live -> question.accept (text.Text.Trim()) |> ignore
+            | Some(question,_) when question.live && not (colorBox |> Option.exists(fun c -> c.Binding || c.SourceLabel<>"")) ->
+                question.accept (text.Text.Trim()) |> ignore
             | _ -> ())
         input.ReadOnly <- true
         setPrompt()

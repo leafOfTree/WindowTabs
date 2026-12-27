@@ -8,21 +8,29 @@ open Bemo.Win32.Forms
 
 /// An exterior alpha mask, independent of tab colour and text.
 module TabShadow =
-    let silhouette (bitmap:Bitmap) =
-        let rect = Rectangle(0, 0, bitmap.Width, bitmap.Height)
+    let private maskFor opaque (bitmap:Bitmap) =
+        // Bitmap.Width crosses into GDI+. Read it once, outside the pixel loop.
+        let width,height = bitmap.Width,bitmap.Height
+        let rect = Rectangle(0, 0, width, height)
         let data = bitmap.LockBits(rect, ImageLockMode.ReadOnly, PixelFormat.Format32bppArgb)
         try
-            let row = Array.zeroCreate<byte> (bitmap.Width * 4)
-            let mask = Array.zeroCreate<byte> (bitmap.Width * bitmap.Height)
-            for y in 0 .. bitmap.Height - 1 do
+            let row = Array.zeroCreate<byte> (width * 4)
+            let mask = Array.zeroCreate<byte> (width * height)
+            for y in 0 .. height - 1 do
                 Marshal.Copy(IntPtr.Add(data.Scan0, y * data.Stride), row, 0, row.Length)
-                for x in 0 .. bitmap.Width - 1 do
+                let start = y*width
+                for x in 0 .. width - 1 do
                     // The strip uses alpha=1 for otherwise empty hit-test areas.
                     let a = row.[x * 4 + 3]
-                    mask.[y * bitmap.Width + x] <- if a <= 1uy then 0uy else a
+                    mask.[start+x] <- if a <= 1uy then 0uy elif a>=opaque then 255uy else a
             mask
         finally
             bitmap.UnlockBits(data)
+
+    let silhouette bitmap = maskFor 255uy bitmap
+    /// Glass transmits the backdrop. Its title and hover state must not cast
+    /// extra shadows inside the strip or invalidate a cached outer shadow.
+    let glassSilhouette bitmap = maskFor (byte TabGlass.minAlpha) bitmap
 
     /// A row of tabs over a window's lower edge stands on an edge that goes on beyond it, the
     /// taskbar or the desktop, so its shadow runs on to that edge instead of fading into a junction.
@@ -206,28 +214,38 @@ type TabShadowWindow(os:OS, owner:IntPtr) =
         else window.hide()
 
     /// `flush`: the row stands on an edge that goes on beyond it (`TabShadow.flushOn`).
-    member this.update(image:Img, alpha:byte, newDirection:TabDirection, ?flush:bool) =
+    member this.update(image:Img, alpha:byte, newDirection:TabDirection, ?flush:bool, ?glass:bool, ?silhouette:byte[]) =
         let flush = defaultArg flush false
         let nextPadding = max 3 (Dpi.scale 15)
         if nextPadding <> padding then
             cached |> Option.iter(fun (_,_,_,_,_,bitmap) -> bitmap.Dispose())
             cached <- None
             padding <- nextPadding
-        let mask = TabShadow.silhouette image.bitmap
-        let bitmap =
+        let mask =
+            match silhouette with
+            | Some cachedMask -> cachedMask
+            | None when defaultArg glass false -> TabShadow.glassSilhouette image.bitmap
+            | None -> TabShadow.silhouette image.bitmap
+        let bitmap,reused =
             match cached with
-            | Some(w, h, previous, previousDirection, previousFlush, bitmap) when w = image.width && h = image.height && previousDirection = newDirection && previousFlush = flush && previous = mask -> bitmap
+            | Some(w, h, previous, previousDirection, previousFlush, bitmap) when w = image.width && h = image.height && previousDirection = newDirection && previousFlush = flush && previous = mask -> bitmap,true
             | previous ->
                 let bitmap = renderer.Render(image.width,image.height,mask,padding,newDirection,flush=flush)
                 previous |> Option.iter (fun (_, _, _, _, _, old) -> old.Dispose())
                 cached <- Some(image.width, image.height, mask, newDirection, flush, bitmap)
-                bitmap
+                bitmap,false
+        let retained = reused && enabled && opacity=alpha && window.isVisible
         direction <- newDirection
         opacity <- alpha
         enabled <- true
-        // Use the cached bitmap directly; Window.update makes another bitmap.
-        Win32Helper.UpdateLayeredWindow(helper.hwnd, this.location.Point, bitmap, alpha)
-        window.showNoActivate()
+        // The compositor already has an unchanged shadow. Activation and
+        // visibility recovery still force an upload through sync().
+        let target = this.location
+        if retained then
+            if window.bounds.location<>target then window.updateLocation(target)
+        else
+            Win32Helper.UpdateLayeredWindow(helper.hwnd,target.Point,bitmap,alpha)
+            if not window.isVisible then window.showNoActivate()
 
     interface IDisposable with
         member this.Dispose() =

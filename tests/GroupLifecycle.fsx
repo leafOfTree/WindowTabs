@@ -246,6 +246,35 @@ let main() =
                 result <- Some(try Choice1Of2(action info.group) with error -> Choice2Of2 error))
             pumpUntil "Group dispatcher did not complete" (fun () -> result.IsSome)
             match result.Value with Choice1Of2 value -> value | Choice2Of2 error -> raise error
+        // At startup the wallpaper can finish after a group takes its snapshot
+        // but before its strip subscribes. No second theme change should be needed.
+        if not SystemInformation.HighContrast then
+            let before = api.appearance
+            use bitmap = new Drawing.Bitmap(8,8)
+            let bounds = Drawing.Rectangle(0,0,8,8)
+            let picture = GlassWallpaper.FromImage(bounds,bounds,WallpaperPosition.Fill,Drawing.Color.Black,bitmap)
+            use ready = new ManualResetEventSlim(false)
+            let read (token:CancellationToken) = ready.Wait(token); Some picture
+            let dispatcher = InvokerService.invoker :> IDispatcher
+            use monitor = ThemeService.startMonitoring dispatcher read
+            api.updateAppearance(PaletteEditing.chooseTheme (ThemeService.isDarkFor before) "frosted-glass")
+            let late = GroupInfo(false,api,dispatcher)
+            try
+                let cold = onGroup late (fun group -> group.tabAppearance.tabEffects)
+                check (cold.fill=SolidFill && cold.glassLayer.IsNone) "Expected a cold glass snapshot"
+                ready.Set()
+                pumpUntil "Wallpaper did not finish before strip setup" (fun () ->
+                    ThemeService.currentAppearance().tabEffects.glassLayer.IsSome)
+                let first = onGroup late (fun group ->
+                    TabStripDecorator(group) |> ignore
+                    group.tabAppearance.tabEffects)
+                check (first.glassLayer |> Option.exists (fun layer -> layer.wallpaper=picture))
+                      "A group missed the wallpaper notification before strip setup"
+            finally
+                ready.Set()
+                (late :> IGroup).destroy()
+                pumpUntil "Delayed glass group did not exit" (fun () -> late.isExited)
+                api.updateAppearance(fun _ -> before)
         // Discovery and a retiring source can both see focus changes with no tabs.
         for info in [source;combined] do
             onGroup info (fun group ->
@@ -321,10 +350,11 @@ let main() =
             let run action = onGroup fixture action
             let count() = run (fun g -> g.ts.tabSprites.count)
             let menuOf() =
-                OS().windowsInZorder.list |> List.pick(fun window ->
+                OS().windowsInZorder.list |> List.tryPick(fun window ->
                     match Control.FromHandle(window.hwnd) with
                     | :? ThemedContextMenu as menu when menu.Visible -> Some menu
                     | _ -> None)
+                |> Option.defaultWith(fun () -> failwith "Right-click did not open the tab menu")
             let pointsOn (g:WindowGroup) hwnd part =
                 let strip = g.ts
                 let tab = Tab(defaultArg hwnd g.topWindow)
@@ -370,8 +400,10 @@ let main() =
                 menu.DrawToBitmap(bitmap,Drawing.Rectangle(Drawing.Point.Empty,bitmap.Size))
                 bitmap.Save(Path.Combine(__SOURCE_DIRECTORY__,"Debug","stack-context-"+name+".png"),Drawing.Imaging.ImageFormat.Png)
             let find label (items:ToolStripItemCollection) =
+                let caption = Localization.tr label
                 items |> Seq.cast<ToolStripItem>
-                |> Seq.pick(function :? ToolStripMenuItem as item when item.Text=Localization.tr label -> Some item | _ -> None)
+                |> Seq.tryPick(function :? ToolStripMenuItem as item when item.Text=caption -> Some item | _ -> None)
+                |> Option.defaultWith(fun () -> failwithf "Missing tab menu item: %s" caption)
             let withMenu hwnd choose =
                 run (fun g ->
                     pressTab g hwnd false
@@ -515,13 +547,22 @@ let main() =
                 let mutable preview = false
                 try
                     ColorPicker.show <- fun _ _ paint finish ->
-                        paint Drawing.Color.Gold
+                        paint (FixedColor Drawing.Color.Gold)
                         preview <- order |> List.forall(fun h -> overrides.TryFind h=Some(CustomColor Drawing.Color.Gold))
                         finish false
                     colour Strings.Settings.customTabColor
                     pumpUntil "Custom colour preview did not reach all selected windows" (fun () -> preview)
                     check (run (fun g -> g.tabColor a=Some(PaletteColor 5) && g.tabColor b=Some(PaletteColor 3)))
                           "Cancel did not put back each tab's own colour"
+                    let mutable applied = false
+                    ColorPicker.show <- fun _ _ paint finish ->
+                        paint (AccentToken AdaptiveAccent)
+                        finish true
+                        applied <- true
+                    colour Strings.Settings.customTabColor
+                    pumpUntil "The second custom picker did not run" (fun () -> applied)
+                    check (run (fun g -> order |> List.forall(fun h -> g.tabColor h=Some(AccentColor AdaptiveAccent))))
+                          "Applying a system colour to multiple tabs stored a fixed RGB"
                 finally ColorPicker.show <- show
                 colour Strings.Settings.clearTabColor
                 pumpUntil "Clearing colour left a selected window tinted" (fun () -> overrides.IsEmpty)
@@ -639,8 +680,11 @@ let main() =
                     pumpUntilShowing "The wheel missed the next visible tab"
                         (fun () -> run (fun g -> sprintf "delta %d, expected %A, active %A, strip %A, saved %A" delta expected g.topWindow g.ts.visibleTabs g.lorder.list))
                         (fun () -> run (fun g -> g.topWindow=expected))
+                // The middle title is hittable before the column finishes growing.
+                // The first right-click below targets the bottom row.
                 pumpUntil "Wheel fixture did not show the expanded sidebar" (fun () ->
-                    run (fun g -> g.ts.visibleTabs=[Tab lead;Tab last;Tab c] && g.topWindow=last && titleReady g last))
+                    run (fun g -> g.ts.visibleTabs=[Tab lead;Tab last;Tab c] && g.topWindow=last &&
+                                  g.ts.bounds.height>=g.ts.columnContentHeight && titleReady g last && titleReady g c))
                 checkCloseAfter Strings.TabMenu.closeBelow false
                 wheel 120 lead
                 wheel -120 last

@@ -196,5 +196,5 @@ module GS =
 module ColorPicker =
     /// Centred over a window's bounds, from a colour: each colour as it is picked, then whether
     /// the last was kept (Cancel or Esc gives false).
-    let mutable show : Rectangle -> Color -> (Color -> unit) -> (bool -> unit) -> unit =
+    let mutable show : Rectangle -> (bool*ThemeColorToken) -> (ThemeColorToken -> unit) -> (bool -> unit) -> unit =
         fun _ _ _ closed -> closed false

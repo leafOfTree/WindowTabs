@@ -545,7 +545,7 @@ Settings.tabOpacity.caption	Opasitas tab (%)
 Settings.tabOpacity.description	Di bawah 100%, tab terlihat semi-transparan hingga penunjuk diarahkan ke tab.
 Settings.tabOpacity.keywords	transparansi transparan tembus pandang alfa
 Settings.activeTabIndicator.caption	Indikator tab aktif
-Settings.activeTabIndicator.description	Pilih cara menyorot tab aktif.
+Settings.activeTabIndicator.description	Gaya default saat tema tidak mengatur indikator.
 Settings.activeTabIndicator.keywords	tab terpilih sorotan
 Settings.indicatorStyles.0	Bilah panjang
 Settings.indicatorStyles.1	Bilah pendek
@@ -637,7 +637,7 @@ Appearance.tabColors	Warna tab
 Appearance.show	Tampilkan
 Appearance.tabBar	Bilah tab
 Appearance.colorPreset	Prasetel warna
-Appearance.custom	Kustom
+Appearance.custom	Warna manual
 Appearance.switcherMagic	Kartu ajaib
 Appearance.wheelArc	Busur
 Appearance.wheelCards	Kartu horizontal
@@ -1426,3 +1426,132 @@ Diagnostics.eventHooks	Hook peristiwa
 Diagnostics.desktopHooks	Hook global
 Diagnostics.groups	Grup
 Diagnostics.tabs	Tab
+Themes.title	Tema tab
+Themes.browse	Kelola tema…
+Themes.edit	Edit tema tab…
+Themes.duplicate	Salin ke Tema saya
+Themes.saveAs	Simpan tema sebagai…
+Themes.importFile	Impor file tema…
+Themes.paste	Tempel JSON tema…
+Themes.copy	Salin JSON tema
+Themes.exportFile	Ekspor tema…
+Themes.folder	Buka folder tema
+Themes.reload	Muat ulang tema
+Themes.remove	Hapus tema…
+Themes.search	Cari tema
+Themes.all	Semua tema
+Themes.classic	Warna
+Themes.editors	Editor
+Themes.vivid	Cerah
+Themes.gradients	Gradien
+Themes.styled	Gaya khusus
+Themes.tryEffects	Klik baris untuk menerapkan gradasi, kaca buram, atau efek lainnya.
+Themes.collapseAll	Ciutkan semua
+Themes.expandAll	Perluas semua
+Themes.restore	Pulihkan
+Themes.restoreBuiltin	Pulihkan tema bawaan…
+Themes.confirmRestore	Pulihkan warna dan efek asli versi terang dan gelap? Perubahan Anda pada tema ini akan hilang.
+Themes.inUse	Aktif
+Themes.personal	Tema saya
+Themes.noneFound	Tidak ada tema yang cocok
+Themes.alert	Peringatan
+Themes.active	Aktif
+Themes.inactive	Nonaktif
+Themes.hover	Disorot
+Themes.alternate	Varian lain
+Themes.more	Lainnya
+Themes.editCopy	Salin dan edit
+Themes.newTheme	Tema baru
+Themes.preview	Pratinjau langsung
+Themes.effects	Efek
+Themes.accent	Warna indikator
+Themes.border	Pemisah
+Themes.activeInk	Teks aktif
+Themes.inactiveInk	Teks nonaktif
+Themes.fixedColor	Warna kustom
+Themes.autoColor	Otomatis
+Themes.followText	Pakai warna teks
+Themes.followAccent	Pakai warna aksen
+Themes.followBorder	Pakai warna pemisah
+Themes.byBackground	Ikuti kecerahan latar
+Themes.startColor	Awal gradasi
+Themes.systemAccent	Aksen Windows
+Themes.adaptiveAccent	Aksen adaptif
+Themes.windowsAllTabs	Windows (semua tab)
+Themes.windowsActiveTab	Windows (tab aktif)
+Themes.gradient	Gradien
+Themes.solid	Solid
+Themes.fill	Isian tab
+Themes.imageFit	Sesuaikan
+Themes.imageZoomIn	Perbesar
+Themes.imageZoomOut	Perkecil
+Themes.imagePan	Gulir untuk memperbesar. Seret di luar pilihan untuk menggeser gambar.
+Themes.imageCrop	Seret tepi untuk mengubah bingkai. Gulir untuk memperbesar.
+Themes.imageText	Latar semitransparan memudahkan pembacaan judul pada gambar yang rumit.
+Themes.imagePaste	Tempel gambar
+Themes.imageUrl	URL gambar (HTTPS)
+Themes.imageLoad	Muat
+Themes.imageLoading	Memuat gambar…
+Themes.imageLinkError	Gambar tidak dapat dimuat. Periksa tautan atau tempel gambar.
+Themes.imageLayout	Penempatan
+Themes.imageTile	Ubin
+Themes.imageStrip	Sepanjang bilah
+Themes.imageActive	Hanya tab aktif
+Themes.imageEach	Setiap tab
+Themes.imageAdjust	Ganti atau potong…
+Themes.imageDrop	Letakkan gambar di sini atau tempel dengan Ctrl+V.
+Themes.imageError	Pilih gambar PNG, JPEG, GIF, atau BMP hingga 32 MB dan 48 megapiksel.
+Themes.glass	Kaca buram
+Themes.materials	Bahan
+Themes.metal	Logam sikat
+Themes.wood	Serat kayu
+Themes.carbon	Serat Karbon
+Themes.foil	Foil Holografis
+Themes.blueprint	Cetak Biru
+Themes.film	Pita Film
+Themes.celadon	Glasir Seladon
+Themes.gold	Emas Sikat
+Themes.blurRadius	Keburaman wallpaper
+Themes.tintOpacity	Opasitas warna (%)
+Themes.glassFallback	Efek kaca tidak tersedia saat ini. Warna solid akan digunakan.
+Themes.endColor	Warna akhir
+Themes.angle	Sudut (°)
+Themes.activeStroke	Garis tepi aktif
+Themes.inactiveStroke	Garis tepi nonaktif
+Themes.both	Terang dan gelap
+Themes.variants	Varian
+Themes.editing	Sedang diedit
+Themes.invalid	Periksa file tema
+Themes.nameRequired	Masukkan nama tema hingga 100 karakter.
+Themes.nameUsed	Nama tema ini sudah digunakan.
+Themes.changed	File tema telah berubah. Muat ulang tema sebelum mengedit.
+Themes.tooLarge	Ukuran file tema tidak boleh melebihi 256 KB.
+Themes.confirmDelete	Hapus file tema ini? Tab yang menggunakannya akan kembali ke tema bawaan.
+Themes.copied	JSON tema disalin.
+Themes.skipped	File tema yang dilewati
+Themes.badGradient	Gradien ini membuat teks sulit dibaca. Warna solid akan digunakan.
+Themes.highContrast	Kontras Tinggi Windows mengesampingkan tema tab.
+Themes.nord	Nord
+Themes.dracula	Dracula
+Themes.solarized	Solarized
+Themes.gruvbox	Gruvbox
+Themes.catppuccin	Catppuccin
+Themes.tokyoNight	Tokyo Night
+Themes.oneDark	One Dark
+Themes.github	GitHub
+Themes.vividGreen	Hijau cerah
+Themes.vividOrange	Jingga cerah
+Themes.vividSky	Biru langit cerah
+Themes.vividRed	Merah cerah
+Themes.underline	Garis bawah
+Themes.minimalOutline	Garis tepi minimal
+Themes.sunsetGradient	Gradien senja
+Themes.auroraGradient	Gradien aurora
+Themes.sunriseGradient	Gradien fajar
+Themes.sakuraGradient	Gradien sakura
+Themes.irisGradient	Gradien iris
+Themes.lagoonGradient	Gradien laguna
+Themes.limeGradient	Gradien jeruk nipis
+Themes.moonlightGradient	Gradien cahaya bulan
+Themes.highContrastMono	Monokrom kontras tinggi
+Themes.retroTerminal	Terminal retro

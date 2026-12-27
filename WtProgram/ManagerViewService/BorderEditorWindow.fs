@@ -31,73 +31,6 @@ type private BorderSwatch(ink:Color,name:string,theme:SettingsPalette) =
             mark.LineJoin <- Drawing2D.LineJoin.Round
             g.DrawLines(mark,[|PointF(cx-px 5,cy);PointF(cx-px 1,cy+px 4);PointF(cx+px 5,cy-px 4)|])
 
-/// The number field owns the value and keyboard focus, including during a drag.
-type private BorderSlider(field:SettingsNumberInput,theme:SettingsPalette,dragChanged:bool -> unit) as this =
-    inherit Control(TabStop=false,Cursor=Cursors.Hand,AccessibleRole=AccessibleRole.Slider,
-                    AccessibleName=field.AccessibleName,BackColor=theme.background)
-    let inset = Dpi.scale 9
-    let span() = max 1 (this.Width-2*inset)
-    let range = field.Maximum - field.Minimum
-    let mutable dragOffset = None
-    let setAt x =
-        let offset = max 0 (min (span()) (x-inset))
-        if dragOffset <> Some offset then
-            let first = dragOffset.IsNone
-            dragOffset <- Some offset
-            if first then dragChanged true
-            let value = field.Minimum + Math.Round(decimal offset * range / decimal (span()),MidpointRounding.AwayFromZero)
-            if first || field.Value<>value then field.Value <- value
-            this.Invalidate()
-    let finish() =
-        if dragOffset.IsSome then
-            dragOffset <- None
-            this.Invalidate()
-            dragChanged false
-    do
-        this.DoubleBuffered <- true
-        field.ValueChanged.Add(fun _ -> this.Invalidate())
-        field.EnabledChanged.Add(fun _ -> this.Enabled <- field.Enabled)
-    override this.OnMouseDown(e) =
-        base.OnMouseDown(e)
-        if e.Button=MouseButtons.Left then
-            field.TextBox.Focus() |> ignore
-            this.Capture <- true
-            setAt e.X
-    override this.OnMouseMove(e) =
-        base.OnMouseMove(e)
-        if dragOffset.IsSome && e.Button=MouseButtons.Left then setAt e.X
-    override this.OnMouseUp(e) =
-        if dragOffset.IsSome && e.Button=MouseButtons.Left then
-            setAt e.X
-            finish()
-        base.OnMouseUp(e)
-    override this.OnMouseCaptureChanged(e) =
-        base.OnMouseCaptureChanged(e)
-        if not this.Capture then finish()
-    override this.OnPaint(e) =
-        let g = e.Graphics
-        g.SmoothingMode <- Drawing2D.SmoothingMode.AntiAlias
-        let offset =
-            match dragOffset with
-            | Some pixels -> pixels
-            | None -> int (Math.Round(decimal (span()) * (field.Value-field.Minimum) / range))
-        let x = inset + offset
-        let y = this.Height/2
-        let ink = if this.Enabled then theme.accent else theme.disabledText
-        use rail = new Pen((if this.Enabled then theme.muted else theme.border),float32 (Dpi.scale 3))
-        rail.StartCap <- Drawing2D.LineCap.Round
-        rail.EndCap <- Drawing2D.LineCap.Round
-        g.DrawLine(rail,inset,y,inset+span(),y)
-        rail.Color <- ink
-        g.DrawLine(rail,inset,y,x,y)
-        let circle color radius =
-            let r = Dpi.scale radius
-            use brush = new SolidBrush(color:Color)
-            g.FillEllipse(brush,x-r,y-r,2*r,2*r)
-        circle theme.border 8
-        circle theme.surface 7
-        circle ink (if dragOffset.IsSome then 4 else 5)
-
 /// The settings page and each group's own STA use the same editor.
 type BorderEditorWindow(initial:GroupBorderStyle,ink:TabColorChoice option -> Color,
                         hint:string,apply:GroupBorderStyle -> unit,?matchedRadius:int,
@@ -133,8 +66,7 @@ type BorderEditorWindow(initial:GroupBorderStyle,ink:TabColorChoice option -> Co
                                         AccessibleName=tr activeText)
     let opacity = number Strings.TabMenu.borderOpacityUnit 1 100 initial.opacity
     let auto = new SettingsToggle(AccessibleName=tr Strings.TabMenu.borderAuto)
-    let colorInput = new SettingsColorInput(AccessibleName=tr Strings.TabMenu.borderPalette,Font=SettingsUi.bodyFont())
-    let colorEditor = colorInput :> IPropEditor
+    let colorInput = new LinkedColorInput("border-color",AccessibleName=tr Strings.TabMenu.borderPalette,Font=SettingsUi.bodyFont())
     let hex = colorInput.TextBox
     let validHex() = (SettingsHex.parse hex.Text).IsSome
     let mutable last = initial
@@ -159,7 +91,7 @@ type BorderEditorWindow(initial:GroupBorderStyle,ink:TabColorChoice option -> Co
     member _.OpacityInput = opacity
     member _.HexInput = hex
     member _.GroupColorToggle = auto
-    member _.ColorInput = colorInput
+    member _.ColorInput = colorInput :> SettingsColorInput
 
     override this.ProcessCmdKey(msg:byref<Message>,keys:Keys) =
         match keys with
@@ -225,7 +157,7 @@ type BorderEditorWindow(initial:GroupBorderStyle,ink:TabColorChoice option -> Co
             let caption = label name y
             let height = max (px 20) (caption.GetPreferredSize(Size(caption.Width,0)).Height)
             caption.SetBounds(px 22,px (y+16)-height,px 210,height)
-            let slider = new BorderSlider(field,palette,dragChanged,Name=sliderName)
+            let slider = new SettingsNumberSlider(field,dragChanged,Name=sliderName,BackColor=palette.background)
             place slider 16 (y+16) 208 22
             place field 238 y 140 34
             field.ValueChanged.Add(fun _ -> edited())
@@ -296,7 +228,15 @@ type BorderEditorWindow(initial:GroupBorderStyle,ink:TabColorChoice option -> Co
                     auto.Checked <- choice.IsNone
                     for c,swatch in swatches do
                         swatch.Checked <- (choice=Some c)
-                    colorEditor.value <- box (ink choice)
+                    let dark = Theme.darkBar (ThemeService.currentAppearance().tabNormalBgColor)
+                    let token =
+                        match choice with
+                        | Some(AccentColor source) -> AccentToken source
+                        | _ -> FixedColor(ink choice)
+                    colorInput.ShowToken(dark,token)
+                    colorInput.FitSource()
+                    colorInput.Width <- max (px 140) colorInput.Width
+                    colorInput.Left <- px 378-colorInput.Width
                     edited()
                 finally syncing <- false
         auto.CheckedChanged.Add(fun _ -> select (if auto.Checked then None else Some manual))
@@ -304,9 +244,15 @@ type BorderEditorWindow(initial:GroupBorderStyle,ink:TabColorChoice option -> Co
             swatch.CheckedChanged.Add(fun _ -> if swatch.Checked then select (Some c))
         let custom (color:Color) =
             if not syncing && not auto.Checked && color.ToArgb()<>(ink selected).ToArgb() then select (Some(CustomColor color))
-        colorEditor.changed.Add(fun () -> custom (unbox colorEditor.value))
+        colorInput.TokenChanged.Add(fun token ->
+            if not syncing && not auto.Checked then
+                match token,selected with
+                | Some(FixedColor color),Some(PaletteColor _) -> custom color
+                | Some value,_ -> select (Some(Theme.colorChoice value))
+                | _ -> ())
         hex.TextChanged.Add(fun _ ->
-            GroupBorder.tryHex hex.Text |> Option.iter(fun c -> custom (ink (Some c)))
+            if not colorInput.Binding && colorInput.SourceLabel="" then
+                GroupBorder.tryHex hex.Text |> Option.iter(fun c -> custom (ink (Some c)))
             colorLabel.Text <- tr (if validHex() then Strings.TabMenu.borderPalette else Strings.TabMenu.borderInvalid))
         let divider = new Panel(Name="border-divider",BackColor=palette.border)
         place divider 22 0 356 1
@@ -490,7 +436,9 @@ module BorderEditorPopup =
 
     let showGlobal (settings:ISettings) (area:Rectangle) = openEditor <| fun () ->
         let read() = settings.getValue "groupBorderStyle" :?> GroupBorderStyle
-        let ink = GroupBorder.color (ThemeService.currentIsDark()) (SettingsColors.current()).accent None
+        let ink choice =
+            let dark = Theme.darkBar (ThemeService.currentAppearance().tabNormalBgColor)
+            GroupBorder.color dark (SettingsColors.current()).accent None choice
         new BorderEditorWindow(read(),ink,tr Strings.TabMenu.borderPreview,
                                (fun value -> settings.setValue("groupBorderStyle",box value)),isGlobal=true,Area=area,
                                readCurrent=(fun () -> read(),false))

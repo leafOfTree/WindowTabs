@@ -28,8 +28,39 @@
 - Values that group threads read often do not wait on the main thread: the appearance
   (`ThemeService.publishPreferences`), `getValue` (fetched once per key into a cache the
   owner clears on every write) and window renames (an immutable map).
+- Theme gallery choices use the same settings update as the Appearance page.
+  Each group responds to `ThemeService.changed` asynchronously. Restore changes
+  only the colour selections and keeps concurrent layout changes.
 - Settings views can receive an `ISettings` dependency (Appearance currently does).
-  Pure palette presets live in `ThemePresets`, not in the view.
+  The settings owner loads user themes from `Themes/*.json` and local built-in
+  changes from `Themes/Overrides/*.json` at startup and on explicit reload.
+  `ThemeRegistry` publishes an immutable catalogue shared by
+  the gallery, editor, command palette and group threads. `ThemePresets` combines
+  each variant with saved colours and `PaletteEditing` handles edits and pairing.
+  The picker saves Windows colour sources separately from their RGB fallback.
+  Group threads resolve the sources from the cached accent on theme changes.
+- Glass appearances request the wallpaper lazily through `GlassWallpaperCache`.
+  A single `LatestWork` worker reads the shell and reduces the images. The main
+  dispatcher publishes immutable colour sums and triggers the usual appearance
+  refresh. A group subscribes to theme changes and refreshes its construction
+  snapshot before setting up the first strip frame. This covers a wallpaper
+  read that finished while the strip was waiting for the group thread.
+  Display and desktop preference events invalidate old requests.
+  Tab strips and previews create their own short-lived brushes from those sums.
+  The wallpaper tint is fixed relative to the strip.
+- On supported Windows 11 desktops, `GlassBackdrop` keeps the strip's hit
+  mask on the parent HWND and uploads titles, icons and tint to a transparent
+  layered child. `HostBackdrop` places a clipped host backdrop brush beneath
+  the child. The group's STA owns the composition objects and shares a
+  dispatcher queue across its backdrops. Windows updates the blur during a move
+  without screenshots, polling or a fresh strip image. If composition fails,
+  `TabGlass.protect` makes the surface opaque and leaves outside hit targets intact.
+- `TabMaterials` shares immutable intensity maps for metal, wood and carbon fibre.
+  Blueprint grids align to the strip. Drafting arcs, foil reflections and
+  film perforations follow each tab. No animation timer or image file is needed.
+  `ThemeRegistry.resolveTheme` selects a fixed-width face only for the built-in
+  Retro Terminal. All other tabs use the system font. Groups rebuild title
+  fonts when the face, DPI or tab height changes.
 - Destroyed HWND subscriptions are removed before disposing their hooks. Group exit
   removes the group from the main-thread registry and releases drag notifications.
   `WinEventRanges` combines only consecutive event IDs. For a known UI thread,

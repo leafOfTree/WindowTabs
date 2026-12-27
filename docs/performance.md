@@ -105,6 +105,12 @@ have narrower tabs. Hit samples visit the first 300 physical x coordinates by
 default, not the entire strip. This is a fixed reproducible workload, not a
 representative distribution of mouse movement.
 
+Add `-Glass` to a sprite run to compare each solid strip with its glass
+equivalent in the same process. Cases ending in `-glass` sample a synthetic
+wallpaper prepared before timing. They include texture generation, drawing
+and disposal at the default blur radius and tint opacity. They never read
+the Windows wallpaper. Compare runs with the same flags and iteration count.
+
 Reports include median/p95/p99 wall time, process CPU time, generation 0/1/2
 collection counts, and GDI/USER/handle/private-byte deltas. Collection before and
 after each scenario is outside timing; the explicit per-render collection is
@@ -162,6 +168,16 @@ hover within one tab and unchanged attention or z-order can skip a redraw.
 A position-only move reuses the strip and shadow pixels. A resize hides
 the strip until the move-size loop finishes. Check activation and recovery
 from an externally hidden popup separately.
+
+Use `-Native -Glass` on both builds for a five-tab comparison at 96 and
+144 DPI. The cases cover caption drags (`window-drag`), plain position
+notifications (`window-move`), reordering a tab (`tab-slide`) and crossing
+tabs with the pointer. The synthetic wallpaper covers the off-screen strip.
+On supported desktops Windows blurs the live backdrop beneath the foreground.
+The strip reuses the composition visuals and hit mask until the shape changes.
+Timings include foreground upload, any mask changes and shadow work. They
+exclude the compositor's presentation time. Check moving and stationary
+strips on the same Windows build with the same transparency settings.
 
 During a title-bar move, the row keeps its horizontal layout and hover button
 margin until release or a change of size or edge. On release, centred tabs ease

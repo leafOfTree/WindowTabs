@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "name": "Harbour",
+  "light": {
+    "colors": {
+      "activeBg": "#C6E6F5",
+      "hoverBg": "#E0F0F3",
+      "inactiveBg": "#EBF0F4",
+      "border": "#AAC4D2",
+      "text": "#163C50",
+      "inactiveText": "#435B6B",
+      "flashBg": "#FFDDAD",
+      "accent": "#127978"
+    },
+    "effects": {
+      "fill": "gradient",
+      "gradientEnd": "#CBF2E3",
+      "gradientAngle": 25,
+      "indicator": "Edge"
+    }
+  },
+  "dark": {
+    "colors": {
+      "activeBg": "#133448",
+      "hoverBg": "#234151",
+      "inactiveBg": "#16212B",
+      "border": "#274451",
+      "text": "#EBF7FC",
+      "inactiveText": "#A7C2D4",
+      "flashBg": "#744627",
+      "accent": "#60DAC3"
+    },
+    "effects": {
+      "fill": "gradient",
+      "gradientEnd": "#195D65",
+      "gradientAngle": 25,
+      "indicator": "Edge"
+    }
+  }
+}

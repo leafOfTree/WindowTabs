@@ -137,7 +137,11 @@ module CommandPalette =
                           match action with
                           | ACommand command -> command.choiceLabels
                           | AChoice(item,_,_) -> choiceLabels item
-                          | ASetting item when item.id=presetId -> Strings.Appearance.custom :: List.ofArray ThemePresets.names
+                          | ASetting item when item.id=presetId ->
+                              [ yield Strings.Appearance.custom
+                                yield Strings.Appearance.light
+                                yield Strings.Appearance.dark
+                                for theme in ThemeRegistry.all() do yield! ThemeRegistry.searchLabels theme ]
                           | ANumberKeys _ -> numberKeyOptions() |> List.map fst
                           | _ -> []
                       { row index text.caption (text.caption::text.keywords::text.description::options) (extra action)

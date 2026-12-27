@@ -156,8 +156,8 @@ module WebsiteIcons =
           text.StartsWith("R0lG",StringComparison.Ordinal) || text.StartsWith("Qk",StringComparison.Ordinal) ||
           text.StartsWith("AAAB",StringComparison.Ordinal) || text.StartsWith("PHN2",StringComparison.Ordinal) || text.Length>=64))
 
-    let fromBase64 (text:string) =
-        if text.Length>6*1024*1024 then None else
+    let internal imageBytes limit (text:string) =
+        if text.Length>limit*3/2 then None else
         let payload =
             if text.StartsWith("data:",StringComparison.OrdinalIgnoreCase) then
                 let comma = text.IndexOf(',')
@@ -166,8 +166,12 @@ module WebsiteIcons =
                     text.Substring(comma+1)
                 else ""
             else text
-        try Convert.FromBase64String payload |> fromBytes
+        try
+            let data = Convert.FromBase64String payload
+            if data.Length>0 && data.Length<=limit then Some data else None
         with :? FormatException -> None
+
+    let fromBase64 text = imageBytes imageLimit text |> Option.bind fromBytes
 
     let private request (client:HttpClient) (token:CancellationToken) (uri:Uri) limit =
         let rec read (url:Uri) redirects = async {
@@ -260,13 +264,26 @@ module WebsiteIcons =
                 return raise (ImageFailure UnsupportedWebP)
             | None -> return raise (ImageFailure Invalid) }
 
-    let fetch (site:Uri) (token:CancellationToken) = async {
+    let private download (site:Uri) (token:CancellationToken) run = async {
         if not(web site) then raise BlockedAddress
         use handler = new HttpClientHandler(AllowAutoRedirect=false,UseCookies=false,UseDefaultCredentials=false,
                                             AutomaticDecompression=(DecompressionMethods.GZip ||| DecompressionMethods.Deflate))
         use client = new HttpClient(handler)
         client.DefaultRequestHeaders.UserAgent.ParseAdd("WindowTabs")
-        return! find (request client token) site }
+        return! run (request client token) site }
+
+    let fetch site token = download site token find
+
+    /// Keep the original raster for the background cropper. A web page's
+    /// favicon is never a substitute for a missing background image.
+    let internal fetchImage limit site token =
+        download site token (fun get url -> async {
+            let! response = get url (limit+1)
+            return
+                match response with
+                | Some(_,mime,data) when mime<>"text/html" && mime<>"application/xhtml+xml" &&
+                                         data.Length>0 && data.Length<=limit -> Some data
+                | _ -> None })
 
     let save (folder:string) choice (data:Artwork) =
         try

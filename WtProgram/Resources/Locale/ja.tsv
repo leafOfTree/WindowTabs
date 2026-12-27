@@ -545,7 +545,7 @@ Settings.tabOpacity.caption	タブの不透明度 (%)
 Settings.tabOpacity.description	100% 未満にするとタブが半透明になり、ポインターを合わせると不透明になります。
 Settings.tabOpacity.keywords	透明度 透明 半透明
 Settings.activeTabIndicator.caption	アクティブなタブの目印
-Settings.activeTabIndicator.description	アクティブなタブの強調方法を選択します。
+Settings.activeTabIndicator.description	テーマでインジケーターが指定されていない場合に使う既定のスタイルです。
 Settings.activeTabIndicator.keywords	アクティブなタブ 選択中のタブ 強調 ハイライト
 Settings.indicatorStyles.0	長いバー
 Settings.indicatorStyles.1	短いバー
@@ -637,7 +637,7 @@ Appearance.tabColors	タブの色
 Appearance.show	表示
 Appearance.tabBar	タブバー
 Appearance.colorPreset	配色プリセット
-Appearance.custom	カスタム
+Appearance.custom	手動配色
 Appearance.switcherMagic	Magic カード
 Appearance.wheelArc	円弧
 Appearance.wheelCards	横長カード
@@ -1426,3 +1426,132 @@ Diagnostics.eventHooks	イベント フック
 Diagnostics.desktopHooks	グローバル フック
 Diagnostics.groups	グループ
 Diagnostics.tabs	タブ
+Themes.title	タブのテーマ
+Themes.browse	テーマを管理…
+Themes.edit	タブのテーマを編集…
+Themes.duplicate	マイテーマにコピー
+Themes.saveAs	テーマに名前を付けて保存…
+Themes.importFile	テーマファイルをインポート…
+Themes.paste	テーマの JSON を貼り付け…
+Themes.copy	テーマの JSON をコピー
+Themes.exportFile	テーマをエクスポート…
+Themes.folder	テーマフォルダーを開く
+Themes.reload	テーマを再読み込み
+Themes.remove	テーマを削除…
+Themes.search	テーマを検索
+Themes.all	すべてのテーマ
+Themes.classic	カラー
+Themes.editors	エディター
+Themes.vivid	ビビッド
+Themes.gradients	グラデーション
+Themes.styled	個性派
+Themes.tryEffects	行をクリックすると、グラデーションやすりガラスなどの効果が適用されます。
+Themes.collapseAll	すべて折りたたむ
+Themes.expandAll	すべて展開
+Themes.restore	元に戻す
+Themes.restoreBuiltin	組み込みテーマを元に戻す…
+Themes.confirmRestore	ライト版とダーク版の配色と効果を元に戻しますか？ このテーマに加えた変更は失われます。
+Themes.inUse	現在
+Themes.personal	マイテーマ
+Themes.noneFound	一致するテーマがありません
+Themes.alert	通知
+Themes.active	選択中
+Themes.inactive	非選択
+Themes.hover	ホバー
+Themes.alternate	もう一方の配色
+Themes.more	その他
+Themes.editCopy	複製して編集
+Themes.newTheme	新しいテーマ
+Themes.preview	ライブプレビュー
+Themes.effects	効果
+Themes.accent	インジケーターの色
+Themes.border	区切り線
+Themes.activeInk	選択中の文字
+Themes.inactiveInk	非選択の文字
+Themes.fixedColor	色を指定
+Themes.autoColor	自動
+Themes.followText	文字色を使う
+Themes.followAccent	アクセント色を使う
+Themes.followBorder	区切り線の色を使う
+Themes.byBackground	背景の明るさに合わせる
+Themes.startColor	グラデーションの開始色
+Themes.systemAccent	Windows のアクセント
+Themes.adaptiveAccent	自動調整アクセント
+Themes.windowsAllTabs	システム色（すべてのタブ）
+Themes.windowsActiveTab	システム色（選択中のタブ）
+Themes.gradient	グラデーション
+Themes.solid	単色
+Themes.fill	タブの塗りつぶし
+Themes.imageFit	全体表示
+Themes.imageZoomIn	拡大
+Themes.imageZoomOut	縮小
+Themes.imagePan	ホイールでズーム。枠の外をドラッグして移動。
+Themes.imageCrop	枠の辺をドラッグして調整。ホイールでズーム。
+Themes.imageText	背景画像が複雑な場合、タイトルに半透明の背景を付けて読みやすくします。
+Themes.imagePaste	画像を貼り付け
+Themes.imageUrl	画像の URL (HTTPS)
+Themes.imageLoad	読み込む
+Themes.imageLoading	画像を読み込んでいます…
+Themes.imageLinkError	画像を読み込めません。リンクを確認するか、画像を貼り付けてください。
+Themes.imageLayout	配置
+Themes.imageTile	繰り返し表示
+Themes.imageStrip	タブバー全体
+Themes.imageActive	アクティブなタブのみ
+Themes.imageEach	タブごと
+Themes.imageAdjust	画像の変更・切り抜き…
+Themes.imageDrop	ここに画像をドロップするか、Ctrl+V で貼り付けます。
+Themes.imageError	32 MB、4800 万画素以下の PNG、JPEG、GIF、BMP 画像を選択してください。
+Themes.glass	すりガラス
+Themes.materials	素材
+Themes.metal	ヘアラインメタル
+Themes.wood	木目
+Themes.carbon	カーボンファイバー
+Themes.foil	ホログラム箔
+Themes.blueprint	青写真
+Themes.film	映画フィルム
+Themes.celadon	青磁釉
+Themes.gold	ヘアラインゴールド
+Themes.blurRadius	壁紙のぼかし
+Themes.tintOpacity	色の不透明度 (%)
+Themes.glassFallback	現在はすりガラス効果を使えないため、単色で表示します。
+Themes.endColor	終了色
+Themes.angle	角度 (°)
+Themes.activeStroke	選択中の枠線
+Themes.inactiveStroke	非選択の枠線
+Themes.both	ライトとダーク
+Themes.variants	バリエーション
+Themes.editing	編集中
+Themes.invalid	テーマファイルを確認してください
+Themes.nameRequired	テーマ名を 100 文字以内で入力してください。
+Themes.nameUsed	このテーマ名は既に使用されています。
+Themes.changed	テーマファイルが変更されました。編集する前にテーマを再読み込みしてください。
+Themes.tooLarge	テーマファイルのサイズは 256 KB 以下にしてください。
+Themes.confirmDelete	このテーマファイルを削除しますか？ このテーマを使用しているタブは既定のテーマに戻ります。
+Themes.copied	テーマの JSON をコピーしました。
+Themes.skipped	スキップしたテーマファイル
+Themes.badGradient	このグラデーションでは文字を読みづらいため、単色を使用します。
+Themes.highContrast	Windows のハイ コントラストはタブのテーマより優先されます。
+Themes.nord	Nord
+Themes.dracula	Dracula
+Themes.solarized	Solarized
+Themes.gruvbox	Gruvbox
+Themes.catppuccin	Catppuccin
+Themes.tokyoNight	Tokyo Night
+Themes.oneDark	One Dark
+Themes.github	GitHub
+Themes.vividGreen	鮮やかな緑
+Themes.vividOrange	鮮やかなオレンジ
+Themes.vividSky	鮮やかな空色
+Themes.vividRed	鮮やかな赤
+Themes.underline	下線
+Themes.minimalOutline	シンプルな枠線
+Themes.sunsetGradient	夕焼けのグラデーション
+Themes.auroraGradient	オーロラのグラデーション
+Themes.sunriseGradient	朝焼けのグラデーション
+Themes.sakuraGradient	桜のグラデーション
+Themes.irisGradient	アヤメのグラデーション
+Themes.lagoonGradient	ラグーンのグラデーション
+Themes.limeGradient	ライムのグラデーション
+Themes.moonlightGradient	月光のグラデーション
+Themes.highContrastMono	高コントラストの白黒
+Themes.retroTerminal	レトロな端末

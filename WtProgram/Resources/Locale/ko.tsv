@@ -545,7 +545,7 @@ Settings.tabOpacity.caption	탭 불투명도(%)
 Settings.tabOpacity.description	100% 미만으로 설정하면 탭이 반투명해지고, 포인터를 올리면 불투명해집니다.
 Settings.tabOpacity.keywords	투명도 투명 반투명
 Settings.activeTabIndicator.caption	활성 탭 표시기
-Settings.activeTabIndicator.description	활성 탭을 강조하는 방법을 선택하세요.
+Settings.activeTabIndicator.description	테마에서 표시기를 따로 지정하지 않은 경우 이 기본 스타일을 사용합니다.
 Settings.activeTabIndicator.keywords	선택한 탭 강조 표시
 Settings.indicatorStyles.0	긴 막대
 Settings.indicatorStyles.1	짧은 막대
@@ -637,7 +637,7 @@ Appearance.tabColors	탭 색
 Appearance.show	표시
 Appearance.tabBar	탭 표시줄
 Appearance.colorPreset	색 프리셋
-Appearance.custom	사용자 지정
+Appearance.custom	수동 색상
 Appearance.switcherMagic	Magic 카드
 Appearance.wheelArc	원호
 Appearance.wheelCards	가로 카드
@@ -1426,3 +1426,132 @@ Diagnostics.eventHooks	이벤트 후크
 Diagnostics.desktopHooks	전역 후크
 Diagnostics.groups	그룹
 Diagnostics.tabs	탭
+Themes.title	탭 테마
+Themes.browse	테마 관리…
+Themes.edit	탭 테마 편집…
+Themes.duplicate	내 테마에 복사
+Themes.saveAs	다른 이름으로 테마 저장…
+Themes.importFile	테마 파일 가져오기…
+Themes.paste	테마 JSON 붙여넣기…
+Themes.copy	테마 JSON 복사
+Themes.exportFile	테마 내보내기…
+Themes.folder	테마 폴더 열기
+Themes.reload	테마 다시 로드
+Themes.remove	테마 삭제…
+Themes.search	테마 검색
+Themes.all	모든 테마
+Themes.classic	색상
+Themes.editors	편집기
+Themes.vivid	선명한 색
+Themes.gradients	그라데이션
+Themes.styled	개성 있는 스타일
+Themes.tryEffects	행을 클릭하여 그라데이션, 반투명 유리 등의 효과를 적용하세요.
+Themes.collapseAll	모두 접기
+Themes.expandAll	모두 펼치기
+Themes.restore	복원
+Themes.restoreBuiltin	기본 제공 테마 복원…
+Themes.confirmRestore	밝은 버전과 어두운 버전의 색상과 효과를 원래대로 복원할까요? 이 테마의 변경 사항이 사라집니다.
+Themes.inUse	현재
+Themes.personal	내 테마
+Themes.noneFound	일치하는 테마가 없습니다
+Themes.alert	알림
+Themes.active	활성
+Themes.inactive	비활성
+Themes.hover	마우스 오버
+Themes.alternate	다른 색상 버전
+Themes.more	더 보기
+Themes.editCopy	복제 후 편집
+Themes.newTheme	새 테마
+Themes.preview	실시간 미리 보기
+Themes.effects	효과
+Themes.accent	표시기 강조색
+Themes.border	구분선
+Themes.activeInk	활성 탭 텍스트
+Themes.inactiveInk	비활성 탭 텍스트
+Themes.fixedColor	사용자 지정 색
+Themes.autoColor	자동
+Themes.followText	텍스트 색 사용
+Themes.followAccent	강조색 사용
+Themes.followBorder	구분선 색 사용
+Themes.byBackground	배경 밝기에 맞춤
+Themes.startColor	그라데이션 시작색
+Themes.systemAccent	Windows 강조색
+Themes.adaptiveAccent	자동 강조색
+Themes.windowsAllTabs	시스템 색(모든 탭)
+Themes.windowsActiveTab	시스템 색(활성 탭)
+Themes.gradient	그라데이션
+Themes.solid	단색
+Themes.fill	탭 채우기
+Themes.imageFit	화면 맞춤
+Themes.imageZoomIn	확대
+Themes.imageZoomOut	축소
+Themes.imagePan	휠로 확대하고 선택 영역 밖을 끌어서 이동하세요.
+Themes.imageCrop	가장자리를 끌어 비율을 조정하고 휠로 확대하세요.
+Themes.imageText	이미지가 복잡하면 제목 뒤에 반투명 배경이 추가됩니다.
+Themes.imagePaste	이미지 붙여넣기
+Themes.imageUrl	이미지 URL (HTTPS)
+Themes.imageLoad	불러오기
+Themes.imageLoading	이미지 불러오는 중…
+Themes.imageLinkError	이미지를 불러올 수 없습니다. 링크를 확인하거나 이미지를 붙여넣으세요.
+Themes.imageLayout	배치
+Themes.imageTile	바둑판식 배열
+Themes.imageStrip	탭 표시줄 전체
+Themes.imageActive	활성 탭만
+Themes.imageEach	각 탭
+Themes.imageAdjust	변경 또는 자르기…
+Themes.imageDrop	여기에 이미지를 놓거나 Ctrl+V를 눌러 붙여넣으세요.
+Themes.imageError	32MB, 4,800만 화소 이하의 PNG, JPEG, GIF 또는 BMP 이미지를 선택하세요.
+Themes.glass	반투명 유리
+Themes.materials	소재
+Themes.metal	브러시드 메탈
+Themes.wood	나뭇결
+Themes.carbon	탄소 섬유
+Themes.foil	홀로그램 포일
+Themes.blueprint	청사진
+Themes.film	영화 필름
+Themes.celadon	청자 유약
+Themes.gold	브러시드 골드
+Themes.blurRadius	바탕 화면 배경 흐림
+Themes.tintOpacity	색상 불투명도 (%)
+Themes.glassFallback	현재 유리 효과를 사용할 수 없어 단색으로 표시합니다.
+Themes.endColor	끝 색
+Themes.angle	각도 (°)
+Themes.activeStroke	활성 탭 윤곽선
+Themes.inactiveStroke	비활성 탭 윤곽선
+Themes.both	밝게 및 어둡게
+Themes.variants	변형
+Themes.editing	편집 중
+Themes.invalid	테마 파일을 확인하세요
+Themes.nameRequired	테마 이름을 100자 이내로 입력하세요.
+Themes.nameUsed	이미 사용 중인 테마 이름입니다.
+Themes.changed	테마 파일이 변경되었습니다. 편집하기 전에 테마를 다시 로드하세요.
+Themes.tooLarge	테마 파일은 256KB 이하여야 합니다.
+Themes.confirmDelete	이 테마 파일을 삭제할까요? 이 테마를 사용하는 탭은 기본 테마로 돌아갑니다.
+Themes.copied	테마 JSON을 복사했습니다.
+Themes.skipped	건너뛴 테마 파일
+Themes.badGradient	이 그라데이션은 텍스트를 읽기 어려워 단색으로 표시합니다.
+Themes.highContrast	Windows 고대비 설정이 탭 테마보다 우선합니다.
+Themes.nord	Nord
+Themes.dracula	Dracula
+Themes.solarized	Solarized
+Themes.gruvbox	Gruvbox
+Themes.catppuccin	Catppuccin
+Themes.tokyoNight	Tokyo Night
+Themes.oneDark	One Dark
+Themes.github	GitHub
+Themes.vividGreen	선명한 초록
+Themes.vividOrange	선명한 주황
+Themes.vividSky	선명한 하늘색
+Themes.vividRed	선명한 빨강
+Themes.underline	밑줄
+Themes.minimalOutline	간결한 윤곽선
+Themes.sunsetGradient	노을 그라데이션
+Themes.auroraGradient	오로라 그라데이션
+Themes.sunriseGradient	일출 그라데이션
+Themes.sakuraGradient	벚꽃 그라데이션
+Themes.irisGradient	붓꽃 그라데이션
+Themes.lagoonGradient	라군 그라데이션
+Themes.limeGradient	라임 그라데이션
+Themes.moonlightGradient	달빛 그라데이션
+Themes.highContrastMono	고대비 흑백
+Themes.retroTerminal	레트로 터미널

@@ -121,28 +121,37 @@ namespace Bemo
  
         public static void UpdateLayeredWindow(IntPtr hwnd, Point location, Bitmap bitmap, byte alpha)
         {
+            TryUpdateLayeredWindow(hwnd, location, bitmap, alpha);
+        }
+
+        internal static bool TryUpdateLayeredWindow(IntPtr hwnd, Point location, Bitmap bitmap, byte alpha)
+        {
+            IntPtr hdc = default, bmpDc = default, hBitmap = default, originalBitmap = default;
             try
             {
                 BLENDFUNCTION blend = new BLENDFUNCTION();
                 blend.BlendOp = AlphaChannelFlags.AC_SRC_OVER;
-                blend.BlendFlags = 0;
                 blend.AlphaFormat = AlphaChannelFlags.AC_SRC_ALPHA;
                 blend.SourceConstantAlpha = alpha;
                 POINT srcLocation = new POINT();
                 POINT dstLocation = POINT.FromPoint(location);
                 SIZE dstSize = SIZE.FromSize(bitmap.Size);
-                IntPtr hdc = WinUserApi.GetWindowDC(hwnd);
-                IntPtr bmpDc = WinGdiApi.CreateCompatibleDC(hdc);
-                IntPtr hBitmap = bitmap.GetHbitmap(Color.FromArgb(0));
-                IntPtr originalBitmap = WinGdiApi.SelectObject(bmpDc, hBitmap);
-                WinUserApi.UpdateLayeredWindow(hwnd, IntPtr.Zero, ref dstLocation, ref dstSize, bmpDc, ref srcLocation, 0, ref blend, UpdateLayeredWindowFlags.ULW_ALPHA);
-                WinGdiApi.SelectObject(bmpDc, originalBitmap);
-                WinGdiApi.DeleteObject(hBitmap);
-                WinGdiApi.DeleteDC(bmpDc);
-                WinUserApi.ReleaseDC(hwnd, hdc);
+                hdc = WinUserApi.GetWindowDC(hwnd);
+                bmpDc = WinGdiApi.CreateCompatibleDC(hdc);
+                hBitmap = bitmap.GetHbitmap(Color.FromArgb(0));
+                originalBitmap = WinGdiApi.SelectObject(bmpDc, hBitmap);
+                return WinUserApi.UpdateLayeredWindow(hwnd, IntPtr.Zero, ref dstLocation, ref dstSize, bmpDc, ref srcLocation, 0, ref blend, UpdateLayeredWindowFlags.ULW_ALPHA);
             }
             catch
             {
+                return false;
+            }
+            finally
+            {
+                if (originalBitmap != IntPtr.Zero) WinGdiApi.SelectObject(bmpDc, originalBitmap);
+                if (hBitmap != IntPtr.Zero) WinGdiApi.DeleteObject(hBitmap);
+                if (bmpDc != IntPtr.Zero) WinGdiApi.DeleteDC(bmpDc);
+                if (hdc != IntPtr.Zero) WinUserApi.ReleaseDC(hwnd, hdc);
             }
         }
         public static void UpdateLayeredWindow(IntPtr hwnd, Point location)

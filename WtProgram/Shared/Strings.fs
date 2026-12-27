@@ -947,16 +947,18 @@ module Strings =
         let tabOpacity = { caption=loc "Settings.tabOpacity.caption"
                            description=loc "Settings.tabOpacity.description"
                            keywords=loc "Settings.tabOpacity.keywords" }
-        let activeTabIndicator =
-            { caption=loc "Settings.activeTabIndicator.caption"
-              description=loc "Settings.activeTabIndicator.description"
-              keywords=loc "Settings.activeTabIndicator.keywords" }
         let indicatorStyles = [
             loc "Settings.indicatorStyles.0"
             loc "Settings.indicatorStyles.1"
             loc "Settings.indicatorStyles.2"
             loc "Settings.indicatorStyles.3"
             loc "Settings.indicatorStyles.4" ]
+        let activeTabIndicator =
+            let aliases =
+                [loc "Settings.activeTabIndicator.keywords";loc "Themes.underline";loc "Themes.minimalOutline"] @ indicatorStyles
+            { caption=loc "Settings.activeTabIndicator.caption"
+              description=loc "Settings.activeTabIndicator.description"
+              keywords=LocalizedText.dynamic (fun code -> aliases |> List.map(fun text -> text.forLanguage code) |> String.concat " ") }
         let tabTextBold = { caption=loc "Settings.tabTextBold.caption"
                             description=loc "Settings.tabTextBold.description"
                             keywords=tabTextWords }
@@ -1253,6 +1255,135 @@ module Strings =
         let taskbar = loc "General.taskbar"
         let windowSwitcher = loc "General.windowSwitcher"
 
+    module Themes =
+        let title = loc "Themes.title"
+        let browse = loc "Themes.browse"
+        let edit = loc "Themes.edit"
+        let duplicate = loc "Themes.duplicate"
+        let saveAs = loc "Themes.saveAs"
+        let importFile = loc "Themes.importFile"
+        let paste = loc "Themes.paste"
+        let copy = loc "Themes.copy"
+        let exportFile = loc "Themes.exportFile"
+        let folder = loc "Themes.folder"
+        let reload = loc "Themes.reload"
+        let remove = loc "Themes.remove"
+        let search = loc "Themes.search"
+        let all = loc "Themes.all"
+        let classic = loc "Themes.classic"
+        let editors = loc "Themes.editors"
+        let vivid = loc "Themes.vivid"
+        let gradients = loc "Themes.gradients"
+        let styled = loc "Themes.styled"
+        let tryEffects = loc "Themes.tryEffects"
+        let collapseAll = loc "Themes.collapseAll"
+        let expandAll = loc "Themes.expandAll"
+        let restore = loc "Themes.restore"
+        let restoreBuiltin = loc "Themes.restoreBuiltin"
+        let confirmRestore = loc "Themes.confirmRestore"
+        let inUse = loc "Themes.inUse"
+        let personal = loc "Themes.personal"
+        let noneFound = loc "Themes.noneFound"
+        let alert = loc "Themes.alert"
+        let active = loc "Themes.active"
+        let inactive = loc "Themes.inactive"
+        let hover = loc "Themes.hover"
+        let alternate = loc "Themes.alternate"
+        let more = loc "Themes.more"
+        let editCopy = loc "Themes.editCopy"
+        let newTheme = loc "Themes.newTheme"
+        let preview = loc "Themes.preview"
+        let effects = loc "Themes.effects"
+        let accent = loc "Themes.accent"
+        let adjustedColor code =
+            { en=sprintf "Adjusted to %s" code; zh=sprintf "自动调整为 %s" code; zhHant=sprintf "自動調整為 %s" code
+              es=sprintf "Ajustado a %s" code; fr=sprintf "Ajustée à %s" code
+              de=sprintf "Angepasst auf %s" code; pt=sprintf "Ajustada para %s" code
+              it=sprintf "Adattato a %s" code; ru=sprintf "Изменён на %s" code
+              hi=sprintf "बदलकर %s किया गया" code; id=sprintf "Disesuaikan ke %s" code
+              vi=sprintf "Đã chỉnh thành %s" code; tr=sprintf "%s olarak ayarlandı" code
+              pl=sprintf "Dostosowano do %s" code; nl=sprintf "Aangepast naar %s" code
+              th=sprintf "ปรับเป็น %s" code; uk=sprintf "Змінено на %s" code
+              ja=sprintf "%s に自動調整" code; ar=sprintf "عُدّل إلى %s" code
+              ko=sprintf "%s(으)로 자동 조정" code } |> inlineLoc
+        let border = loc "Themes.border"
+        let activeInk = loc "Themes.activeInk"
+        let inactiveInk = loc "Themes.inactiveInk"
+        let fixedColor = loc "Themes.fixedColor"
+        let autoColor = loc "Themes.autoColor"
+        let followText = loc "Themes.followText"
+        let followAccent = loc "Themes.followAccent"
+        let followBorder = loc "Themes.followBorder"
+        let byBackground = loc "Themes.byBackground"
+        let startColor = loc "Themes.startColor"
+        let fromAppearance style =
+            { en=sprintf "Use Appearance (%s)" style; zh=sprintf "沿用外观（%s）" style; zhHant=sprintf "沿用外觀（%s）" style
+              es=sprintf "Usar Apariencia (%s)" style; fr=sprintf "Selon l’apparence (%s)" style
+              de=sprintf "Wie Darstellung (%s)" style; pt=sprintf "Usar Aparência (%s)" style
+              it=sprintf "Come in Aspetto (%s)" style; ru=sprintf "Как в оформлении (%s)" style
+              hi=sprintf "रूप-रंग के अनुसार (%s)" style; id=sprintf "Ikuti Tampilan (%s)" style
+              vi=sprintf "Theo Giao diện (%s)" style; tr=sprintf "Görünüm ayarı (%s)" style
+              pl=sprintf "Jak w wyglądzie (%s)" style; nl=sprintf "Als vormgeving (%s)" style
+              th=sprintf "ใช้ลักษณะที่ปรากฏ (%s)" style; uk=sprintf "Як в оформленні (%s)" style
+              ja=sprintf "外観に従う（%s）" style; ar=sprintf "حسب المظهر (%s)" style
+              ko=sprintf "모양 설정 따르기(%s)" style } |> inlineLoc
+        let systemAccent = loc "Themes.systemAccent"
+        let adaptiveAccent = loc "Themes.adaptiveAccent"
+        let windowsAllTabs = loc "Themes.windowsAllTabs"
+        let windowsActiveTab = loc "Themes.windowsActiveTab"
+        let gradient = loc "Themes.gradient"
+        let glass = loc "Themes.glass"
+        let materials = loc "Themes.materials"
+        let metal = loc "Themes.metal"
+        let wood = loc "Themes.wood"
+        let carbon = loc "Themes.carbon"
+        let foil = loc "Themes.foil"
+        let blueprint = loc "Themes.blueprint"
+        let film = loc "Themes.film"
+        let celadon = loc "Themes.celadon"
+        let gold = loc "Themes.gold"
+        let blurRadius = loc "Themes.blurRadius"
+        let tintOpacity = loc "Themes.tintOpacity"
+        let glassFallback = loc "Themes.glassFallback"
+        let solid = loc "Themes.solid"
+        let fill = loc "Themes.fill"
+        let imagePaste = loc "Themes.imagePaste"
+        let imageUrl = loc "Themes.imageUrl"
+        let imageLoad = loc "Themes.imageLoad"
+        let imageLoading = loc "Themes.imageLoading"
+        let imageLinkError = loc "Themes.imageLinkError"
+        let imageCrop = loc "Themes.imageCrop"
+        let imageText = loc "Themes.imageText"
+        let imageFit = loc "Themes.imageFit"
+        let imageZoomIn = loc "Themes.imageZoomIn"
+        let imageZoomOut = loc "Themes.imageZoomOut"
+        let imagePan = loc "Themes.imagePan"
+        let imageLayout = loc "Themes.imageLayout"
+        let imageTile = loc "Themes.imageTile"
+        let imageStrip = loc "Themes.imageStrip"
+        let imageActive = loc "Themes.imageActive"
+        let imageEach = loc "Themes.imageEach"
+        let imageAdjust = loc "Themes.imageAdjust"
+        let imageDrop = loc "Themes.imageDrop"
+        let imageError = loc "Themes.imageError"
+        let endColor = loc "Themes.endColor"
+        let angle = loc "Themes.angle"
+        let activeStroke = loc "Themes.activeStroke"
+        let inactiveStroke = loc "Themes.inactiveStroke"
+        let both = loc "Themes.both"
+        let variants = loc "Themes.variants"
+        let editing = loc "Themes.editing"
+        let invalid = loc "Themes.invalid"
+        let nameRequired = loc "Themes.nameRequired"
+        let nameUsed = loc "Themes.nameUsed"
+        let changed = loc "Themes.changed"
+        let tooLarge = loc "Themes.tooLarge"
+        let confirmDelete = loc "Themes.confirmDelete"
+        let copied = loc "Themes.copied"
+        let skipped = loc "Themes.skipped"
+        let badGradient = loc "Themes.badGradient"
+        let highContrast = loc "Themes.highContrast"
+
     module Appearance =
         let system = loc "Appearance.system"
         let light = loc "Appearance.light"
@@ -1302,18 +1433,35 @@ module Strings =
         let swapActiveInactive = loc "Appearance.swapActiveInactive"
         let tabLayout = loc "Appearance.tabLayout"
         let resetTabLayout = loc "Appearance.resetTabLayout"
-        /// Stable source order; ThemePresets arranges the displayed colour families.
-        let presets =
-            [| loc "Appearance.presets.0"
-               Settings.tabColorNames.[1]
-               Settings.tabColorNames.[4]
-               loc "Appearance.presets.1"
-               Settings.tabColorNames.[14]
-               loc "Appearance.presets.2"
-               loc "Appearance.presets.3"
-               Settings.tabColorNames.[11]
-               Settings.tabColorNames.[6]
-               loc "Appearance.presets.4" |]
+        let defaultPreset = loc "Appearance.presets.0"
+        let slate = loc "Appearance.presets.1"
+        let sand = loc "Appearance.presets.2"
+        let amber = loc "Appearance.presets.3"
+        let windowsAccent = loc "Appearance.presets.4"
+        let nord = loc "Themes.nord"
+        let dracula = loc "Themes.dracula"
+        let solarized = loc "Themes.solarized"
+        let gruvbox = loc "Themes.gruvbox"
+        let catppuccin = loc "Themes.catppuccin"
+        let tokyoNight = loc "Themes.tokyoNight"
+        let oneDark = loc "Themes.oneDark"
+        let github = loc "Themes.github"
+        let vividGreen = loc "Themes.vividGreen"
+        let vividOrange = loc "Themes.vividOrange"
+        let vividSky = loc "Themes.vividSky"
+        let vividRed = loc "Themes.vividRed"
+        let underline = loc "Themes.underline"
+        let minimalOutline = loc "Themes.minimalOutline"
+        let sunsetGradient = loc "Themes.sunsetGradient"
+        let auroraGradient = loc "Themes.auroraGradient"
+        let sunriseGradient = loc "Themes.sunriseGradient"
+        let sakuraGradient = loc "Themes.sakuraGradient"
+        let irisGradient = loc "Themes.irisGradient"
+        let lagoonGradient = loc "Themes.lagoonGradient"
+        let limeGradient = loc "Themes.limeGradient"
+        let moonlightGradient = loc "Themes.moonlightGradient"
+        let highContrastMono = loc "Themes.highContrastMono"
+        let retroTerminal = loc "Themes.retroTerminal"
         let pickerHelp = loc "Appearance.pickerHelp"
         let chooseColor = loc "Appearance.chooseColor"
         let decrease = loc "Appearance.decrease"

@@ -509,7 +509,7 @@ type TabStripDecorator(group:WindowGroup) as this =
         let font = TabMetrics.font group.tabAppearance.tabHeight FontStyle.Regular
         let highContrast = SystemInformation.HighContrast
         let fill = if highContrast then SystemColors.Window else sprite.fillColor
-        let ink = if highContrast then SystemColors.WindowText else sprite.textColor
+        let ink = if highContrast then SystemColors.WindowText else sprite.solidTextColor
         // The outline of a focused field, in the colour the selected name is drawn with.
         let accent = SettingsColors.current().accent
         // The field starts this far left of the name, so the name stays where the tab drew it.
@@ -954,14 +954,14 @@ type TabStripDecorator(group:WindowGroup) as this =
             colorItems @ [
                 CmiSeparator
                 CmiRegular({text=tr Strings.Settings.customTabColor;image=None;flags=List2();click=fun() ->
-                    let initial = currentColor |> Option.map(Theme.tabColor dark) |> Option.defaultValue Color.SteelBlue
+                    let initial = currentColor |> Option.map(Theme.colorToken dark) |> Option.defaultValue (FixedColor Color.SteelBlue)
                     // The tab takes each colour as it is picked; Cancel or Esc gives it back the one it had.
                     let previous = live() |> List.map(fun tab -> tab,Services.program.getTabColorOverride tab)
                     let mutable last = initial
-                    ColorPicker.show (Win32Helper.GetVisibleWindowRectangle hwnd) initial
-                        (fun color -> last <- color; setColor (Some(CustomColor color)))
+                    ColorPicker.show (Win32Helper.GetVisibleWindowRectangle hwnd) (dark,initial)
+                        (fun color -> last <- color; setColor (Some(Theme.colorChoice color)))
                         (fun kept ->
-                            if kept && (multiple || last<>initial) then choose (CustomColor last)
+                            if kept && (multiple || last<>initial) then choose (Theme.colorChoice last)
                             else group.setTabColors previous)})
                 if not multiple then
                     CmiRegular({text=tr Strings.Settings.rememberTabColor;image=None

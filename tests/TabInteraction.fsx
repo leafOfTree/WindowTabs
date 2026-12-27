@@ -180,6 +180,61 @@ let main() =
             let row = {bounds=Rect(Pt(-15000,-15000),Sz(1400,a.tabHeight));showInside=false}
             captionStrip.setPlacement(row,unifiedRadius=0)
             captionStrip.visible <- true
+            if not SystemInformation.HighContrast then
+                use scene = new Bitmap(1800,140)
+                use graphics = Graphics.FromImage(scene)
+                graphics.Clear(Color.DarkBlue)
+                graphics.FillRectangle(Brushes.Coral,400,0,1400,140)
+                let bounds = Rectangle(-15000,-15040,scene.Width,scene.Height)
+                let picture = GlassWallpaper.FromImage(bounds,bounds,WallpaperPosition.Fill,Color.Black,scene)
+                let glass =
+                    {TabEffects.plain with
+                        fill=GlassFill GlassOptions.defaults
+                        glassLayer=Some {wallpaper=picture;origin=picture.PreviewCenter}}
+                captionStrip.setTabAppearance({a with tabEffects=glass})
+                let glassChild() = WinUserApi.FindWindowEx(captionStrip.hwnd,IntPtr.Zero,"STATIC",null)
+                let foreground = glassChild()
+                if foreground<>IntPtr.Zero then
+                    let flags = int (WinUserApi.GetWindowLong(foreground,WindowLongFieldOffset.GWL_EXSTYLE))
+                    let required = WindowsExtendedStyles.WS_EX_NOACTIVATE ||| WindowsExtendedStyles.WS_EX_TRANSPARENT
+                    check (flags &&& required=required && WinUserApi.IsWindowVisible(foreground))
+                          "The glass foreground can intercept clicks or take focus"
+                let sample() =
+                    let image,_ = captionStrip.rowImage()
+                    use bitmap = image.bitmap
+                    bitmap.GetPixel(80,a.tabHeight/2)
+                let first,count = sample(),frames captionStrip
+                check (first.A>1uy && first.A<255uy) "Glass did not expose the backdrop to the compositor"
+                let moved = {row with bounds=Rect(Pt(-14500,-15000),row.bounds.size)}
+                captionStrip.setPlacement(moved,moving=true,unifiedRadius=0)
+                check (frames captionStrip=count && sample()=first) "A live move resampled the glass strip"
+                captionStrip.setPlacement(moved,moving=false,unifiedRadius=0)
+                check (frames captionStrip=count && sample()=first) "Glass repainted on release"
+                for i in 1..48 do
+                    captionStrip.setPlacement({moved with bounds=moved.bounds.move(i,0)},unifiedRadius=0)
+                check (frames captionStrip=count && sample()=first) "Position-only notifications repainted the glass strip"
+                check (glassChild()=foreground) "A move replaced the glass foreground"
+                captionStrip.setTabAppearance(a)
+                check (foreground=IntPtr.Zero || not (WinUserApi.IsWindowVisible(foreground))) "The previous glass layer covered the new theme"
+                if foreground<>IntPtr.Zero then
+                    captionStrip.setTabAppearance({a with tabEffects=glass})
+                    check (WinUserApi.IsWindowVisible(glassChild())) "Switching back to glass did not restore its title layer"
+                    captionStrip.setTabAppearance(a)
+                captionStrip.setPlacement(row,unifiedRadius=0)
+            // Theme fonts can change without changing either the height or the monitor.
+            let shownFont() = (captionStrip.tabSprites.list.Head |> snd).displayInfo.textFont
+            let initial = shownFont()
+            let systemName = initial.Name
+            let _,terminalEffects = (ThemeRegistry.resolveVariant true "retro-terminal").Value
+            let mono = {a with tabEffects=terminalEffects}
+            captionStrip.setTabAppearance(mono)
+            let terminal = shownFont()
+            use expected = TabMetrics.fontWith MonospaceFont a.tabHeight terminal.Style
+            check (terminal.Name=expected.Name && not (obj.ReferenceEquals(initial,terminal))) "A theme kept the previous font cache"
+            captionStrip.setTabAppearance({mono with tabTextColor=Color.Lime})
+            check (obj.ReferenceEquals(terminal,shownFont())) "Recolouring rebuilt the font cache"
+            captionStrip.setTabAppearance(a)
+            check ((shownFont()).Name=systemName && not (obj.ReferenceEquals(terminal,shownFont()))) "Leaving a theme kept the monospace cache"
             let send msg flags x =
                 WinUserApi.SendMessage(captionStrip.hwnd,msg,IntPtr(int flags),IntPtr(((a.tabHeight/2) <<< 16) ||| x)) |> ignore
             send WindowMessages.WM_LBUTTONDOWN 1 1100

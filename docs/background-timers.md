@@ -95,6 +95,16 @@ without overriding an application AppID. Explorer-only groups have no badge time
   second while shown. Visible trends and advanced diagnostics share that update.
   Folding the section, leaving the page, or minimizing or closing Settings stops the
   timer and releases the overview's page buffer. An outstanding read can finish.
+- [Appearance](../WtProgram/ManagerViewService/Views/AppearanceView.fs) prepares the
+  theme menu on the first visit. One worker builds immutable material patterns
+  on demand. The UI thread draws up to 64 swatches during existing idle events,
+  checking a 4 ms budget between images. This schedules no periodic wake-ups.
+  The handler detaches when the pass finishes, when it finds the picker hidden
+  or when the picker is disposed. Opening the menu can fill any gaps immediately.
+- [Manage themes](../WtProgram/ManagerViewService/TabThemeGallery.fs) uses the
+  shared 10 ms settings scroll timer for up to 180 ms after wheel input when
+  Windows UI effects are enabled. Direct scrollbar movement, clicking a row,
+  keyboard navigation, search, hiding the table or closing it stops the animation.
 - [Settings help](../WtProgram/ManagerViewService/SettingsControls.fs) checks pointer
   and focus every 200 ms while the popup is shown. [Number shortcuts](../WtProgram/DesktopPlugins/InputManagerPlugin.fs)
   validate the foreground every 50 ms while the leader is armed (up to 10 s).

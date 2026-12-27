@@ -545,7 +545,7 @@ Settings.tabOpacity.caption	Непрозрачность вкладок (%)
 Settings.tabOpacity.description	При значении ниже 100 % вкладки полупрозрачны, а при наведении становятся непрозрачными.
 Settings.tabOpacity.keywords	прозрачность прозрачный полупрозрачный альфа
 Settings.activeTabIndicator.caption	Индикатор активной вкладки
-Settings.activeTabIndicator.description	Выберите способ выделения активной вкладки.
+Settings.activeTabIndicator.description	Стиль по умолчанию, если в теме не задан индикатор.
 Settings.activeTabIndicator.keywords	выбранная вкладка подсветка
 Settings.indicatorStyles.0	Длинная полоса
 Settings.indicatorStyles.1	Короткая полоса
@@ -637,7 +637,7 @@ Appearance.tabColors	Цвета вкладок
 Appearance.show	Показать
 Appearance.tabBar	Панель вкладок
 Appearance.colorPreset	Цветовая схема
-Appearance.custom	Пользовательская
+Appearance.custom	Цвета вручную
 Appearance.switcherMagic	Магические карты
 Appearance.wheelArc	Дуга
 Appearance.wheelCards	Горизонтальные карточки
@@ -1426,3 +1426,132 @@ Diagnostics.eventHooks	Перехватчики событий
 Diagnostics.desktopHooks	Глобальные перехватчики
 Diagnostics.groups	Группы
 Diagnostics.tabs	Вкладки
+Themes.title	Темы вкладок
+Themes.browse	Управление темами…
+Themes.edit	Изменить тему вкладок…
+Themes.duplicate	Копировать в «Мои темы»
+Themes.saveAs	Сохранить тему как…
+Themes.importFile	Импортировать файл темы…
+Themes.paste	Вставить JSON темы…
+Themes.copy	Копировать JSON темы
+Themes.exportFile	Экспортировать тему…
+Themes.folder	Открыть папку тем
+Themes.reload	Перезагрузить темы
+Themes.remove	Удалить тему…
+Themes.search	Поиск тем
+Themes.all	Все темы
+Themes.classic	Цвета
+Themes.editors	Редакторы
+Themes.vivid	Яркие
+Themes.gradients	Градиенты
+Themes.styled	Особые стили
+Themes.tryEffects	Щёлкните строку, чтобы применить градиент, матовое стекло или другие эффекты.
+Themes.collapseAll	Свернуть все
+Themes.expandAll	Развернуть все
+Themes.restore	Восстановить
+Themes.restoreBuiltin	Восстановить встроенную тему…
+Themes.confirmRestore	Восстановить исходные цвета и эффекты светлой и тёмной версий? Все изменения этой темы будут потеряны.
+Themes.inUse	Текущая тема
+Themes.personal	Мои темы
+Themes.noneFound	Подходящих тем нет
+Themes.alert	Сигнал
+Themes.active	Активная
+Themes.inactive	Неактивная
+Themes.hover	Наведение
+Themes.alternate	Другой вариант
+Themes.more	Ещё
+Themes.editCopy	Дублировать и изменить
+Themes.newTheme	Новая тема
+Themes.preview	Предпросмотр
+Themes.effects	Эффекты
+Themes.accent	Цвет индикатора
+Themes.border	Разделитель
+Themes.activeInk	Текст активной вкладки
+Themes.inactiveInk	Текст неактивной вкладки
+Themes.fixedColor	Свой цвет
+Themes.autoColor	Автоматически
+Themes.followText	Цвет текста
+Themes.followAccent	Цвет акцента
+Themes.followBorder	Цвет разделителя
+Themes.byBackground	По яркости фона
+Themes.startColor	Начало градиента
+Themes.systemAccent	Акцент Windows
+Themes.adaptiveAccent	Адаптивный акцент
+Themes.windowsAllTabs	Windows (все вкладки)
+Themes.windowsActiveTab	Windows (активная вкладка)
+Themes.gradient	Градиент
+Themes.solid	Сплошной цвет
+Themes.fill	Заливка вкладок
+Themes.imageFit	Целиком
+Themes.imageZoomIn	Увеличить
+Themes.imageZoomOut	Уменьшить
+Themes.imagePan	Масштаб меняется колёсиком. Чтобы переместить изображение, тяните за пределами рамки.
+Themes.imageCrop	Тяните за край, чтобы изменить рамку. Масштаб меняется колёсиком.
+Themes.imageText	На пёстрых изображениях под заголовками появляется полупрозрачный фон.
+Themes.imagePaste	Вставить изображение
+Themes.imageUrl	Ссылка на изображение (HTTPS)
+Themes.imageLoad	Загрузить
+Themes.imageLoading	Загрузка изображения…
+Themes.imageLinkError	Не удалось загрузить изображение. Проверьте ссылку или вставьте изображение.
+Themes.imageLayout	Размещение
+Themes.imageTile	Замостить
+Themes.imageStrip	На всю панель
+Themes.imageActive	Только активная вкладка
+Themes.imageEach	На каждой вкладке
+Themes.imageAdjust	Заменить или обрезать…
+Themes.imageDrop	Перетащите сюда изображение или вставьте его с помощью Ctrl+V.
+Themes.imageError	Выберите изображение PNG, JPEG, GIF или BMP размером до 32 МБ и 48 мегапикселей.
+Themes.glass	Матовое стекло
+Themes.materials	Материалы
+Themes.metal	Шлифованный металл
+Themes.wood	Древесина
+Themes.carbon	Углеволокно
+Themes.foil	Голографическая фольга
+Themes.blueprint	Чертёж
+Themes.film	Киноплёнка
+Themes.celadon	Селадоновая глазурь
+Themes.gold	Шлифованное золото
+Themes.blurRadius	Размытие обоев
+Themes.tintOpacity	Непрозрачность цвета (%)
+Themes.glassFallback	Эффект стекла недоступен. Будет использована сплошная заливка.
+Themes.endColor	Конечный цвет
+Themes.angle	Угол (°)
+Themes.activeStroke	Активная рамка
+Themes.inactiveStroke	Неактивная рамка
+Themes.both	Светлый и тёмный
+Themes.variants	Варианты
+Themes.editing	Редактирование
+Themes.invalid	Проверьте файл темы
+Themes.nameRequired	Введите название темы длиной до 100 символов.
+Themes.nameUsed	Это название темы уже используется.
+Themes.changed	Файл темы изменён. Обновите список тем перед редактированием.
+Themes.tooLarge	Размер файла темы не должен превышать 256 КБ.
+Themes.confirmDelete	Удалить этот файл темы? Вкладки с этой темой вернутся к теме по умолчанию.
+Themes.copied	JSON темы скопирован.
+Themes.skipped	Пропущено файлов тем
+Themes.badGradient	С этим градиентом текст трудно читать. Будет использована сплошная заливка.
+Themes.highContrast	Высокая контрастность Windows имеет приоритет над темами вкладок.
+Themes.nord	Nord
+Themes.dracula	Dracula
+Themes.solarized	Solarized
+Themes.gruvbox	Gruvbox
+Themes.catppuccin	Catppuccin
+Themes.tokyoNight	Tokyo Night
+Themes.oneDark	One Dark
+Themes.github	GitHub
+Themes.vividGreen	Ярко-зелёный
+Themes.vividOrange	Ярко-оранжевый
+Themes.vividSky	Небесно-голубой
+Themes.vividRed	Ярко-красный
+Themes.underline	Подчёркивание
+Themes.minimalOutline	Тонкий контур
+Themes.sunsetGradient	Градиент заката
+Themes.auroraGradient	Северное сияние
+Themes.sunriseGradient	Градиент рассвета
+Themes.sakuraGradient	Цветущая сакура
+Themes.irisGradient	Ирис
+Themes.lagoonGradient	Лагуна
+Themes.limeGradient	Лайм
+Themes.moonlightGradient	Лунный свет
+Themes.highContrastMono	Контрастный монохром
+Themes.retroTerminal	Ретротерминал

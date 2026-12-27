@@ -278,6 +278,87 @@ let main() =
             check (abs(sidebar.Width-width)<=2) "Repeated DPI changes caused layout drift"
         finally Marshal.FreeHGlobal(memory)
         form.Close()
+        let moveThemeWindow (window:Form) checkLayout =
+            window.StartPosition <- FormStartPosition.Manual
+            window.Location <- Point(-20000,-20000)
+            window.ShowInTaskbar <- false
+            window.Show()
+            Application.DoEvents()
+            let original = window.Size
+            let memory = Marshal.AllocHGlobal(16)
+            try
+                for dpi in [144;192;96;start] do
+                    let bounds = window.Bounds
+                    [bounds.Left;bounds.Top;bounds.Left+original.Width*dpi/start;bounds.Top+original.Height*dpi/start]
+                    |> List.iteri(fun i value -> Marshal.WriteInt32(memory,i*4,value))
+                    Native.SendMessage(window.Handle,0x02E0,IntPtr(dpi ||| (dpi <<< 16)),memory) |> ignore
+                    Application.DoEvents()
+                    check (Dpi.value()=dpi) ("DPI did not follow "+window.Name)
+                    let verify() = checkLayout (fun name -> window.Controls.Find(name,true).[0])
+                    verify()
+                    if dpi=192 then
+                        // A small work area can cap even the normal minimum size.
+                        let minimum = window.MinimumSize
+                        window.MinimumSize <- Size.Empty
+                        window.Size <- Size(1024,740)
+                        Application.DoEvents()
+                        verify()
+                        window.MinimumSize <- minimum
+            finally Marshal.FreeHGlobal(memory)
+            window.Close()
+        use gallery = new TabThemeGallery(settings)
+        moveThemeWindow gallery (fun find ->
+            let table = find "theme-table"
+            let expand,collapse = find "theme-expand-all",find "theme-collapse-all"
+            let library,create,more = find "theme-library-actions",find "theme-new",find "theme-more"
+            check (expand.Bottom<Dpi.scale 37 && expand.Right<collapse.Left && collapse.Right<table.Width &&
+                   collapse.Top=expand.Top && expand.Left>table.Width/2 && table.Bottom<(find "theme-close").Top &&
+                   table.Left=Dpi.scale 18 && gallery.ClientSize.Width-table.Right=table.Left &&
+                   library.Parent=table && library.Top=expand.Top &&
+                   library.Bottom=expand.Bottom && library.Right<expand.Left &&
+                   create.Right<more.Left && more.Right<=library.ClientSize.Width)
+                  (sprintf "Theme table clipped at %d DPI. Client %A, table %A, actions %A, new %A, more %A"
+                           (Dpi.value()) gallery.ClientSize table.Bounds library.Bounds create.Bounds more.Bounds))
+        use editor = new TabThemeEditor(settings,None,(ThemeRegistry.tryFind "Ocean").Value,false)
+        moveThemeWindow editor (fun find ->
+            let sample,input = find "theme-preview",find "activeBg"
+            let colors,effects = find "theme-colors",find "theme-effects"
+            check (colors.Visible && effects.Visible && colors.Right<effects.Left && colors.Top=effects.Top &&
+                   colors.Bottom=effects.Bottom && effects.Bottom<sample.Top && sample.Height<=Dpi.scale 56 &&
+                   sample.Left=colors.Left && sample.Right=effects.Right && sample.Bottom<(find "theme-save").Top &&
+                   input.Width>=Dpi.scale 110 && input.Right<=input.Parent.Width)
+                  (sprintf "Theme editor clipped at %d DPI. Preview %A, input %A, row %A" (Dpi.value()) sample.Bounds input.Bounds input.Parent.Bounds)
+            let picker = (input :?> SettingsColorInput).Picker
+            picker.ApplyTheme()
+            let source = picker.Controls.Find("activeBg-adaptive",true).[0]
+            check (source.Height=Dpi.scale 28 && source.Right<=source.Parent.Width &&
+                   source.Parent.Top=Dpi.scale 266 && source.Parent.Bottom=picker.Height &&
+                   source.Bottom<=source.Parent.Height)
+                  (sprintf "The colour sources clipped at %d DPI" (Dpi.value())))
+        use jsonEditor = new TabThemeEditor(settings,None,(ThemeRegistry.tryFind "retro-terminal").Value,true,startInJson=true)
+        moveThemeWindow jsonEditor (fun find ->
+            let field,vertical = find "theme-json",find "theme-json-vertical"
+            let cancel,save = find "theme-cancel",find "theme-save"
+            check (field.ClientSize=field.Parent.ClientSize && vertical.Visible && vertical.Left>=field.Parent.Right &&
+                   abs(vertical.Width-Dpi.scale 14)<=2 && not (find "theme-json-horizontal").Visible)
+                  (sprintf "JSON tracks at %d DPI. Client %A, viewport %A, bar %A" (Dpi.value()) field.ClientSize field.Parent.Bounds vertical.Bounds)
+            check (save.Left-cancel.Right=Dpi.scale 8 && save.Right=jsonEditor.ClientSize.Width-Dpi.scale 22 &&
+                   cancel.Top=save.Top && cancel.Top>field.Parent.Bottom && save.Bottom<=jsonEditor.ClientSize.Height)
+                  (sprintf "Theme editor actions overlapped at %d DPI" (Dpi.value())))
+        use photo = new Bitmap(313,71)
+        let tile = TabImage.Crop(photo,Rectangle(Point.Empty,photo.Size))
+        let variant = (ThemeRegistry.tryFind "Ocean").Value.light.Value
+        use picker = new TabImagePicker(false,{variant with fill=ImageSpec(tile,RepeatImage)},"Off")
+        moveThemeWindow picker (fun find ->
+            let control key = find ("theme-image-"+key)
+            let crop,mode,preview = control "crop",control "layout",control "preview"
+            let fit,cancel,accept = control "fit",control "cancel",control "ok"
+            check (crop.Visible && crop.Top>(control "load").Bottom && crop.Height>Dpi.scale 80 &&
+                   crop.Bottom<mode.Top && mode.Bottom<preview.Top && mode.Right=preview.Right &&
+                   preview.Bottom<fit.Top && fit.Right<cancel.Left && cancel.Right<accept.Left &&
+                   accept.Right=preview.Right && accept.Bottom<=picker.ClientSize.Height)
+                  (sprintf "Theme image controls overlapped at %d DPI. Crop %A, preview %A, fit %A, cancel %A"
+                           (Dpi.value()) crop.Bounds preview.Bounds fit.Bounds cancel.Bounds))
         // A settings page first created after the window moved to a monitor with another scale
         // takes fonts for that scale, like the pages WinForms rescaled.
         Dpi.set start

@@ -545,7 +545,7 @@ Settings.tabOpacity.caption	عتامة علامات التبويب (%)
 Settings.tabOpacity.description	عند اختيار قيمة أقل من 100%، تصبح علامات التبويب شبه شفافة وتعود معتمة عند وضع المؤشر فوقها.
 Settings.tabOpacity.keywords	شفافية شفاف
 Settings.activeTabIndicator.caption	مؤشر علامة التبويب النشطة
-Settings.activeTabIndicator.description	اختر كيفية تمييز علامة التبويب النشطة.
+Settings.activeTabIndicator.description	يُستخدم هذا النمط الافتراضي إذا لم تحدد السمة مؤشرًا.
 Settings.activeTabIndicator.keywords	علامة تبويب محددة تمييز
 Settings.indicatorStyles.0	شريط طويل
 Settings.indicatorStyles.1	شريط قصير
@@ -637,7 +637,7 @@ Appearance.tabColors	ألوان علامات التبويب
 Appearance.show	عرض
 Appearance.tabBar	شريط علامات التبويب
 Appearance.colorPreset	مجموعة ألوان جاهزة
-Appearance.custom	مخصص
+Appearance.custom	ألوان يدوية
 Appearance.switcherMagic	بطاقات Magic
 Appearance.wheelArc	قوس
 Appearance.wheelCards	بطاقات أفقية
@@ -1426,3 +1426,132 @@ Diagnostics.eventHooks	خطافات الأحداث
 Diagnostics.desktopHooks	الخطافات العامة
 Diagnostics.groups	المجموعات
 Diagnostics.tabs	علامات التبويب
+Themes.title	نُسق علامات التبويب
+Themes.browse	إدارة النُسق…
+Themes.edit	تحرير نسق علامات التبويب…
+Themes.duplicate	نسخ إلى نُسقي
+Themes.saveAs	حفظ النسق باسم…
+Themes.importFile	استيراد ملف نسق…
+Themes.paste	لصق JSON للنسق…
+Themes.copy	نسخ JSON للنسق
+Themes.exportFile	تصدير النسق…
+Themes.folder	فتح مجلد النُسق
+Themes.reload	إعادة تحميل النُسق
+Themes.remove	حذف النسق…
+Themes.search	البحث في النُسق
+Themes.all	كل النُسق
+Themes.classic	الألوان
+Themes.editors	المحررات
+Themes.vivid	زاهية
+Themes.gradients	تدرجات لونية
+Themes.styled	أنماط مميزة
+Themes.tryEffects	انقر على صف لتطبيق التدرجات أو الزجاج المصنفر أو تأثيرات أخرى.
+Themes.collapseAll	طي الكل
+Themes.expandAll	توسيع الكل
+Themes.restore	استعادة
+Themes.restoreBuiltin	استعادة النسق المضمّن…
+Themes.confirmRestore	هل تريد استعادة الألوان والتأثيرات الأصلية للإصدارين الفاتح والداكن؟ ستفقد تعديلاتك على هذا النسق.
+Themes.inUse	الحالي
+Themes.personal	نُسقي
+Themes.noneFound	لا توجد نُسق مطابقة
+Themes.alert	تنبيه
+Themes.active	نشطة
+Themes.inactive	غير نشطة
+Themes.hover	تمرير المؤشر
+Themes.alternate	الإصدار الآخر
+Themes.more	المزيد
+Themes.editCopy	نسخ وتحرير
+Themes.newTheme	نسق جديد
+Themes.preview	معاينة مباشرة
+Themes.effects	التأثيرات
+Themes.accent	لون المؤشر
+Themes.border	الفاصل
+Themes.activeInk	نص النشطة
+Themes.inactiveInk	نص غير النشطة
+Themes.fixedColor	لون مخصص
+Themes.autoColor	تلقائي
+Themes.followText	استخدام لون النص
+Themes.followAccent	استخدام لون التمييز
+Themes.followBorder	استخدام لون الفاصل
+Themes.byBackground	حسب سطوع الخلفية
+Themes.startColor	بداية التدرج
+Themes.systemAccent	تمييز Windows
+Themes.adaptiveAccent	لون تمييز متكيّف
+Themes.windowsAllTabs	Windows (كل علامات التبويب)
+Themes.windowsActiveTab	Windows (علامة التبويب النشطة)
+Themes.gradient	تدرج
+Themes.solid	لون واحد
+Themes.fill	تعبئة علامة التبويب
+Themes.imageFit	ملاءمة
+Themes.imageZoomIn	تكبير
+Themes.imageZoomOut	تصغير
+Themes.imagePan	استخدم العجلة للتكبير والتصغير، واسحب خارج التحديد لتحريك الصورة.
+Themes.imageCrop	اسحب الحافة لتعديل الإطار. استخدم العجلة لتغيير التكبير.
+Themes.imageText	تظهر خلفية شبه شفافة خلف العناوين لتسهيل قراءتها على الصور كثيرة التفاصيل.
+Themes.imagePaste	لصق صورة
+Themes.imageUrl	رابط الصورة (HTTPS)
+Themes.imageLoad	تحميل
+Themes.imageLoading	جارٍ تحميل الصورة…
+Themes.imageLinkError	تعذر تحميل الصورة. تحقق من الرابط أو الصق الصورة.
+Themes.imageLayout	الموضع
+Themes.imageTile	تكرار الصورة
+Themes.imageStrip	على طول الشريط
+Themes.imageActive	علامة التبويب النشطة فقط
+Themes.imageEach	كل علامة تبويب
+Themes.imageAdjust	استبدال أو قص…
+Themes.imageDrop	أفلت صورة هنا أو الصقها باستخدام Ctrl+V.
+Themes.imageError	اختر صورة PNG أو JPEG أو GIF أو BMP بحجم لا يتجاوز 32 ميغابايت و48 ميغابكسل.
+Themes.glass	زجاج مصنفر
+Themes.materials	المواد
+Themes.metal	معدن مصقول
+Themes.wood	عروق الخشب
+Themes.carbon	ألياف الكربون
+Themes.foil	رقائق هولوغرافية
+Themes.blueprint	مخطط هندسي
+Themes.film	شريط سينمائي
+Themes.celadon	طلاء سيلادون
+Themes.gold	ذهب مصقول
+Themes.blurRadius	تمويه خلفية سطح المكتب
+Themes.tintOpacity	عتامة اللون (%)
+Themes.glassFallback	تأثير الزجاج غير متاح حالياً. سيُستخدم لون موحد.
+Themes.endColor	اللون النهائي
+Themes.angle	الزاوية (°)
+Themes.activeStroke	حدود النشطة
+Themes.inactiveStroke	حدود غير النشطة
+Themes.both	فاتح وداكن
+Themes.variants	الإصدارات
+Themes.editing	قيد التعديل
+Themes.invalid	تحقق من ملف النسق
+Themes.nameRequired	أدخل اسمًا للنسق لا يزيد عن 100 حرف.
+Themes.nameUsed	اسم النسق مستخدم بالفعل.
+Themes.changed	تغيّر ملف النسق. أعد تحميل النُسق قبل التحرير.
+Themes.tooLarge	يجب ألا يتجاوز حجم ملف النسق 256 كيلوبايت.
+Themes.confirmDelete	هل تريد حذف ملف النسق هذا؟ ستعود علامات التبويب التي تستخدمه إلى النسق الافتراضي.
+Themes.copied	تم نسخ JSON للنسق.
+Themes.skipped	ملفات النُسق التي تم تخطيها
+Themes.badGradient	يصعب قراءة النص على هذا التدرج. سيتم استخدام لون واحد.
+Themes.highContrast	يتجاوز التباين العالي في Windows نُسق علامات التبويب.
+Themes.nord	Nord
+Themes.dracula	Dracula
+Themes.solarized	Solarized
+Themes.gruvbox	Gruvbox
+Themes.catppuccin	Catppuccin
+Themes.tokyoNight	Tokyo Night
+Themes.oneDark	One Dark
+Themes.github	GitHub
+Themes.vividGreen	أخضر زاهٍ
+Themes.vividOrange	برتقالي زاهٍ
+Themes.vividSky	سماوي زاهٍ
+Themes.vividRed	أحمر زاهٍ
+Themes.underline	تسطير
+Themes.minimalOutline	حدود بسيطة
+Themes.sunsetGradient	تدرج الغروب
+Themes.auroraGradient	تدرج الشفق القطبي
+Themes.sunriseGradient	تدرج الشروق
+Themes.sakuraGradient	تدرج زهر الكرز
+Themes.irisGradient	تدرج السوسن
+Themes.lagoonGradient	تدرج البحيرة
+Themes.limeGradient	تدرج الليمون الأخضر
+Themes.moonlightGradient	تدرج ضوء القمر
+Themes.highContrastMono	أحادي اللون عالي التباين
+Themes.retroTerminal	طرفية كلاسيكية

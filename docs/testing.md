@@ -8,8 +8,11 @@ because WinForms keeps dropdowns and tooltips on a screen even when the suite pl
 their owner off-screen; `-VisibleDesktop` runs them on the current desktop instead.
 The test hosts load a separate build from `tests/Debug`. Like the app, the
 regression, performance and smoke hosts run as AnyCPU (64-bit on 64-bit Windows).
-Leave the desktop copy of WindowTabs running. Launch a new copy only when asked
-to try it, since launching from any checkout replaces the current instance.
+Launching from any checkout replaces the current instance. If the user asks
+to try each change, restart after each successful app build unless they ask
+to skip it. Verify the app responds and notify the user. Run the relevant
+suites in the background with isolated settings. Leave the foreground app
+available throughout, including while a suite is queued.
 
 Different checkouts can build test binaries at the same time. Each checkout
 locks its own output from build through reporting so a second run there waits
@@ -165,7 +168,7 @@ for diagnostics, activation requirements and remaining limitations.
 | --- | --- | --- |
 | Persistence and recovery | Architecture, Reliability | Generated malformed data, interrupted writes |
 | Threads and resource ownership | Architecture, Reliability, menu-hook teardown guard | Randomized event ordering, broader shutdown scenarios |
-| Settings and visuals | SettingsTheme, SettingsEditors | Reviewed screenshot baselines per DPI/theme/language |
+| Settings and visuals | SettingsTheme, TabThemes, SettingsEditors | Reviewed screenshot baselines per DPI/theme/language |
 | DPI | DpiLayout message transitions, settings page layout passes | Physical mixed-monitor movement and docking |
 | Release packaging | Isolated assembly smoke; desktop E2E startup, exit and restart | UI-driven settings edits and import-triggered restart |
 | Window grouping | GroupLifecycle plus desktop E2E drag/focus on foreign helper HWNDs | Third-party application scenarios, drag-out and cancellation |

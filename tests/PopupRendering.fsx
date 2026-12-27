@@ -26,6 +26,21 @@ type PaintProbe(validate:unit -> unit) =
     interface IDisposable with
         member this.Dispose() = this.ReleaseHandle()
 
+let referencePopupShadow dpi width height corner =
+    let padding = Dpi.scaleAt dpi 6
+    let w,h = width+padding*2,height+padding*2
+    let radius = float (min (min width height/2) (Dpi.scaleAt dpi corner))
+    let sigma = float (max 1 (Dpi.scaleAt dpi 2))
+    let pixels = Array.zeroCreate<byte> (w*h*4)
+    for y in 0..h-1 do
+        for x in 0..w-1 do
+            let dx = abs(float(x-padding)+0.5-float width/2.0)-(float width/2.0-radius)
+            let dy = abs(float(y-padding)+0.5-float height/2.0)-(float height/2.0-radius)
+            let distance = sqrt(max dx 0.0 ** 2.0+max dy 0.0 ** 2.0)+min (max dx dy) 0.0-radius
+            if distance>=0.0 then
+                pixels.[(y*w+x)*4+3] <- byte(Math.Round(22.0*exp(-distance*distance/(2.0*sigma*sigma))))
+    pixels
+
 let referenceSwitcherShadow dpi width height =
     let padding = Dpi.scaleAt dpi 28
     let radius = float (Dpi.scaleAt dpi 12)
@@ -1272,7 +1287,11 @@ let checkSwitcherKeys (settings:Settings) =
 
 let main() =
     checkWheelLayout()
-    // The dropdown halo exists; its exact shape is a matter of looks.
+    // Mirroring the corners and skipping the interior must match every original pixel.
+    for dpi,width,height,corner in [96,1,1,10;96,19,14,0;144,17,37,10;192,253,127,6;120,1132,644,10] do
+        check (SettingsPopupShadowPixels.createRounded dpi width height corner=referencePopupShadow dpi width height corner)
+              (sprintf "Popup shadow changed at %dx%d, %d dpi, corner %d" width height dpi corner)
+    // The halo follows the owner as it moves between displays.
     let originalDpi = Dpi.value()
     try
         use owner = new Form(ClientSize=Size(180,100),FormBorderStyle=FormBorderStyle.None)

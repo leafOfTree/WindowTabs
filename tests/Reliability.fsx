@@ -438,7 +438,7 @@ let main() =
     ThemeService.publishPreferences {
         geometry=Theme.defaultGeometry; legacyPalette=Theme.lightPalette; lightPalette=Theme.lightPalette; darkPalette=Theme.darkPalette
         lightCustomPalette=Theme.lightPalette; darkCustomPalette=Theme.darkPalette; mode=ThemeMode.parse "dark"; useCustomColors=false
-        lightPreset=""; darkPreset=""; presetEdits=Map.empty }
+        lightPreset=""; darkPreset=""; lightPresetDark=false; darkPresetDark=true; presetEdits=Map.empty; colorSources=Map.empty }
     let mutable dark = false
     let reader = Thread(fun () -> dark <- ThemeService.currentIsDark())
     reader.Start()
@@ -1102,11 +1102,18 @@ let main() =
                 check (TextContrast.readable palette.tabTextColor background = palette.tabTextColor)
                       (sprintf "A default theme's text is adjusted on %A" background)
         for dark in [false;true] do
-            ThemePresets.palettes dark |> Array.iteri(fun index palette ->
-                let low = [palette.tabActiveBgColor;palette.tabHighlightBgColor;palette.tabNormalBgColor;palette.tabFlashBgColor]
+            for theme,_ in ThemeRegistry.forProfile dark |> List.filter(fun (theme,_) -> theme.category=ClassicTheme) do
+                let palette = PaletteEditing.original dark theme.id
+                // A Windows shade can be arbitrarily light or dark, so the active
+                // title there uses the same contrast adjustment as a custom colour.
+                let fixedFills =
+                    [ if theme.id<>"adaptive-accent" then yield palette.tabActiveBgColor
+                      yield palette.tabHighlightBgColor
+                      yield palette.tabNormalBgColor
+                      yield palette.tabFlashBgColor ]
+                let low = fixedFills
                           |> List.filter(fun background -> TextContrast.readable palette.tabTextColor background <> palette.tabTextColor)
-                // Built-in presets read well as they are, so they look exactly as before.
-                check low.IsEmpty (sprintf "Preset %s (%s) needs its text adjusted" ThemePresets.keys.[index] (if dark then "dark" else "light")))
+                check low.IsEmpty (sprintf "Preset %s (%s) needs its text adjusted" theme.id (if dark then "dark" else "light"))
     // A reset keeps the version, writes fresh-install toggles, and keeps app rules and
     // workspaces unless asked to clear them.
     do

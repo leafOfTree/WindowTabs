@@ -782,7 +782,7 @@ let main() =
         let attention = SettingsCatalog.find "tabFlashBgColor"
         check (["danger";"attention";"flash"] |> List.forall(fun term -> SettingsCatalog.matches term attention)) "The color of a tab asking for attention is not found by what it is for"
         // Every action is a command: the hotkeys, the palette and the command line share the list.
-        let shortcuts = Commands.shortcutCommands |> List.choose(fun command -> command.shortcut)
+        let shortcuts = Commands.shortcutCommands() |> List.choose(fun command -> command.shortcut)
         check (List.distinct shortcuts |> List.length = shortcuts.Length) "A choice shares a shortcut key with another action"
         let commands = Commands.all
         check (commands |> List.map(fun command -> command.id) |> List.distinct |> List.length = commands.Length) "Command ids must be unique"
@@ -869,7 +869,8 @@ let main() =
         // A colour is picked in the settings pages' colour box, and saved as it changes.
         match sizes.choose (entryOf sizes Strings.Settings.tabTextColor.caption) with
         | Ask question ->
-            check (question.kind=ColorQuestion && question.live && question.value.StartsWith "#") "A colour was not asked for in the colour box"
+            let side = ThemePresets.variantForProfile (ThemeService.currentIsDark()) api.appearance
+            check (question.kind=ColorQuestion side && question.live && question.value.StartsWith "#") "A colour was not asked for in the colour box"
             check (question.accept "nope").IsSome "A colour that is not one was taken"
             check (question.accept "#123456").IsNone "A colour typed in the palette was not taken"
             let dark = ThemeService.currentIsDark()
@@ -1739,7 +1740,7 @@ let main() =
     check (nothing.Message="none") "A search on an empty page did not say it found nothing"
     nothing.Close()
     pump 100
-    let colorPage = { commandsPage with choose=fun _ -> Ask { question with kind=ColorQuestion; value="#202020" } }
+    let colorPage = { commandsPage with choose=fun _ -> Ask { question with kind=ColorQuestion false; value="#202020" } }
     let colored = TabSearchForm([mail;notes],[],pages=[colorPage],scope=ActionScope)
     colored.Query <- "close"
     colored.Accept()

@@ -545,7 +545,7 @@ Settings.tabOpacity.caption	Opacité des onglets (%)
 Settings.tabOpacity.description	En dessous de 100 %, les onglets sont translucides et deviennent opaques au survol.
 Settings.tabOpacity.keywords	transparence transparent translucide alpha
 Settings.activeTabIndicator.caption	Indicateur de l’onglet actif
-Settings.activeTabIndicator.description	Choisissez comment mettre en évidence l’onglet actif.
+Settings.activeTabIndicator.description	Style par défaut si le thème ne définit aucun indicateur.
 Settings.activeTabIndicator.keywords	onglet sélectionné surbrillance
 Settings.indicatorStyles.0	Barre longue
 Settings.indicatorStyles.1	Barre courte
@@ -637,7 +637,7 @@ Appearance.tabColors	Couleurs des onglets
 Appearance.show	Afficher
 Appearance.tabBar	Barre d’onglets
 Appearance.colorPreset	Préréglage de couleurs
-Appearance.custom	Personnalisé
+Appearance.custom	Couleurs manuelles
 Appearance.switcherMagic	Cartes magiques
 Appearance.wheelArc	Arc
 Appearance.wheelCards	Cartes horizontales
@@ -1426,3 +1426,132 @@ Diagnostics.eventHooks	Hooks d’événements
 Diagnostics.desktopHooks	Hooks globaux
 Diagnostics.groups	Groupes
 Diagnostics.tabs	Onglets
+Themes.title	Thèmes des onglets
+Themes.browse	Gérer les thèmes…
+Themes.edit	Modifier le thème des onglets…
+Themes.duplicate	Copier dans Mes thèmes
+Themes.saveAs	Enregistrer le thème sous…
+Themes.importFile	Importer un thème…
+Themes.paste	Coller le JSON du thème…
+Themes.copy	Copier le JSON du thème
+Themes.exportFile	Exporter le thème…
+Themes.folder	Ouvrir le dossier des thèmes
+Themes.reload	Recharger les thèmes
+Themes.remove	Supprimer le thème…
+Themes.search	Rechercher des thèmes
+Themes.all	Tous les thèmes
+Themes.classic	Couleurs
+Themes.editors	Éditeurs
+Themes.vivid	Vifs
+Themes.gradients	Dégradés
+Themes.styled	Styles spéciaux
+Themes.tryEffects	Cliquez sur une ligne pour appliquer des dégradés, du verre dépoli ou d’autres effets.
+Themes.collapseAll	Tout réduire
+Themes.expandAll	Tout développer
+Themes.restore	Rétablir
+Themes.restoreBuiltin	Rétablir le thème intégré…
+Themes.confirmRestore	Rétablir les couleurs et effets d’origine des versions claire et sombre ? Vos modifications de ce thème seront perdues.
+Themes.inUse	Thème actif
+Themes.personal	Mes thèmes
+Themes.noneFound	Aucun thème correspondant
+Themes.alert	Alerte
+Themes.active	Actif
+Themes.inactive	Inactif
+Themes.hover	Survol
+Themes.alternate	Autre variante
+Themes.more	Plus
+Themes.editCopy	Dupliquer et modifier
+Themes.newTheme	Nouveau thème
+Themes.preview	Aperçu en direct
+Themes.effects	Effets
+Themes.accent	Couleur de l’indicateur
+Themes.border	Séparateur
+Themes.activeInk	Texte actif
+Themes.inactiveInk	Texte inactif
+Themes.fixedColor	Couleur au choix
+Themes.autoColor	Automatique
+Themes.followText	Couleur du texte
+Themes.followAccent	Couleur d’accentuation
+Themes.followBorder	Couleur du séparateur
+Themes.byBackground	Selon le ton du fond
+Themes.startColor	Début du dégradé
+Themes.systemAccent	Accent Windows
+Themes.adaptiveAccent	Accent adaptatif
+Themes.windowsAllTabs	Windows (tous les onglets)
+Themes.windowsActiveTab	Windows (onglet actif)
+Themes.gradient	Dégradé
+Themes.solid	Uni
+Themes.fill	Fond des onglets
+Themes.imageFit	Ajuster
+Themes.imageZoomIn	Zoom avant
+Themes.imageZoomOut	Zoom arrière
+Themes.imagePan	Zoomez avec la molette. Faites glisser hors de la sélection pour déplacer l’image.
+Themes.imageCrop	Glissez un bord pour recadrer. Zoomez avec la molette.
+Themes.imageText	Sur les images détaillées, un fond translucide facilite la lecture des titres.
+Themes.imagePaste	Coller une image
+Themes.imageUrl	URL de l’image (HTTPS)
+Themes.imageLoad	Charger
+Themes.imageLoading	Chargement de l’image…
+Themes.imageLinkError	Impossible de charger l’image. Vérifiez le lien ou collez l’image.
+Themes.imageLayout	Disposition
+Themes.imageTile	Mosaïque
+Themes.imageStrip	Sur toute la barre
+Themes.imageActive	Onglet actif uniquement
+Themes.imageEach	Chaque onglet
+Themes.imageAdjust	Remplacer ou rogner…
+Themes.imageDrop	Déposez une image ici ou collez-la avec Ctrl+V.
+Themes.imageError	Choisissez une image PNG, JPEG, GIF ou BMP de 32 Mo et 48 mégapixels au maximum.
+Themes.glass	Verre dépoli
+Themes.materials	Matériaux
+Themes.metal	Métal brossé
+Themes.wood	Veines du bois
+Themes.carbon	Fibre de carbone
+Themes.foil	Feuille holographique
+Themes.blueprint	Plan d’architecte
+Themes.film	Pellicule
+Themes.celadon	Émail céladon
+Themes.gold	Or brossé
+Themes.blurRadius	Flou du fond d’écran
+Themes.tintOpacity	Opacité de la teinte (%)
+Themes.glassFallback	L’effet de verre est indisponible. Une couleur unie sera utilisée.
+Themes.endColor	Couleur finale
+Themes.angle	Angle (°)
+Themes.activeStroke	Contour actif
+Themes.inactiveStroke	Contour inactif
+Themes.both	Clair et sombre
+Themes.variants	Variantes
+Themes.editing	En édition
+Themes.invalid	Vérifiez le fichier de thème
+Themes.nameRequired	Saisissez un nom de thème de 100 caractères au maximum.
+Themes.nameUsed	Ce nom de thème est déjà utilisé.
+Themes.changed	Le fichier de thème a changé. Rechargez les thèmes avant toute modification.
+Themes.tooLarge	La taille des fichiers de thème est limitée à 256 Ko.
+Themes.confirmDelete	Supprimer ce fichier de thème ? Les onglets qui l’utilisent reprendront le thème par défaut.
+Themes.copied	JSON du thème copié.
+Themes.skipped	Fichiers de thème ignorés
+Themes.badGradient	Ce dégradé rend le texte illisible. Une couleur unie sera utilisée.
+Themes.highContrast	Le contraste élevé de Windows est prioritaire sur les thèmes des onglets.
+Themes.nord	Nord
+Themes.dracula	Dracula
+Themes.solarized	Solarized
+Themes.gruvbox	Gruvbox
+Themes.catppuccin	Catppuccin
+Themes.tokyoNight	Tokyo Night
+Themes.oneDark	One Dark
+Themes.github	GitHub
+Themes.vividGreen	Vert vif
+Themes.vividOrange	Orange vif
+Themes.vividSky	Bleu ciel vif
+Themes.vividRed	Rouge vif
+Themes.underline	Souligné
+Themes.minimalOutline	Contour minimal
+Themes.sunsetGradient	Dégradé crépuscule
+Themes.auroraGradient	Dégradé aurore
+Themes.sunriseGradient	Dégradé du matin
+Themes.sakuraGradient	Dégradé cerisier
+Themes.irisGradient	Dégradé iris
+Themes.lagoonGradient	Dégradé lagon
+Themes.limeGradient	Dégradé citron vert
+Themes.moonlightGradient	Dégradé lunaire
+Themes.highContrastMono	Monochrome à contraste élevé
+Themes.retroTerminal	Terminal rétro

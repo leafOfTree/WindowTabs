@@ -71,6 +71,7 @@ type Settings(isStandAlone, ?saveDelay:int) as this =
 
     do
         hasExistingSettings <- this.fileExists
+        TabThemeLibrary.load settingsPath |> ignore
         Services.register(DispatchedSettings(this :> ISettings, InvokerService.invoker :> IDispatcher, published) :> ISettings)
 
     member this.clearCaches() =
@@ -317,6 +318,9 @@ type Settings(isStandAlone, ?saveDelay:int) as this =
                             darkCustomPalette = AppearanceJson.readPalette (settingsJson.getObject("tabDarkCustomColors").def(JObject())) darkColors
                             lightPreset = settingsJson.getString("tabLightPreset").def("")
                             darkPreset = settingsJson.getString("tabDarkPreset").def("")
+                            lightPresetDark = settingsJson.getBool("tabLightPresetDark").def(false)
+                            darkPresetDark = settingsJson.getBool("tabDarkPresetDark").def(true)
+                            colorSources = AppearanceJson.readSources (settingsJson.getObject("tabColorSources").def(JObject()))
                             presetEdits =
                                 match settingsJson.getObject("tabPresetEdits") with
                                 | None -> Map.empty
@@ -347,6 +351,7 @@ type Settings(isStandAlone, ?saveDelay:int) as this =
             settingsJson.setString("wheelTabLayout", settings.wheelTabLayout)
             settingsJson.setString("language", settings.language)
             settingsJson.setString("tabThemeMode", ThemeMode.serialize settings.appearance.mode)
+            settingsJson.Remove("tabFont") |> ignore
             settingsJson.setBool("tabUseCustomColors", settings.appearance.useCustomColors)
             settingsJson.setObject("tabLightColors",AppearanceJson.writePalette settings.appearance.lightPalette)
             settingsJson.setObject("tabDarkColors",AppearanceJson.writePalette settings.appearance.darkPalette)
@@ -354,9 +359,12 @@ type Settings(isStandAlone, ?saveDelay:int) as this =
             settingsJson.setObject("tabDarkCustomColors",AppearanceJson.writePalette settings.appearance.darkCustomPalette)
             settingsJson.setString("tabLightPreset", settings.appearance.lightPreset)
             settingsJson.setString("tabDarkPreset", settings.appearance.darkPreset)
+            settingsJson.setBool("tabLightPresetDark", settings.appearance.lightPresetDark)
+            settingsJson.setBool("tabDarkPresetDark", settings.appearance.darkPresetDark)
             let edits = JObject()
             for KeyValue(key,palette) in settings.appearance.presetEdits do edits.[key] <- AppearanceJson.writePalette palette
             settingsJson.setObject("tabPresetEdits", edits)
+            settingsJson.setObject("tabColorSources",AppearanceJson.writeSources settings.appearance.colorSources)
             settingsJson.setBool("runAtStartup", settings.runAtStartup)
             settingsJson.setBool("hideInactiveTabs", settings.hideInactiveTabs)
             settingsJson.setBool("showIconsOnly", settings.showIconsOnly)

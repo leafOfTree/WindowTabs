@@ -10,6 +10,7 @@ module Theme =
 
 
     let light : TabAppearanceInfo = {
+        tabEffects=TabEffects.plain
         tabStyle=JoinedTabs; tabHeight=25; tabMaxWidth=200; tabOverlap=0
         tabTextColor=Color.FromRGB(0x1F1F1F)
         tabNormalBgColor=Color.FromRGB(0xCCCCCC)
@@ -47,11 +48,15 @@ module Theme =
     /// custom palette can put a dark bar in the light theme. 0.179 is where black and white
     /// text are equally readable.
     let darkBar (bar:Color) = TextContrast.luminance bar < 0.179
+
+    /// Missing means inherit. A theme can explicitly switch the indicator off.
+    let activeIndicator setting preferred =
+        if SystemInformation.HighContrast then setting else defaultArg preferred setting
     let stackAccent surface =
         if SystemInformation.HighContrast then SystemColors.Highlight
         elif darkBar surface then Color.FromArgb(181,164,241)
         else Color.FromArgb(101,77,169)
-    /// "palette:N" for a palette colour, "#RRGGBB" for a custom one.
+    /// Stored tab colours can refer to a palette entry, a specific RGB or a Windows accent.
     let parseTabColor (value:string) =
         let invariant = Globalization.CultureInfo.InvariantCulture
         let mutable number = 0
@@ -59,17 +64,34 @@ module Theme =
         elif value.StartsWith("palette:",StringComparison.Ordinal) &&
              Int32.TryParse(value.Substring(8),Globalization.NumberStyles.None,invariant,&number) && number<tabPaletteSize then
             Some(PaletteColor number)
-        elif value.Length=7 && value.[0]='#' && Int32.TryParse(value.Substring(1),Globalization.NumberStyles.HexNumber,invariant,&number) then
+        elif value.Length=7 && value.[0]='#' && Int32.TryParse(value.Substring(1),Globalization.NumberStyles.AllowHexSpecifier,invariant,&number) then
             Some(CustomColor(Color.FromRGB number))
-        else None
+        else SystemAccent.parse value |> Option.map AccentColor
     let formatTabColor choice =
         match choice with
         | PaletteColor index -> sprintf "palette:%d" index
+        | AccentColor source -> SystemAccent.format source
         | CustomColor color -> sprintf "#%02X%02X%02X" color.R color.G color.B
     let tabColor dark choice =
         match choice with
         | PaletteColor index -> (tabPalette dark).[index]
+        | AccentColor source -> SystemAccent.resolve dark source
         | CustomColor color -> color
+    let colorToken dark = function
+        | AccentColor source -> AccentToken source
+        | choice -> FixedColor(tabColor dark choice)
+    let colorChoice = function
+        | AccentToken source -> AccentColor source
+        | FixedColor c -> CustomColor c
+    let parseColorToken (text:string) =
+        if String.IsNullOrWhiteSpace text then None
+        else
+            match SystemAccent.parse text with
+            | Some source -> Some(AccentToken source)
+            | None ->
+                let value = if text.StartsWith("#") then text else "#"+text
+                parseTabColor value |> Option.map (colorToken false)
+    let formatColorToken = colorChoice >> formatTabColor
     /// FNV-1a over the executable name, independent of runtime hash randomisation.
     let appColorIndex (exe:string) =
         let hash = exe.ToUpperInvariant() |> Seq.fold(fun hash c -> (hash ^^^ uint32 c)*16777619u) 2166136261u
@@ -188,9 +210,19 @@ module Theme =
         elif matches oldBlue || matches previousBlue then bluePalette
         else palette
 
-    let resolve mode systemDark highContrast custom (geometry:TabGeometry) (lightColors:TabPalette) (darkColors:TabPalette) =
-        let colors =
-            if highContrast then
+    /// Resolve the whole ramp once per appearance, outside the tab painting loop.
+    let readableEffects (palette:TabPalette) (effects:TabEffects) =
+        match effects.fill with
+        | SolidFill | GlassFill _ | MaterialFill _ | ImageFill _ -> effects
+        | GradientFill(finish,_) ->
+            let ink = defaultArg effects.activeTextColor palette.tabTextColor
+            match TextContrast.gradient ink palette.tabActiveBgColor finish with
+            | Some colour -> {effects with gradientTextColor=Some colour}
+            | None -> {effects with fill=SolidFill; gradientTextColor=None}
+
+    let resolveWith dark highContrast custom geometry (palette:TabPalette) effects =
+        if highContrast then
+            let system =
                 { lightPalette with
                     tabTextColor=SystemColors.WindowText
                     tabNormalBgColor=SystemColors.Window
@@ -198,9 +230,13 @@ module Theme =
                     tabHighlightBgColor=SystemColors.Control
                     tabBorderColor=SystemColors.WindowText
                     tabFlashBgColor=SystemColors.Control }
-            elif usesDark mode systemDark then if custom then darkColors else darkPalette
-            else if custom then lightColors else lightPalette
-        TabPalette.compose geometry colors
+            TabPalette.compose geometry system
+        elif custom then TabPalette.composeWith geometry palette (readableEffects palette effects)
+        else TabPalette.compose geometry (if dark then darkPalette else lightPalette)
+
+    let resolve mode systemDark highContrast custom geometry lightColors darkColors =
+        let dark = usesDark mode systemDark
+        resolveWith dark highContrast custom geometry (if dark then darkColors else lightColors) TabEffects.plain
 
 /// Main-thread writes retain window identity across group transfers; reads use immutable maps.
 type WindowTabColors() =

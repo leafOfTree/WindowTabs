@@ -72,29 +72,74 @@ type TabPreview() as this =
 
 type AppearanceView(?settings:ISettings) =
     let settings = defaultArg settings Services.settings
+    do if not SystemInformation.HighContrast then TabMaterials.preparePreviews()
     let panel,table = SettingsUi.page()
     let mutable refreshing = false
     let mutable editingDark = ThemeService.currentIsDark()
     let update = settings.updateAppearance
-    let preset = SettingsUi.choice (Array.append (ThemePresets.names |> Array.map tr) [|tr Strings.Appearance.custom|])
+    // Only the closed field needs a compact width. The popup measures the full catalogue.
+    let preset =
+        [| for theme in TabThemeBuiltins.all do yield tr theme.name
+           yield tr Strings.Appearance.custom |] |> SettingsUi.choice
+    let browse = ThemeUi.button "browse-themes" (tr Strings.Themes.browse)
+    let coloring = new FlowLayoutPanel(AutoSize=true,AutoSizeMode=AutoSizeMode.GrowAndShrink,WrapContents=false,
+                                       Margin=Padding.Empty,Padding=Padding.Empty)
+    let fitPreset() =
+        // Match the left edge of the two colour-coding fields across languages and DPI.
+        let aligned = coloring.Width-browse.Width-browse.Margin.Horizontal
+        preset.Width <- max aligned (min (Dpi.scale 250) preset.PreferredLabelWidth)
+    let mutable themes : TabThemeDefinition[] = [||]
+    let mutable swatches : (bool * (TabPalette * TabEffects))[] = [||]
+    // The closed field, popup and search results all show the same swatches.
+    let samples = Collections.Generic.Dictionary<int,Bitmap>()
+    let clearSamples() =
+        for image in samples.Values do image.Dispose()
+        samples.Clear()
+    let sample index (size:Size) =
+        match samples.TryGetValue index with
+        | true,image when image.Size=size -> image
+        | _ ->
+            if samples.Count>=128 || samples.ContainsKey index then clearSamples()
+            let dark,colors = swatches.[index]
+            let image = new Bitmap(size.Width,size.Height,Imaging.PixelFormat.Format32bppPArgb)
+            samples.Add(index,image)
+            use surface = Graphics.FromImage image
+            TabThemePreview.swatch surface (Rectangle(Point.Empty,size)) dark colors
+            image
+    let paintSample index (g:Graphics) (box:Rectangle) _ =
+        if index>=0 && index<swatches.Length then
+            g.DrawImageUnscaled(sample index box.Size,box.Location)
+    // First use of a material also initializes its renderer. Use short idle
+    // slices after the page is visible. A click can draw any missing items.
+    let prepareSamples() =
+        let mutable next = 0
+        let mutable idle : EventHandler = null
+        idle <- EventHandler(fun _ _ ->
+            let limit = if preset.Visible && preset.IsHandleCreated then min 64 swatches.Length else 0
+            let timer = Diagnostics.Stopwatch.StartNew()
+            while next<limit && timer.ElapsedMilliseconds<4L do
+                sample next preset.ItemGlyphSize |> ignore
+                next <- next+1
+            if next>=limit then Application.Idle.RemoveHandler idle)
+        Application.Idle.AddHandler idle
+        preset.Disposed.Add(fun _ ->
+            Application.Idle.RemoveHandler idle
+            clearSamples())
     let tabStyle = SettingsUi.choice (SettingsBindings.labels "tabStyle")
     let resetColorsButton = new SettingsResetButton(tr Strings.Appearance.resetColors,Name="reset-colors")
     /// Trades the active and inactive tab colours, for a front tab lighter than the rest or back.
     let swapColorsButton = new SettingsIconButton(SwapIcon,tr Strings.Appearance.swapActiveInactive,Name="swap-colors")
     let resetLayoutButton =new SettingsResetButton(tr Strings.Appearance.resetTabLayout,Name="reset-tab-layout")
     // The light or dark look being edited, by the same rules the command palette edits colours.
-    let customForProfile s = PaletteEditing.customForProfile editingDark s
-    let activePalette s = PaletteEditing.activePalette editingDark s
-    let presetPalette s index = PaletteEditing.presetPalette editingDark s index
-    let selection s = PaletteEditing.selection editingDark s
-    let editPalette change = update(PaletteEditing.edit editingDark change)
-    let choosePreset index = update(PaletteEditing.choosePreset editingDark index)
-    let chooseCustom() = update(PaletteEditing.chooseCustom editingDark)
+    let choose index =
+        if index<themes.Length then PaletteEditing.chooseTheme editingDark themes.[index].id
+        else PaletteEditing.chooseCustom editingDark
     let resetColors() = update(PaletteEditing.resetColors editingDark)
     let preview = new TabPreview(Name="tab-preview",Height=Dpi.scale 100,Margin=Padding(0,Dpi.scale 4,0,0),
                                  AccessibleName=tr Strings.Appearance.explorerPreview)
     /// Where the preview draws its tabs: all that a colour edit changes.
     let mutable previewHovered = false
+    let mutable previewChoice = None
     let mutable previewButton = Rectangle.Empty
     let previewTabs() =
         preview.TabBounds(ThemeService.currentAppearance().scaled.tabHeight)
@@ -111,6 +156,7 @@ type AppearanceView(?settings:ISettings) =
             match style.color with
             | None -> tr Strings.TabMenu.borderAuto
             | Some(PaletteColor i) -> tr Strings.Settings.tabColorNames.[i]
+            | Some(AccentColor source) -> tr (SystemAccent.label source)
             | Some c -> Theme.formatTabColor c
         let radius = if style.radius<0 then tr Strings.TabMenu.borderAutoRadius else tr (Strings.TabMenu.borderRadiusSummary style.radius)
         if style.width=0 then tr Strings.TabMenu.borderOff
@@ -119,7 +165,7 @@ type AppearanceView(?settings:ISettings) =
     let colors =
         PaletteEditing.colorFields
         |> List.filter(fun (key,_,_) -> not (SettingsCatalog.paletteOnly.Contains key))
-        |> List.map(fun (key,get,set) -> key,get,set,(new SettingsColorInput(Font=SettingsUi.bodyFont()) :> IPropEditor))
+        |> List.map(fun (key,_,_) -> key,new LinkedColorInput(key,Font=SettingsUi.bodyFont()))
     let dimensionFields = SettingsCatalog.geometryNumbers
 
     let low,high = SettingsCatalog.columnWidthRange
@@ -135,26 +181,37 @@ type AppearanceView(?settings:ISettings) =
     let contrastNote = new Label(Name="contrast-note",AutoSize=true,Tag="muted",UseMnemonic=false,Visible=false,Margin=Padding(0,Dpi.scale 8,0,0))
     let contrastComparison = new ContrastComparison(Name="contrast-comparison",Visible=false)
     let isFilled() = settings.getValue("tabColorMode") :?> string <> "Off" && settings.getValue("tabColorStyle") :?> string = "Fill"
-    let updateContrastNote (palette:TabPalette) =
-        let text = palette.tabTextColor
+    let updateContrastNote (palette:TabPalette,effects:TabEffects) =
         if isFilled() then
             // Filled tabs take white text by design, on colours made for it: nothing to explain.
             contrastComparison.Samples <- []
             contrastNote.Visible <- false
             contrastNote.Text <- ""
+        elif TabEffects.usesPicture effects then
+            // The actual ink depends on the pixels below each title, not a palette swatch.
+            contrastComparison.Samples <- []
+            contrastNote.Visible <- true
+            contrastNote.Text <- tr Strings.Themes.imageText
         else
             // A flashing tab is rare and brief, so it is adjusted quietly and left out here.
+            let active = defaultArg effects.activeTextColor palette.tabTextColor
+            let inactive = defaultArg effects.inactiveTextColor palette.tabTextColor
+            let resolved = Theme.readableEffects palette effects
             let samples =
-                [ Strings.Settings.tabActiveBgColor,palette.tabActiveBgColor
-                  Strings.Settings.tabHighlightBgColor,palette.tabHighlightBgColor
-                  Strings.Settings.tabNormalBgColor,palette.tabNormalBgColor ]
-                |> List.map(fun (name,background) ->
-                    tr name.caption,background,text,TextContrast.readable text background)
+                [ Strings.Settings.tabActiveBgColor,palette.tabActiveBgColor,active,defaultArg resolved.gradientTextColor active
+                  Strings.Settings.tabHighlightBgColor,palette.tabHighlightBgColor,active,active
+                  Strings.Settings.tabNormalBgColor,palette.tabNormalBgColor,inactive,inactive ]
+                |> List.map(fun (name,background,before,ink) ->
+                    tr name.caption,background,before,TextContrast.readable ink background)
                 |> List.filter(fun (_,_,before,after) -> after <> before)
             let adjusted = not samples.IsEmpty
             contrastComparison.Samples <- samples
-            contrastNote.Visible <- adjusted
-            contrastNote.Text <- if adjusted then tr Strings.Appearance.textAdjusted else ""
+            let fallback = match effects.fill,resolved.fill with GradientFill _,SolidFill -> true | _ -> false
+            contrastNote.Visible <- adjusted || fallback
+            contrastNote.Text <-
+                if fallback then tr Strings.Themes.badGradient
+                elif adjusted then tr Strings.Appearance.textAdjusted
+                else ""
     /// Filled by automatic color coding, every tab takes its own color and the text that reads on
     /// it: the color rows and presets then change nothing and only invite confusion, so they are
     /// put away under the heading, which says why. With coding off or a stripe, tabs leave their
@@ -166,7 +223,7 @@ type AppearanceView(?settings:ISettings) =
         for row in colorRows do row.Collapsed <- filled
         for part in colorsSection do part.Visible <- not filled
         codingNote.Visible <- filled
-        updateContrastNote (activePalette settings.appearance)
+        updateContrastNote (ThemePresets.profile editingDark settings.appearance)
     let refresh() =
         refreshing <- true
         try
@@ -188,17 +245,42 @@ type AppearanceView(?settings:ISettings) =
             preview.ReserveAddButton <- (buttonMode="Always")
             columnWidth.Value <- decimal preview.ColumnWidth
             let settings = settings.appearance
-            let palette = activePalette settings
-            // A preset with changed colours says so, in the list and when chosen.
-            ThemePresets.names |> Array.iteri(fun index _ ->
-                preset.SetItemText(index,PaletteEditing.presetLabel editingDark settings index))
-            preset.ItemColors <- Array.append (Array.init ThemePresets.names.Length (fun index -> (presetPalette settings index).tabNormalBgColor))
-                                              [|(customForProfile settings).tabNormalBgColor|]
-                                 |> Array.map(ThemePresets.previewColor editingDark)
-            preset.SelectedIndex <- selection settings |> Option.defaultValue ThemePresets.names.Length
-            for key,read,write,editor in colors do
-                editor.value <- box(read palette)
-            updateContrastNote palette
+            let palette,effects = ThemePresets.profile editingDark settings
+            for row in colorRows do
+                let control = row.GetControlFromPosition(1,0)
+                if control.Name="tabActiveBgColor" then
+                    let caption = ThemeUi.activeCaption (match effects.fill with GradientFill _ -> true | _ -> false)
+                    let labels = row.GetControlFromPosition(0,0) :?> TableLayoutPanel
+                    labels.GetControlFromPosition(0,0).Text <- caption
+                    control.AccessibleName <- caption
+            let selected = PaletteEditing.selection editingDark settings
+            let entries = ThemeRegistry.withCurrent selected
+            themes <- List.toArray entries
+            preset.GridGroups <-
+                ThemeGallery.groups (entries @ [ThemeDraft.custom settings])
+                |> List.map(fun (_,title,items) -> title,List.map fst items)
+            let side = ThemePresets.variantForProfile editingDark settings
+            let source (theme:TabThemeDefinition) =
+                if selected=Some theme.id then side else ThemeRegistry.availableSide editingDark theme
+            preset.ReplaceItems(
+                [| for theme in themes do yield PaletteEditing.presetLabel (source theme) settings theme
+                   yield tr Strings.Appearance.custom |])
+            let current = themes |> Array.tryFindIndex(fun theme -> Some theme.id=selected) |> Option.defaultValue themes.Length
+            // Resolve each choice exactly as a click would, without publishing a preference.
+            clearSamples()
+            swatches <-
+                Array.init (themes.Length+1) (fun i ->
+                    let candidate = if i=current then settings else choose i settings
+                    ThemePresets.variantForProfile editingDark candidate,ThemePresets.profile editingDark candidate)
+            preset.ItemColors <- swatches |> Array.map(fun (_,(colors,_)) -> colors.tabActiveBgColor)
+            preset.Invalidate()
+            preset.SelectedIndex <- current
+            fitPreset()
+            browse.AccessibleDescription <- PaletteEditing.currentLabel editingDark settings+"  ·  "+tr Strings.Themes.tryEffects
+            for key,editor in colors do
+                editor.ShowToken(side,PaletteEditing.colorToken editingDark key settings)
+                editor.FitSource()
+            updateContrastNote (palette,effects)
             let geometry = settings.geometry
             tabStyle.SelectedIndex <- TabStyle.names |> List.findIndex ((=) (TabStyle.serialize geometry.style))
             for key,read,write,editor in dimensions do
@@ -257,7 +339,14 @@ type AppearanceView(?settings:ISettings) =
             use border = new Pen(p.border)
             e.Graphics.FillPath(frameFill,frame)
             e.Graphics.DrawPath(border,frame)
-            let appearance = ThemeService.currentAppearance().scaled
+            let appearance =
+                match previewChoice with
+                | Some index when index>=0 && index<swatches.Length ->
+                    let side,(palette,effects) = swatches.[index]
+                    Theme.resolveWith side SystemInformation.HighContrast true settings.appearance.geometry palette effects
+                    |> ThemeService.withWallpaper
+                | _ -> ThemeService.currentAppearance()
+            let appearance = appearance.scaled
             let appearance = if preview.IsRow then appearance else {appearance with tabHeight=max (Dpi.scale 32) appearance.tabHeight}
             let tabs = previewTabs()
             let vertical = not preview.IsRow
@@ -319,8 +408,8 @@ type AppearanceView(?settings:ISettings) =
                 if unified && matchCaption && not SystemInformation.HighContrast then UnifiedBar.matchCaption chromeColor appearance
                 else appearance
             // The font real tabs use, so the preview shrinks its text with short tabs too.
-            use font = TabMetrics.font appearance.tabHeight FontStyle.Regular
-            use boldFont = TabMetrics.font appearance.tabHeight FontStyle.Bold
+            use font = TabMetrics.fontWith appearance.tabEffects.font appearance.tabHeight FontStyle.Regular
+            use boldFont = TabMetrics.fontWith appearance.tabEffects.font appearance.tabHeight FontStyle.Bold
             let weight = settings.getValue("tabTextWeight") :?> string
             let stack index =
                 match settings.getValue("tabStacking") :?> string,index with
@@ -328,18 +417,24 @@ type AppearanceView(?settings:ISettings) =
                 | "Accordion",1 -> Some(AccordionHead(2,true))
                 | "Accordion",2 -> Some ExpandedMember
                 | _ -> None
+            let tint index =
+                if settings.getValue("tabColorMode") :?> string = "Off" then None
+                else
+                    let colors = Theme.tabPalette (Theme.darkBar appearance.tabNormalBgColor)
+                    Some colors.[if index=3 then 4 else index]
             let info index (caption:string) : TabDisplayInfo = {
                 textFont=(if weight="All" || (weight="Active" && index=1) then boldFont else font)
-                tint=(if settings.getValue("tabColorMode") :?> string = "Off" then None else Some((Theme.tabPalette (Theme.darkBar appearance.tabNormalBgColor)).[index])); colorStyle=settings.getValue("tabColorStyle") :?> string
+                tint=tint index; colorStyle=settings.getValue("tabColorStyle") :?> string
                 selected=false; stack=stack index; pinnedStack=false; numberBadge=None; bgColor=None; text=caption; icon=SystemIcons.Application
                 textBrush=SystemBrushes.MenuText; splitOwner=System.IntPtr.Zero; splitTrail=None; isPinned=false
                 activeIndicator=settings.getValue("activeTabIndicator") :?> string
                 closeButton=settings.getValue("tabCloseButton") :?> string }
+            let appearance = TabGlass.centered tabs.Size appearance
             let ts : TabStripSprite<int> = {
-                tabs=Map2(List2([1,info 1 (tr Strings.Settings.tabActiveBgColor.caption);2,info 2 (tr Strings.Settings.tabHighlightBgColor.caption);3,info 4 (tr Strings.Settings.tabNormalBgColor.caption)]))
+                tabs=Map2(List2(TabThemePreview.stateTabs info))
                 lorder=List2([1;2;3]);zorder=List2([1;2;3]);size=Sz(tabs.Width,tabs.Height)
                 slide=None;direction=(if preview.Position=TabDockTop then TabUp else TabDown);alignment=TabLeft;onlyIcons=((settings.getValue("showIconsOnly") :?> bool) || (vertical && preview.ColumnWidth=fst SettingsCatalog.columnWidthRange));transparent=true;held=None; expandedRow=None; columnReveal=None;position=None;rowSlide=None;showAddButton=TabAddButton.visible (settings.getValue("tabAddButton") :?> string) previewHovered; reserveAddButton=preview.ReserveAddButton; buttonScreen=None; windowRight=None; visibleSpan=None; centerShift=0.0;blocked=[]; dock=preview.Position; scrollOffset=0; scrollExpansion=0.0f
-                appearance=appearance;hover=Some(2,TabBackground);captured=None }
+                appearance=appearance;hover=TabThemePreview.hovered;captured=None }
             let ts = ts.anchorStacks()
             let image = ts.render
             use bitmap = (if unified then UnifiedBar.compose appearance ts.renderBounds ts.size.Size image else image).bitmap
@@ -349,7 +444,7 @@ type AppearanceView(?settings:ISettings) =
                 | None -> Rectangle.Empty
             e.Graphics.DrawImageUnscaled(bitmap,tabs.Left+ts.renderBounds.X,tabs.Top+ts.renderBounds.Y)
             if showGroupBorders then
-                let color = GroupBorder.color dark p.accent None borderStyle.color
+                let color = GroupBorder.color (Theme.darkBar appearance.tabNormalBgColor) p.accent None borderStyle.color
                 let ink = if SystemInformation.HighContrast then SystemColors.Highlight else color
                 let radius = if borderStyle.radius<0 then GroupBorder.automaticRadius SystemCorners.supported.Value false 0 else borderStyle.radius
                 let ink = Color.FromArgb(int (GroupBorder.alpha false true borderStyle.opacity),ink)
@@ -371,13 +466,47 @@ type AppearanceView(?settings:ISettings) =
         // Beside the preview, which shows the change at once.
         let styleCard = new SettingsCard()
         SettingsUi.add table styleCard
+        // The quick picker and gallery change the same selection. Keep the
+        // colour section below for edits to the chosen theme.
+        let picker = new FlowLayoutPanel(AutoSize=true,AutoSizeMode=AutoSizeMode.GrowAndShrink,WrapContents=false)
+        preset.Name <- "palette-preset"
+        preset.AccessibleName <- tr Strings.Themes.title
+        preset.PreferredColumns <- 3
+        preset.RowHeight <- Some 26
+        preset.SearchCue <- Some(tr Strings.Themes.search)
+        preset.SearchAliases <- fun index ->
+            if index>=0 && index<themes.Length then ThemeRegistry.searchNames themes.[index]
+            else Localization.all Strings.Appearance.custom
+        preset.ItemGlyphWidth <- 34
+        preset.ItemGlyph <- Some paintSample
+        prepareSamples()
+        let fullName = SettingsPartHover(preset)
+        preset.MouseHover.Add(fun _ ->
+            if preset.PreferredLabelWidth>preset.Width then
+                fullName.Show(preset.Text,preset.ClientRectangle))
+        preset.MouseDown.Add(fun _ -> fullName.Hide())
+        preset.TextChanged.Add(fun _ -> fullName.Hide())
+        preset.Margin <- Padding.Empty
+        browse.Margin <- Padding(Dpi.scale 8,0,0,0)
+        browse.Anchor <- AnchorStyles.Left
+        picker.Controls.AddRange [|preset :> Control;browse|]
+        SettingsUi.row styleCard (tr Strings.Themes.title) "" picker
+        browse.Click.Add(fun _ -> TabThemeWindows.show (panel.FindForm()) settings BrowseThemes)
+        preset.PreviewItemChanged.Add(fun index ->
+            previewChoice <- index
+            if not preview.IsDisposed then preview.Invalidate())
+        preset.SelectedIndexChanged.Add(fun _ ->
+            if not refreshing && preset.SelectedIndex>=0 then update (choose preset.SelectedIndex))
+        preset.Chosen.Add(fun index ->
+            if not refreshing && ThemePresets.variantForProfile editingDark settings.appearance<>editingDark then
+                update (choose index))
         SettingsUi.settingRow styleCard "tabStyle" tabStyle
+        let indicator = SettingsBindings.choiceRow styleCard "active-tab-indicator"
+        indicator.SelectedIndexChanged.Add(fun _ -> preview.Invalidate())
         // Which tabs get a color and how it shows, side by side in one row. Search still finds
         // each list by its own setting.
         let colorMode = SettingsBindings.choice "tab-color-mode"
         let colorStyle = SettingsBindings.choice "tab-color-style"
-        let coloring = new FlowLayoutPanel(AutoSize=true,AutoSizeMode=AutoSizeMode.GrowAndShrink,WrapContents=false,
-                                           Margin=Padding.Empty,Padding=Padding.Empty)
         colorMode.Margin <- Padding.Empty
         colorStyle.Margin <- Padding(Dpi.scale 8,0,0,0)
         coloring.Controls.Add(colorMode)
@@ -389,27 +518,21 @@ type AppearanceView(?settings:ISettings) =
         colorMode.AccessibleDescription <- coloring.AccessibleDescription
         colorStyle.Name <- "tab-color-style"
         colorStyle.AccessibleName <- tr Strings.Settings.tabColorStyle.caption
+        coloring.SizeChanged.Add(fun _ -> fitPreset())
+        browse.SizeChanged.Add(fun _ -> fitPreset())
+        fitPreset()
         for choice in [colorMode;colorStyle] do choice.SelectedIndexChanged.Add(fun _ -> preview.Invalidate(); updateFilled())
-        preset.Name <- "palette-preset"
-        preset.AccessibleName <- tr Strings.Appearance.colorPreset
-        // Every name in full, Windows accent among them, with its dot and the * an edit adds.
-        preset.FitToItems(withDots=true,suffix="*")
         resetColorsButton.Margin <- Padding(0,0,Dpi.scale 6,0)
-        // The theme tiles above show which theme's colours these are.
-        swapColorsButton.Margin <- Padding(0,0,Dpi.scale 6,0)
-        SettingsUi.sectionHeading table (tr Strings.Appearance.tabColors) [resetColorsButton;swapColorsButton;preset]
-        preset.SelectedIndexChanged.Add(fun _ ->
-            if not refreshing && preset.SelectedIndex>=0 then
-                let index = preset.SelectedIndex
-                if index<ThemePresets.names.Length then choosePreset index else chooseCustom())
+        swapColorsButton.Margin <- Padding.Empty
+        SettingsUi.sectionHeading table (tr Strings.Appearance.tabColors) [resetColorsButton;swapColorsButton]
         codingNote.MaximumSize <- Size(Dpi.scale 700,0)
         SettingsUi.notice codingNote
         SettingsUi.add table codingNote
         let colorsCard = new SettingsCard()
         SettingsUi.add table colorsCard
         colorRows <-
-            [ for key,read,write,editor in colors do
-                yield SettingsUi.settingRowControl colorsCard key editor.control ]
+            [ for key,editor in colors do
+                yield SettingsUi.settingRowControl colorsCard key editor ]
         colorsSection <- [resetColorsButton;swapColorsButton;preset;colorsCard]
         contrastNote.MaximumSize <- Size(Dpi.scale 700,0)
         SettingsUi.notice contrastNote
@@ -417,16 +540,11 @@ type AppearanceView(?settings:ISettings) =
         SettingsUi.add table contrastComparison
         resetColorsButton.Click.Add(fun _ -> resetColors())
         swapColorsButton.Click.Add(fun _ ->
-            editPalette PaletteEditing.swapActiveInactive)
-        // After the colours, on a card of their own: changed less often than the style and the
-        // colours. Set apart from them by the space a section heading would leave.
+            update (PaletteEditing.swapColors editingDark))
         let textCard = new SettingsCard(Margin=Padding(0,Dpi.scale 24,0,0))
         SettingsUi.add table textCard
-        let indicator = SettingsBindings.choiceRow textCard "active-tab-indicator"
-        indicator.SelectedIndexChanged.Add(fun _ -> preview.Invalidate())
-        let textBold = SettingsBindings.choice "tab-text-bold"
+        let textBold = SettingsBindings.choiceRow textCard "tab-text-bold"
         textBold.SelectedIndexChanged.Add(fun _ -> preview.Invalidate())
-        SettingsUi.settingRow textCard "tab-text-bold" textBold
         SettingsUi.sectionHeading table (tr Strings.Appearance.show) []
         let showCard = new SettingsCard()
         SettingsUi.add table showCard
@@ -480,10 +598,10 @@ type AppearanceView(?settings:ISettings) =
             if not refreshing && tabStyle.SelectedIndex>=0 then
                 let style = TabStyle.parse TabStyle.names.[tabStyle.SelectedIndex]
                 update(fun s -> {s with geometry={s.geometry with style=style}}))
-        for key,read,write,editor in colors do
-            editor.changed.Add(fun () ->
+        for key,editor in colors do
+            editor.TokenChanged.Add(fun token ->
                 if not refreshing then
-                    editPalette(write (editor.value :?> Color)))
+                    token |> Option.iter(fun value -> update (PaletteEditing.setColor editingDark key value)))
         for key,read,write,editor in dimensions do
             editor.ValueChanged.Add(fun _ ->
                 if not refreshing then

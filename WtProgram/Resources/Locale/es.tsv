@@ -545,7 +545,7 @@ Settings.tabOpacity.caption	Opacidad de las pestañas (%)
 Settings.tabOpacity.description	Con un valor inferior al 100 %, las pestañas son semitransparentes y se vuelven opacas bajo el puntero.
 Settings.tabOpacity.keywords	transparencia transparente semitransparente alfa
 Settings.activeTabIndicator.caption	Indicador de pestaña activa
-Settings.activeTabIndicator.description	Elige cómo resaltar la pestaña activa.
+Settings.activeTabIndicator.description	Estilo predeterminado si el tema no especifica un indicador.
 Settings.activeTabIndicator.keywords	pestaña seleccionada resaltar
 Settings.indicatorStyles.0	Barra larga
 Settings.indicatorStyles.1	Barra corta
@@ -637,7 +637,7 @@ Appearance.tabColors	Colores de las pestañas
 Appearance.show	Mostrar
 Appearance.tabBar	Barra de pestañas
 Appearance.colorPreset	Preajuste de colores
-Appearance.custom	Personalizado
+Appearance.custom	Colores manuales
 Appearance.switcherMagic	Cartas mágicas
 Appearance.wheelArc	Arco
 Appearance.wheelCards	Tarjetas horizontales
@@ -1426,3 +1426,132 @@ Diagnostics.eventHooks	Hooks de eventos
 Diagnostics.desktopHooks	Hooks globales
 Diagnostics.groups	Grupos
 Diagnostics.tabs	Pestañas
+Themes.title	Temas de pestañas
+Themes.browse	Administrar temas…
+Themes.edit	Editar tema de pestañas…
+Themes.duplicate	Copiar a Mis temas
+Themes.saveAs	Guardar tema como…
+Themes.importFile	Importar archivo de tema…
+Themes.paste	Pegar JSON del tema…
+Themes.copy	Copiar JSON del tema
+Themes.exportFile	Exportar tema…
+Themes.folder	Abrir carpeta de temas
+Themes.reload	Recargar temas
+Themes.remove	Eliminar tema…
+Themes.search	Buscar temas
+Themes.all	Todos los temas
+Themes.classic	Colores
+Themes.editors	Editores
+Themes.vivid	Vivos
+Themes.gradients	Degradados
+Themes.styled	Estilos especiales
+Themes.tryEffects	Haz clic en una fila para aplicar degradados, vidrio esmerilado u otros efectos.
+Themes.collapseAll	Contraer todo
+Themes.expandAll	Expandir todo
+Themes.restore	Restaurar
+Themes.restoreBuiltin	Restaurar tema integrado…
+Themes.confirmRestore	¿Restaurar los colores y efectos originales de las versiones clara y oscura? Se perderán tus cambios en este tema.
+Themes.inUse	Actual
+Themes.personal	Mis temas
+Themes.noneFound	No hay temas que coincidan
+Themes.alert	Aviso
+Themes.active	Activa
+Themes.inactive	Inactiva
+Themes.hover	Al pasar
+Themes.alternate	Otra variante
+Themes.more	Más
+Themes.editCopy	Duplicar y editar
+Themes.newTheme	Nuevo tema
+Themes.preview	Vista previa en vivo
+Themes.effects	Efectos
+Themes.accent	Color del indicador
+Themes.border	Separador
+Themes.activeInk	Texto activo
+Themes.inactiveInk	Texto inactivo
+Themes.fixedColor	Color propio
+Themes.autoColor	Automático
+Themes.followText	Usar color del texto
+Themes.followAccent	Usar color de acento
+Themes.followBorder	Usar color del separador
+Themes.byBackground	Según el tono del fondo
+Themes.startColor	Inicio del degradado
+Themes.systemAccent	Acento de Windows
+Themes.adaptiveAccent	Acento adaptable
+Themes.windowsAllTabs	Windows (todas las pestañas)
+Themes.windowsActiveTab	Windows (pestaña activa)
+Themes.gradient	Degradado
+Themes.solid	Sólido
+Themes.fill	Relleno de pestaña
+Themes.imageFit	Ajustar
+Themes.imageZoomIn	Acercar
+Themes.imageZoomOut	Alejar
+Themes.imagePan	Usa la rueda para acercar o alejar. Arrastra fuera de la selección para mover la imagen.
+Themes.imageCrop	Arrastra un borde para recortar. Usa la rueda para el zoom.
+Themes.imageText	En imágenes con mucho detalle, un fondo semitransparente resalta los títulos.
+Themes.imagePaste	Pegar imagen
+Themes.imageUrl	URL de la imagen (HTTPS)
+Themes.imageLoad	Cargar
+Themes.imageLoading	Cargando imagen…
+Themes.imageLinkError	No se ha podido cargar la imagen. Comprueba el enlace o pega la imagen.
+Themes.imageLayout	Distribución
+Themes.imageTile	Mosaico
+Themes.imageStrip	En toda la barra
+Themes.imageActive	Solo la pestaña activa
+Themes.imageEach	Cada pestaña
+Themes.imageAdjust	Cambiar o recortar…
+Themes.imageDrop	Suelta una imagen aquí o pégala con Ctrl+V.
+Themes.imageError	Elige una imagen PNG, JPEG, GIF o BMP de hasta 32 MB y 48 megapíxeles.
+Themes.glass	Vidrio esmerilado
+Themes.materials	Materiales
+Themes.metal	Metal cepillado
+Themes.wood	Vetas de madera
+Themes.carbon	Fibra de carbono
+Themes.foil	Lámina holográfica
+Themes.blueprint	Plano técnico
+Themes.film	Tira de película
+Themes.celadon	Esmalte celadón
+Themes.gold	Oro cepillado
+Themes.blurRadius	Desenfoque del fondo de escritorio
+Themes.tintOpacity	Opacidad del tinte (%)
+Themes.glassFallback	El efecto de vidrio no está disponible. Se usará un color sólido.
+Themes.endColor	Color final
+Themes.angle	Ángulo (°)
+Themes.activeStroke	Contorno activo
+Themes.inactiveStroke	Contorno inactivo
+Themes.both	Claro y oscuro
+Themes.variants	Variantes
+Themes.editing	En edición
+Themes.invalid	Comprueba el archivo de tema
+Themes.nameRequired	Escribe un nombre de tema de hasta 100 caracteres.
+Themes.nameUsed	Ya hay un tema con este nombre.
+Themes.changed	El archivo de tema ha cambiado. Recarga los temas antes de editar.
+Themes.tooLarge	Los archivos de tema no pueden superar los 256 KB.
+Themes.confirmDelete	¿Eliminar este archivo de tema? Las pestañas que lo usan volverán al tema predeterminado.
+Themes.copied	JSON del tema copiado.
+Themes.skipped	Archivos de tema omitidos
+Themes.badGradient	Este degradado dificulta la lectura. Se usará un color sólido.
+Themes.highContrast	El contraste alto de Windows tiene prioridad sobre los temas de pestañas.
+Themes.nord	Nord
+Themes.dracula	Dracula
+Themes.solarized	Solarized
+Themes.gruvbox	Gruvbox
+Themes.catppuccin	Catppuccin
+Themes.tokyoNight	Tokyo Night
+Themes.oneDark	One Dark
+Themes.github	GitHub
+Themes.vividGreen	Verde vivo
+Themes.vividOrange	Naranja vivo
+Themes.vividSky	Celeste vivo
+Themes.vividRed	Rojo vivo
+Themes.underline	Subrayado
+Themes.minimalOutline	Contorno mínimo
+Themes.sunsetGradient	Degradado del ocaso
+Themes.auroraGradient	Degradado de aurora
+Themes.sunriseGradient	Degradado del alba
+Themes.sakuraGradient	Degradado de cerezo
+Themes.irisGradient	Degradado de iris
+Themes.lagoonGradient	Degradado de laguna
+Themes.limeGradient	Degradado de lima
+Themes.moonlightGradient	Degradado lunar
+Themes.highContrastMono	Monocromo de alto contraste
+Themes.retroTerminal	Terminal retro

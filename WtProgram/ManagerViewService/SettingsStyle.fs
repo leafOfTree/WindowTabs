@@ -14,6 +14,12 @@ module SettingsShapes =
     /// WinUI's two corners: controls round off by 4px, what floats over them and cards by 8px.
     let controlRadius() = float32(Dpi.scale 4)
     let overlayRadius() = float32(Dpi.scale 8)
+    /// Use the same chevron for a combo box and a colour field with choices.
+    let dropArrow (graphics:Graphics) (foreground:Color) (x:int) (y:int) =
+        let em = float32(Dpi.scale 12)
+        if not (UiFace.glyph graphics 0xE70D (RectangleF(float32 x-em/2.0f,float32 y-em/2.0f,em,em)) foreground) then
+            use arrow = new Pen(foreground,1.3f)
+            graphics.DrawLines(arrow,[|Point(x-Dpi.scale 4,y-Dpi.scale 2);Point(x,y+Dpi.scale 2);Point(x+Dpi.scale 4,y-Dpi.scale 2)|])
     let drawAddOutline (g:Graphics) (shape:Drawing2D.GraphicsPath) (p:SettingsPalette) =
         use edge = new Pen(if SystemInformation.HighContrast then SystemColors.WindowText else Color.FromArgb(70,p.text))
         edge.DashStyle <- Drawing2D.DashStyle.Dash

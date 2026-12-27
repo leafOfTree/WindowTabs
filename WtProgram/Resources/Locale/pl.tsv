@@ -545,7 +545,7 @@ Settings.tabOpacity.caption	Krycie kart (%)
 Settings.tabOpacity.description	Poniżej 100% karty są półprzezroczyste, a po najechaniu wskaźnikiem stają się nieprzezroczyste.
 Settings.tabOpacity.keywords	przezroczystość przezroczysty półprzezroczysty alfa
 Settings.activeTabIndicator.caption	Wskaźnik aktywnej karty
-Settings.activeTabIndicator.description	Wybierz sposób wyróżniania aktywnej karty.
+Settings.activeTabIndicator.description	Styl domyślny, jeśli motyw nie określa wskaźnika.
 Settings.activeTabIndicator.keywords	zaznaczona karta wyróżnienie
 Settings.indicatorStyles.0	Długi pasek
 Settings.indicatorStyles.1	Krótki pasek
@@ -637,7 +637,7 @@ Appearance.tabColors	Kolory kart
 Appearance.show	Pokaż
 Appearance.tabBar	Pasek kart
 Appearance.colorPreset	Zestaw kolorów
-Appearance.custom	Niestandardowy
+Appearance.custom	Kolory ręczne
 Appearance.switcherMagic	Magiczne karty
 Appearance.wheelArc	Łuk
 Appearance.wheelCards	Poziome kafelki
@@ -1426,3 +1426,132 @@ Diagnostics.eventHooks	Hooki zdarzeń
 Diagnostics.desktopHooks	Hooki globalne
 Diagnostics.groups	Grupy
 Diagnostics.tabs	Karty
+Themes.title	Motywy kart
+Themes.browse	Zarządzaj motywami…
+Themes.edit	Edytuj motyw kart…
+Themes.duplicate	Kopiuj do sekcji Moje motywy
+Themes.saveAs	Zapisz motyw jako…
+Themes.importFile	Importuj plik motywu…
+Themes.paste	Wklej JSON motywu…
+Themes.copy	Kopiuj JSON motywu
+Themes.exportFile	Eksportuj motyw…
+Themes.folder	Otwórz folder motywów
+Themes.reload	Wczytaj motywy ponownie
+Themes.remove	Usuń motyw…
+Themes.search	Szukaj motywów
+Themes.all	Wszystkie motywy
+Themes.classic	Kolory
+Themes.editors	Edytory
+Themes.vivid	Żywe
+Themes.gradients	Gradienty
+Themes.styled	Style specjalne
+Themes.tryEffects	Kliknij wiersz, aby zastosować gradienty, matowe szkło lub inne efekty.
+Themes.collapseAll	Zwiń wszystko
+Themes.expandAll	Rozwiń wszystko
+Themes.restore	Przywróć
+Themes.restoreBuiltin	Przywróć wbudowany motyw…
+Themes.confirmRestore	Przywrócić oryginalne kolory i efekty wersji jasnej i ciemnej? Zmiany w tym motywie zostaną utracone.
+Themes.inUse	Bieżący
+Themes.personal	Moje motywy
+Themes.noneFound	Brak pasujących motywów
+Themes.alert	Alert
+Themes.active	Aktywna
+Themes.inactive	Nieaktywna
+Themes.hover	Wskazana
+Themes.alternate	Drugi wariant
+Themes.more	Więcej
+Themes.editCopy	Powiel i edytuj
+Themes.newTheme	Nowy motyw
+Themes.preview	Podgląd na żywo
+Themes.effects	Efekty
+Themes.accent	Kolor wskaźnika
+Themes.border	Separator
+Themes.activeInk	Tekst aktywnej karty
+Themes.inactiveInk	Tekst nieaktywnej karty
+Themes.fixedColor	Własny kolor
+Themes.autoColor	Automatycznie
+Themes.followText	Użyj koloru tekstu
+Themes.followAccent	Użyj koloru akcentu
+Themes.followBorder	Użyj koloru separatora
+Themes.byBackground	Według jasności tła
+Themes.startColor	Początek gradientu
+Themes.systemAccent	Akcent Windows
+Themes.adaptiveAccent	Adaptacyjny akcent
+Themes.windowsAllTabs	Windows (wszystkie karty)
+Themes.windowsActiveTab	Windows (aktywna karta)
+Themes.gradient	Gradient
+Themes.solid	Jednolity
+Themes.fill	Tło kart
+Themes.imageFit	Dopasuj
+Themes.imageZoomIn	Powiększ
+Themes.imageZoomOut	Pomniejsz
+Themes.imagePan	Użyj kółka do powiększania. Aby przesunąć obraz, przeciągnij poza zaznaczeniem.
+Themes.imageCrop	Przeciągnij krawędź, by zmienić kadr. Powiększaj kółkiem.
+Themes.imageText	Na szczegółowych obrazach półprzezroczyste tło ułatwia czytanie tytułów.
+Themes.imagePaste	Wklej obraz
+Themes.imageUrl	Adres URL obrazu (HTTPS)
+Themes.imageLoad	Wczytaj
+Themes.imageLoading	Wczytywanie obrazu…
+Themes.imageLinkError	Nie można wczytać obrazu. Sprawdź link lub wklej obraz.
+Themes.imageLayout	Rozmieszczenie
+Themes.imageTile	Kafelki
+Themes.imageStrip	Na całym pasku
+Themes.imageActive	Tylko aktywna karta
+Themes.imageEach	Na każdej karcie
+Themes.imageAdjust	Zmień lub przytnij…
+Themes.imageDrop	Upuść tutaj obraz lub wklej go skrótem Ctrl+V.
+Themes.imageError	Wybierz obraz PNG, JPEG, GIF lub BMP o rozmiarze do 32 MB i 48 megapikseli.
+Themes.glass	Matowe szkło
+Themes.materials	Materiały
+Themes.metal	Szczotkowany metal
+Themes.wood	Słoje drewna
+Themes.carbon	Włókno węglowe
+Themes.foil	Folia holograficzna
+Themes.blueprint	Plan techniczny
+Themes.film	Taśma filmowa
+Themes.celadon	Szkliwo seledynowe
+Themes.gold	Szczotkowane złoto
+Themes.blurRadius	Rozmycie tapety
+Themes.tintOpacity	Krycie koloru (%)
+Themes.glassFallback	Efekt szkła jest teraz niedostępny. Zostanie użyty jednolity kolor.
+Themes.endColor	Kolor końcowy
+Themes.angle	Kąt (°)
+Themes.activeStroke	Obrys aktywnej
+Themes.inactiveStroke	Obrys nieaktywnej
+Themes.both	Jasny i ciemny
+Themes.variants	Warianty
+Themes.editing	Edytowany wariant
+Themes.invalid	Sprawdź plik motywu
+Themes.nameRequired	Wpisz nazwę motywu o długości do 100 znaków.
+Themes.nameUsed	Ta nazwa motywu jest już używana.
+Themes.changed	Plik motywu został zmieniony. Wczytaj motywy ponownie przed edycją.
+Themes.tooLarge	Plik motywu może mieć maksymalnie 256 KB.
+Themes.confirmDelete	Usunąć ten plik motywu? Karty korzystające z niego wrócą do motywu domyślnego.
+Themes.copied	Skopiowano JSON motywu.
+Themes.skipped	Pominięte pliki motywów
+Themes.badGradient	Ten gradient utrudnia czytanie tekstu. Zostanie użyty jednolity kolor.
+Themes.highContrast	Wysoki kontrast systemu Windows ma pierwszeństwo przed motywami kart.
+Themes.nord	Nord
+Themes.dracula	Dracula
+Themes.solarized	Solarized
+Themes.gruvbox	Gruvbox
+Themes.catppuccin	Catppuccin
+Themes.tokyoNight	Tokyo Night
+Themes.oneDark	One Dark
+Themes.github	GitHub
+Themes.vividGreen	Żywa zieleń
+Themes.vividOrange	Żywy pomarańcz
+Themes.vividSky	Błękit nieba
+Themes.vividRed	Żywa czerwień
+Themes.underline	Podkreślenie
+Themes.minimalOutline	Delikatny obrys
+Themes.sunsetGradient	Gradient zachodu słońca
+Themes.auroraGradient	Zorza polarna
+Themes.sunriseGradient	Gradient wschodu słońca
+Themes.sakuraGradient	Kwiat wiśni
+Themes.irisGradient	Irys
+Themes.lagoonGradient	Laguna
+Themes.limeGradient	Limonka
+Themes.moonlightGradient	Blask księżyca
+Themes.highContrastMono	Kontrastowy monochrom
+Themes.retroTerminal	Terminal retro

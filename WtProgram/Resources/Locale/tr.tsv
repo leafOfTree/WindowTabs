@@ -545,7 +545,7 @@ Settings.tabOpacity.caption	Sekme opaklığı (%)
 Settings.tabOpacity.description	%100'ün altında sekmeler yarı saydamdır; işaretçi üzerlerine geldiğinde opaklaşırlar.
 Settings.tabOpacity.keywords	saydamlık şeffaflık şeffaf yarı saydam alfa
 Settings.activeTabIndicator.caption	Etkin sekme göstergesi
-Settings.activeTabIndicator.description	Etkin sekmenin nasıl vurgulanacağını seçin.
+Settings.activeTabIndicator.description	Tema bir gösterge belirtmediğinde bu varsayılan stil kullanılır.
 Settings.activeTabIndicator.keywords	seçili sekme vurgulama
 Settings.indicatorStyles.0	Uzun çubuk
 Settings.indicatorStyles.1	Kısa çubuk
@@ -637,7 +637,7 @@ Appearance.tabColors	Sekme renkleri
 Appearance.show	Göster
 Appearance.tabBar	Sekme çubuğu
 Appearance.colorPreset	Renk önayarı
-Appearance.custom	Özel
+Appearance.custom	Elle seçilen renkler
 Appearance.switcherMagic	Sihirli kartlar
 Appearance.wheelArc	Yay
 Appearance.wheelCards	Yatay kartlar
@@ -1426,3 +1426,132 @@ Diagnostics.eventHooks	Olay kancaları
 Diagnostics.desktopHooks	Genel kancalar
 Diagnostics.groups	Gruplar
 Diagnostics.tabs	Sekmeler
+Themes.title	Sekme temaları
+Themes.browse	Temaları yönet…
+Themes.edit	Sekme temasını düzenle…
+Themes.duplicate	Temalarım’a kopyala
+Themes.saveAs	Temayı farklı kaydet…
+Themes.importFile	Tema dosyası içe aktar…
+Themes.paste	Tema JSON’unu yapıştır…
+Themes.copy	Tema JSON’unu kopyala
+Themes.exportFile	Temayı dışa aktar…
+Themes.folder	Tema klasörünü aç
+Themes.reload	Temaları yeniden yükle
+Themes.remove	Temayı sil…
+Themes.search	Tema ara
+Themes.all	Tüm temalar
+Themes.classic	Renkler
+Themes.editors	Düzenleyiciler
+Themes.vivid	Canlı
+Themes.gradients	Gradyanlar
+Themes.styled	Özel stiller
+Themes.tryEffects	Renk geçişlerini, buzlu camı veya diğer efektleri uygulamak için bir satıra tıklayın.
+Themes.collapseAll	Tümünü daralt
+Themes.expandAll	Tümünü genişlet
+Themes.restore	Geri yükle
+Themes.restoreBuiltin	Yerleşik temayı geri yükle…
+Themes.confirmRestore	Açık ve koyu sürümlerin özgün renkleri ve efektleri geri yüklensin mi? Bu temada yaptığınız değişiklikler silinecek.
+Themes.inUse	Geçerli
+Themes.personal	Temalarım
+Themes.noneFound	Eşleşen tema yok
+Themes.alert	Uyarı
+Themes.active	Etkin
+Themes.inactive	Etkin değil
+Themes.hover	Üzerinde
+Themes.alternate	Diğer sürüm
+Themes.more	Diğer
+Themes.editCopy	Kopyala ve düzenle
+Themes.newTheme	Yeni tema
+Themes.preview	Canlı önizleme
+Themes.effects	Efektler
+Themes.accent	Gösterge rengi
+Themes.border	Ayırıcı
+Themes.activeInk	Etkin metin
+Themes.inactiveInk	Etkin olmayan metin
+Themes.fixedColor	Özel renk
+Themes.autoColor	Otomatik
+Themes.followText	Metin rengini kullan
+Themes.followAccent	Vurgu rengini kullan
+Themes.followBorder	Ayırıcı rengini kullan
+Themes.byBackground	Arka plan parlaklığına göre
+Themes.startColor	Gradyan başlangıcı
+Themes.systemAccent	Windows vurgusu
+Themes.adaptiveAccent	Uyarlanabilir vurgu
+Themes.windowsAllTabs	Windows (tüm sekmeler)
+Themes.windowsActiveTab	Windows (etkin sekme)
+Themes.gradient	Gradyan
+Themes.solid	Düz
+Themes.fill	Sekme dolgusu
+Themes.imageFit	Sığdır
+Themes.imageZoomIn	Yakınlaştır
+Themes.imageZoomOut	Uzaklaştır
+Themes.imagePan	Yakınlaştırmak için kaydırın. Görseli taşımak için seçimin dışından sürükleyin.
+Themes.imageCrop	Kırpmak için kenarı sürükleyin. Yakınlaştırmak için kaydırın.
+Themes.imageText	Ayrıntılı resimlerde başlıkların arkasına yarı saydam bir zemin eklenir.
+Themes.imagePaste	Görseli yapıştır
+Themes.imageUrl	Görsel URL’si (HTTPS)
+Themes.imageLoad	Yükle
+Themes.imageLoading	Görsel yükleniyor…
+Themes.imageLinkError	Görsel yüklenemedi. Bağlantıyı kontrol edin veya görseli yapıştırın.
+Themes.imageLayout	Yerleşim
+Themes.imageTile	Döşe
+Themes.imageStrip	Tüm çubuk boyunca
+Themes.imageActive	Yalnızca etkin sekme
+Themes.imageEach	Her sekmede
+Themes.imageAdjust	Değiştir veya kırp…
+Themes.imageDrop	Görüntüyü buraya bırakın veya Ctrl+V ile yapıştırın.
+Themes.imageError	En fazla 32 MB ve 48 megapiksellik bir PNG, JPEG, GIF veya BMP görüntüsü seçin.
+Themes.glass	Buzlu cam
+Themes.materials	Malzemeler
+Themes.metal	Fırçalanmış metal
+Themes.wood	Ahşap deseni
+Themes.carbon	Karbon fiber
+Themes.foil	Holografik folyo
+Themes.blueprint	Teknik çizim
+Themes.film	Film şeridi
+Themes.celadon	Seladon sır
+Themes.gold	Fırçalanmış altın
+Themes.blurRadius	Duvar kâğıdı bulanıklığı
+Themes.tintOpacity	Renk opaklığı (%)
+Themes.glassFallback	Cam efekti şu anda kullanılamıyor. Düz renk kullanılacak.
+Themes.endColor	Bitiş rengi
+Themes.angle	Açı (°)
+Themes.activeStroke	Etkin çerçeve
+Themes.inactiveStroke	Pasif çerçeve
+Themes.both	Açık ve koyu
+Themes.variants	Çeşitler
+Themes.editing	Düzenlenen
+Themes.invalid	Tema dosyasını kontrol edin
+Themes.nameRequired	En fazla 100 karakterlik bir tema adı girin.
+Themes.nameUsed	Bu tema adı zaten kullanılıyor.
+Themes.changed	Tema dosyası değişti. Düzenlemeden önce temaları yeniden yükleyin.
+Themes.tooLarge	Tema dosyaları en fazla 256 KB olabilir.
+Themes.confirmDelete	Bu tema dosyası silinsin mi? Bu temayı kullanan sekmeler varsayılan temaya döner.
+Themes.copied	Tema JSON’u kopyalandı.
+Themes.skipped	Atlanan tema dosyaları
+Themes.badGradient	Bu gradyan okumayı zorlaştırıyor. Düz renk kullanılacak.
+Themes.highContrast	Windows yüksek karşıtlık ayarı sekme temalarından önceliklidir.
+Themes.nord	Nord
+Themes.dracula	Dracula
+Themes.solarized	Solarized
+Themes.gruvbox	Gruvbox
+Themes.catppuccin	Catppuccin
+Themes.tokyoNight	Tokyo Night
+Themes.oneDark	One Dark
+Themes.github	GitHub
+Themes.vividGreen	Canlı yeşil
+Themes.vividOrange	Canlı turuncu
+Themes.vividSky	Gök mavisi
+Themes.vividRed	Canlı kırmızı
+Themes.underline	Alt çizgi
+Themes.minimalOutline	İnce çerçeve
+Themes.sunsetGradient	Gün batımı geçişi
+Themes.auroraGradient	Kutup ışıkları
+Themes.sunriseGradient	Gün doğumu geçişi
+Themes.sakuraGradient	Kiraz çiçeği
+Themes.irisGradient	Süsen
+Themes.lagoonGradient	Lagün
+Themes.limeGradient	Misket limonu
+Themes.moonlightGradient	Ay ışığı
+Themes.highContrastMono	Yüksek karşıtlıklı siyah beyaz
+Themes.retroTerminal	Retro terminal

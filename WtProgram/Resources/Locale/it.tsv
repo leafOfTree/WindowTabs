@@ -545,7 +545,7 @@ Settings.tabOpacity.caption	Opacità delle schede (%)
 Settings.tabOpacity.description	Sotto il 100% le schede sono semitrasparenti e diventano opache al passaggio del puntatore.
 Settings.tabOpacity.keywords	trasparenza trasparente semitrasparente alfa
 Settings.activeTabIndicator.caption	Indicatore della scheda attiva
-Settings.activeTabIndicator.description	Scegli come evidenziare la scheda attiva.
+Settings.activeTabIndicator.description	Stile predefinito se il tema non specifica un indicatore.
 Settings.activeTabIndicator.keywords	scheda selezionata evidenzia
 Settings.indicatorStyles.0	Barra lunga
 Settings.indicatorStyles.1	Barra corta
@@ -637,7 +637,7 @@ Appearance.tabColors	Colori delle schede
 Appearance.show	Mostra
 Appearance.tabBar	Barra delle schede
 Appearance.colorPreset	Combinazione di colori
-Appearance.custom	Personalizzata
+Appearance.custom	Colori manuali
 Appearance.switcherMagic	Carte magiche
 Appearance.wheelArc	Arco
 Appearance.wheelCards	Riquadri orizzontali
@@ -1426,3 +1426,132 @@ Diagnostics.eventHooks	Hook di eventi
 Diagnostics.desktopHooks	Hook globali
 Diagnostics.groups	Gruppi
 Diagnostics.tabs	Schede
+Themes.title	Temi delle schede
+Themes.browse	Gestisci temi…
+Themes.edit	Modifica tema delle schede…
+Themes.duplicate	Copia in I miei temi
+Themes.saveAs	Salva tema con nome…
+Themes.importFile	Importa file del tema…
+Themes.paste	Incolla JSON del tema…
+Themes.copy	Copia JSON del tema
+Themes.exportFile	Esporta tema…
+Themes.folder	Apri cartella dei temi
+Themes.reload	Ricarica temi
+Themes.remove	Elimina tema…
+Themes.search	Cerca temi
+Themes.all	Tutti i temi
+Themes.classic	Colori
+Themes.editors	Editor
+Themes.vivid	Vivaci
+Themes.gradients	Sfumature
+Themes.styled	Stili speciali
+Themes.tryEffects	Fai clic su una riga per applicare sfumature, vetro satinato o altri effetti.
+Themes.collapseAll	Comprimi tutto
+Themes.expandAll	Espandi tutto
+Themes.restore	Ripristina
+Themes.restoreBuiltin	Ripristina tema integrato…
+Themes.confirmRestore	Ripristinare i colori e gli effetti originali delle versioni chiara e scura? Le modifiche a questo tema andranno perse.
+Themes.inUse	Attuale
+Themes.personal	I miei temi
+Themes.noneFound	Nessun tema corrispondente
+Themes.alert	Avviso
+Themes.active	Attiva
+Themes.inactive	Inattiva
+Themes.hover	Al passaggio
+Themes.alternate	Altra variante
+Themes.more	Altro
+Themes.editCopy	Duplica e modifica
+Themes.newTheme	Nuovo tema
+Themes.preview	Anteprima in tempo reale
+Themes.effects	Effetti
+Themes.accent	Colore indicatore
+Themes.border	Separatore
+Themes.activeInk	Testo attivo
+Themes.inactiveInk	Testo inattivo
+Themes.fixedColor	Personalizzato
+Themes.autoColor	Automatico
+Themes.followText	Colore del testo
+Themes.followAccent	Colore principale
+Themes.followBorder	Colore del separatore
+Themes.byBackground	In base allo sfondo
+Themes.startColor	Inizio sfumatura
+Themes.systemAccent	Colore Windows
+Themes.adaptiveAccent	Accento adattivo
+Themes.windowsAllTabs	Windows (tutte le schede)
+Themes.windowsActiveTab	Windows (scheda attiva)
+Themes.gradient	Sfumatura
+Themes.solid	Tinta unita
+Themes.fill	Sfondo delle schede
+Themes.imageFit	Adatta
+Themes.imageZoomIn	Ingrandisci
+Themes.imageZoomOut	Riduci
+Themes.imagePan	Usa la rotellina per lo zoom. Trascina fuori dalla selezione per spostare l’immagine.
+Themes.imageCrop	Trascina il bordo per ritagliare. Scorri per lo zoom.
+Themes.imageText	Sulle immagini ricche di dettagli, uno sfondo semitrasparente rende i titoli più leggibili.
+Themes.imagePaste	Incolla immagine
+Themes.imageUrl	URL immagine (HTTPS)
+Themes.imageLoad	Carica
+Themes.imageLoading	Caricamento immagine…
+Themes.imageLinkError	Impossibile caricare l’immagine. Controlla il link o incolla l’immagine.
+Themes.imageLayout	Posizionamento
+Themes.imageTile	Affianca
+Themes.imageStrip	Su tutta la barra
+Themes.imageActive	Solo la scheda attiva
+Themes.imageEach	Ogni scheda
+Themes.imageAdjust	Sostituisci o ritaglia…
+Themes.imageDrop	Trascina un’immagine qui o incollala con Ctrl+V.
+Themes.imageError	Scegli un’immagine PNG, JPEG, GIF o BMP fino a 32 MB e 48 megapixel.
+Themes.glass	Vetro smerigliato
+Themes.materials	Materiali
+Themes.metal	Metallo spazzolato
+Themes.wood	Venature del legno
+Themes.carbon	Fibra di carbonio
+Themes.foil	Lamina olografica
+Themes.blueprint	Disegno tecnico
+Themes.film	Pellicola
+Themes.celadon	Smalto celadon
+Themes.gold	Oro spazzolato
+Themes.blurRadius	Sfocatura dello sfondo del desktop
+Themes.tintOpacity	Opacità del colore (%)
+Themes.glassFallback	Effetto vetro non disponibile. Verrà usato un colore uniforme.
+Themes.endColor	Colore finale
+Themes.angle	Angolo (°)
+Themes.activeStroke	Bordo attivo
+Themes.inactiveStroke	Bordo inattivo
+Themes.both	Chiaro e scuro
+Themes.variants	Varianti
+Themes.editing	In modifica
+Themes.invalid	Controlla il file del tema
+Themes.nameRequired	Inserisci un nome per il tema di massimo 100 caratteri.
+Themes.nameUsed	Questo nome è già in uso.
+Themes.changed	Il file del tema è cambiato. Ricarica i temi prima di modificarlo.
+Themes.tooLarge	I file dei temi non possono superare i 256 KB.
+Themes.confirmDelete	Eliminare il file del tema? Le schede che lo usano torneranno al tema predefinito.
+Themes.copied	JSON del tema copiato.
+Themes.skipped	File dei temi ignorati
+Themes.badGradient	Questa sfumatura rende il testo difficile da leggere. Verrà usata una tinta unita.
+Themes.highContrast	Il contrasto elevato di Windows ha la precedenza sui temi delle schede.
+Themes.nord	Nord
+Themes.dracula	Dracula
+Themes.solarized	Solarized
+Themes.gruvbox	Gruvbox
+Themes.catppuccin	Catppuccin
+Themes.tokyoNight	Tokyo Night
+Themes.oneDark	One Dark
+Themes.github	GitHub
+Themes.vividGreen	Verde vivace
+Themes.vividOrange	Arancione vivace
+Themes.vividSky	Azzurro vivace
+Themes.vividRed	Rosso vivace
+Themes.underline	Sottolineatura
+Themes.minimalOutline	Bordo minimo
+Themes.sunsetGradient	Sfumatura tramonto
+Themes.auroraGradient	Sfumatura aurora
+Themes.sunriseGradient	Sfumatura alba
+Themes.sakuraGradient	Sfumatura ciliegio
+Themes.irisGradient	Sfumatura iris
+Themes.lagoonGradient	Sfumatura laguna
+Themes.limeGradient	Sfumatura lime
+Themes.moonlightGradient	Sfumatura lunare
+Themes.highContrastMono	Monocromatico a contrasto elevato
+Themes.retroTerminal	Terminale rétro

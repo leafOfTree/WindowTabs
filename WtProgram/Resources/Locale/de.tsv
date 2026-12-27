@@ -545,7 +545,7 @@ Settings.tabOpacity.caption	Deckkraft der Tabs (%)
 Settings.tabOpacity.description	Unter 100 % sind die Tabs durchscheinend. Unter dem Mauszeiger werden sie undurchsichtig.
 Settings.tabOpacity.keywords	Transparenz transparent durchscheinend Alpha
 Settings.activeTabIndicator.caption	Markierung des aktiven Tabs
-Settings.activeTabIndicator.description	Legen Sie fest, wie der aktive Tab hervorgehoben wird.
+Settings.activeTabIndicator.description	Standardstil für Designs ohne eigene Einstellung für den Indikator.
 Settings.activeTabIndicator.keywords	ausgewählter Tab hervorheben
 Settings.indicatorStyles.0	Langer Balken
 Settings.indicatorStyles.1	Kurzer Balken
@@ -637,7 +637,7 @@ Appearance.tabColors	Tabfarben
 Appearance.show	Anzeigen
 Appearance.tabBar	Tableiste
 Appearance.colorPreset	Farbvorlage
-Appearance.custom	Benutzerdefiniert
+Appearance.custom	Manuelle Farben
 Appearance.switcherMagic	Magische Karten
 Appearance.wheelArc	Bogen
 Appearance.wheelCards	Horizontale Karten
@@ -1426,3 +1426,132 @@ Diagnostics.eventHooks	Ereignis-Hooks
 Diagnostics.desktopHooks	Globale Hooks
 Diagnostics.groups	Gruppen
 Diagnostics.tabs	Tabs
+Themes.title	Tabdesigns
+Themes.browse	Designs verwalten…
+Themes.edit	Tabdesign bearbeiten…
+Themes.duplicate	Nach „Meine Designs“ kopieren
+Themes.saveAs	Design speichern unter…
+Themes.importFile	Designdatei importieren…
+Themes.paste	Design-JSON einfügen…
+Themes.copy	Design-JSON kopieren
+Themes.exportFile	Design exportieren…
+Themes.folder	Designordner öffnen
+Themes.reload	Designs neu laden
+Themes.remove	Design löschen…
+Themes.search	Designs suchen
+Themes.all	Alle Designs
+Themes.classic	Farben
+Themes.editors	Editoren
+Themes.vivid	Kräftig
+Themes.gradients	Farbverläufe
+Themes.styled	Besondere Stile
+Themes.tryEffects	Mit einem Klick auf eine Zeile Farbverläufe, Milchglas oder andere Effekte anwenden.
+Themes.collapseAll	Alle einklappen
+Themes.expandAll	Alle ausklappen
+Themes.restore	Wiederherstellen
+Themes.restoreBuiltin	Integriertes Design zurücksetzen…
+Themes.confirmRestore	Ursprüngliche Farben und Effekte der hellen und dunklen Variante wiederherstellen? Ihre Änderungen an diesem Design gehen verloren.
+Themes.inUse	Aktuell
+Themes.personal	Meine Designs
+Themes.noneFound	Keine passenden Designs
+Themes.alert	Hinweis
+Themes.active	Aktiv
+Themes.inactive	Inaktiv
+Themes.hover	Mauszeiger
+Themes.alternate	Andere Variante
+Themes.more	Mehr
+Themes.editCopy	Duplizieren und bearbeiten
+Themes.newTheme	Neues Design
+Themes.preview	Livevorschau
+Themes.effects	Effekte
+Themes.accent	Indikatorfarbe
+Themes.border	Trennlinie
+Themes.activeInk	Aktiver Text
+Themes.inactiveInk	Inaktiver Text
+Themes.fixedColor	Eigene Farbe
+Themes.autoColor	Automatisch
+Themes.followText	Textfarbe verwenden
+Themes.followAccent	Akzentfarbe verwenden
+Themes.followBorder	Trennlinienfarbe
+Themes.byBackground	Je nach Hintergrund
+Themes.startColor	Verlaufsanfang
+Themes.systemAccent	Windows-Akzent
+Themes.adaptiveAccent	Adaptiver Akzent
+Themes.windowsAllTabs	Windows (alle Tabs)
+Themes.windowsActiveTab	Windows (aktiver Tab)
+Themes.gradient	Farbverlauf
+Themes.solid	Einfarbig
+Themes.fill	Tabfüllung
+Themes.imageFit	Einpassen
+Themes.imageZoomIn	Vergrößern
+Themes.imageZoomOut	Verkleinern
+Themes.imagePan	Mit dem Mausrad zoomen. Zum Verschieben außerhalb der Auswahl ziehen.
+Themes.imageCrop	Am Rand ziehen, um den Ausschnitt zu ändern. Zum Zoomen scrollen.
+Themes.imageText	Bei detailreichen Bildern erleichtert ein halbtransparenter Hintergrund das Lesen der Titel.
+Themes.imagePaste	Bild einfügen
+Themes.imageUrl	Bild-URL (HTTPS)
+Themes.imageLoad	Laden
+Themes.imageLoading	Bild wird geladen…
+Themes.imageLinkError	Bild konnte nicht geladen werden. Link prüfen oder Bild einfügen.
+Themes.imageLayout	Platzierung
+Themes.imageTile	Kacheln
+Themes.imageStrip	Über die ganze Leiste
+Themes.imageActive	Nur aktiver Tab
+Themes.imageEach	Jeder Tab
+Themes.imageAdjust	Ändern oder zuschneiden…
+Themes.imageDrop	Bild hier ablegen oder mit Ctrl+V einfügen.
+Themes.imageError	Wählen Sie ein PNG-, JPEG-, GIF- oder BMP-Bild mit höchstens 32 MB und 48 Megapixeln.
+Themes.glass	Milchglas
+Themes.materials	Materialien
+Themes.metal	Gebürstetes Metall
+Themes.wood	Holzmaserung
+Themes.carbon	Kohlefaser
+Themes.foil	Hologrammfolie
+Themes.blueprint	Blaupause
+Themes.film	Filmstreifen
+Themes.celadon	Seladonglasur
+Themes.gold	Gebürstetes Gold
+Themes.blurRadius	Hintergrundbild weichzeichnen
+Themes.tintOpacity	Deckkraft der Tönung (%)
+Themes.glassFallback	Der Glaseffekt ist derzeit nicht verfügbar. Es wird eine Vollfarbe verwendet.
+Themes.endColor	Endfarbe
+Themes.angle	Winkel (°)
+Themes.activeStroke	Aktiver Rahmen
+Themes.inactiveStroke	Inaktiver Rahmen
+Themes.both	Hell und dunkel
+Themes.variants	Varianten
+Themes.editing	In Bearbeitung
+Themes.invalid	Designdatei prüfen
+Themes.nameRequired	Geben Sie einen Designnamen mit bis zu 100 Zeichen ein.
+Themes.nameUsed	Dieser Designname wird bereits verwendet.
+Themes.changed	Die Designdatei wurde geändert. Laden Sie die Designs vor der Bearbeitung neu.
+Themes.tooLarge	Designdateien dürfen höchstens 256 KB groß sein.
+Themes.confirmDelete	Diese Designdatei löschen? Tabs mit diesem Design verwenden dann wieder das Standarddesign.
+Themes.copied	Design-JSON kopiert.
+Themes.skipped	Übersprungene Designdateien
+Themes.badGradient	Dieser Verlauf beeinträchtigt die Lesbarkeit. Es wird eine einfarbige Füllung verwendet.
+Themes.highContrast	Der hohe Kontrast von Windows hat Vorrang vor Tabdesigns.
+Themes.nord	Nord
+Themes.dracula	Dracula
+Themes.solarized	Solarized
+Themes.gruvbox	Gruvbox
+Themes.catppuccin	Catppuccin
+Themes.tokyoNight	Tokyo Night
+Themes.oneDark	One Dark
+Themes.github	GitHub
+Themes.vividGreen	Leuchtgrün
+Themes.vividOrange	Leuchtorange
+Themes.vividSky	Himmelblau
+Themes.vividRed	Leuchtrot
+Themes.underline	Unterstrichen
+Themes.minimalOutline	Feine Kontur
+Themes.sunsetGradient	Sonnenuntergang
+Themes.auroraGradient	Polarlicht
+Themes.sunriseGradient	Sonnenaufgang
+Themes.sakuraGradient	Kirschblüte
+Themes.irisGradient	Schwertlilie
+Themes.lagoonGradient	Lagune
+Themes.limeGradient	Limette
+Themes.moonlightGradient	Mondlicht
+Themes.highContrastMono	Kontrastreiches Schwarzweiß
+Themes.retroTerminal	Retro-Terminal
