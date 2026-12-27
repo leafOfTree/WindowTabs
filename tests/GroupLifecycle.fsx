@@ -3135,6 +3135,28 @@ let main() =
                 let info texts : TbButton =
                     { icon=Drawing.SystemIcons.Application; otherIcons=[]; text="Order"; bounds=Rect(Pt(-20000,-20000),Sz(320,200))
                       activate=ignore; setMinimized=ignore; close=ignore; tabs=List2(texts |> List.map tab) }
+                // After DestroyWindow even a leaked property is no longer observable by HWND.
+                let observeAppId hwnd =
+                    check (not (isNull (Win32Helper.GetWindowAppId hwnd))) "Missing taskbar AppID before teardown"
+                    let mutable cleared = false
+                    let observer =
+                        { new NativeWindow() with
+                            override this.WndProc(message) =
+                                if message.Msg=WindowMessages.WM_DESTROY then
+                                    cleared <- try isNull (Win32Helper.GetWindowAppId hwnd) with _ -> false
+                                base.WndProc(&message) }
+                    observer.AssignHandle hwnd
+                    fun () ->
+                        GC.KeepAlive observer
+                        cleared && not (WinUserApi.IsWindow hwnd)
+                let hostCleared,remainingCleared =
+                    use groupButton = new TaskBarButton(info ["a";"b";"c"])
+                    let watch key = observeAppId (groupButton.tryTabWindow key).Value.hwnd
+                    let removed = watch "c"
+                    groupButton.update(info ["a";"b"])
+                    check (removed()) "A departing preview retained its AppID at destruction"
+                    observeAppId groupButton.window.hwnd,watch "a"
+                check (hostCleared() && remainingCleared()) "A closing group retained its taskbar or preview AppID"
                 let mutable popupVisible = false
                 let flyout after cls title =
                     if cls<>"XamlExplorerHostIslandWindow" || title<>"TaskbarExtendedUIFlyout" then IntPtr.Zero

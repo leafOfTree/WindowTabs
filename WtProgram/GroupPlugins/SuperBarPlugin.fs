@@ -820,6 +820,12 @@ type TaskBarButton(info, ?thumbnailPopupVisible:unit -> bool, ?reportPreviews:st
         match windows.TryGetValue hwnd with
         | true,window ->
             windows.Remove hwnd |> ignore
+            // Shell window properties must be removed before DestroyWindow.
+            try
+                if TaskbarProxies.contains hwnd && Win32Helper.GetWindowAppId(hwnd)=appId then
+                    Win32Helper.ClearWindowAppId hwnd
+            with error ->
+                TaskbarPreviewTrace.write "clear-app-id-failed" hwnd "" (sprintf "hr=0x%08X" error.HResult)
             window.Dispose()
         | _ -> ()
 
@@ -840,8 +846,7 @@ type TaskBarButton(info, ?thumbnailPopupVisible:unit -> bool, ?reportPreviews:st
             tabWindowsCell.value.items.iter <| fun (tab, tabWindow) ->
                 tabWindow.Dispose()
             tabWindowsCell.set(Map2())
-            for window in List.ofSeq windows.Values do window.Dispose()
-            windows.Clear()
+            for hwnd in List.ofSeq windows.Keys do this.releaseWindow hwnd
             badgedIcon |> Option.iter(fun icon -> (icon :> IDisposable).Dispose())
             badgedIcon <- None
 
