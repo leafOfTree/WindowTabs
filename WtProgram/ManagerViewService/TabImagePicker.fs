@@ -167,48 +167,66 @@ type TabImagePicker(dark:bool,variant:TabThemeVariant,indicator:string,
             Async.StartWithContinuations(async { do! Async.SwitchToThreadPool()
                                                  return! download site token },
                                          complete Strings.Themes.imageLinkError,failed,failed)
-    let pasteText (text:string) =
+    let pasteText inAddress (text:string) =
         let value = text.Trim()
         if WebsiteIcons.isEncodedImage value then
             replace(fun () ->
                 match WebsiteIcons.imageBytes maxSize value with
                 | Some bytes -> showImage bytes
                 | None -> report())
-        elif value.Length<=address.MaxLength &&
-             (value.Contains("://") || value.Contains(".") || value.StartsWith("//",StringComparison.Ordinal)) then
+            true
+        elif not inAddress then
+            if value.Length<=address.MaxLength &&
+               (value.Contains("://") || value.Contains(".") || value.StartsWith("//",StringComparison.Ordinal)) then
+                address.Text <- value
+                address.SelectionStart <- address.TextLength
+                loadAddress()
+            else feedback true (tr Strings.TabMenu.invalidWebsite)
+            true
+        elif (address.TextLength=0 || address.SelectionLength=address.TextLength) &&
+             value.Length<=address.MaxLength &&
+             (value.Contains("://") || value.Contains(".") || value.StartsWith("//",StringComparison.Ordinal)) &&
+             (WebsiteIcons.imageAddress value).IsSome then
             address.Text <- value
             address.SelectionStart <- address.TextLength
             loadAddress()
-        else feedback true (tr Strings.TabMenu.invalidWebsite)
-    let loadData (data:IDataObject) =
-        attempt(fun () ->
-            if isNull data then report() else
-            // Browsers often publish PNG alongside an opaque fallback bitmap.
-            let png =
-                ["PNG";"image/png"] |> List.tryPick(fun format ->
-                    if not (data.GetDataPresent(format,false)) then None else
-                    match data.GetData(format,false) with
-                    | :? MemoryStream as stream when stream.Length<=int64 maxSize -> Some(stream.ToArray())
-                    | :? (byte[]) as bytes when bytes.Length<=maxSize -> Some bytes
-                    | _ -> None)
-            match png with
-            | Some bytes -> replace(fun () -> showImage bytes)
-            | None ->
-                match data.GetData(DataFormats.FileDrop) with
-                | :? (string[]) as files when files.Length>0 -> replace(fun () -> loadFile files.[0])
-                | _ ->
-                    match data.GetData(DataFormats.Bitmap) with
-                    | :? Image as source ->
-                        use image = source
-                        replace(fun () ->
-                            use buffer = new MemoryStream()
-                            image.Save(buffer,Imaging.ImageFormat.Png)
-                            if buffer.Length>int64 maxSize then report() else showImage (buffer.ToArray()))
+            true
+        else false
+    let loadData inAddress (data:IDataObject) =
+        try
+            if isNull data then
+                if inAddress then false else report(); true
+            else
+                // Browsers often publish PNG alongside an opaque fallback bitmap.
+                let png =
+                    ["PNG";"image/png"] |> List.tryPick(fun format ->
+                        if not (data.GetDataPresent(format,false)) then None else
+                        match data.GetData(format,false) with
+                        | :? MemoryStream as stream when stream.Length<=int64 maxSize -> Some(stream.ToArray())
+                        | :? (byte[]) as bytes when bytes.Length<=maxSize -> Some bytes
+                        | _ -> None)
+                match png with
+                | Some bytes -> replace(fun () -> showImage bytes); true
+                | None ->
+                    match data.GetData(DataFormats.FileDrop) with
+                    | :? (string[]) as files when files.Length>0 -> replace(fun () -> loadFile files.[0]); true
                     | _ ->
-                        match data.GetData(DataFormats.UnicodeText) with
-                        | :? string as text -> pasteText text
-                        | _ -> report())
-    let pasteContent() = attempt(fun () -> loadData (clipboard()))
+                        match data.GetData(DataFormats.Bitmap) with
+                        | :? Image as source ->
+                            use image = source
+                            replace(fun () ->
+                                use buffer = new MemoryStream()
+                                image.Save(buffer,Imaging.ImageFormat.Png)
+                                if buffer.Length>int64 maxSize then report() else showImage (buffer.ToArray()))
+                            true
+                        | _ ->
+                            match data.GetData(DataFormats.UnicodeText) with
+                            | :? string as text -> pasteText inAddress text
+                            | _ -> if inAddress then false else report(); true
+        with
+        | :? IOException | :? UnauthorizedAccessException | :? Security.SecurityException
+        | :? ArgumentException | :? OutOfMemoryException | :? ExternalException -> report(); true
+    let pasteContent() = loadData false (clipboard()) |> ignore
     let selected preview (bitmap:Bitmap) =
         match initial with
         | Some image when crop.Selection=Rectangle(Point.Empty,bitmap.Size) -> image
@@ -281,7 +299,7 @@ type TabImagePicker(dark:bool,variant:TabThemeVariant,indicator:string,
             use dialog = new OpenFileDialog(Title=choose.Text.TrimEnd('…'),Filter=filter,RestoreDirectory=true)
             if dialog.ShowDialog(this)=DialogResult.OK then replace (fun () -> loadFile dialog.FileName))
         paste.Click.Add(fun _ -> pasteContent())
-        address.PasteContent <- fun () -> pasteContent(); true
+        address.PasteContent <- fun () -> loadData true (clipboard())
         address.TextChanged.Add(fun _ -> stop(); ready())
         load.Click.Add(fun _ -> loadAddress())
         drop.Click.Add(fun _ -> choose.PerformClick())
@@ -289,7 +307,7 @@ type TabImagePicker(dark:bool,variant:TabThemeVariant,indicator:string,
             if [DataFormats.FileDrop;DataFormats.Bitmap;DataFormats.UnicodeText;"PNG";"image/png"]
                |> List.exists(fun format -> e.Data.GetDataPresent(format)) then
                 e.Effect <- DragDropEffects.Copy)
-        this.DragDrop.Add(fun e -> loadData e.Data)
+        this.DragDrop.Add(fun e -> loadData false e.Data |> ignore)
         this.FormClosed.Add(fun _ -> stop())
         this.Disposed.Add(fun _ -> stop())
         accept.Click.Add(fun _ ->
@@ -309,7 +327,7 @@ type TabImagePicker(dark:bool,variant:TabThemeVariant,indicator:string,
         | _ -> ()
 
     override _.ProcessCmdKey(msg:byref<Message>,keys:Keys) =
-        if keys=(Keys.Control ||| Keys.V) || keys=(Keys.Shift ||| Keys.Insert) then
+        if not address.Focused && (keys=(Keys.Control ||| Keys.V) || keys=(Keys.Shift ||| Keys.Insert)) then
             pasteContent()
             true
         elif keys=Keys.Enter && address.Focused then

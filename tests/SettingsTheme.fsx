@@ -406,7 +406,7 @@ let verifyThemeRendering() =
             let a = appearance dark id
             let active = tab a
             match a.tabEffects.fill with
-            | SolidFill | GlassFill _ | MaterialFill _ -> failwith ("Unexpected gradient fallback: "+id)
+            | SolidFill | GlassFill _ | MaterialFill _ | ImageFill _ -> failwith ("Unexpected gradient fallback: "+id)
             | GradientFill(last,_) ->
                 for i in 0..1000 do
                     let background = Theme.blend (float i/1000.0) last a.tabActiveBgColor
