@@ -175,7 +175,11 @@ module TabThemeLibrary =
     /// Never derive a path from an imported ID. Rename changes only the displayed name.
     let private fileStem name =
         let slug = Text.RegularExpressions.Regex.Replace(name,@"[^\p{L}\p{N}]+","-").Trim('-')
-        if slug="" then "theme" else "theme-"+slug.Substring(0,min slug.Length 48)
+        if slug="" then "theme"
+        else
+            let n = min slug.Length 48
+            let n = if n>0 && Char.IsHighSurrogate slug.[n-1] then n-1 else n
+            if n=0 then "theme" else "theme-"+slug.Substring(0,n)
 
     let exportName (theme:TabThemeDefinition) = fileStem (Localization.plain theme.name)+".json"
 

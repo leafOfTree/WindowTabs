@@ -1485,8 +1485,8 @@ type TabStrip(monitor:ITabStripMonitor, ?appKey:Tab -> string) as this =
                     elif Map.isEmpty reorderOffsets then ts.render
                     else ts.renderAt(reorderPosition paintedReorder)
                 let image =
-                    if joinRadius.value.IsSome && this.showInside then UnifiedBar.maximizedWith this.appearance collapsed image
-                    elif joinRadius.value.IsSome && not collapsed then UnifiedBar.compose this.appearance ts.renderBounds ts.size.Size image
+                    if joinRadius.value.IsSome && this.showInside then UnifiedBar.maximizedWith ts.barAppearance collapsed image
+                    elif joinRadius.value.IsSome && not collapsed then UnifiedBar.compose ts.barAppearance ts.renderBounds ts.size.Size image
                     else image
                 if dimmedCell.value && not SystemInformation.HighContrast then
                     let keep =

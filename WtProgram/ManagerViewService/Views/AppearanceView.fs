@@ -437,7 +437,7 @@ type AppearanceView(?settings:ISettings) =
                 appearance=appearance;hover=TabThemePreview.hovered;captured=None }
             let ts = ts.anchorStacks()
             let image = ts.render
-            use bitmap = (if unified then UnifiedBar.compose appearance ts.renderBounds ts.size.Size image else image).bitmap
+            use bitmap = (if unified then UnifiedBar.compose ts.barAppearance ts.renderBounds ts.size.Size image else image).bitmap
             previewButton <-
                 match ts.buttonPlacement with
                 | Some(_,r) -> Rectangle(tabs.X+r.X,tabs.Y+r.Y,r.Width,r.Height)

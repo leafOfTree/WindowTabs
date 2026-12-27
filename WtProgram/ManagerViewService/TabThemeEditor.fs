@@ -53,8 +53,16 @@ type private ThemeJsonPanel() as this =
             WinUserApi.SendMessage(editor.Handle,EditControlMessages.EM_LINESCROLL,IntPtr.Zero,IntPtr(line-(range 1).nPos)) |> ignore
             syncScroll())
         horizontal.changed.Add(fun x ->
-            let thumbPosition = (x <<< 16) ||| 4
-            WinUserApi.SendMessage(editor.Handle,WindowMessages.WM_HSCROLL,IntPtr thumbPosition,IntPtr.Zero) |> ignore
+            if x<=0xFFFF then
+                let thumbPosition = (x <<< 16) ||| 4
+                WinUserApi.SendMessage(editor.Handle,WindowMessages.WM_HSCROLL,IntPtr thumbPosition,IntPtr.Zero) |> ignore
+            else
+                // WM_HSCROLL SB_THUMBPOSITION carries only a 16-bit offset.
+                let delta = x-(range 0).nPos
+                let charWidth = max 1 (TextRenderer.MeasureText("00000000",editor.Font,Size.Empty,TextFormatFlags.NoPadding).Width/8)
+                let step = if delta<>0 && abs delta<charWidth then sign delta else delta/charWidth
+                if step<>0 then
+                    WinUserApi.SendMessage(editor.Handle,EditControlMessages.EM_LINESCROLL,IntPtr step,IntPtr.Zero) |> ignore
             syncScroll())
         for bar in [vertical;horizontal] do
             bar.MouseWheel.Add(fun e ->
@@ -502,10 +510,10 @@ type TabThemeEditor(settings:ISettings, original:TabThemeFile option, initial:Ta
 
     let readJson() =
         match TabThemeLibrary.validate json.Text with
-        | Ok theme when builtin && theme.name.en<>draft.name.en -> problem <- Some(InvalidThemeField "name")
+        | Ok theme when builtin && theme.name.en<>draft.name.en && theme.name.en<>initial.name.en -> problem <- Some(InvalidThemeField "name")
         | Ok theme when builtin && not (ThemeRegistry.paired theme) -> problem <- Some(InvalidThemeField "light / dark")
         | Ok theme ->
-            draft <- {theme with id=draft.id;category=draft.category}
+            draft <- {theme with id=draft.id; name=(if builtin then draft.name else theme.name); category=draft.category}
             problem <- None
         | Result.Error error -> problem <- Some error
         sync()

@@ -752,6 +752,19 @@ let testJsonScroll (settings:ISettings) =
     let mutable range = SCROLLINFO(cbSize=Runtime.InteropServices.Marshal.SizeOf<SCROLLINFO>(),fMask=7)
     check (WinUserApi.GetScrollInfo(json.Handle,0,&range) && origin()<left && range.nPos=range.nMax-range.nPage+1)
           (sprintf "Dragging the horizontal thumb stopped at %d (range %d, page %d)" range.nPos range.nMax range.nPage)
+    // Embedded PNG strings exceed the 16-bit WM_HSCROLL thumb position limit.
+    json.Text <- """{"dark":{"effects":{"fill":"image","imagePng":"DATA"}}}""".Replace("DATA",String('A',16000))
+    Application.DoEvents()
+    let mutable wideRange = SCROLLINFO(cbSize=Runtime.InteropServices.Marshal.SizeOf<SCROLLINFO>(),fMask=7)
+    check (WinUserApi.GetScrollInfo(json.Handle,0,&wideRange)) "Could not read wide horizontal scroll info"
+    if wideRange.nMax-wideRange.nPage+1>0xFFFF then
+        press horizontal Keys.Home
+        mouse horizontal "OnMouseDown" (Dpi.scale 5) (horizontal.Height/2) 0
+        mouse horizontal "OnMouseMove" (horizontal.Width-1) (horizontal.Height/2) 0
+        mouse horizontal "OnMouseUp" (horizontal.Width-1) (horizontal.Height/2) 0
+        Application.DoEvents()
+        check (WinUserApi.GetScrollInfo(json.Handle,0,&wideRange) && wideRange.nPos>0xFFFF)
+              (sprintf "Dragging past 65535 px wrapped or stalled at %d (range %d, page %d)" wideRange.nPos wideRange.nMax wideRange.nPage)
     json.Text <- "{}"
     Application.DoEvents()
     check (not horizontal.Visible && not vertical.Visible) "Short JSON kept empty scrollbars"
@@ -1474,6 +1487,22 @@ let testBuiltinEditing (settings:ISettings) =
     click dialog "theme-json-page"
     check (active.AccessibleName=tr Strings.Settings.tabActiveBgColor.caption)
           "A solid fill still claimed to edit a gradient"
+    // In a non-English UI, pasting the canonical English export of a built-in must stay valid.
+    let priorLocale = Localization.current()
+    Localization.setPreference "zh"
+    try
+        use zhEditor = new TabThemeEditor(settings,None,basis,true,editBuiltin=true)
+        show zhEditor
+        click zhEditor "theme-json-page"
+        let zhJson = find<TextBox> zhEditor "theme-json"
+        let zhName = find<TextBox> zhEditor "theme-name"
+        zhJson.Text <- TabThemeJson.share basis
+        check ((find<Button> zhEditor "theme-save").Enabled && zhName.Text=tr basis.name)
+              "Canonical English built-in JSON was rejected under a localized UI"
+        zhJson.Text <- (TabThemeJson.share basis).Replace(basis.name.en,"Other")
+        check (not (find<Button> zhEditor "theme-save").Enabled)
+              "A localized built-in editor allowed renaming via JSON"
+    finally Localization.setPreference priorLocale
     check (settings.appearance=prefs && current()=basis) "Editing published an unsaved change"
     click dialog "theme-save"
     let revision = (ThemeRegistry.tryOverride id).Value
@@ -2161,6 +2190,22 @@ let testImageFill() =
         // Keep the sample points clear of the icons and the separators.
         check (pixel 225=pixel 345 && pixel 225<>pixel 295 && pixel 295=pixel 415)
               "A repeat stretched to the row or restarted at the second tab"
+        // A unified bar should continue a repeating tile past the last tab.
+        let unified = {row with alignment=TabLeft; size=Sz(910,31)}
+        let unifiedImg = unified.render
+        let bounds = unified.renderBounds
+        use composed = (UnifiedBar.compose unified.barAppearance bounds unified.size.Size unifiedImg).bitmap
+        let tabLeft = (unified.tabBounds 1).Left-bounds.X
+        let barRight = composed.Width-12
+        let tileColor = composed.GetPixel(tabLeft+225,16).ToArgb()
+        let barSample = composed.GetPixel(tabLeft+225+120*((barRight-tabLeft-225)/120),16).ToArgb()
+        check (barSample=tileColor && barSample<>unified.appearance.tabNormalBgColor.ToArgb())
+              "UnifiedBar.compose did not continue a repeating image across the bar"
+        let maxImg = unified.render
+        use maximized = (UnifiedBar.maximizedWith unified.barAppearance false maxImg).bitmap
+        let maxSample = maximized.GetPixel(tabLeft+225+120*((barRight-tabLeft-225)/120),16).ToArgb()
+        check (maxSample=tileColor && maxSample<>unified.appearance.tabNormalBgColor.ToArgb())
+              "UnifiedBar.maximizedWith did not continue a repeating image across the bar"
         let narrow = {tiled with tabs=Map2(List2([1,info]));lorder=List2([1]);zorder=List2([1])}
         // The short title lies in the first third of the picture. The centre
         // pixel and the rest of the tab have exactly the opposite brightness.
@@ -2367,11 +2412,28 @@ let testImageSources() =
     check (not ok.Enabled) "A pending request could save the old crop"
     clip <- new DataObject()
     clip.SetImage(new Bitmap(900,180))
-    key picker (Keys.Shift ||| Keys.Insert)
+    check (not (tryKey picker (Keys.Control ||| Keys.V)) && not (tryKey picker (Keys.Shift ||| Keys.Insert)))
+          "ProcessCmdKey hijacked paste shortcuts while the URL box was focused"
+    WinUserApi.SendMessage(address.Handle,0x0302,IntPtr.Zero,IntPtr.Zero) |> ignore
+    Application.DoEvents()
     delayed.Set() |> ignore
     check (token.IsCancellationRequested && crop.Selection.Width=900 && address.Text="" && ok.Enabled)
           "A pending download survived a bitmap paste"
-    paste ("data:image/png;base64,"+Convert.ToBase64String(png 540))
+    // Plain text pasted while editing a URL must stay with the TextBox.
+    let pasteInAddress =
+        address.GetType().GetProperty("PasteContent",Reflection.BindingFlags.Instance ||| Reflection.BindingFlags.Public ||| Reflection.BindingFlags.NonPublic).GetValue(address) :?> (unit -> bool)
+    address.Text <- "https://example.com/"
+    address.SelectionStart <- address.TextLength
+    address.SelectionLength <- 0
+    let beforePartial = last
+    clip <- new DataObject()
+    clip.SetText "banner.png"
+    check (not (pasteInAddress()) && last=beforePartial && address.Text="https://example.com/")
+          "Editing a URL hijacked a plain-text paste"
+    clip <- new DataObject()
+    clip.SetText ("data:image/png;base64,"+Convert.ToBase64String(png 540))
+    WinUserApi.SendMessage(address.Handle,0x0302,IntPtr.Zero,IntPtr.Zero) |> ignore
+    Application.DoEvents()
     check (crop.Selection.Width=540 && address.Text="") "An inline image reached the URL field"
     picker.Size <- picker.MinimumSize
     Application.DoEvents()
@@ -2531,6 +2593,10 @@ let testValidation() =
     | other -> failwithf "The JSON error omitted its location: %A" other
     let fullName = String('x',100)
     check (TabThemeLibrary.availableName fullName=fullName) "Import silently shortened a valid name"
+    let astral = String('a',47)+"\U00020000"
+    let exportedFile = TabThemeLibrary.exportName {TabThemeBuiltins.all.Head with name=Localization.literal astral}
+    check (not (Seq.exists Char.IsHighSurrogate exportedFile) && not (Seq.exists Char.IsLowSurrogate exportedFile))
+          "exportName split a UTF-16 surrogate pair"
     for theme in TabThemeBuiltins.all do
         let json = TabThemeJson.serialize theme
         check (not (json.Contains("\"font\""))) ("An exported theme contains a retired font: "+theme.id)

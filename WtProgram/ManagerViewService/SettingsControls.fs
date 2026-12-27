@@ -1054,7 +1054,7 @@ type SettingsScrollBar(orientation:Orientation) as this =
     member private this.thumb =
         let track = trackLength()
         let length = max (Dpi.scale 32) (track * viewport / max 1 (viewport+maximum)) |> min track
-        let start = margin() + (if maximum=0 then 0 else position*(track-length)/maximum)
+        let start = margin() + (if maximum=0 then 0 else int (int64 position * int64 (track-length) / int64 maximum))
         start,length
     member private this.animate() = if not animation.Enabled then animation.Start()
     member private this.keyboardFocused = this.Focused && this.ShowFocusCues
@@ -1123,7 +1123,7 @@ type SettingsScrollBar(orientation:Orientation) as this =
     override this.OnMouseMove(e) =
         base.OnMouseMove(e)
         match dragOffset with
-        | Some offset -> this.setPosition((along e.Location-margin()-offset)*maximum / max 1 (trackLength()-snd this.thumb))
+        | Some offset -> this.setPosition(int (int64 (along e.Location-margin()-offset) * int64 maximum / int64 (max 1 (trackLength()-snd this.thumb))))
         | None -> ()
     override this.OnMouseUp(e) =
         base.OnMouseUp(e)

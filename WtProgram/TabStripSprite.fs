@@ -1822,6 +1822,11 @@ type TabStripSprite<'id> when 'id : equality = {
             TabMaterials.frame frame this.appearance
         | _ -> this.appearance
 
+    member this.barAppearance =
+        match this.framedAppearance.tabEffects.fill with
+        | ImageFill(_,RepeatImage,_) -> this.framedAppearance
+        | _ -> this.appearance
+
     member private this.tabSpriteAt (order:List2<'id>) place (tab:'id) : TabSprite<'id> =
         let size = this.tabSizeAt tab place
         {
