@@ -391,6 +391,16 @@ let verifyThemeRendering() =
                             for x in Dpi.scale 14..Dpi.scale 80 do
                                 check (same (whole.GetPixel(dx+x,y)) (part.GetPixel(x,y)))
                                       "The texture restarted at a seam"
+                            if kind=Blueprint then
+                                // Check where the antialiased arcs cross the grid on hover.
+                                let hover = {tab a with isTop=false;hover=Some TabBackground;size=Sz(Dpi.scale 180,Dpi.scale 32)}
+                                use bitmap = render hover
+                                let ink = hover.textColor
+                                for x in Dpi.scale 134..Dpi.scale 174 do
+                                    for y in Dpi.scale 6..Dpi.scale 26 do
+                                        let pixel = bitmap.GetPixel(x,y)
+                                        if pixel.A<>255uy || TextContrast.ratio ink pixel<TextContrast.minimum then
+                                            failwithf "Unreadable blueprint at %d DPI (%d,%d), ink %A over %A" dpi x y ink pixel
                 finally Dpi.set saved
         for dark,id in List.allPairs [false;true] pairedGradients do
             let a = appearance dark id

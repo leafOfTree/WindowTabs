@@ -86,7 +86,9 @@ module TabMaterials =
                 let mid = (lo+hi)/2
                 if TextContrast.ratio ink (shade (sign*mid))>=TextContrast.minimum then lo <- mid
                 else hi <- mid
-            lo
+            // GDI+ can round a channel one step past the endpoint when an
+            // antialiased blueprint arc crosses a grid line of the same shade.
+            if kind=Blueprint then max 0 (lo-1) else lo
         let low,high = -(limit -1),limit 1
         fun delta -> shade (min high (max low delta))
 

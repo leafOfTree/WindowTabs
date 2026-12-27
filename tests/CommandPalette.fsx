@@ -377,8 +377,13 @@ let main() =
                     check (api.appearance=baseline) "Restore failed to undo a sequence of choices"
                     gallery.Close()
             finally api.updateAppearance(fun _ -> before)
+            // The default light theme's named White round-trips through settings as #FFFFFF.
             pumpUntil "Restoring both group threads" (fun () ->
-                openGroups |> List.forall(fun (hwnd,saved) -> tabs hwnd=saved)))
+                openGroups |> List.forall(fun (hwnd,saved) ->
+                    let actual = tabs hwnd
+                    Theme.sameColors actual saved && actual.tabEffects=saved.tabEffects &&
+                    TabGeometry.fromAppearance actual=TabGeometry.fromAppearance saved &&
+                    actual.tabIndentFlipped=saved.tabIndentFlipped)))
         attempt "new-tab" (fun () -> runDone "new-tab" active; note (called (sprintf "newTab %d" active)) "New tab did not start the app again")
         attempt "number-leader" (fun () -> runDone "number-leader" active)
         attempt "rename-tab" (fun () ->

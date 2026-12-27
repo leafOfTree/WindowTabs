@@ -740,7 +740,10 @@ let testJsonScroll (settings:ISettings) =
     mouse horizontal "OnMouseDown" (Dpi.scale 5) (horizontal.Height/2) 0
     mouse horizontal "OnMouseMove" (horizontal.Width-1) (horizontal.Height/2) 0
     mouse horizontal "OnMouseUp" (horizontal.Width-1) (horizontal.Height/2) 0
-    check (origin()<left-json.ClientSize.Width) "Dragging the horizontal thumb did not reveal the far end"
+    // The line can overflow by less than one page on a wide display.
+    let mutable range = SCROLLINFO(cbSize=Runtime.InteropServices.Marshal.SizeOf<SCROLLINFO>(),fMask=7)
+    check (WinUserApi.GetScrollInfo(json.Handle,0,&range) && origin()<left && range.nPos=range.nMax-range.nPage+1)
+          (sprintf "Dragging the horizontal thumb stopped at %d (range %d, page %d)" range.nPos range.nMax range.nPage)
     json.Text <- "{}"
     Application.DoEvents()
     check (not horizontal.Visible && not vertical.Visible) "Short JSON kept empty scrollbars"

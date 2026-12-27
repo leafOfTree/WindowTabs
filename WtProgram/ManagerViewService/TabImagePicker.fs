@@ -55,29 +55,32 @@ type TabImagePicker(dark:bool,variant:TabThemeVariant,indicator:string,
         let w,h = this.ClientSize.Width,this.ClientSize.Height
         let width = w-2*pad
         let buttonH = d 34
-        choose.SetBounds(pad,d 14,choose.PreferredSize.Width,buttonH)
-        paste.SetBounds(choose.Right+d 8,d 14,paste.PreferredSize.Width,buttonH)
+        // On a short work area at high DPI even the minimum size can be clipped.
+        // Reclaim padding for the crop area before shrinking any controls.
+        let gap n = d (if h<d 360 then 6 else n)
+        choose.SetBounds(pad,gap 14,choose.PreferredSize.Width,buttonH)
+        paste.SetBounds(choose.Right+d 8,choose.Top,paste.PreferredSize.Width,buttonH)
         let start = w-pad-load.PreferredSize.Width
         let compact = start-paste.Right<d 208
         let left = if compact then pad else paste.Right+d 16
         let top = if compact then choose.Bottom+d 8 else choose.Top
         load.SetBounds(start,top,load.PreferredSize.Width,buttonH)
         input.SetBounds(left,top,max 1 (start-d 8-left),buttonH)
-        let y = h-d 50
+        let y = h-buttonH-gap 16
         ThemeUi.placeRight (w-pad) y buttonH [cancel;accept] |> ignore
         smaller.SetBounds(pad,y,buttonH,buttonH)
         scale.SetBounds(smaller.Right,y,d 62,buttonH)
         larger.SetBounds(scale.Right,y,buttonH,buttonH)
         fit.SetBounds(larger.Right+d 8,y,fit.PreferredSize.Width,buttonH)
-        preview.SetBounds(pad,y-d 69,width,d 54)
-        let line = preview.Top-buttonH-d 10
+        preview.SetBounds(pad,y-d 54-gap 15,width,d 54)
+        let line = preview.Top-buttonH-gap 10
         let modeWidth = min (d 184) (width/3)
         placement.SetBounds(w-pad-modeWidth,line,modeWidth,buttonH)
         let labelWidth = min (width/4) (caption.PreferredWidth+d 4)
         caption.SetBounds(placement.Left-d 10-labelWidth,line,labelWidth,buttonH)
         hint.SetBounds(pad,line,max 1 (caption.Left-d 12-pad),buttonH)
-        let cropTop = load.Bottom+d 12
-        let box = Rectangle(pad,cropTop,width,max 1 (line-d 10-cropTop))
+        let cropTop = load.Bottom+gap 12
+        let box = Rectangle(pad,cropTop,width,max 1 (line-gap 10-cropTop))
         crop.Bounds <- box
         drop.Bounds <- box
         preview.Invalidate()

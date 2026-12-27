@@ -294,7 +294,16 @@ let main() =
                     Native.SendMessage(window.Handle,0x02E0,IntPtr(dpi ||| (dpi <<< 16)),memory) |> ignore
                     Application.DoEvents()
                     check (Dpi.value()=dpi) ("DPI did not follow "+window.Name)
-                    checkLayout (fun name -> window.Controls.Find(name,true).[0])
+                    let verify() = checkLayout (fun name -> window.Controls.Find(name,true).[0])
+                    verify()
+                    if dpi=192 then
+                        // A small work area can cap even the normal minimum size.
+                        let minimum = window.MinimumSize
+                        window.MinimumSize <- Size.Empty
+                        window.Size <- Size(1024,740)
+                        Application.DoEvents()
+                        verify()
+                        window.MinimumSize <- minimum
             finally Marshal.FreeHGlobal(memory)
             window.Close()
         use gallery = new TabThemeGallery(settings)
@@ -304,11 +313,12 @@ let main() =
             let library,create,more = find "theme-library-actions",find "theme-new",find "theme-more"
             check (expand.Bottom<Dpi.scale 37 && expand.Right<collapse.Left && collapse.Right<table.Width &&
                    collapse.Top=expand.Top && expand.Left>table.Width/2 && table.Bottom<(find "theme-close").Top &&
-                   table.Width>=Dpi.scale 500 && library.Parent=table && library.Top=expand.Top &&
+                   table.Left=Dpi.scale 18 && gallery.ClientSize.Width-table.Right=table.Left &&
+                   library.Parent=table && library.Top=expand.Top &&
                    library.Bottom=expand.Bottom && library.Right<expand.Left &&
                    create.Right<more.Left && more.Right<=library.ClientSize.Width)
-                  (sprintf "Theme table clipped at %d DPI. Actions %A, new %A, more %A"
-                           (Dpi.value()) library.Bounds create.Bounds more.Bounds))
+                  (sprintf "Theme table clipped at %d DPI. Client %A, table %A, actions %A, new %A, more %A"
+                           (Dpi.value()) gallery.ClientSize table.Bounds library.Bounds create.Bounds more.Bounds))
         use editor = new TabThemeEditor(settings,None,(ThemeRegistry.tryFind "Ocean").Value,false)
         moveThemeWindow editor (fun find ->
             let sample,input = find "theme-preview",find "activeBg"
