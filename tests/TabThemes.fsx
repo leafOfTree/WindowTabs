@@ -1390,7 +1390,6 @@ let testThemeDropdown (settings:ISettings) =
         field.Text <- "gradient"
         field.Clear()
         let at = grid.GetItemRectangle(rowFor grid "github")
-        WinUserApi.SendMessage(form.Handle,0x127,IntPtr(0x10002),IntPtr.Zero) |> ignore
         mouse grid "OnMouseClick" (at.Left+at.Width/2) (at.Top+at.Height/2) 0
         check (not next.Visible && preset.SelectedIndex=themeIndex "github" &&
                ThemePresets.keyForProfile dark settings.appearance="github") "A click in the last column chose another theme"
@@ -1398,6 +1397,9 @@ let testThemeDropdown (settings:ISettings) =
             let edge() =
                 use image = render preset
                 image.GetPixel(image.Width/2,1)
+            // The synthetic key bypasses Windows input processing. Set keyboard cues
+            // on the focused control after the popup closes and keep them on for both paints.
+            WinUserApi.SendMessage(preset.Handle,0x0128,IntPtr(0x10002),IntPtr.Zero) |> ignore
             let mouseEdge = edge()
             press preset Keys.Down
             check (preset.Focused && edge()<>mouseEdge) "Mouse selection kept the keyboard ring or keyboard navigation hid it"
