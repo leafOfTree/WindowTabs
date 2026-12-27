@@ -705,8 +705,9 @@ type TabThemeGallery(settings:ISettings) as this =
         let w,h = this.ClientSize.Width,this.ClientSize.Height
         searchBox.SetBounds(edge,d 15,w-2*edge,d 35)
         let top = if searchBox.Visible then searchBox.Bottom+d 10 else d 16
-        let y = h-d 51
-        let side = d 34
+        // The auto-sized Close button may need an extra pixel for its font.
+        let side = max (d 34) close.PreferredSize.Height
+        let y = h-d 17-side
         restore.Size <- Size(side,side)
         let right = ThemeUi.placeRight (w-edge) y side [restore;close]
         let left = edge+d 2

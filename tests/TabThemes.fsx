@@ -69,8 +69,16 @@ let checkPreview table dark id =
             let expected = [|palette.tabActiveBgColor;palette.tabHighlightBgColor;palette.tabNormalBgColor|]
             let complete y =
                 let mutable matched = 0
+                // Look for a band of each fill. Text and icons can supply
+                // isolated black, grey and white pixels in either variant.
+                let mutable run = 0
                 for x in 0..Dpi.scale 4..image.Width-1 do
-                    if matched<expected.Length && image.GetPixel(x,y).ToArgb()=expected.[matched].ToArgb() then matched <- matched+1
+                    if matched<expected.Length && image.GetPixel(x,y).ToArgb()=expected.[matched].ToArgb() then
+                        run <- run+1
+                        if run=4 then
+                            matched <- matched+1
+                            run <- 0
+                    else run <- 0
                 matched=expected.Length
             seq {0..Dpi.scale 3..image.Height-1} |> Seq.exists complete
         check (hasSample dark) ("Missing preview for "+id)
@@ -2110,10 +2118,14 @@ let testImageFill() =
     let unbounded = """{"dark":{"effects":{"fill":"image","imagePng":"LOCATION"}}}"""
     let oversized = TabThemeLibrary.validate (unbounded.Replace("LOCATION",String('A',120156)))
     check (oversized=Result.Error(InvalidThemeField "dark.effects.imagePng")) "A theme exceeded its image allocation"
+    // The default application icon has different transparent margins across Windows versions.
+    use square = new Bitmap(16,16)
+    using (Graphics.FromImage square) (fun g -> g.Clear(Color.Red))
+    use icon = GroupIconFile.fromBitmap square
     let info : TabDisplayInfo =
         { tint=None; colorStyle="Stripe"; bgColor=None; numberBadge=None; activeIndicator="Off"; closeButton="Never"
           selected=false; stack=None; pinnedStack=false; text=""; textFont=SystemFonts.DefaultFont
-          textBrush=SystemBrushes.MenuText; icon=SystemIcons.Application; splitOwner=IntPtr.Zero; splitTrail=None; isPinned=false }
+          textBrush=SystemBrushes.MenuText; icon=icon; splitOwner=IntPtr.Zero; splitTrail=None; isPinned=false }
     let strip dark layout : TabStripSprite<int> =
         let palette,effects = ThemeRegistry.resolve dark (variant dark layout)
         let geometry = {Theme.defaultGeometry with height=31;maxWidth=180;style=JoinedTabs;indentNormal=0;overlap=0}
@@ -2185,8 +2197,10 @@ let testImageFill() =
                     use image = strip.render.bitmap
                     [for id in [1;2;3] do
                         let rect = strip.tabBounds id
-                        let pixel = image.GetPixel(rect.Left+10,rect.Top+rect.Height/2)
-                        check (pixel.R=pixel.G && pixel.G=pixel.B) "Photo lighting added a colour cast"
+                        // With no title or close button this area is clear of both left and centred icons.
+                        let pixel = image.GetPixel(rect.Right-rect.Width/8,rect.Top+rect.Height/2)
+                        if pixel.R<>pixel.G || pixel.G<>pixel.B then
+                            failwithf "Photo lighting tinted tab %d at %d DPI (icons %b, grey %d): %A" id (Dpi.value()) icons level pixel
                         yield int pixel.R]
                 let values = sample row
                 let selected,hovered,idle = values.[0],values.[1],values.[2]
