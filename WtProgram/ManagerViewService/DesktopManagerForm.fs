@@ -306,7 +306,7 @@ type DesktopManagerForm(?views:ISettingsView list, ?viewFactories:(SettingsViewT
         form.FormBorderStyle <- FormBorderStyle.Sizable
         form.Padding <- Padding.Empty
         form.MinimumSize <- minimum()
-        form.Size <- Size(Dpi.scale 980,Dpi.scale 760)
+        form.Size <- SettingsUi.defaultWindowSize()
         form.Icon <- Services.openIcon(ThemeService.appIconName)
         let searchBox = new SettingsSearchBox(search,Width=Dpi.scale 164,Height=Dpi.scale 36,
                                   Margin=Padding(0,Dpi.scale 4,0,Dpi.scale 16))

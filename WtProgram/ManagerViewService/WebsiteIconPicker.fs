@@ -49,20 +49,21 @@ type private WebsitePreview() as this =
     inherit Panel()
     do this.DoubleBuffered <- true
 
-type private ImageAddressBox(placeholder:string) =
+type internal ImageAddressBox(placeholder:string) =
     inherit TextBox(Multiline=true,WordWrap=true)
     member val PasteContent = (fun () -> false) with get,set
     override this.WndProc(m:Message byref) =
-        if m.Msg=0x020A then
+        if this.Multiline && m.Msg=0x020A then
             let delta = int16 (m.WParam.ToInt64() >>> 16)
             let lines = SystemInformation.MouseWheelScrollLines
             let step = -(sign delta) * (if lines<0 then 4 else lines)
             WinUserApi.SendMessage(this.Handle,EditControlMessages.EM_LINESCROLL,IntPtr.Zero,IntPtr(step)) |> ignore
             m.Result <- IntPtr.Zero
         elif m.Msg<>0x0302 || not(this.PasteContent()) then base.WndProc(&m)
-        // Multiline edit controls do not support the native cue banner.
-        if m.Msg=WindowMessages.WM_PAINT && this.TextLength=0 then
-            use g = this.CreateGraphics()
+        // Keep the cue visible in both single-line and multiline image inputs.
+        let print = (m.Msg=0x0318 || m.Msg=0x0317) && m.WParam<>IntPtr.Zero
+        if (m.Msg=WindowMessages.WM_PAINT || print) && this.TextLength=0 then
+            use g = if print then Graphics.FromHdc(m.WParam) else this.CreateGraphics()
             TextRenderer.DrawText(g,placeholder,this.Font,this.ClientRectangle,(SettingsColors.current()).muted,
                                   TextFormatFlags.NoPadding ||| TextFormatFlags.SingleLine ||| TextFormatFlags.EndEllipsis)
 

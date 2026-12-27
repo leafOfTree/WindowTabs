@@ -545,7 +545,7 @@ Settings.tabOpacity.caption	Tab opacity (%)
 Settings.tabOpacity.description	Below 100%, tabs become opaque on hover.
 Settings.tabOpacity.keywords	transparency transparent see-through alpha
 Settings.activeTabIndicator.caption	Active tab indicator
-Settings.activeTabIndicator.description	Choose how to highlight the active tab.
+Settings.activeTabIndicator.description	Used when the theme has no indicator setting.
 Settings.activeTabIndicator.keywords	selected tab highlight
 Settings.indicatorStyles.0	Long bar
 Settings.indicatorStyles.1	Short bar
@@ -637,7 +637,7 @@ Appearance.tabColors	Tab colors
 Appearance.show	Show
 Appearance.tabBar	Tab bar
 Appearance.colorPreset	Color preset
-Appearance.custom	Custom
+Appearance.custom	Manual colors
 Appearance.switcherMagic	Magic cards
 Appearance.wheelArc	Arc
 Appearance.wheelCards	Card
@@ -1426,3 +1426,132 @@ Diagnostics.eventHooks	Event hooks
 Diagnostics.desktopHooks	Global hooks
 Diagnostics.groups	Groups
 Diagnostics.tabs	Tabs
+Themes.title	Tab themes
+Themes.browse	Manage themes…
+Themes.edit	Edit tab theme…
+Themes.duplicate	Copy to My themes
+Themes.saveAs	Save theme as…
+Themes.importFile	Import theme file…
+Themes.paste	Paste theme JSON…
+Themes.copy	Copy theme JSON
+Themes.exportFile	Export theme…
+Themes.folder	Open themes folder
+Themes.reload	Reload themes
+Themes.remove	Delete theme…
+Themes.search	Search themes
+Themes.all	All themes
+Themes.classic	Colors
+Themes.editors	Editors
+Themes.vivid	Vivid
+Themes.gradients	Gradients
+Themes.styled	Special styles
+Themes.tryEffects	Click a row to apply gradients, frosted glass or other effects.
+Themes.collapseAll	Collapse all
+Themes.expandAll	Expand all
+Themes.restore	Restore
+Themes.restoreBuiltin	Restore built-in theme…
+Themes.confirmRestore	Restore the original colors and effects for both light and dark versions? Your edits to this theme will be lost.
+Themes.inUse	Current
+Themes.personal	My themes
+Themes.noneFound	No matching themes
+Themes.alert	Alert
+Themes.active	Active
+Themes.inactive	Inactive
+Themes.hover	Hover
+Themes.alternate	Other variant
+Themes.more	More
+Themes.editCopy	Duplicate and edit
+Themes.newTheme	New theme
+Themes.preview	Live preview
+Themes.effects	Effects
+Themes.accent	Indicator accent
+Themes.border	Separator
+Themes.activeInk	Active text
+Themes.inactiveInk	Inactive text
+Themes.fixedColor	Custom color
+Themes.autoColor	Automatic
+Themes.followText	Use text color
+Themes.followAccent	Use accent color
+Themes.followBorder	Use separator color
+Themes.byBackground	Match background tone
+Themes.startColor	Gradient start
+Themes.systemAccent	Windows accent
+Themes.adaptiveAccent	Adaptive accent
+Themes.windowsAllTabs	Windows (all tabs)
+Themes.windowsActiveTab	Windows (active tab)
+Themes.gradient	Gradient
+Themes.solid	Solid
+Themes.fill	Tab fill
+Themes.imageFit	Fit
+Themes.imageZoomIn	Zoom in
+Themes.imageZoomOut	Zoom out
+Themes.imagePan	Scroll to zoom. Drag outside the selection to pan.
+Themes.imageCrop	Drag an edge to reshape the crop. Scroll to zoom.
+Themes.imageText	On detailed images, a translucent background helps titles stand out.
+Themes.imagePaste	Paste image
+Themes.imageUrl	Image URL (HTTPS)
+Themes.imageLoad	Load
+Themes.imageLoading	Loading image…
+Themes.imageLinkError	Couldn’t load the image. Check the link or paste the image.
+Themes.imageLayout	Placement
+Themes.imageTile	Tile
+Themes.imageStrip	Across the strip
+Themes.imageActive	Active tab only
+Themes.imageEach	Each tab
+Themes.imageAdjust	Replace or crop…
+Themes.imageDrop	Drop an image here or press Ctrl+V to paste.
+Themes.imageError	Choose a PNG, JPEG, GIF or BMP up to 32 MB and 48 megapixels.
+Themes.glass	Frosted Glass
+Themes.materials	Materials
+Themes.metal	Brushed Metal
+Themes.wood	Wood Grain
+Themes.carbon	Carbon Fiber
+Themes.foil	Holographic Foil
+Themes.blueprint	Blueprint
+Themes.film	Filmstrip
+Themes.celadon	Celadon Glaze
+Themes.gold	Brushed Gold
+Themes.blurRadius	Wallpaper blur
+Themes.tintOpacity	Tint opacity (%)
+Themes.glassFallback	Glass is currently unavailable. A solid color will be used.
+Themes.endColor	End color
+Themes.angle	Angle (°)
+Themes.activeStroke	Active outline
+Themes.inactiveStroke	Inactive outline
+Themes.both	Light and dark
+Themes.variants	Variants
+Themes.editing	Editing
+Themes.invalid	Check the theme file
+Themes.nameRequired	Enter a theme name of up to 100 characters.
+Themes.nameUsed	This theme name is already in use.
+Themes.changed	The theme file changed. Reload themes before editing.
+Themes.tooLarge	Theme files must be 256 KB or smaller.
+Themes.confirmDelete	Delete this theme file? Tabs using it will return to the default theme.
+Themes.copied	Theme JSON copied.
+Themes.skipped	Theme files skipped
+Themes.badGradient	This gradient cannot keep text readable. A solid color will be used.
+Themes.highContrast	Windows High Contrast overrides tab themes.
+Themes.nord	Nord
+Themes.dracula	Dracula
+Themes.solarized	Solarized
+Themes.gruvbox	Gruvbox
+Themes.catppuccin	Catppuccin
+Themes.tokyoNight	Tokyo Night
+Themes.oneDark	One Dark
+Themes.github	GitHub
+Themes.vividGreen	Vivid Green
+Themes.vividOrange	Vivid Orange
+Themes.vividSky	Vivid Sky
+Themes.vividRed	Vivid Red
+Themes.underline	Underline
+Themes.minimalOutline	Minimal Outline
+Themes.sunsetGradient	Sunset Gradient
+Themes.auroraGradient	Aurora Gradient
+Themes.sunriseGradient	Sunrise Gradient
+Themes.sakuraGradient	Sakura Gradient
+Themes.irisGradient	Iris Gradient
+Themes.lagoonGradient	Lagoon Gradient
+Themes.limeGradient	Lime Gradient
+Themes.moonlightGradient	Moonlight Gradient
+Themes.highContrastMono	High Contrast Mono
+Themes.retroTerminal	Retro Terminal

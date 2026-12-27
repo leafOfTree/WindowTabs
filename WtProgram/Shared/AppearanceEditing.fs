@@ -7,10 +7,10 @@ open System.Drawing
 /// to the user's own colours makes them the custom palette. Pure functions of the preferences.
 module PaletteEditing =
     let paletteForProfile dark (s:AppearancePreferences) = if dark then s.darkPalette else s.lightPalette
-    let customForProfile dark (s:AppearancePreferences) = if dark then s.darkCustomPalette else s.lightCustomPalette
-    let activePalette dark (s:AppearancePreferences) =
-        if s.useCustomColors then ThemePresets.following dark s (paletteForProfile dark s)
-        elif dark then Theme.darkPalette else Theme.lightPalette
+    let customForProfile dark (s:AppearancePreferences) =
+        (if dark then s.darkCustomPalette else s.lightCustomPalette)
+        |> ThemePresets.withSources dark ThemePresets.customKey s
+    let activePalette dark (s:AppearancePreferences) = ThemePresets.profile dark s |> fst
     let setActive dark palette (s:AppearancePreferences) =
         if dark then {s with darkPalette=palette;useCustomColors=true}
         else {s with lightPalette=palette;useCustomColors=true}
@@ -19,69 +19,198 @@ module PaletteEditing =
     let values (p:TabPalette) =
         [p.tabTextColor;p.tabActiveBgColor;p.tabHighlightBgColor;p.tabNormalBgColor;p.tabBorderColor;p.tabFlashBgColor]
         |> List.map(fun c -> c.ToArgb())
-    let original dark index = (ThemePresets.palettes dark).[index]
-    let editKey dark index = (if dark then "dark:" else "light:")+ThemePresets.keys.[index]
-    /// A preset as the user left it: its own colours with their edits.
-    let presetPalette dark (s:AppearancePreferences) index =
-        let edit = if ThemePresets.keys.[index]=ThemePresets.accentKey then ThemePresets.editedAccent dark s.presetEdits else s.presetEdits.TryFind(editKey dark index)
-        edit |> Option.defaultValue (original dark index)
-    /// A preset's edit gone, with the accent tints an edit of the accent preset was made on.
-    let withoutEdit dark index (edits:Map<string,TabPalette>) =
-        let edits = edits.Remove(editKey dark index)
-        if ThemePresets.keys.[index]=ThemePresets.accentKey then edits.Remove(ThemePresets.accentBaseKey dark) else edits
-    /// A preset's edit kept; an edit of the accent preset with the tints it was made on, so it can
-    /// be carried over when Windows' accent changes.
-    let withEdit dark index palette (edits:Map<string,TabPalette>) =
-        let edits = edits.Add(editKey dark index,palette)
-        if ThemePresets.keys.[index]=ThemePresets.accentKey then edits.Add(ThemePresets.accentBaseKey dark,original dark index) else edits
-    let setPreset dark key (s:AppearancePreferences) = if dark then {s with darkPreset=key} else {s with lightPreset=key}
-    /// The chosen entry: Some preset, or None for Custom. Settings from before the choice was
-    /// stored are matched by their colours.
+    let original dark id =
+        match ThemeRegistry.resolveVariant dark id with
+        | Some(palette,_) -> palette
+        | None -> if dark then Theme.darkPalette else Theme.lightPalette
+    let editKey = ThemePresets.editKey
+    let colorFields = ThemePresets.colorFields
+    /// A preset as the user left it, including edits carried over to the current accent.
+    let presetPalette dark (s:AppearancePreferences) id =
+        ThemePresets.editedPalette dark id (original dark id) s.presetEdits
+        |> ThemePresets.withSources dark id s
+    let withoutEdit dark id (edits:Map<string,TabPalette>) =
+        edits.Remove(editKey dark id).Remove(ThemePresets.baseKey dark id)
+    let withEdit dark id palette (edits:Map<string,TabPalette>) =
+        let edits = edits.Add(editKey dark id,palette)
+        match ThemeRegistry.tryForProfile dark id with
+        // Remember the base so an edit to one slot does not freeze the others.
+        | Some(theme,variant) when ThemePresets.followsDefinition theme variant || ThemeRegistry.edited dark id ->
+            edits.Add(ThemePresets.baseKey dark id,original dark id)
+        | _ -> edits
+    let private setPreset dark side key (s:AppearancePreferences) =
+        if dark then {s with darkPreset=key; darkPresetDark=side}
+        else {s with lightPreset=key; lightPresetDark=side}
+    let private sideFor = ThemePresets.variantForProfile
+
+    /// Old palettes predate stored keys and effects. Only match them to classic presets.
     let selection dark (s:AppearancePreferences) =
-        match if dark then s.darkPreset else s.lightPreset with
-        | key when key=ThemePresets.customKey -> None
-        | key when Array.contains key ThemePresets.keys -> Some(Array.findIndex ((=) key) ThemePresets.keys)
-        | _ -> ThemePresets.palettes dark |> Array.tryFindIndex(fun candidate -> values candidate=values (activePalette dark s))
-    /// A colour edit changes the chosen entry: the preset keeps it as its own edit, or Custom
-    /// takes it. An edit back to a preset's own colours is no longer an edit.
+        let key = ThemePresets.keyForProfile dark s
+        match ThemeRegistry.tryForProfile (sideFor dark s) key with
+        | Some(theme,_) -> Some theme.id
+        | None when key=ThemePresets.customKey -> None
+        | None ->
+            let current = values (activePalette dark s)
+            ThemeRegistry.forProfile dark |> List.tryPick(fun (theme,_) ->
+                if theme.category=ClassicTheme && values (original dark theme.id)=current then Some theme.id else None)
+
+    /// A quick edit belongs to the variant. Refresh both stored palettes only
+    /// when the two modes explicitly point to that very same variant.
+    let private editActive dark side id next s =
+        let changed = s |> setActive dark next |> setPreset dark side id
+        if ThemePresets.keyForProfile (not dark) s=id && sideFor (not dark) s=side then
+            setActive (not dark) next changed
+        else changed
+
     let edit dark change (s:AppearancePreferences) =
         let current = activePalette dark s
-        let next = change current |> Theme.followSeparator (selection dark s |> Option.map (original dark)) current
+        let selected = selection dark s
+        let side = sideFor dark s
+        let next = change current |> Theme.followSeparator (selected |> Option.map (original side)) current
         if values next=values current then s
         else
-            match selection dark s with
-            | None -> s |> setActive dark next |> setCustom dark next |> setPreset dark ThemePresets.customKey
-            | Some index ->
-                let edits = if values next=values (original dark index) then withoutEdit dark index s.presetEdits else withEdit dark index next s.presetEdits
-                {(setActive dark next s) with presetEdits=edits} |> setPreset dark ThemePresets.keys.[index]
-    /// A preset chosen, as the user left it.
-    let choosePreset dark index (s:AppearancePreferences) = s |> setActive dark (presetPalette dark s index) |> setPreset dark ThemePresets.keys.[index]
-    /// The user's own colours chosen.
-    let chooseCustom dark (s:AppearancePreferences) = s |> setActive dark (customForProfile dark s) |> setPreset dark ThemePresets.customKey
-    /// The chosen preset's own colours again; from Custom, the Default preset.
+            match selected with
+            | None -> s |> editActive dark side ThemePresets.customKey next |> setCustom side next
+            | Some id ->
+                let edits =
+                    if values next=values (original side id) then withoutEdit side id s.presetEdits
+                    else withEdit side id next s.presetEdits
+                {editActive dark side id next s with presetEdits=edits}
+
+    let private field name = colorFields |> List.find(fun (key,_,_) -> key=name)
+    let private sourceOf side id key =
+        ThemeRegistry.tryForProfile side id |> Option.bind(fun (_,v) ->
+            match v.palette with
+            | AccentTints -> None
+            | AccentOverrides edits -> edits.TryFind (ThemePresets.fieldName key)
+            | PaletteSpec p ->
+                match key with
+                | "tabTextColor" -> Some p.text
+                | "tabActiveBgColor" -> Some p.activeBg
+                | "tabHighlightBgColor" -> Some p.hoverBg
+                | "tabNormalBgColor" -> Some p.inactiveBg
+                | "tabFlashBgColor" -> Some p.flashBg
+                | _ -> None)
+
+    /// A source, unlike its resolved RGB, survives a Windows colour change.
+    let colorToken dark key s =
+        let side = sideFor dark s
+        let id = defaultArg (selection dark s) ThemePresets.customKey
+        let _,read,_ = field key
+        let color = read (activePalette dark s)
+        match (ThemePresets.sources side id s).TryFind key with
+        | Some token when s.useCustomColors -> token
+        | _ ->
+            match sourceOf side id key with
+            | Some(AccentToken _ as token) when s.useCustomColors && (SystemAccent.color side token).ToArgb()=color.ToArgb() -> token
+            | _ -> FixedColor color
+
+    let setColor dark key token s =
+        let side = sideFor dark s
+        let id = defaultArg (selection dark s) ThemePresets.customKey
+        let _,_,write = field key
+        let changed = edit dark (write (SystemAccent.color side token)) s
+        let fields = ThemePresets.sources side id s
+        let next =
+            match token,sourceOf side id key with
+            | AccentToken a,Some(AccentToken b) when a=b -> fields.Remove key
+            | AccentToken _,_ -> fields.Add(key,token)
+            | FixedColor c,Some(FixedColor original) when c.ToArgb()=original.ToArgb() -> fields.Remove key
+            // A fixed RGB may coincide with a tint that moves when the Windows accent changes.
+            | FixedColor _,_ when ThemeRegistry.tryForProfile side id |> Option.exists(fun (_,v) -> TabTheme.followsAccent v.palette) ->
+                fields.Add(key,token)
+            | FixedColor _,_ -> fields.Remove key
+        if fields=next then changed
+        else
+            // Selecting the same visible RGB can attach or detach a source.
+            let name = editKey side id
+            let sources = if next.IsEmpty then changed.colorSources.Remove name else changed.colorSources.Add(name,next)
+            let result = {changed with colorSources=sources}
+            let palette = paletteForProfile dark changed |> write (SystemAccent.color side token)
+            let result = editActive dark side id palette result
+            if id=ThemePresets.customKey then setCustom side palette result else result
+
+    /// A missing key can also mean a legacy, hand-edited palette, even when it is disabled.
+    let private untouched dark (s:AppearancePreferences) =
+        let key = ThemePresets.keyForProfile dark s
+        (key="" || String.Equals(key,"Default",StringComparison.OrdinalIgnoreCase)) && sideFor dark s=dark &&
+        not (s.presetEdits.ContainsKey(editKey dark "Default")) &&
+        not (s.colorSources.ContainsKey(editKey dark "Default")) &&
+        values (paletteForProfile dark s)=values (if dark then Theme.darkPalette else Theme.lightPalette)
+
+    let chooseProfile dark side id (s:AppearancePreferences) =
+        s |> setActive dark (presetPalette side s id) |> setPreset dark side id
+
+    /// Keep a naturally matched pair together on subsequent quick choices.
+    /// Leave a different or individually edited opposite profile untouched.
+    let private pairedWith dark (s:AppearancePreferences) =
+        let id = ThemePresets.keyForProfile dark s
+        id=ThemePresets.keyForProfile (not dark) s && sideFor dark s=dark && sideFor (not dark) s<>dark &&
+        not (s.presetEdits.ContainsKey(editKey (not dark) id) || s.colorSources.ContainsKey(editKey (not dark) id)) &&
+        (ThemeRegistry.tryFind id |> Option.exists ThemeRegistry.paired) &&
+        values (paletteForProfile (not dark) s)=values (original (not dark) id)
+
+    /// The destination profile belongs to the interface. The variant belongs
+    /// to the tab strip and is independent of that interface's lightness.
+    let chooseVariant dark side id (s:AppearancePreferences) =
+        match ThemeRegistry.tryForProfile side id with
+        | None -> s
+        | Some(theme,_) ->
+            let selected = chooseProfile dark side theme.id s
+            if dark=side && s.mode=SystemTheme && ThemeRegistry.paired theme && (untouched (not dark) s || pairedWith dark s) then
+                chooseProfile (not dark) (not dark) theme.id selected
+            else selected
+
+    let chooseTheme dark id (s:AppearancePreferences) =
+        match ThemeRegistry.tryFind id with
+        | Some theme -> chooseVariant dark (ThemeRegistry.availableSide dark theme) theme.id s
+        | None -> s
+
+    /// Undo a theme choice without reverting layout, interface mode or edits made elsewhere.
+    let restoreSelection (saved:AppearancePreferences) (current:AppearancePreferences) =
+        { current with lightPreset=saved.lightPreset; darkPreset=saved.darkPreset; useCustomColors=saved.useCustomColors
+                       lightPresetDark=saved.lightPresetDark; darkPresetDark=saved.darkPresetDark
+                       lightPalette=saved.lightPalette; darkPalette=saved.darkPalette }
+
+    let chooseCustomVariant dark side (s:AppearancePreferences) =
+        s |> setActive dark (customForProfile side s) |> setPreset dark side ThemePresets.customKey
+    let chooseCustom dark = chooseCustomVariant dark dark
+    /// Reset just the profile being edited, including when leaving Custom for Default.
     let resetColors dark (s:AppearancePreferences) =
-        let index = selection dark s |> Option.defaultValue 0
-        {(setActive dark (original dark index) s) with presetEdits=withoutEdit dark index s.presetEdits} |> setPreset dark ThemePresets.keys.[index]
-    /// Whether a reset would change anything: a preset with edits, or Custom.
+        let selected = selection dark s
+        let side = if selected.IsSome then sideFor dark s else dark
+        let id = defaultArg selected "Default"
+        {editActive dark side id (original side id) s with
+            presetEdits=withoutEdit side id s.presetEdits
+            colorSources=s.colorSources.Remove(editKey side id)}
     let canReset dark (s:AppearancePreferences) =
         match selection dark s with
-        | Some index -> values (activePalette dark s)<>values (original dark index)
+        | Some id ->
+            let side = sideFor dark s
+            s.colorSources.ContainsKey(editKey side id) || values (activePalette dark s)<>values (original side id)
         | None -> true
-    /// The active and inactive tab colours traded, for a front tab lighter than the rest or back.
     let swapActiveInactive (palette:TabPalette) = {palette with tabActiveBgColor=palette.tabNormalBgColor; tabNormalBgColor=palette.tabActiveBgColor}
-    /// What each entry of the preset list is called: a preset with changed colours says so.
-    let presetLabel dark (s:AppearancePreferences) index =
-        let name = tr ThemePresets.names.[index]
-        if s.presetEdits.ContainsKey(editKey dark index) then tr (Strings.Appearance.editedPreset name) else name
-    /// The colours a setting names, read and written on a palette. The separator follows the text
-    /// and inactive tab colours, so it has no setting of its own.
-    let colorFields : (string * (TabPalette -> Color) * (Color -> TabPalette -> TabPalette)) list = [
-        "tabTextColor",(fun p -> p.tabTextColor),(fun v p -> {p with tabTextColor=v})
-        "tabActiveBgColor",(fun p -> p.tabActiveBgColor),(fun v p -> {p with tabActiveBgColor=v})
-        "tabHighlightBgColor",(fun p -> p.tabHighlightBgColor),(fun v p -> {p with tabHighlightBgColor=v})
-        "tabNormalBgColor",(fun p -> p.tabNormalBgColor),(fun v p -> {p with tabNormalBgColor=v})
-        // A tab whose window flashes for attention, as its taskbar button does.
-        "tabFlashBgColor",(fun p -> p.tabFlashBgColor),(fun v p -> {p with tabFlashBgColor=v}) ]
+    let swapColors dark s =
+        let active = colorToken dark "tabActiveBgColor" s
+        let inactive = colorToken dark "tabNormalBgColor" s
+        let fields = ThemePresets.sources (sideFor dark s) (defaultArg (selection dark s) ThemePresets.customKey) s
+        match active,inactive with
+        | FixedColor _,FixedColor _ when not (fields.ContainsKey "tabActiveBgColor" || fields.ContainsKey "tabNormalBgColor") ->
+            edit dark swapActiveInactive s
+        | _ -> s |> setColor dark "tabActiveBgColor" inactive |> setColor dark "tabNormalBgColor" active
+    let isEdited dark (s:AppearancePreferences) id =
+        s.presetEdits.ContainsKey(editKey dark id) || s.colorSources.ContainsKey(editKey dark id) || ThemeRegistry.edited dark id
+    let presetLabel dark (s:AppearancePreferences) (theme:TabThemeDefinition) =
+        let name = tr theme.name
+        if isEdited dark s theme.id then tr (Strings.Appearance.editedPreset name) else name
+    let variantLabel dark name = name+" · "+tr (if dark then Strings.Appearance.dark else Strings.Appearance.light)
+    let currentLabel dark s =
+        let side = sideFor dark s
+        let name,paired =
+            match selection dark s |> Option.bind ThemeRegistry.tryFind with
+            | Some theme -> presetLabel side s theme,ThemeRegistry.paired theme
+            | None -> tr Strings.Appearance.custom,true
+        if dark<>side && paired then variantLabel side name else name
 
 /// A colour remembered for an app, in `appTabColors` by its program's path: the tab menu and the
 /// palette both read and change it here.

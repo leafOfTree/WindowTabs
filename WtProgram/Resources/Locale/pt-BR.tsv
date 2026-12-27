@@ -545,7 +545,7 @@ Settings.tabOpacity.caption	Opacidade das abas (%)
 Settings.tabOpacity.description	Abaixo de 100%, as abas ficam translúcidas e tornam-se opacas sob o ponteiro.
 Settings.tabOpacity.keywords	transparência transparente translúcido alfa
 Settings.activeTabIndicator.caption	Indicador da aba ativa
-Settings.activeTabIndicator.description	Escolha como destacar a aba ativa.
+Settings.activeTabIndicator.description	Estilo padrão quando o tema não define um indicador.
 Settings.activeTabIndicator.keywords	aba selecionada destaque
 Settings.indicatorStyles.0	Barra longa
 Settings.indicatorStyles.1	Barra curta
@@ -637,7 +637,7 @@ Appearance.tabColors	Cores das abas
 Appearance.show	Mostrar
 Appearance.tabBar	Barra de abas
 Appearance.colorPreset	Predefinição de cores
-Appearance.custom	Personalizada
+Appearance.custom	Cores manuais
 Appearance.switcherMagic	Cartões mágicos
 Appearance.wheelArc	Arco
 Appearance.wheelCards	Cartões horizontais
@@ -1426,3 +1426,132 @@ Diagnostics.eventHooks	Hooks de eventos
 Diagnostics.desktopHooks	Hooks globais
 Diagnostics.groups	Grupos
 Diagnostics.tabs	Abas
+Themes.title	Temas de abas
+Themes.browse	Gerenciar temas…
+Themes.edit	Editar tema de abas…
+Themes.duplicate	Copiar para Meus temas
+Themes.saveAs	Salvar tema como…
+Themes.importFile	Importar arquivo de tema…
+Themes.paste	Colar JSON do tema…
+Themes.copy	Copiar JSON do tema
+Themes.exportFile	Exportar tema…
+Themes.folder	Abrir pasta de temas
+Themes.reload	Recarregar temas
+Themes.remove	Excluir tema…
+Themes.search	Pesquisar temas
+Themes.all	Todos os temas
+Themes.classic	Cores
+Themes.editors	Editores
+Themes.vivid	Vivos
+Themes.gradients	Gradientes
+Themes.styled	Estilos especiais
+Themes.tryEffects	Clique em uma linha para aplicar gradientes, vidro fosco ou outros efeitos.
+Themes.collapseAll	Recolher tudo
+Themes.expandAll	Expandir tudo
+Themes.restore	Restaurar
+Themes.restoreBuiltin	Restaurar tema integrado…
+Themes.confirmRestore	Restaurar as cores e os efeitos originais das versões clara e escura? Suas alterações neste tema serão perdidas.
+Themes.inUse	Atual
+Themes.personal	Meus temas
+Themes.noneFound	Nenhum tema encontrado
+Themes.alert	Alerta
+Themes.active	Ativa
+Themes.inactive	Inativa
+Themes.hover	Sob o mouse
+Themes.alternate	Outra variante
+Themes.more	Mais
+Themes.editCopy	Duplicar e editar
+Themes.newTheme	Novo tema
+Themes.preview	Prévia em tempo real
+Themes.effects	Efeitos
+Themes.accent	Cor do indicador
+Themes.border	Separador
+Themes.activeInk	Texto ativo
+Themes.inactiveInk	Texto inativo
+Themes.fixedColor	Cor personalizada
+Themes.autoColor	Automático
+Themes.followText	Usar cor do texto
+Themes.followAccent	Usar cor de destaque
+Themes.followBorder	Usar cor do separador
+Themes.byBackground	Conforme o tom do fundo
+Themes.startColor	Início do gradiente
+Themes.systemAccent	Realce do Windows
+Themes.adaptiveAccent	Realce adaptável
+Themes.windowsAllTabs	Windows (todas as abas)
+Themes.windowsActiveTab	Windows (aba ativa)
+Themes.gradient	Gradiente
+Themes.solid	Sólido
+Themes.fill	Preenchimento da aba
+Themes.imageFit	Ajustar
+Themes.imageZoomIn	Ampliar
+Themes.imageZoomOut	Reduzir
+Themes.imagePan	Use a roda para ampliar e arraste fora da seleção para mover a imagem.
+Themes.imageCrop	Arraste a borda para ajustar o corte. Role para ampliar.
+Themes.imageText	Em imagens detalhadas, um fundo semitransparente facilita a leitura dos títulos.
+Themes.imagePaste	Colar imagem
+Themes.imageUrl	URL da imagem (HTTPS)
+Themes.imageLoad	Carregar
+Themes.imageLoading	Carregando imagem…
+Themes.imageLinkError	Não foi possível carregar a imagem. Verifique o link ou cole a imagem.
+Themes.imageLayout	Posicionamento
+Themes.imageTile	Lado a lado
+Themes.imageStrip	Na barra inteira
+Themes.imageActive	Só na guia ativa
+Themes.imageEach	Em cada guia
+Themes.imageAdjust	Trocar ou recortar…
+Themes.imageDrop	Solte uma imagem aqui ou cole com Ctrl+V.
+Themes.imageError	Escolha uma imagem PNG, JPEG, GIF ou BMP com até 32 MB e 48 megapixels.
+Themes.glass	Vidro fosco
+Themes.materials	Materiais
+Themes.metal	Metal escovado
+Themes.wood	Veios de madeira
+Themes.carbon	Fibra de carbono
+Themes.foil	Película holográfica
+Themes.blueprint	Planta técnica
+Themes.film	Tira de filme
+Themes.celadon	Esmalte celadon
+Themes.gold	Ouro escovado
+Themes.blurRadius	Desfoque do papel de parede
+Themes.tintOpacity	Opacidade da cor (%)
+Themes.glassFallback	O efeito de vidro não está disponível. Será usada uma cor sólida.
+Themes.endColor	Cor final
+Themes.angle	Ângulo (°)
+Themes.activeStroke	Contorno ativo
+Themes.inactiveStroke	Contorno inativo
+Themes.both	Claro e escuro
+Themes.variants	Variantes
+Themes.editing	Em edição
+Themes.invalid	Verifique o arquivo de tema
+Themes.nameRequired	Digite um nome de tema com até 100 caracteres.
+Themes.nameUsed	Esse nome de tema já está em uso.
+Themes.changed	O arquivo de tema mudou. Recarregue os temas antes de editar.
+Themes.tooLarge	Os arquivos de tema devem ter no máximo 256 KB.
+Themes.confirmDelete	Excluir este arquivo de tema? As abas que o usam voltarão ao tema padrão.
+Themes.copied	JSON do tema copiado.
+Themes.skipped	Arquivos de tema ignorados
+Themes.badGradient	Este gradiente dificulta a leitura. Será usada uma cor sólida.
+Themes.highContrast	O alto contraste do Windows tem prioridade sobre os temas de abas.
+Themes.nord	Nord
+Themes.dracula	Dracula
+Themes.solarized	Solarized
+Themes.gruvbox	Gruvbox
+Themes.catppuccin	Catppuccin
+Themes.tokyoNight	Tokyo Night
+Themes.oneDark	One Dark
+Themes.github	GitHub
+Themes.vividGreen	Verde vivo
+Themes.vividOrange	Laranja vivo
+Themes.vividSky	Azul-céu vivo
+Themes.vividRed	Vermelho vivo
+Themes.underline	Sublinhado
+Themes.minimalOutline	Contorno mínimo
+Themes.sunsetGradient	Gradiente do pôr do sol
+Themes.auroraGradient	Gradiente da aurora
+Themes.sunriseGradient	Gradiente do amanhecer
+Themes.sakuraGradient	Gradiente de cerejeira
+Themes.irisGradient	Gradiente de íris
+Themes.lagoonGradient	Gradiente de lagoa
+Themes.limeGradient	Gradiente de limão
+Themes.moonlightGradient	Gradiente do luar
+Themes.highContrastMono	Monocromático de alto contraste
+Themes.retroTerminal	Terminal retrô

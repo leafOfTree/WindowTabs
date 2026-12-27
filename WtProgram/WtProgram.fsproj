@@ -54,6 +54,8 @@
     <Compile Include="Shared\Drawing.fs" />
     <Compile Include="Shared\SplitView.fs" />
     <Compile Include="Shared\Sprite.fs" />
+    <Compile Include="Shared\GlassWallpaper.fs" />
+    <Compile Include="Shared\TabImage.fs" />
     <Compile Include="Shared\TabStripTypes.fs" />
     <Compile Include="Shared\GroupDraft.fs" />
     <Compile Include="Shared\Dpi.fs" />
@@ -85,10 +87,16 @@
     <Compile Include="Shared\ShortcutRules.fs" />
     <Compile Include="Shared\AppGroupingRules.fs" />
     <Compile Include="Shared\RuntimeDiagnostics.fs" />
+    <Compile Include="Shared\SystemAccent.fs" />
     <Compile Include="Shared\Theme.fs" />
+    <Compile Include="Shared\TabTheme.fs" />
+    <Compile Include="Shared\TabThemeBuiltins.fs" />
     <Compile Include="Shared\ThemePresets.fs" />
     <Compile Include="Shared\ThemeService.fs" />
+    <Compile Include="Shared\TabGlass.fs" />
+    <Compile Include="Shared\TabMaterials.fs" />
     <Compile Include="Shared\AppearanceEditing.fs" />
+    <Compile Include="Shared\TabThemeLibrary.fs" />
     <Compile Include="Shared\SettingsColors.fs" />
     <Compile Include="Shared\Shell.fs" />
     <Compile Include="Shared\TabIcons.fs" />
@@ -142,6 +150,7 @@
     <Compile Include="ManagerViewService\SettingsEditors.fs" />
     <Compile Include="ManagerViewService\SettingsPage.fs" />
     <Compile Include="ManagerViewService\SettingsUi.fs" />
+    <Compile Include="ManagerViewService\SettingsColorSources.fs" />
     <Compile Include="ManagerViewService\BorderEditorWindow.fs" />
     <Compile Include="ManagerViewService\EmojiCatalog.fs" />
     <Compile Include="ManagerViewService\WebsiteIcons.fs" />
@@ -152,6 +161,10 @@
     <Compile Include="ManagerViewService\ColorPickerWindow.fs" />
     <Compile Include="ManagerViewService\SettingsTreeList.fs" />
     <Compile Include="ManagerViewService\SettingsBindings.fs" />
+    <Compile Include="ManagerViewService\TabThemePreview.fs" />
+    <Compile Include="ManagerViewService\TabImagePicker.fs" />
+    <Compile Include="ManagerViewService\TabThemeEditor.fs" />
+    <Compile Include="ManagerViewService\TabThemeGallery.fs" />
     <Compile Include="ManagerViewService\SettingsListPage.fs" />
     <Compile Include="ManagerViewService\Views\GeneralView.fs" />
     <Compile Include="ManagerViewService\Views\AppGroupingRulesView.fs" />

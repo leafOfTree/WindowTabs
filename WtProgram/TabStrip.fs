@@ -39,7 +39,6 @@ type TabStrip(monitor:ITabStripMonitor, ?appKey:Tab -> string) as this =
     let foregroundCell = Cell.create(None:Tab option)
     let sizeCell = Bemo.Cell<Sz>(Cell, Sz.empty, (=))
     let dimmedCell = Bemo.Cell<bool>(Cell, false, (=))
-    // Position is presentation state, not an input to pixel rendering.
     let mutable location = Pt.empty
     let mutable destination = Pt.empty
     let mutable shortcutTarget : (Tab * Pt) option = None
@@ -209,6 +208,7 @@ type TabStrip(monitor:ITabStripMonitor, ?appKey:Tab -> string) as this =
     let mutable shadowRefreshPending = false
     let shadowRefreshMessage = 0x8000 + 67
     let hwndRef = ref IntPtr.Zero
+    let backdrop = lazy (new GlassBackdrop(hwndRef.Value))
     let isShrunkCell = Bemo.Cell<bool>(Cell, false, (=))
     let hideCollapsedBarCell = Bemo.Cell<bool>(Cell, false, (=))
     // How much of the strip shows, from the collapsed bar (0) to all of it (1), and where an
@@ -240,7 +240,7 @@ type TabStrip(monitor:ITabStripMonitor, ?appKey:Tab -> string) as this =
         revealImages <- None
     let destroyingEvent = Event<unit>()
     let makeFont = TabMetrics.font
-    let mutable fontKey = Dpi.value(),0
+    let mutable fontKey = Dpi.value(),0,SystemFont
     let mutable normalFont = makeFont 0 FontStyle.Regular
     let mutable renamedFont = makeFont 0 FontStyle.Regular
     let mutable boldFont = makeFont 0 FontStyle.Bold
@@ -1032,7 +1032,8 @@ type TabStrip(monitor:ITabStripMonitor, ?appKey:Tab -> string) as this =
         let moved = captionPress |> Option.exists(fun drag -> drag.last.IsSome)
         captionPress <- None
         captionDragTimer.Stop()
-        if moved then captionMoveEvent.Trigger(None)
+        if moved then
+            captionMoveEvent.Trigger(None)
 
     member private this.finishCaption() =
         if captionPress.IsSome then
@@ -1265,6 +1266,7 @@ type TabStrip(monitor:ITabStripMonitor, ?appKey:Tab -> string) as this =
         let baseAppearance = appearanceCell.value.Value
         match this.matchedCaption with
         | Some color -> UnifiedBar.matchCaption color baseAppearance
+        | None when baseAppearance.tabEffects.glassLayer.IsSome -> TabGlass.centered this.size.Size baseAppearance
         | None -> baseAppearance
     member private this.top = zorderCell.value.head
     member private this.isEmpty = this.lorder.isEmpty
@@ -1337,6 +1339,7 @@ type TabStrip(monitor:ITabStripMonitor, ?appKey:Tab -> string) as this =
             revealTarget <- target
             reveal <- target
             shadowWindow |> Option.iter (fun shadow -> shadow.hide())
+            if backdrop.IsValueCreated then backdrop.Value.Suspend()
             this.window.hide()
             this.refreshOutline(true)
 
@@ -1398,6 +1401,24 @@ type TabStrip(monitor:ITabStripMonitor, ?appKey:Tab -> string) as this =
             // Zero makes a layered window pass the pointer through. Keep the edge hittable.
             lastAlpha <- if hideCollapsedBarCell.value && reveal<=0.0 then 1uy else this.alpha
             let origin = this.location.add(this.renderedShift)
+            // Sprite rendering already produced a full ARGB frame. Avoid another
+            // bitmap, scaling pass and show notification on every slide.
+            let glass =
+                match this.appearance.tabEffects with
+                | {fill=GlassFill options; glassLayer=Some _} ->
+                    options.tintOpacity<100 && not SystemInformation.HighContrast && not this.batchCovered && not this.isEmpty
+                | _ -> false
+            let mutable silhouette = None
+            let upload (frame:Img) =
+                let live = glass && reveal>=1.0 && backdrop.Value.TryPresent(origin.Point,frame.bitmap,lastAlpha,byte TabGlass.minAlpha)
+                if live then
+                    // Reuse the foreground scan unless the uploaded frame includes the window corners.
+                    if obj.ReferenceEquals(image.bitmap,frame.bitmap) then silhouette <- Some backdrop.Value.ShadowMask
+                else
+                    if backdrop.IsValueCreated then backdrop.Value.Suspend()
+                    if glass && reveal>0.0 then TabGlass.protect frame.bitmap
+                    Win32Helper.UpdateLayeredWindow(this.hwnd,origin.Point,frame.bitmap,lastAlpha)
+                if not this.window.isVisible then this.window.showNoActivate()
             // Only extend the final upload. The shadow, drag image and reveal animation
             // must still end at the original bottom of the strip.
             match joinRadius.value with
@@ -1406,13 +1427,14 @@ type TabStrip(monitor:ITabStripMonitor, ?appKey:Tab -> string) as this =
                 let style = this.appearance
                 let corners = defaultArg this.matchedCaption style.tabNormalBgColor
                 let joined = UnifiedBar.join corners row radius image.bitmap
-                try this.window.update(joined,origin,lastAlpha)
+                try upload joined
                 finally joined.bitmap.Dispose()
-            | _ -> this.window.update(image,origin,lastAlpha)
+            | _ -> upload image
             this.refreshOutline(true)
             shadowWindow |> Option.iter (fun shadow ->
                 if reveal<1.0 || this.isEmpty || this.batchCovered || (this.isVertical && SystemInformation.HighContrast) then shadow.hide()
-                else shadow.update(image, lastAlpha, this.direction, flush=(TabShadow.flushOn this.dock this.direction)))
+                else shadow.update(image, lastAlpha, this.direction, flush=(TabShadow.flushOn this.dock this.direction),
+                                   glass=this.appearance.tabEffects.glassLayer.IsSome,?silhouette=silhouette))
         finally
             image.bitmap.Dispose()
 
@@ -1463,7 +1485,7 @@ type TabStrip(monitor:ITabStripMonitor, ?appKey:Tab -> string) as this =
                     elif Map.isEmpty reorderOffsets then ts.render
                     else ts.renderAt(reorderPosition paintedReorder)
                 let image =
-                    if joinRadius.value.IsSome && this.showInside then UnifiedBar.maximized this.appearance.tabNormalBgColor collapsed image
+                    if joinRadius.value.IsSome && this.showInside then UnifiedBar.maximizedWith this.appearance collapsed image
                     elif joinRadius.value.IsSome && not collapsed then UnifiedBar.compose this.appearance ts.renderBounds ts.size.Size image
                     else image
                 if dimmedCell.value && not SystemInformation.HighContrast then
@@ -2194,8 +2216,9 @@ type TabStrip(monitor:ITabStripMonitor, ?appKey:Tab -> string) as this =
                 tabBgColor.map(fun m -> m.remove tab)
         
     member this.setTabAppearance(appearance:TabAppearanceInfo) =
-        let key = Dpi.value(),appearance.tabHeight
+        let key = Dpi.value(),appearance.tabHeight,appearance.tabEffects.font
         if fontKey <> key then
+            let makeFont = TabMetrics.fontWith appearance.tabEffects.font
             for font in [normalFont;renamedFont;boldFont;renamedBoldFont] do font.Dispose()
             normalFont <- makeFont appearance.tabHeight FontStyle.Regular
             renamedFont <- makeFont appearance.tabHeight FontStyle.Regular
@@ -2455,6 +2478,7 @@ type TabStrip(monitor:ITabStripMonitor, ?appKey:Tab -> string) as this =
         for font in [normalFont;renamedFont;boldFont;renamedBoldFont] do font.Dispose()
         shadowWindow |> Option.iter (fun shadow -> (shadow :> IDisposable).Dispose())
         shadowWindow <- None
+        if backdrop.IsValueCreated then backdrop.Value.Dispose()
         layeredWindowCell.value.iter <| fun w -> (w :?> IDisposable).Dispose()
         this.window.destroy()
             

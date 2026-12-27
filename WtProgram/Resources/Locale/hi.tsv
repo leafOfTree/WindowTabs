@@ -545,7 +545,7 @@ Settings.tabOpacity.caption	टैब की अपारदर्शिता (
 Settings.tabOpacity.description	100% से कम पर टैब अर्धपारदर्शी होते हैं। पॉइंटर रखने पर वे अपारदर्शी हो जाते हैं।
 Settings.tabOpacity.keywords	पारदर्शिता पारदर्शी अर्धपारदर्शी अल्फ़ा
 Settings.activeTabIndicator.caption	सक्रिय टैब का संकेतक
-Settings.activeTabIndicator.description	चुनें कि सक्रिय टैब को कैसे हाइलाइट करना है।
+Settings.activeTabIndicator.description	थीम में संकेतक तय न होने पर यह डिफ़ॉल्ट शैली लागू होती है।
 Settings.activeTabIndicator.keywords	चुना हुआ टैब हाइलाइट
 Settings.indicatorStyles.0	लंबी पट्टी
 Settings.indicatorStyles.1	छोटी पट्टी
@@ -637,7 +637,7 @@ Appearance.tabColors	टैब के रंग
 Appearance.show	दिखाएँ
 Appearance.tabBar	टैब बार
 Appearance.colorPreset	रंग प्रीसेट
-Appearance.custom	कस्टम
+Appearance.custom	मैन्युअल रंग
 Appearance.switcherMagic	मैजिक कार्ड
 Appearance.wheelArc	चाप
 Appearance.wheelCards	क्षैतिज कार्ड
@@ -1426,3 +1426,132 @@ Diagnostics.eventHooks	इवेंट हुक
 Diagnostics.desktopHooks	ग्लोबल हुक
 Diagnostics.groups	समूह
 Diagnostics.tabs	टैब
+Themes.title	टैब की थीम
+Themes.browse	थीम प्रबंधित करें…
+Themes.edit	टैब की थीम संपादित करें…
+Themes.duplicate	मेरी थीम में कॉपी करें
+Themes.saveAs	थीम दूसरे नाम से सहेजें…
+Themes.importFile	थीम फ़ाइल आयात करें…
+Themes.paste	थीम का JSON पेस्ट करें…
+Themes.copy	थीम का JSON कॉपी करें
+Themes.exportFile	थीम निर्यात करें…
+Themes.folder	थीम फ़ोल्डर खोलें
+Themes.reload	थीम फिर से लोड करें
+Themes.remove	थीम हटाएँ…
+Themes.search	थीम खोजें
+Themes.all	सभी थीम
+Themes.classic	रंग
+Themes.editors	संपादक
+Themes.vivid	चमकीली
+Themes.gradients	ग्रेडिएंट
+Themes.styled	विशेष शैलियाँ
+Themes.tryEffects	ग्रेडिएंट, फ्रॉस्टेड ग्लास या अन्य प्रभाव लागू करने के लिए पंक्ति पर क्लिक करें।
+Themes.collapseAll	सभी समेटें
+Themes.expandAll	सभी फैलाएँ
+Themes.restore	बहाल करें
+Themes.restoreBuiltin	बिल्ट-इन थीम बहाल करें…
+Themes.confirmRestore	क्या हल्के और गहरे दोनों संस्करणों के मूल रंग और प्रभाव बहाल करें? इस थीम में आपके बदलाव मिट जाएँगे।
+Themes.inUse	मौजूदा
+Themes.personal	मेरी थीम
+Themes.noneFound	कोई मिलती-जुलती थीम नहीं मिली
+Themes.alert	सूचना
+Themes.active	सक्रिय
+Themes.inactive	निष्क्रिय
+Themes.hover	होवर
+Themes.alternate	दूसरा संस्करण
+Themes.more	और
+Themes.editCopy	कॉपी करके संपादित करें
+Themes.newTheme	नई थीम
+Themes.preview	लाइव पूर्वावलोकन
+Themes.effects	प्रभाव
+Themes.accent	संकेतक का रंग
+Themes.border	विभाजक
+Themes.activeInk	सक्रिय टैब का टेक्स्ट
+Themes.inactiveInk	निष्क्रिय टैब का टेक्स्ट
+Themes.fixedColor	कस्टम रंग
+Themes.autoColor	स्वचालित
+Themes.followText	टेक्स्ट का रंग
+Themes.followAccent	एक्सेंट रंग
+Themes.followBorder	विभाजक का रंग
+Themes.byBackground	पृष्ठभूमि की चमक के अनुसार
+Themes.startColor	ग्रेडिएंट की शुरुआत
+Themes.systemAccent	Windows एक्सेंट
+Themes.adaptiveAccent	अनुकूली एक्सेंट
+Themes.windowsAllTabs	Windows (सभी टैब)
+Themes.windowsActiveTab	Windows (सक्रिय टैब)
+Themes.gradient	ग्रेडिएंट
+Themes.solid	ठोस रंग
+Themes.fill	टैब का भरण
+Themes.imageFit	पूरा चित्र
+Themes.imageZoomIn	ज़ूम इन
+Themes.imageZoomOut	ज़ूम आउट
+Themes.imagePan	ज़ूम करने के लिए स्क्रॉल करें। चित्र खिसकाने के लिए चयन के बाहर खींचें।
+Themes.imageCrop	क्रॉप बदलने के लिए किनारा खींचें। ज़ूम के लिए स्क्रॉल करें।
+Themes.imageText	कई बारीकियों वाली तस्वीरों पर शीर्षक के पीछे हल्की पारदर्शी पृष्ठभूमि दिखाई देती है।
+Themes.imagePaste	चित्र चिपकाएँ
+Themes.imageUrl	चित्र का URL (HTTPS)
+Themes.imageLoad	लोड करें
+Themes.imageLoading	चित्र लोड हो रहा है…
+Themes.imageLinkError	चित्र लोड नहीं हो सका। लिंक जाँचें या चित्र चिपकाएँ।
+Themes.imageLayout	स्थान
+Themes.imageTile	टाइल करें
+Themes.imageStrip	पूरी पट्टी पर
+Themes.imageActive	केवल सक्रिय टैब
+Themes.imageEach	हर टैब में
+Themes.imageAdjust	बदलें या काटें…
+Themes.imageDrop	चित्र यहाँ छोड़ें या Ctrl+V से पेस्ट करें।
+Themes.imageError	अधिकतम 32 MB और 48 मेगापिक्सेल का PNG, JPEG, GIF या BMP चित्र चुनें।
+Themes.glass	धुँधला काँच
+Themes.materials	सामग्री
+Themes.metal	ब्रश की हुई धातु
+Themes.wood	लकड़ी की बनावट
+Themes.carbon	कार्बन फ़ाइबर
+Themes.foil	होलोग्राफ़िक फ़ॉइल
+Themes.blueprint	ब्लूप्रिंट
+Themes.film	फ़िल्म पट्टी
+Themes.celadon	सेलाडॉन ग्लेज़
+Themes.gold	ब्रश किया हुआ सोना
+Themes.blurRadius	वॉलपेपर का धुँधलापन
+Themes.tintOpacity	रंग की अपारदर्शिता (%)
+Themes.glassFallback	काँच का प्रभाव अभी उपलब्ध नहीं है। एक ठोस रंग का उपयोग किया जाएगा।
+Themes.endColor	अंतिम रंग
+Themes.angle	कोण (°)
+Themes.activeStroke	सक्रिय की रूपरेखा
+Themes.inactiveStroke	निष्क्रिय की रूपरेखा
+Themes.both	लाइट और डार्क
+Themes.variants	प्रकार
+Themes.editing	संपादन
+Themes.invalid	थीम फ़ाइल जाँचें
+Themes.nameRequired	थीम के लिए 100 वर्णों तक का नाम दर्ज करें।
+Themes.nameUsed	यह थीम नाम पहले से उपयोग में है।
+Themes.changed	थीम फ़ाइल बदल गई है। संपादन से पहले थीम फिर से लोड करें।
+Themes.tooLarge	थीम फ़ाइल 256 KB से बड़ी नहीं हो सकती।
+Themes.confirmDelete	क्या यह थीम फ़ाइल हटाएँ? इसका उपयोग करने वाले टैब फिर से डिफ़ॉल्ट थीम पर आ जाएँगे।
+Themes.copied	थीम का JSON कॉपी किया गया।
+Themes.skipped	छोड़ी गई थीम फ़ाइलें
+Themes.badGradient	इस ग्रेडिएंट पर टेक्स्ट पढ़ना मुश्किल है। ठोस रंग का उपयोग किया जाएगा।
+Themes.highContrast	Windows के उच्च कंट्रास्ट को टैब की थीम पर प्राथमिकता दी जाती है।
+Themes.nord	Nord
+Themes.dracula	Dracula
+Themes.solarized	Solarized
+Themes.gruvbox	Gruvbox
+Themes.catppuccin	Catppuccin
+Themes.tokyoNight	Tokyo Night
+Themes.oneDark	One Dark
+Themes.github	GitHub
+Themes.vividGreen	चमकीला हरा
+Themes.vividOrange	चमकीला नारंगी
+Themes.vividSky	चमकीला आसमानी
+Themes.vividRed	चमकीला लाल
+Themes.underline	रेखांकित
+Themes.minimalOutline	हल्की रूपरेखा
+Themes.sunsetGradient	सूर्यास्त ग्रेडिएंट
+Themes.auroraGradient	ध्रुवीय प्रकाश ग्रेडिएंट
+Themes.sunriseGradient	सूर्योदय ग्रेडिएंट
+Themes.sakuraGradient	सकुरा ग्रेडिएंट
+Themes.irisGradient	आइरिस ग्रेडिएंट
+Themes.lagoonGradient	लैगून ग्रेडिएंट
+Themes.limeGradient	लाइम ग्रेडिएंट
+Themes.moonlightGradient	चाँदनी ग्रेडिएंट
+Themes.highContrastMono	उच्च कंट्रास्ट श्वेत-श्याम
+Themes.retroTerminal	रेट्रो टर्मिनल

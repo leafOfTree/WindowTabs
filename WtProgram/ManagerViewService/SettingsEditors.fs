@@ -222,7 +222,7 @@ type SettingsInputFrame() as this =
             e.Graphics.FillPath(fill,shape)
             if pill then
                 use border =
-                    if typing() then new Pen(p.accent,float32(Dpi.scaleF 1.5))
+                    if this.ContainsFocus then new Pen(p.accent,float32(Dpi.scaleF 1.5))
                     else new Pen(if this.Border.IsEmpty then p.border else this.Border)
                 e.Graphics.DrawPath(border,shape)
             // A field as WinUI draws one: a line along its foot, the accent while typed in.
@@ -337,6 +337,75 @@ type SettingsNumberInput() as this =
     /// The box typed in, for a host that acts on its keys, as the palette does on Enter.
     member _.TextBox = text
     member _.ValueChanged = changed.Publish
+
+/// The number field owns the value and keyboard focus, including during a drag.
+type internal SettingsNumberSlider(field:SettingsNumberInput,dragChanged:bool -> unit) as this =
+    inherit Control(TabStop=false,Cursor=Cursors.Hand,AccessibleRole=AccessibleRole.Slider,
+                    AccessibleName=field.AccessibleName)
+    let inset() = Dpi.scale 9
+    let span() = max 1 (this.Width-2*inset())
+    let range = field.Maximum - field.Minimum
+    let mutable dragOffset = None
+    let setAt x =
+        let offset = max 0 (min (span()) (x-inset()))
+        if dragOffset <> Some offset then
+            let first = dragOffset.IsNone
+            dragOffset <- Some offset
+            if first then dragChanged true
+            let value = field.Minimum + Math.Round(decimal offset * range / decimal (span()),MidpointRounding.AwayFromZero)
+            if first || field.Value<>value then field.Value <- value
+            this.Invalidate()
+    let finish() =
+        if dragOffset.IsSome then
+            dragOffset <- None
+            this.Invalidate()
+            dragChanged false
+    do
+        this.DoubleBuffered <- true
+        field.ValueChanged.Add(fun _ -> this.Invalidate())
+        field.EnabledChanged.Add(fun _ -> this.Enabled <- field.Enabled)
+    override this.OnMouseDown(e) =
+        base.OnMouseDown(e)
+        if e.Button=MouseButtons.Left then
+            field.TextBox.Focus() |> ignore
+            this.Capture <- true
+            setAt e.X
+    override this.OnMouseMove(e) =
+        base.OnMouseMove(e)
+        if dragOffset.IsSome && e.Button=MouseButtons.Left then setAt e.X
+    override this.OnMouseUp(e) =
+        if dragOffset.IsSome && e.Button=MouseButtons.Left then
+            setAt e.X
+            finish()
+        base.OnMouseUp(e)
+    override this.OnMouseCaptureChanged(e) =
+        base.OnMouseCaptureChanged(e)
+        if not this.Capture then finish()
+    override this.OnPaint(e) =
+        let g = e.Graphics
+        let theme = SettingsColors.current()
+        let inset = inset()
+        g.SmoothingMode <- Drawing2D.SmoothingMode.AntiAlias
+        let offset =
+            match dragOffset with
+            | Some pixels -> pixels
+            | None -> int (Math.Round(decimal (span()) * (field.Value-field.Minimum) / range))
+        let x = inset + offset
+        let y = this.Height/2
+        let ink = if this.Enabled then theme.accent else theme.disabledText
+        use rail = new Pen((if this.Enabled then theme.muted else theme.border),float32 (Dpi.scale 3))
+        rail.StartCap <- Drawing2D.LineCap.Round
+        rail.EndCap <- Drawing2D.LineCap.Round
+        g.DrawLine(rail,inset,y,inset+span(),y)
+        rail.Color <- ink
+        g.DrawLine(rail,inset,y,x,y)
+        let circle color radius =
+            let r = Dpi.scale radius
+            use brush = new SolidBrush(color:Color)
+            g.FillEllipse(brush,x-r,y-r,2*r,2*r)
+        circle theme.border 8
+        circle theme.surface 7
+        circle ink (if dragOffset.IsSome then 4 else 5)
 
 /// Keys the palette names (Tab, Esc, Alt + Enter): a thin rounded outline round each key, with
 /// nothing filled in, so a key reads apart from the buttons and segments around it. The
@@ -782,7 +851,10 @@ type SettingsColorPicker() as this =
     /// The colour's code under the swatches, when the picker stands alone rather than dropping
     /// from a field that shows the code itself.
     let mutable code : (SettingsTextInput * TextBox) option = None
-    let footer() = if code.IsSome then Dpi.scale 42 else 0
+    let mutable optionsHeight = 0
+    let mutable fitOptions : unit -> unit = ignore
+    let pickerSize() = Size(Dpi.scale 238,Dpi.scale 266)
+    let footer() = (if code.IsSome then Dpi.scale 42 else 0) + optionsHeight
     let bottom() = this.Height-footer()
     /// Two rows of quick colours under the hue bar, eight to a row.
     let perRow = 8
@@ -821,7 +893,7 @@ type SettingsColorPicker() as this =
             hue <- 359.99*clamp(float(point.X-rect.X)/float(max 1 (rect.Width-1)))
         if drag<>0 then pending <- true; this.Invalidate()
     do
-        this.Size <- Size(Dpi.scale 238,Dpi.scale 266)
+        this.Size <- pickerSize()
         this.TabStop <- true
         this.AccessibleName <- tr Strings.Appearance.pickerHelp
         this.SetStyle(ControlStyles.UserPaint ||| ControlStyles.OptimizedDoubleBuffer ||| ControlStyles.AllPaintingInWmPaint,true)
@@ -832,6 +904,17 @@ type SettingsColorPicker() as this =
         layoutSwatches()
         applySwatchTheme()
     member _.Changed = changed.Publish
+    member internal _.HasOptions = optionsHeight>0
+    /// A hidden drop-down does not scale with the form when it moves to another monitor.
+    member internal this.AddOptions(panel:Control,measure:unit -> Size) =
+        this.Controls.Add(panel)
+        fitOptions <- fun () ->
+            let inset = Dpi.scale 6
+            let picker,options = pickerSize(),measure()
+            optionsHeight <- options.Height
+            this.Size <- Size(max picker.Width (options.Width+2*inset),picker.Height+footer())
+            panel.SetBounds(inset,this.Height-optionsHeight,this.Width-2*inset,options.Height)
+        fitOptions()
     /// Adds the colour's code under the swatches, to read or type. No buttons, as no other colour
     /// box has them: the host closes it as it does those.
     member this.ShowCode() =
@@ -846,7 +929,8 @@ type SettingsColorPicker() as this =
                     SettingsHex.parse hex.Text |> Option.iter(fun color -> this.Color <- color; changed.Trigger color))
             hex.LostFocus.Add(fun _ -> this.CommitCode())
             field.ApplyTheme()
-            this.Height <- this.Height+footer()
+            this.Height <- this.Height+Dpi.scale 42
+            fitOptions()
             layoutSwatches()
     /// Takes the code as typed, the short form too, which is not previewed: #EEE is a step on the
     /// way to #EEEEEE. A code that is not a colour gives way to the colour picked.
@@ -858,6 +942,7 @@ type SettingsColorPicker() as this =
     member _.CodeBox = code |> Option.map snd
     /// The picker outlives theme switches; refresh the swatch rims before each showing.
     member _.ApplyTheme() =
+        fitOptions()
         applySwatchTheme()
         code |> Option.iter(fun (field,_) -> field.ApplyTheme())
     member _.Flush() = timer.Stop(); flush()
@@ -870,6 +955,9 @@ type SettingsColorPicker() as this =
             brightness <- high
             saturation <- if high=0.0 then 0.0 else (high-low)/high
             pending <- false
+            // A source button also changes the code. CommitCode must not
+            // restore the previous fixed colour when this picker closes.
+            showCode color
             this.Invalidate()
     override this.OnPaint(e) =
         e.Graphics.Clear(this.BackColor)
@@ -933,6 +1021,7 @@ type SettingsColorInput() as this =
     inherit SettingsInputFrame()
     let changed = Event<unit>()
     let mutable color = Color.White
+    let mutable sourceLabel = ""
     let text = new TextBox(BorderStyle=BorderStyle.None,MaxLength=7,CharacterCasing=CharacterCasing.Upper)
     let swatch = new Button(FlatStyle=FlatStyle.Flat,Text="",AccessibleName=tr Strings.Appearance.chooseColor,Cursor=Cursors.Hand)
     let picker = new SettingsColorPicker()
@@ -940,16 +1029,28 @@ type SettingsColorInput() as this =
     let pickerKey = Event<Keys>()
     let sync() =
         text.Text <- SettingsHex.format color
+        if sourceLabel<>"" then swatch.AccessibleName <- this.AccessibleName+" · "+sourceLabel+" · "+text.Text
         swatch.Invalidate()
     let commit (next:Color) =
-        let different = next.ToArgb()<>color.ToArgb()
+        // Picking the current shade explicitly also detaches a linked colour.
+        let different = sourceLabel<>"" || next.ToArgb()<>color.ToArgb()
         color <- next
         sync()
         if different then changed.Trigger()
     let commitText() =
-        match SettingsHex.parse text.Text with
-        | Some next -> commit next
-        | None -> sync()
+        if sourceLabel="" then
+            match SettingsHex.parse text.Text with
+            | Some next -> commit next
+            | None -> sync()
+    let pickerKeys (e:KeyEventArgs) =
+        if e.KeyCode=Keys.Escape || e.KeyCode=Keys.Enter then
+            popup.Close()
+            (if sourceLabel="" then text :> Control else swatch :> Control).Focus() |> ignore
+            e.SuppressKeyPress <- true
+            pickerKey.Trigger e.KeyCode
+    let togglePicker() =
+        if popup.Visible then popup.Close()
+        else this.OpenPicker()
     do
         // A pill with a colour dot and its hex code, the colour itself kept to the dot.
         this.Width <- Dpi.scale 120
@@ -958,36 +1059,43 @@ type SettingsColorInput() as this =
         this.Controls.AddRange([|swatch :> Control;text :> Control|])
         this.Layout.Add(fun _ ->
             let size = Dpi.scale 24
-            swatch.SetBounds(Dpi.scale 7,(this.Height-size)/2,size,size)
-            let left = swatch.Right+Dpi.scale 6
-            text.SetBounds(left,(this.Height-text.Height)/2,max 1 (this.Width-left-Dpi.scale 12),text.Height))
+            let inset = Dpi.scale 7
+            let left = inset+size+Dpi.scale 6
+            let right = Dpi.scale 12
+            let width = if sourceLabel="" then size else max size (this.Width-inset-right)
+            swatch.SetBounds(inset,(this.Height-size)/2,width,size)
+            text.SetBounds(left,(this.Height-text.Height)/2,max 1 (this.Width-left-right),text.Height))
+        swatch.GotFocus.Add(fun _ -> this.Invalidate())
+        swatch.LostFocus.Add(fun _ -> this.Invalidate())
+        // Keep the dot in step with a live preview without committing a partially
+        // typed value or changing what Escape restores.
+        text.TextChanged.Add(fun _ -> swatch.Invalidate())
         swatch.Paint.Add(fun e ->
             let p = SettingsColors.current()
             e.Graphics.Clear(this.BackColor)
             e.Graphics.SmoothingMode <- SmoothingMode.AntiAlias
             let size = Dpi.scale 16
-            let dot = Rectangle((swatch.Width-size)/2,(swatch.Height-size)/2,size,size)
-            use fill = new SolidBrush(if swatch.Enabled then color else p.disabledText)
+            let dot = Rectangle((Dpi.scale 24-size)/2,(swatch.Height-size)/2,size,size)
+            let shown = SettingsHex.parse text.Text |> Option.defaultValue color
+            use fill = new SolidBrush(if swatch.Enabled then shown else p.disabledText)
             e.Graphics.FillEllipse(fill,dot)
             // A faint rim keeps a dot the colour of the field visible.
             use rim = new Pen(Color.FromArgb(65,p.text))
-            e.Graphics.DrawEllipse(rim,dot))
+            e.Graphics.DrawEllipse(rim,dot)
+            if sourceLabel<>"" then
+                let left = Dpi.scale 30
+                let label = Rectangle(left,0,max 1 (swatch.Width-left),swatch.Height)
+                let flags = TextFormatFlags.VerticalCenter ||| TextFormatFlags.SingleLine ||| TextFormatFlags.NoPrefix ||| TextFormatFlags.EndEllipsis
+                TextRenderer.DrawText(e.Graphics,sourceLabel,this.Font,label,p.text,flags))
         let host = new ToolStripControlHost(picker,Margin=Padding.Empty,Padding=Padding.Empty)
         popup.Items.Add(host) |> ignore
         popup.Closed.Add(fun e ->
             picker.Flush()
             // The drop-down takes Esc itself, before the picker sees the key, and closes for it.
             if e.CloseReason=ToolStripDropDownCloseReason.Keyboard then pickerKey.Trigger Keys.Escape)
-        swatch.Click.Add(fun _ ->
-            if popup.Visible then popup.Close()
-            else this.OpenPicker())
+        swatch.Click.Add(fun _ -> togglePicker())
         picker.Changed.Add(commit)
-        picker.KeyDown.Add(fun e ->
-            if e.KeyCode=Keys.Escape || e.KeyCode=Keys.Enter then
-                popup.Close()
-                text.Focus() |> ignore
-                e.SuppressKeyPress <- true
-                pickerKey.Trigger e.KeyCode)
+        picker.KeyDown.Add(pickerKeys)
         text.KeyDown.Add(fun e ->
             if e.KeyCode=Keys.Enter then commitText(); e.SuppressKeyPress <- true
             elif e.KeyCode=Keys.Escape then sync(); e.SuppressKeyPress <- true)
@@ -997,6 +1105,7 @@ type SettingsColorInput() as this =
         text.Text <- "#FFFFFF"
     /// The colour picker under the dot, as a click on the dot opens it.
     member this.OpenPicker() =
+        if picker.HasOptions && not this.ContainsFocus then swatch.Focus() |> ignore
         commitText()
         picker.Color <- color
         picker.ApplyTheme()
@@ -1010,6 +1119,32 @@ type SettingsColorInput() as this =
         popup.Show(this,Point(0,this.Height+Dpi.scale 6))
         picker.Focus() |> ignore
     member _.PickerOpen = popup.Visible
+    member _.Picker = picker
+    member this.AddPickerOptions(panel:Control,measure:unit -> Size) =
+        picker.AddOptions(panel,measure)
+        for option:Control in panel.Controls do option.KeyDown.Add(pickerKeys)
+        // The colour dot and linked source label open the same picker.
+        this.Cursor <- Cursors.Hand
+        text.Cursor <- Cursors.IBeam
+        this.MouseClick.Add(fun e -> if e.Button=MouseButtons.Left then togglePicker())
+        SettingsPopupLifetime.toggleOn this None popup
+        let openKey (e:KeyEventArgs) =
+            if e.KeyCode=Keys.F4 || (e.Alt && e.KeyCode=Keys.Down) then
+                togglePicker()
+                e.SuppressKeyPress <- true
+        text.KeyDown.Add(openKey)
+        swatch.KeyDown.Add(openKey)
+        this.PerformLayout()
+    /// A linked value shows its source in place of an editable hex code.
+    member this.SourceLabel
+        with get() = sourceLabel
+        and set value =
+            if value<>sourceLabel then
+                sourceLabel <- value
+                text.Visible <- (value="")
+                if value="" then swatch.AccessibleName <- tr Strings.Appearance.chooseColor
+                this.PerformLayout()
+                sync()
     member _.PickerClosed = popup.Closed
     /// Esc or Enter in the picker, which closes it: a host may take either as its own.
     member _.PickerKey = pickerKey.Publish
@@ -1024,6 +1159,7 @@ type SettingsColorInput() as this =
             with get() = box color
             and set(value) =
                 color <- unbox<Color> value
+                if popup.Visible && picker.Color.ToArgb()<>color.ToArgb() then picker.Color <- color
                 sync()
         member _.control = this :> Control
         member _.changed = changed.Publish

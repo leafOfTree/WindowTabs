@@ -71,8 +71,7 @@ module Dpi =
 module DpiExtensions =
 
     type TabAppearanceInfo with
-        /// The appearance as it should be drawn, with every pixel field scaled
-        /// to the current DPI. Colours pass through untouched.
+        /// Scale layout once. Effect widths stay logical until paint.
         member this.scaled =
             { this with
                 tabHeight = Dpi.scale this.tabHeight

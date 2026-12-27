@@ -58,6 +58,7 @@ module UnifiedBar =
         // Separate the tab row from the caption even when both show the same icon.
         let row = shade (if dark then 0.06 else 0.045)
         { appearance with
+            tabEffects={appearance.tabEffects with fill=SolidFill; glassLayer=None; gradientTextColor=None; activeTextColor=None; inactiveTextColor=None}
             tabNormalBgColor=row
             tabActiveBgColor=shade (if dark then 0.23 else 0.17)
             tabHighlightBgColor=shade (if dark then 0.13 else 0.10)
@@ -90,7 +91,7 @@ module UnifiedBar =
             reraise()
 
     /// Keep the collapsed hover target clear of the native caption buttons.
-    let maximized (color:Color) collapsed (image:Img) =
+    let maximizedWith (appearance:TabAppearanceInfo) collapsed (image:Img) =
         use source = image.bitmap
         let result = Img(image.size)
         // The default antialiased fill leaves the first pixel partially transparent.
@@ -98,10 +99,15 @@ module UnifiedBar =
         let reserve = if collapsed then Dpi.scale TabGeometry.captionButtonsReserve else 0
         let width = max 1 (source.Width-reserve)
         g.SetClip(Rectangle(0,0,width,source.Height))
-        use fill = new SolidBrush(color)
-        g.FillRectangle(fill,0,0,width,source.Height)
+        use path = new GraphicsPath()
+        path.AddRectangle(Rectangle(0,0,width,source.Height))
+        use fill = TabMaterials.barBrush appearance appearance.tabNormalBgColor path
+        TabGlass.fillBehind g appearance source (fun () -> g.FillRectangle(fill,0,0,width,source.Height))
         g.DrawImageUnscaled(source,0,0)
         result
+
+    let maximized color collapsed image =
+        maximizedWith {Theme.light with tabNormalBgColor=color} collapsed image
 
     /// Keep the tabs and the add button at their existing hit-test coordinates.
     let compose (appearance:TabAppearanceInfo) (bounds:Rectangle) (size:Size) (image:Img) =
@@ -118,8 +124,9 @@ module UnifiedBar =
         shape.CloseFigure()
         g.SmoothingMode <- SmoothingMode.AntiAlias
         g.PixelOffsetMode <- PixelOffsetMode.Half
-        use fill = new SolidBrush(appearance.tabNormalBgColor)
-        g.FillPath(fill,shape)
+        let material = TabMaterials.offset bounds.X bounds.Y appearance
+        use fill = TabMaterials.barBrush material appearance.tabNormalBgColor shape
+        TabGlass.fillBehind g appearance source (fun () -> g.FillPath(fill,shape))
         use corners = new Region(Rectangle(x,y,w,h))
         corners.Exclude(shape)
         g.SetClip(corners,CombineMode.Exclude)
@@ -163,16 +170,47 @@ module private TabTitle =
                 pixels.[key] <- bytes)
         g.DrawImageUnscaled(image,bounds.Location)
 
-    let layout (g:Graphics) (text:string) (font:Font) (bounds:Rectangle) (brush:SolidBrush option) =
+    /// Match the visible text, including its ellipsis, without changing the
+    /// space available to the title, icon, close button or indicator.
+    let private backing (g:Graphics) (font:Font) (bounds:Rectangle) (width:float32) (color:Color) =
+        let gap = min (Dpi.scale 3) (bounds.Height/8)
+        let height = min (bounds.Height-2*gap) (int (ceil (font.GetHeight(g)))+Dpi.scale 2)
+        let right = min bounds.Right (bounds.X+int (ceil width)+gap)
+        let left = bounds.X-gap
+        let top = bounds.Y+(bounds.Height-height)/2
+        if height>0 && width>0.f && bounds.Width>gap then
+            let rect = RectangleF(float32 left-0.5f,float32 top-0.5f,float32 (right-left),float32 height)
+            use shape = DrawingPaths.rounded rect (float32 (Dpi.scale 4))
+            use fill = new SolidBrush(color)
+            let mode = g.SmoothingMode
+            g.SmoothingMode <- SmoothingMode.AntiAlias
+            g.FillPath(fill,shape)
+            g.SmoothingMode <- mode
+
+    let private lineFormat() =
+        new StringFormat(LineAlignment=StringAlignment.Center,Trimming=StringTrimming.EllipsisCharacter,
+                         FormatFlags=StringFormatFlags.NoWrap)
+
+    /// GDI TextRenderer can extend several pixels past the GDI+ title, picking
+    /// up brightness changes that lie entirely outside a short caption.
+    let visibleSize (g:Graphics) (text:string) (font:Font) (bounds:Rectangle) =
+        use format = lineFormat()
+        g.MeasureString(text,font,(RectangleF.op_Implicit bounds).Size,format)
+
+    let layout (g:Graphics) (text:string) (font:Font) (bounds:Rectangle) (brush:SolidBrush option) (background:(Color * float32) option) =
         let emoji =
             EmojiChoice.matches text
             |> Seq.toList
-        use format = new StringFormat(LineAlignment=StringAlignment.Center,Trimming=StringTrimming.EllipsisCharacter,
-                                      FormatFlags=StringFormatFlags.NoWrap)
+        use format = lineFormat()
         let rect = RectangleF.op_Implicit bounds
         if emoji.IsEmpty then
             match brush with
-            | Some ink -> g.DrawString(text,font,ink,rect,format); false
+            | Some ink ->
+                match background with
+                | Some(color,width) -> backing g font bounds width color
+                | _ -> ()
+                g.DrawString(text,font,ink,rect,format)
+                false
             | None -> g.MeasureString(text,font,PointF.Empty,format).Width>rect.Width
         else
             use runFormat = StringFormat.GenericTypographic
@@ -191,8 +229,10 @@ module private TabTitle =
                 runs.Add(m.Value,true,float32 side)
                 offset <- m.Index+m.Length
             addText text.Length
-            let clipped = (runs |> Seq.sumBy(fun (_,_,width) -> width))>rect.Width
+            let width = runs |> Seq.sumBy(fun (_,_,width) -> width)
+            let clipped = width>rect.Width
             brush |> Option.iter(fun ink ->
+                background |> Option.iter (fst >> backing g font bounds width)
                 let state = g.Save()
                 g.SetClip(bounds,CombineMode.Intersect)
                 let limit = if clipped then rect.Right-measure "…" else rect.Right
@@ -324,15 +364,34 @@ module TabMetrics =
     let stackArrowWidth height = scaled height 19
     let stackCountWidth height digits = scaled height 16 + (digits-1)*scaled height 7
     let stackIconGap height = scaled height 2
-    /// The menu font, made smaller only when its line would not fit the tab. 0 means any height.
-    /// GDI already sizes points at the system DPI, so only another monitor's scale is applied.
-    /// Windows 11's default menu face, Segoe UI, gives way to Segoe UI Variable, as in its own tabs.
-    let font (height:int) (style:FontStyle) =
-        let points = SystemFonts.MenuFont.SizeInPoints*float32(Dpi.value())/float32(Dpi.system())
-        let family = UiFace.text SystemFonts.MenuFont.Name
-        use full = new Font(family,points,style)
-        let fit = if height>0 && full.Height>height then float32 height/float32 full.Height else 1.0f
-        new Font(family,max 1.0f (points*fit),style)
+    let private terminalFace = lazy (
+        let installed (name:string) =
+            try
+                use family = new FontFamily(name)
+                if family.IsStyleAvailable(FontStyle.Regular) && family.IsStyleAvailable(FontStyle.Bold) then Some family.Name
+                else None
+            with :? ArgumentException | :? Runtime.InteropServices.ExternalException -> None
+        ["Cascadia Mono";"Consolas"] |> List.tryPick installed
+        |> Option.defaultWith(fun () ->
+            use family = FontFamily.GenericMonospace
+            family.Name))
+
+    /// Keep the system text size, fitting a taller family to the available row.
+    /// GDI already sizes points at system DPI, so only apply the monitor ratio.
+    let fontWith fontStyle (height:int) (style:FontStyle) =
+        use menu = SystemFonts.MenuFont
+        let points = menu.SizeInPoints*float32(Dpi.value())/float32(Dpi.system())
+        let fallback = UiFace.text menu.Name
+        let make (family:string) =
+            use full = new Font(family,points,style)
+            let fit = if height>0 && full.Height>height then float32 height/float32 full.Height else 1.0f
+            new Font(family,max 1.0f (points*fit),style)
+        match fontStyle with
+        | SystemFont -> make fallback
+        | MonospaceFont ->
+            try make terminalFace.Value
+            with :? ArgumentException | :? Runtime.InteropServices.ExternalException -> make fallback
+    let font = fontWith SystemFont
 
 /// A soft dark edge round an icon, so a logo stays clear on a tab of its own colour without the
 /// colours being chosen around icons. Every icon on a filled tab has it, so they all look alike.
@@ -479,6 +538,7 @@ type CloseButtonSprite = {
     hover: bool
     captured: bool
     foreColor: Color
+    rim: Color option
     size: Sz
     }
     with
@@ -493,7 +553,8 @@ type CloseButtonSprite = {
         | _ -> None
     member private this.penColor =
         let c = this.foreColor
-        if this.hover then Color.FromArgb(230, int c.R, int c.G, int c.B)
+        if this.rim.IsSome then c
+        elif this.hover then Color.FromArgb(230, int c.R, int c.G, int c.B)
         else Color.FromArgb(150, int c.R, int c.G, int c.B)
     member private this.pen = new Pen(this.penColor, float32 (max 1 (Dpi.scale 1)) * 1.2f)
     interface ISpriteHitTest with
@@ -522,9 +583,16 @@ type CloseButtonSprite = {
             // filling it corner to corner.
             let inset = float32 this.size.width * 0.25f
             let far = float32 this.size.width - inset
+            let cross (pen:Pen) =
+                g.DrawLine(pen, inset, inset, far, far)
+                g.DrawLine(pen, inset, far, far, inset)
             use pen = this.pen
-            g.DrawLine(pen, inset, inset, far, far)
-            g.DrawLine(pen, inset, far, far, inset)
+            match this.rim with
+            | Some edge ->
+                use outline = new Pen(edge,pen.Width+float32 (Dpi.scaleF 1.5))
+                cross outline
+            | None -> ()
+            cross pen
             bitmap
         member this.children = List2()
 
@@ -751,6 +819,17 @@ type TabDisplayInfo = {
         | Some tint when this.colorStyle="Fill" && this.bgColor.IsNone -> Theme.inactiveTabShade tint
         | _ -> normal
 
+module private TabSurface =
+    let paint (g:Graphics) (path:GraphicsPath) (color:Color) (gradient:(Color * float32 * RectangleF) option) =
+        match gradient with
+        | Some(last,angle,bounds) when bounds.Width>0.f && bounds.Height>0.f ->
+            use brush = new LinearGradientBrush(bounds,color,last,angle)
+            brush.WrapMode <- WrapMode.TileFlipXY
+            g.FillPath(brush,path)
+        | _ ->
+            use brush = new SolidBrush(color)
+            g.FillPath(brush,path)
+
 type TabSprite<'id> = {
     id: 'id
     isTop: bool
@@ -766,6 +845,9 @@ type TabSprite<'id> = {
     // than by each having its own outline. Suppressed next to the active or
     // hovered tab, whose fill already separates it.
     showLeftSeparator: bool
+    // Joined slots share a single stroke where their actual bounds touch.
+    omitLeftStroke: bool
+    omitRightStroke: bool
     // Position in the strip, not state: only the two ends are rounded.
     roundLeft: bool
     roundRight: bool
@@ -776,17 +858,20 @@ type TabSprite<'id> = {
         let icon = TabIconImage.onBackground this.displayInfo.icon background
         let glyph = GroupIconFile.isGlyph icon
         {
-            glyphColor = if glyph then GroupIconFile.glyphColor icon background this.textColor else Color.Empty
+            glyphColor = if glyph then GroupIconFile.glyphColor icon background (this.inkAt (Rect(this.iconLocation,this.iconSize).Rectangle)) else Color.Empty
             IconSprite.icon = icon
             size = this.iconSize
             opacity = if glyph || SystemInformation.HighContrast || this.isTop || this.hover.IsSome || this.captured.IsSome then 1.0f else 0.68f
             rim = not glyph && this.filled && not SystemInformation.HighContrast
         } :> ISprite
     
-    member private this.closeButtonSprite = 
+    member private this.closeButtonSprite =
+        let area = Rect(this.closeButtonLocation,this.closeButtonSize).Rectangle
+        let ink,rim = this.inkOver area TabMaterials.Glyph
         {
             CloseButtonSprite.size = this.closeButtonSize
-            foreColor = this.textColor
+            foreColor = ink
+            rim = rim
             hover = this.hover = Some(TabClose)
             captured = this.captured = Some(TabClose)
         } :> ISprite
@@ -878,7 +963,7 @@ type TabSprite<'id> = {
 
     /// Quiet inactive titles and close buttons on every tab style, while preserving readable
     /// contrast. Hover, capture, attention and high contrast keep the full text colour.
-    member this.textColor =
+    member private this.preferredInk =
         let chosen = this.appearance.tabTextColor
         let filled = this.filled
         let fade amount =
@@ -897,9 +982,13 @@ type TabSprite<'id> = {
                     let bar = this.fillColor
                     let mix (a:byte) (b:byte) = int(Math.Round(float a+(float b-float a)*0.3))
                     Color.FromArgb(255,mix own.R bar.R,mix own.G bar.G,mix own.B bar.B)
-            elif SystemInformation.HighContrast || this.isRaised then chosen
-            else fade 0.3
-        TextContrast.readable chosen this.fillColor
+            elif SystemInformation.HighContrast || this.displayInfo.bgColor.IsSome then chosen
+            elif this.isRaised then
+                let effects = this.appearance.tabEffects
+                let ink = defaultArg effects.activeTextColor chosen
+                if this.isTop then defaultArg effects.gradientTextColor ink else ink
+            else this.appearance.tabEffects.inactiveTextColor |> Option.defaultWith(fun () -> fade 0.3)
+        chosen
 
     /// How much bar shows beside a raised tab: about a tenth of the height, so a raised tab still
     /// fits its icon with room to spare on a tab as short as the default 25px.
@@ -928,12 +1017,12 @@ type TabSprite<'id> = {
     /// read as a slight flare rather than a second set of corners.
     member this.footRadius = max 1 (this.folderRadius / 2)
 
-    /// The rounding of the strip's ends, as shapePath draws them.
+    /// The rounding of the strip's ends.
     member private this.endRadius = float32(min this.cornerRadius (this.size.height / 2))
 
     /// The raised shape. A folder tab is square where it meets the window and runs past it, so
     /// that edge is solid; side is how far inside the slot its sides lie, half a pixel outside it
-    /// for the fill for the same reason as shapePath, half a pixel inside it for an outline.
+    /// for the fill, half a pixel inside it for an outline.
     member private this.raisedShape (side:float32) =
         let w,h = float32 this.size.width,float32 this.size.height
         let path = new GraphicsPath()
@@ -1003,16 +1092,13 @@ type TabSprite<'id> = {
         TextContrast.ratio this.fillColor this.barColor < 1.25 &&
         Theme.OkLab.distance this.fillColor this.barColor < 0.1
 
-    // A pixel spans half a unit either side of its centre. Inset the stroke by
-    // half its width and shrink the radii equally so the arcs stay concentric.
-    member private this.shapePath (outline:bool) =
+    // A pixel spans half a unit either side of its centre.
+    member internal this.fillPath =
         let path = new GraphicsPath()
-        let inset = if outline then 0.5f else 0.f
-        let l = inset-0.5f
-        let t = if outline && this.direction=TabDown then -0.5f else l
-        let rgt = float32 this.size.width-0.5f-inset
-        let btm = float32 this.size.height-0.5f-(if this.direction=TabUp then 0.f else inset)
-        let r = this.endRadius-inset
+        let l,t = -0.5f,-0.5f
+        let rgt = float32 this.size.width-0.5f
+        let btm = float32 this.size.height-0.5f
+        let r = this.endRadius
         let rl = if this.roundLeft then r else 0.0f
         let rr = if this.roundRight then r else 0.0f
         match this.direction with
@@ -1028,10 +1114,8 @@ type TabSprite<'id> = {
             path.AddLine(l + rl, btm, rgt - rr, btm)
             if rr > 0.0f then path.AddArc(rgt - rr * 2.0f, btm - rr * 2.0f, rr * 2.0f, rr * 2.0f, 90.0f, -90.0f)
             path.AddLine(rgt, btm - rr, rgt, t)
-        if not outline then path.CloseFigure()
+        path.CloseFigure()
         path
-
-    member internal this.fillPath = this.shapePath false
 
     /// Keep separate hit targets even when the whole strip only has room for icons.
     member private this.stackButton =
@@ -1167,10 +1251,46 @@ type TabSprite<'id> = {
         else
             use image = new Bitmap(1,1)
             use g = Graphics.FromImage(image)
-            TabTitle.layout g this.displayInfo.text this.displayInfo.textFont (Rect(this.textLocation,this.textSize).Rectangle) None
+            TabTitle.layout g this.displayInfo.text this.displayInfo.textFont (Rect(this.textLocation,this.textSize).Rectangle) None None
 
-    member this.tabTextBrush =
-        new SolidBrush(this.textColor)
+    member internal this.photo =
+        match this.appearance.tabEffects.fill with
+        | ImageFill(_,ActiveOnlyImage,_) when not this.isTop -> false
+        | ImageFill _ -> not this.filled && this.displayInfo.bgColor.IsNone && not SystemInformation.HighContrast
+        | _ -> false
+
+    member private this.inkOver (area:Rectangle) part =
+        let preferred = this.preferredInk
+        match this.appearance.tabEffects.fill with
+        | ImageFill(image,layout,frame) when this.photo ->
+            let extent =
+                if frame.IsEmpty && this.style<>JoinedTabs && this.isRaised then
+                    use shape = this.raisedShape -0.5f
+                    shape.GetBounds()
+                else RectangleF(-0.5f,-0.5f,float32 this.size.width,float32 this.size.height)
+            TabMaterials.photoInk image layout frame extent this.fillColor this.isTop this.isRaised this.onlyIcon area preferred part
+        | _ -> TextContrast.readable preferred this.fillColor,None
+
+    member private this.inkAt area = this.inkOver area TabMaterials.Glyph |> fst
+
+    member internal this.solidTextColor = TextContrast.readable this.preferredInk this.fillColor
+
+    member private this.photoTitleInk (g:Graphics) (bounds:Rectangle) =
+        let size = TabTitle.visibleSize g this.displayInfo.text this.displayInfo.textFont bounds
+        let w,h = min bounds.Width (int (ceil size.Width)),min bounds.Height (int (ceil size.Height))
+        let area = Rectangle(bounds.X,bounds.Y+(bounds.Height-h)/2,w,h)
+        let ink,background = this.inkOver area TabMaterials.Title
+        ink,background |> Option.map(fun color -> color,size.Width)
+
+    member this.textColor =
+        if not this.photo then this.solidTextColor
+        elif this.onlyIcon || String.IsNullOrWhiteSpace this.displayInfo.text then
+            this.inkAt (Rectangle(this.size.width/2,this.size.height/2,1,1))
+        else
+            use image = new Bitmap(1,1)
+            use g = Graphics.FromImage(image)
+            g.TextRenderingHint <- Text.TextRenderingHint.AntiAliasGridFit
+            this.photoTitleInk g (Rect(this.textLocation,this.textSize).Rectangle) |> fst
 
     member this.drawSeparator(g:Graphics) =
         if this.showLeftSeparator then
@@ -1178,28 +1298,40 @@ type TabSprite<'id> = {
             use pen = new Pen(this.separatorColor,1.0f)
             g.DrawLine(pen,0.0f,inset,0.0f,float32 this.size.height-inset)
 
-    /// Both bars and the open side of the outline follow the straight edge.
+    /// Bars follow the straight edge facing the window.
     member private this.straightEdgeAtStart = TabMetrics.straightEdgeAtStart this.dock this.direction
 
-    member private this.indicatorColor =
-        let color = if SystemInformation.HighContrast then SystemColors.Highlight else ThemeService.accent (Theme.darkBar this.fillColor)
-        TextContrast.readable color this.fillColor
+    member internal this.indicatorSource =
+        if SystemInformation.HighContrast then SystemColors.Highlight
+        else this.appearance.tabEffects.accentColor |> Option.defaultWith(fun () -> ThemeService.accent (Theme.darkBar this.fillColor))
 
-    /// A full-width active indicator owns the attached edge. Its colour stripe stays opposite.
+    member internal this.indicatorColor = TextContrast.readable this.indicatorSource this.fillColor
+
+    /// Stripes and indicators must agree on which edge is already occupied.
+    member private this.indicator =
+        let effects = this.appearance.tabEffects
+        if this.isTop then
+            Theme.activeIndicator this.displayInfo.activeIndicator effects.indicator
+        elif effects.inactiveEdgeAccent &&
+             not this.filled && this.displayInfo.bgColor.IsNone && not SystemInformation.HighContrast then "Edge"
+        else "Off"
+
+    /// An edge indicator takes precedence over a stripe. Column stripes keep their own inset.
     member this.stackLineColor =
-        if this.isTop && this.displayInfo.activeIndicator="Edge" then Some this.indicatorColor
+        if this.indicator="Edge" then Some this.indicatorColor
+        elif this.inColumn then None
         else this.stripeColor
 
     member private this.drawIndicator(g:Graphics) =
-        let style = this.displayInfo.activeIndicator
-        if this.isTop && style<>"Off" && not (style="Outline" && this.style=FloatingTabs) then
+        let style = this.indicator
+        // Outlines follow the tab surface, including floating and side tabs.
+        if style<>"Off" && style<>"Outline" then
             let state = g.Save()
             use path =
-                if this.style=JoinedTabs then
+                if this.style=JoinedTabs || not this.isRaised then
                     this.fillPath
                 else this.raisedShape -0.5f
-            let openOutline = this.style=JoinedTabs && not this.inColumn
-            if style<>"Outline" || not openOutline then g.SetClip(path,CombineMode.Intersect)
+            g.SetClip(path,CombineMode.Intersect)
             let bounds = path.GetBounds()
             let left,top = max 0 (int (ceil bounds.Left)),max 0 (int (ceil bounds.Top))
             let right,bottom = min this.size.width (int (ceil bounds.Right)),min this.size.height (int (ceil bounds.Bottom))
@@ -1209,15 +1341,18 @@ type TabSprite<'id> = {
             let accent = this.indicatorColor
             use brush = new SolidBrush(accent)
             let thickness = max 1 (min (Dpi.scale 2) (min w h))
+            // Leave the theme's frame visible, including when it uses a different colour.
+            let frame = this.stroke |> Option.map fst |> Option.defaultValue 0
+            let inset = max (Dpi.scale 2) (frame+Dpi.scale 1)
             let edge gap = if this.straightEdgeAtStart then y+gap else y+h-thickness-gap
             match style with
             | "Side" ->
                 // Stay beside the leading icon regardless of where the strip is docked.
-                let width = min (Dpi.scale 3) (right-left)
-                let length = min (Dpi.scale 16) (bottom-top-Dpi.scale 4)
+                let width = min (Dpi.scale 3) (right-left-inset-frame)
+                let length = min (Dpi.scale 16) (bottom-top-2*inset)
                 if width>0 && length>width then
                     let radius = float32 width/2.f
-                    let cx = float32 (left+Dpi.scale 2)+radius-0.5f
+                    let cx = float32 (left+inset)+radius-0.5f
                     let cy = float32 (top+bottom-1)/2.f
                     let half = float32 length/2.f-radius
                     use pen = new Pen(accent,float32 width,StartCap=LineCap.Round,EndCap=LineCap.Round)
@@ -1225,62 +1360,126 @@ type TabSprite<'id> = {
                     g.DrawLine(pen,cx,cy-half,cx,cy+half)
             | "Bar" ->
                 let length = min w (max thickness (min (Dpi.scale 20) (w/2)))
-                let gap = min (Dpi.scale 2) (max 0 ((h-thickness)/2))
+                let gap = min inset (max 0 ((h-thickness)/2))
                 let mark = rectangle (x+(w-length)/2) (edge gap) length thickness
                 use pen = new Pen(accent,float32 thickness,StartCap=LineCap.Round,EndCap=LineCap.Round)
                 let radius = float32 thickness/2.f
                 let a,b = float32 mark.X+radius-0.5f,float32 mark.Y+radius-0.5f
                 g.DrawLine(pen,a,b,a+float32(mark.Width-thickness),b+float32(mark.Height-thickness))
-            | "Outline" ->
-                // Match the hairline of a window frame even on a scaled desktop.
-                let depth = 1
-                let border =
-                    if SystemInformation.HighContrast then this.textColor
-                    elif Theme.darkBar this.fillColor then Theme.blend 0.30 Color.White this.fillColor
-                    else Theme.blend 0.33 Color.Black this.fillColor
-                if openOutline then
-                    use outline = this.shapePath true
-                    use pen = new Pen(border,1.f,LineJoin=LineJoin.Round)
-                    g.DrawPath(pen,outline)
-                else
-                    let start = if this.straightEdgeAtStart then y+depth else y
-                    g.SetClip(rectangle x start w (max 0 (h-depth)),CombineMode.Intersect)
-                    use pen = new Pen(border,float32 (depth*2),LineJoin=LineJoin.Round)
-                    g.DrawPath(pen,path)
-                // A neighbouring tab can have nearly the same shade as the frame.
-                if not this.roundLeft || not this.roundRight then
-                    let inset = if this.style=FolderTabs then this.folderRadius else depth
-                    let first = if this.straightEdgeAtStart then top else top+inset
-                    let length = max 0 (bottom-top-inset)
-                    use divider = new SolidBrush(Theme.blend 0.32 this.textColor border)
-                    g.SmoothingMode <- SmoothingMode.None
-                    if not this.roundLeft then g.FillRectangle(divider,left,first,depth,length)
-                    if not this.roundRight then g.FillRectangle(divider,right-depth,first,depth,length)
             | _ ->
                 // Cover whole pixels at the edge without blending in the tab underneath.
                 g.SmoothingMode <- SmoothingMode.None
-                g.FillRectangle(brush,rectangle x (edge 0) w thickness)
+                if w>2*frame && h>=2*frame+thickness then
+                    g.FillRectangle(brush,rectangle (x+frame) (edge frame) (w-2*frame) thickness)
             g.Restore(state)
+
+    member private this.textured =
+        match this.appearance.tabEffects.fill with
+        | ImageFill _ -> this.photo
+        | MaterialFill _ -> not this.filled && this.displayInfo.bgColor.IsNone && not SystemInformation.HighContrast
+        | _ -> false
+
+    member private this.outlineColor =
+        let effects = this.appearance.tabEffects
+        let specified = effects.stroke |> Option.bind(fun s -> if s.activeWidth>0 then s.activeColor else None)
+        // Title ink already accounts for the brightest part of a texture or gradient.
+        if SystemInformation.HighContrast || (this.textured && specified.IsNone) then this.textColor
+        else
+            let ink = specified |> Option.map(fun c -> TextContrast.readable c this.fillColor)
+                                |> Option.defaultWith(fun () -> this.indicatorColor)
+            match this.gradient with
+            | Some(last,_) when TextContrast.ratio ink last<3.0 -> this.textColor
+            | _ -> ink
+
+    member internal this.stroke =
+        let effects = this.appearance.tabEffects
+        // The theme owns each nonzero frame. Outline only supplies a missing active frame.
+        match effects.stroke with
+        | Some s when not SystemInformation.HighContrast && (if this.isTop then s.activeWidth else s.inactiveWidth)>0 ->
+            let width,colour = if this.isTop then s.activeWidth,s.activeColor else s.inactiveWidth,s.inactiveColor
+            let ink = colour |> Option.orElse effects.accentColor |> Option.defaultValue this.appearance.tabBorderColor
+            Some(Dpi.scale width,ink)
+        | _ when this.indicator="Outline" -> Some(Dpi.scale 2,this.outlineColor)
+        | _ -> None
+
+    member private this.gradient =
+        match this.appearance.tabEffects.fill with
+        | GradientFill(last,angle) when this.isTop && not this.filled && this.displayInfo.bgColor.IsNone && not SystemInformation.HighContrast ->
+            Some(last,angle)
+        | _ -> None
+
+    member internal this.atOffset (point:Pt) =
+        let appearance = TabMaterials.offset point.x point.y this.appearance
+        if obj.ReferenceEquals(appearance,this.appearance) then this else {this with appearance=appearance}
+
+    member private this.glass =
+        this.appearance.tabEffects.glassLayer.IsSome && not this.filled &&
+        this.displayInfo.bgColor.IsNone && not SystemInformation.HighContrast
+
+    member internal this.paintFill (g:Graphics) (path:GraphicsPath) extent =
+        if this.glass then
+            let weight = if this.isTop then TabGlass.active elif this.isRaised then TabGlass.hovered else TabGlass.resting
+            use brush = TabGlass.brush this.appearance this.fillColor this.textColor weight path
+            // A raised tab replaces the translucent fill of its own slot.
+            let mode = g.CompositingMode
+            g.CompositingMode <- CompositingMode.SourceCopy
+            g.FillPath(brush,path)
+            g.CompositingMode <- mode
+        elif this.textured then
+            let ink = if this.photo then Color.Empty else this.textColor
+            TabMaterials.paint g path this.appearance this.fillColor ink this.isTop this.isRaised this.onlyIcon extent
+        else
+            let gradient = this.gradient |> Option.map(fun (last,angle) ->
+                last,angle,extent |> Option.defaultWith path.GetBounds)
+            TabSurface.paint g path this.fillColor gradient
+
+    /// A folder's feet are separate sprites. Continue the surface across the seam.
+    member internal this.paintFoot dx dy g path =
+        let extent =
+            if not this.textured && this.gradient.IsNone then None else
+            use shape = this.raisedShape -0.5f
+            let mutable bounds = shape.GetBounds()
+            bounds.Offset(float32 dx,float32 dy)
+            Some bounds
+        this.paintFill g path extent
+
+    member private this.paintShape(g:Graphics,path:GraphicsPath,stroke) =
+        this.paintFill g path None
+        match stroke with
+        | Some(width,ink:Color) when width>0 ->
+            // Keep the entire stroke inside the same curves as the fill at every scale.
+            let state = g.Save()
+            g.SetClip(path,CombineMode.Intersect)
+            let inner = this.size.height-2*width
+            if inner>0 && this.omitLeftStroke then g.ExcludeClip(Rectangle(0,width,width,inner))
+            if inner>0 && this.omitRightStroke then g.ExcludeClip(Rectangle(this.size.width-width,width,width,inner))
+            use pen = new Pen(ink,2.f*float32 width,LineJoin=LineJoin.Round)
+            g.DrawPath(pen,path)
+            g.Restore(state)
+        | _ -> ()
 
     /// The add button uses the same tab surface with its own glyph and hit target.
     member this.drawSurface(g:Graphics) =
         use path = this.fillPath
+        let stroke = this.stroke
         match this.style with
-        | JoinedTabs ->
-            use background = new SolidBrush(this.fillColor)
-            g.FillPath(background, path)
+        | JoinedTabs -> this.paintShape(g,path,stroke)
+        | _ when this.textured && not this.isRaised && stroke.IsNone -> this.paintFill g path None
         | FolderTabs | FloatingTabs ->
-            use bar = new SolidBrush(if this.isRaised then this.barColor else this.fillColor)
+            let color = if this.isRaised then this.barColor else this.fillColor
+            use bar =
+                if this.glass || this.textured then TabMaterials.barBrush this.appearance color path
+                else new SolidBrush(color) :> Brush
             g.FillPath(bar, path)
-            if this.isRaised then
+            if this.isRaised || stroke.IsSome then
                 use raised = this.raisedShape -0.5f
-                use fill = new SolidBrush(this.fillColor)
-                g.FillPath(fill, raised)
-                if this.needsOutline then
+                this.paintShape(g,raised,stroke)
+                if stroke.IsNone && not this.glass && this.needsOutline &&
+                   (this.indicator<>"Outline" || SystemInformation.HighContrast) then
                     use outline = this.raisedShape 0.5f
                     use pen = new Pen(this.appearance.tabBorderColor, 1.0f)
                     g.DrawPath(pen, outline)
-        this.drawSeparator(g)
+        if stroke.IsNone then this.drawSeparator(g)
 
     interface ISpriteHitTest with
         member this.containsPoint pt =
@@ -1301,11 +1500,11 @@ type TabSprite<'id> = {
             let img = Img(this.size)
             use g = img.graphics
             this.drawSurface(g)
-            let indicator = if this.isTop then this.displayInfo.activeIndicator else "Off"
-            // Paint the attached edge once for the whole stack, including its active indicator.
-            let stacked = not this.inColumn && (this.displayInfo.stack |> Option.exists(fun mark -> mark.inAccordion))
+            let indicator = this.indicator
+            // Paint the attached edge once for the whole stack, including theme indicators.
+            let stacked = this.displayInfo.stack |> Option.exists(fun mark -> mark.inAccordion)
             match this.stripeColor with
-            | Some color when not stacked || indicator="Edge" ->
+            | Some color when this.inColumn || not stacked || indicator="Edge" ->
                 let state = g.Save()
                 use path = this.fillPath
                 g.SetClip(path)
@@ -1339,10 +1538,14 @@ type TabSprite<'id> = {
                 g.Restore(state)
             | _ -> ()
             if not (stacked && indicator="Edge") then this.drawIndicator(g)
-            if this.onlyIcon.not then
-                use brush = this.tabTextBrush
+            if this.onlyIcon.not && not (String.IsNullOrWhiteSpace this.displayInfo.text) then
                 let bounds = Rect(this.textLocation,this.textSize).Rectangle
-                TabTitle.layout g this.displayInfo.text this.displayInfo.textFont bounds (Some brush) |> ignore
+                if this.glass || this.photo then g.TextRenderingHint <- Text.TextRenderingHint.AntiAliasGridFit
+                let ink,background =
+                    if this.photo then this.photoTitleInk g bounds
+                    else this.solidTextColor,None
+                use brush = new SolidBrush(ink)
+                TabTitle.layout g this.displayInfo.text this.displayInfo.textFont bounds (Some brush) background |> ignore
             img
         member this.children =
             // A member just entering the row can be narrower than its icon for a few frames.
@@ -1358,14 +1561,15 @@ type TabSprite<'id> = {
                 (if this.showCloseButton then Some(this.closeButtonLocation, this.closeButtonSprite)
                  // A row of icons stays a row of icons.
                  elif this.displayInfo.isPinned && not this.onlyIcon then
-                     Some(this.closeButtonLocation, ({ foreColor=this.textColor; size=this.closeButtonSize } : PinMarkSprite) :> ISprite)
+                     let ink = this.inkAt (Rect(this.closeButtonLocation,this.closeButtonSize).Rectangle)
+                     Some(this.closeButtonLocation, ({ foreColor=ink; size=this.closeButtonSize } : PinMarkSprite) :> ISprite)
                  else None)
                 ]).choose(id)
 
 /// The concave foot where an active folder tab meets the bar beside it. It is drawn over
 /// the neighbouring tab, so it never takes the pointer from that tab.
 type TabFootSprite = {
-    color: Color
+    paint: Graphics -> GraphicsPath -> unit
     radius: int
     onLeft: bool
     direction: TabDirection
@@ -1391,8 +1595,7 @@ type TabFootSprite = {
             use flip = new Matrix((if mirrorX then -1.0f else 1.0f), 0.0f, 0.0f, (if mirrorY then -1.0f else 1.0f),
                                   (if mirrorX then r else 0.0f), (if mirrorY then r else 0.0f))
             path.Transform(flip)
-            use brush = new SolidBrush(this.color)
-            g.FillPath(brush, path)
+            this.paint g path
             img
         member this.children = List2()
 
@@ -1423,11 +1626,30 @@ module TabAddButton =
 
     let visible mode hovered = mode="Always" || (mode="Hover" && hovered)
 
+    /// Expand the actual glyph by whole pixels on all four sides. A separately
+    /// scaled square can land half a pixel off centre at fractional DPI.
+    let photoBacking (g:Graphics) (glyph:Rectangle) (color:Color) (ink:Color) =
+        let pad = min (Dpi.scale 3) (min glyph.X glyph.Y)
+        let mutable rect = RectangleF.op_Implicit (Rectangle.Inflate(glyph,pad,pad))
+        let radius = float32 (Dpi.scale 4)
+        rect.Offset(-0.5f,-0.5f)
+        use shape = DrawingPaths.rounded rect radius
+        use fill = new SolidBrush(color)
+        g.SmoothingMode <- SmoothingMode.AntiAlias
+        g.FillPath(fill,shape)
+        // Keep the lower edge visible when the photo is as dark as the backing.
+        if pad>=2 then
+            rect.Inflate(-0.5f,-0.5f)
+            use edge = DrawingPaths.rounded rect (radius-0.5f)
+            use pen = new Pen(Color.FromArgb(60,ink),1.f)
+            g.DrawPath(pen,edge)
+
 type AddButtonSprite = {
     drawSurface: Graphics -> unit
     size: Sz
     background: Color
     foreground: Color
+    photoBacking: Color
     } with
     interface ISpriteHitTest with
         member this.containsPoint pt = Rect(Pt(),this.size).containsPoint pt
@@ -1445,8 +1667,11 @@ type AddButtonSprite = {
             let arm = (length-stroke)/2
             let side = 2*arm+stroke
             let x,y = (this.size.width-side)/2,(this.size.height-side)/2
+            if not this.photoBacking.IsEmpty then
+                TabAddButton.photoBacking g (Rectangle(x,y,side,side)) this.photoBacking this.foreground
             g.SmoothingMode <- SmoothingMode.None
-            use ink = new SolidBrush(TextContrast.readable this.foreground this.background)
+            let background = if this.photoBacking.IsEmpty then this.background else this.photoBacking
+            use ink = new SolidBrush(TextContrast.readable this.foreground background)
             g.FillRectangle(ink,x,y+arm,side,stroke)
             g.FillRectangle(ink,x+arm,y,stroke,side)
             image
@@ -1576,6 +1801,27 @@ type TabStripSprite<'id> when 'id : equality = {
             | _ -> false
         isActive.not && isHovered.not
 
+    /// Align a photo to the occupied slots. A short centred row should show
+    /// the same crop as a left-aligned row with the same number of tabs.
+    member private this.framedAppearance =
+        match this.appearance.tabEffects.fill with
+        | ImageFill(_,((AcrossStrip | RepeatImage) as layout),_) ->
+            let frame =
+                if this.isVertical then
+                    let height = if layout=RepeatImage then this.rowHeight else this.size.height
+                    Rectangle(0,0,this.size.width,max 1 height)
+                else
+                    let left,right =
+                        match this.expandedRow with
+                        | Some row when row.spans.Length>0 -> fst row.spans.[0],snd (Array.last row.spans)
+                        | _ ->
+                            let offset = this.alignmentOffset
+                            int offset,int (this.rightOf this.tabLength offset)
+                    let height = this.size.height - this.tabTop - (if this.direction=TabUp then 0 else 1)
+                    Rectangle(left,this.tabTop,max 1 (right-left),max 1 height)
+            TabMaterials.frame frame this.appearance
+        | _ -> this.appearance
+
     member private this.tabSpriteAt (order:List2<'id>) place (tab:'id) : TabSprite<'id> =
         let size = this.tabSizeAt tab place
         {
@@ -1587,11 +1833,13 @@ type TabStripSprite<'id> when 'id : equality = {
             displayInfo = this.tabs.find(tab)
             // A column always raises its tabs as floating ones, as browsers' vertical tabs do: folder
             // tabs have no edge to stand on there, and joined rows read as one block until coloured.
-            appearance = if this.isVertical then { this.appearance with tabStyle=FloatingTabs; tabHeight=this.rowHeight } else this.appearance
+            appearance = if this.isVertical then { this.framedAppearance with tabStyle=FloatingTabs; tabHeight=this.rowHeight } else this.framedAppearance
             size = size
             onlyIcon = if this.expandedRow.IsSome then this.onlyIcons || float size.width<this.compactLen else this.isCompact
             dock = this.dock
             direction = this.direction
+            omitLeftStroke = false
+            omitRightStroke = false
             showLeftSeparator =
                 // Never before the first tab, never across a gap, and never where either side is
                 // already set apart by its own fill.
@@ -1675,7 +1923,7 @@ type TabStripSprite<'id> when 'id : equality = {
             if rest |> List.forall(fun id -> this.barColor highContrast id=bar) then bar,false
             else this.appearance.tabNormalBgColor,true
 
-    member private this.bgImage =
+    member private this.bgImage (position:'id -> Pt -> Pt) =
         let highContrast = this.isVertical && SystemInformation.HighContrast
         let bgColor,bands =
             if this.isVertical then this.columnColor highContrast
@@ -1683,14 +1931,26 @@ type TabStripSprite<'id> when 'id : equality = {
             else Color.FromArgb(1, 1, 1, 1),false
         let img = Img(if this.size.isEmptyArea then Sz(1,1) else this.size)
         use gr = img.graphics
-        use brush = new SolidBrush(bgColor)
         let bounds = Rect(Pt(), this.size)
         if this.isVertical then
             gr.SmoothingMode <- SmoothingMode.AntiAlias
             // Cover the attached edge's whole pixel, so the app cannot bleed through the seam.
             gr.PixelOffsetMode <- PixelOffsetMode.Half
             use outline = this.columnOutline(this.columnFrame)
+            use brush = TabMaterials.barBrush this.framedAppearance bgColor outline
+            if this.appearance.tabEffects.glassLayer.IsSome then
+                // As with a unified row, the glass behind each tab would hide
+                // the live backdrop. Leave just the gaps and outer padding.
+                for point,(tab:TabSprite<'id>) in this.tabSprites.list do
+                    let at = position tab.id point
+                    if tab.size.height>0 && at.y<this.size.height && at.y+tab.size.height>0 then
+                        use slot = tab.fillPath
+                        use shift = new Matrix()
+                        shift.Translate(float32 at.x,float32 at.y)
+                        slot.Transform(shift)
+                        gr.SetClip(slot,CombineMode.Exclude)
             gr.FillPath(brush,outline)
+            gr.ResetClip()
             // Tabs of different colours: each row's band, half the gap above and below it, in its
             // tab's own bar colour, as a row of tabs fills each tab's slot. Neighbours of one
             // colour join into one block, and the colour changes only where the tabs do.
@@ -1714,7 +1974,9 @@ type TabStripSprite<'id> when 'id : equality = {
                         use band = new SolidBrush(bar)
                         gr.FillRectangle(band,Rectangle(0,top,this.size.width,bottom-top))
                 gr.ResetClip()
-        else gr.FillRectangle(brush, bounds.Rectangle)
+        else
+            use brush = new SolidBrush(bgColor)
+            gr.FillRectangle(brush,bounds.Rectangle)
         this.scrollThumb |> Option.iter(fun thumb ->
             let t = if System.Windows.Forms.SystemInformation.HighContrast then 1.0f else this.scrollExpansion
             let thickness = float32(Dpi.scale 2)+float32(Dpi.scale 4)*t
@@ -2054,7 +2316,7 @@ type TabStripSprite<'id> when 'id : equality = {
 
     
     /// Every tab with its location, the top one first.
-    member this.tabSprites =
+    member this.tabSprites : List2<Pt*TabSprite<'id>> =
         // A slide changes the order on each pointer move. Share it only within this layout.
         let order = this.adjustedLorder
         let placeOf = this.places order
@@ -2072,7 +2334,11 @@ type TabStripSprite<'id> when 'id : equality = {
             let index = this.adjustedLorder.findIndex((=)top)
             let radius = tab.footRadius
             let y = if this.direction = TabUp then location.y + tab.size.height - radius else location.y
-            let foot onLeft = { TabFootSprite.color = tab.fillColor; radius = radius; onLeft = onLeft; direction = this.direction } :> ISprite
+            let foot onLeft =
+                let offset = if onLeft then radius else -tab.size.width
+                let surface = tab.atOffset (Pt(location.x-offset,y))
+                { TabFootSprite.paint=surface.paintFoot offset (location.y-y)
+                  radius=radius; onLeft=onLeft; direction=this.direction } :> ISprite
             // A hovered neighbour is raised too and fills its slot, so the two tabs simply meet.
             let plainAt offset =
                 let at = index + offset
@@ -2099,7 +2365,7 @@ type TabStripSprite<'id> when 'id : equality = {
                     let location = this.tabLocation first
                     let tab = this.tabSpriteOf first
                     let hover = this.hover |> Option.exists(fun (id,part) -> id=second && part=TabSplit)
-                    let button side = { owner=box second; axis=axis; size=side; fill=this.appearance.tabActiveBgColor; ink=tab.textColor; hover=hover }
+                    let button side = { owner=box second; axis=axis; size=side; fill=this.appearance.tabActiveBgColor; ink=tab.solidTextColor; hover=hover }
                     if this.isVertical then
                         let height = max (Dpi.scale 14) (this.rowHeight*45/100)
                         let side = Sz(height*3/2,height)
@@ -2193,13 +2459,22 @@ type TabStripSprite<'id> when 'id : equality = {
             let afterTab = not this.isVertical && edge=DockStyle.Right
             let slot =
                 { tab with size=bounds.Size.Sz; isTop=false; roundLeft=false; roundRight=true
-                           displayInfo={tab.displayInfo with tint=(if not this.isVertical && tab.filled then tab.displayInfo.tint else None); bgColor=None}
-                           appearance={tab.appearance with tabNormalBgColor=bar}
+                           displayInfo={tab.displayInfo with tint=(if not this.isVertical && tab.filled then tab.displayInfo.tint else None); bgColor=None; activeIndicator="Off"}
+                           appearance={tab.appearance with tabNormalBgColor=bar; tabEffects={tab.appearance.tabEffects with stroke=None;inactiveEdgeAccent=false}}
                            showLeftSeparator=afterTab && not this.isSpaced && this.isPlain last
                            hover=(if this.isVertical && edge=DockStyle.Fill && hovered then Some TabNew else None)
                            captured=(if this.isVertical && edge=DockStyle.Fill && pressed then Some TabNew else None) }
+            let slot = slot.atOffset bounds.Location.Pt
+            // A photo can change completely between the last title and the
+            // plus. Give the glyph its own contrast without tinting the slot.
+            let backing =
+                if not slot.photo then Color.Empty
+                elif pressed then Color.FromArgb(172,Color.White)
+                elif hovered then Color.FromArgb(224,Color.White)
+                else TabMaterials.titleBackground
             let ink =
-                if not (hovered || pressed) then slot.textColor
+                if not backing.IsEmpty then (if hovered || pressed then Color.Black else Color.White)
+                elif not (hovered || pressed) then slot.textColor
                 elif SystemInformation.HighContrast then SystemColors.HotTrack
                 elif TextContrast.ratio Color.White slot.fillColor >= TextContrast.ratio Color.Black slot.fillColor then Color.White
                 else Color.Black
@@ -2207,15 +2482,16 @@ type TabStripSprite<'id> when 'id : equality = {
                 if this.isVertical && not this.reserveAddButton && edge=DockStyle.Fill then
                     let frame = this.columnFrame
                     use outline = this.columnOutline(Rectangle(frame.X-bounds.X,frame.Y-bounds.Y,frame.Width,frame.Height))
-                    use fill = new SolidBrush(bar)
+                    use fill = TabMaterials.barBrush slot.appearance bar outline
                     let state = g.Save()
                     g.PixelOffsetMode <- PixelOffsetMode.Half
                     g.FillPath(fill,outline)
                     g.Restore(state)
                     if hovered || pressed then
-                        let row = { slot with size=tab.size }
+                        let shift = Pt((this.tabLocation last).x,(bounds.Height-tab.size.height)/2)
+                        let row = { slot with size=tab.size }.atOffset shift
                         let state = g.Save()
-                        g.TranslateTransform(float32 (this.tabLocation last).x,float32 ((bounds.Height-tab.size.height)/2))
+                        g.TranslateTransform(float32 shift.x,float32 shift.y)
                         row.drawSurface g
                         g.Restore(state)
                 elif edge=DockStyle.Left || (edge=DockStyle.Right && (this.isVertical || this.windowRight |> Option.exists(fun right -> bounds.Right>right))) then
@@ -2226,17 +2502,16 @@ type TabStripSprite<'id> when 'id : equality = {
                         if edge=DockStyle.Right then RectangleF(-r,0.0f,w+r,h)
                         else RectangleF(0.0f,0.0f,w+r,h)
                     use outline = DrawingPaths.rounded shape r
-                    use fill = new SolidBrush(slot.fillColor)
                     let state = g.Save()
                     g.PixelOffsetMode <- PixelOffsetMode.Half
-                    g.FillPath(fill,outline)
+                    slot.paintFill g outline None
                     g.Restore(state)
                     slot.drawSeparator(g)
                 else
                     // Keep the rounded button's corners reachable on a layered window.
                     g.Clear(Color.FromArgb(1,0,0,0))
                     slot.drawSurface g
-            [bounds.Location.Pt,({drawSurface=drawSurface; size=slot.size; background=slot.fillColor; foreground=ink} :> ISprite)]
+            [bounds.Location.Pt,({drawSurface=drawSurface; size=slot.size; background=slot.fillColor; foreground=ink; photoBacking=backing} :> ISprite)]
         | _ -> []
 
     /// Crop the one row at the reveal edge without shrinking its text, icon or hit targets.
@@ -2253,10 +2528,29 @@ type TabStripSprite<'id> when 'id : equality = {
             member _.children = List2()
           interface ISpriteHitTest with member _.containsPoint _ = false }
 
+    /// The active frame wins both joins. Between resting tabs keep the left tab's
+    /// right edge. Test the displayed positions so dragging a tab exposes whole frames.
+    member private this.shareJoinedStrokes (tabs:(Pt*TabSprite<'id>) list) =
+        match this.appearance.tabEffects.stroke with
+        | Some frame when frame.inactiveWidth>0 && this.appearance.tabStyle=JoinedTabs &&
+                          not this.isVertical && not SystemInformation.HighContrast ->
+            let ends = System.Collections.Generic.HashSet<Point>()
+            let right (pt:Pt) (tab:TabSprite<'id>) = Point(pt.x+tab.size.width,pt.y)
+            let mutable activeLeft = None
+            for pt,tab in tabs do
+                if tab.stroke.IsSome then
+                    ends.Add(right pt tab) |> ignore
+                    if tab.isTop then activeLeft <- Some pt.Point
+            tabs |> List.map(fun (pt,tab) ->
+                if tab.isTop then pt,tab else
+                pt,{tab with omitLeftStroke=ends.Contains pt.Point
+                             omitRightStroke=Some(right pt tab)=activeLeft})
+        | _ -> tabs
+
     member private this.bodySpriteAt(position:'id -> Pt -> Pt) =
         {
             new ISprite with
-                member x.image = this.bgImage
+                member x.image = this.bgImage position
                 // The split button and the feet come first so they are drawn over the tabs; of the tabs,
                 // the one being dragged, over its neighbours whatever its place in the order: not chosen
                 // as it is pressed in a group behind, nor while carried into another strip, it went
@@ -2264,13 +2558,14 @@ type TabStripSprite<'id> when 'id : equality = {
                 member x.children =
                     let tabs = this.tabSprites.list |> List.map(fun (pt,tab) -> position tab.id pt,tab) |> List.filter(fun (location,tab) ->
                         not this.isVertical || (tab.size.height>0 && location.y<this.size.height && location.y+tab.size.height>0))
+                    let tabs = this.shareJoinedStrokes tabs
                     let tabs =
                         match this.slide with
                         | Some(slid,_) ->
                             let dragged,others = tabs |> List.partition(fun (_,tab) -> tab.id=slid)
                             dragged @ others
                         | None -> tabs
-                    List2(this.junction @ this.feet @ (tabs |> List.map(fun (location,tab) -> location,this.rowSprite tab)))
+                    List2(this.junction @ this.feet @ (tabs |> List.map(fun (location,tab) -> location,this.rowSprite (tab.atOffset location))))
             // Only a child can identify a tab. Empty strip space needs no background bitmap.
             interface ISpriteHitTest with member _.containsPoint _ = false
         }
@@ -2286,6 +2581,7 @@ type TabStripSprite<'id> when 'id : equality = {
 
     member this.renderCarriedTab(tab,first,last,?memberInfo:TabDisplayInfo) =
         let sprite = this.tabSpriteOf tab
+        let sprite = if TabEffects.usesPicture sprite.appearance.tabEffects then sprite.atOffset (this.tabLocation tab) else sprite
         let sprite = {sprite with displayInfo=defaultArg memberInfo sprite.displayInfo}
         ({sprite with roundLeft=first || this.isSpaced; roundRight=last || this.isSpaced} :> ISprite).render
 
@@ -2299,6 +2595,8 @@ type TabStripSprite<'id> when 'id : equality = {
             g.SetClip(Rectangle(0,0,this.tabAreaWidth,this.tabAreaHeight))
             use brush = new SolidBrush(Theme.stackAccent this.appearance.tabNormalBgColor)
             let stripes = ResizeArray<Rectangle * Color>()
+            let effects = this.appearance.tabEffects
+            let themedEdge = effects.inactiveEdgeAccent || effects.indicator=Some "Edge"
             let mutable bounds = Rectangle.Empty
             let finish() =
                 if not bounds.IsEmpty then
@@ -2306,6 +2604,9 @@ type TabStripSprite<'id> when 'id : equality = {
                     if this.isVertical then
                         let x = if start then bounds.Left else bounds.Right-thickness
                         g.FillRectangle(brush,x,bounds.Top,thickness,bounds.Height)
+                        for r,color in stripes do
+                            use tint = new SolidBrush(color)
+                            g.FillRectangle(tint,x,r.Top,thickness,r.Height)
                     else
                         let y = if start then bounds.Top else bounds.Bottom-thickness
                         let inset = min (Dpi.scale 3) ((bounds.Width-1)/2)
@@ -2317,7 +2618,7 @@ type TabStripSprite<'id> when 'id : equality = {
                             if a<b then
                                 use tint = new SolidBrush(color)
                                 g.FillRectangle(tint,a,y,b-a,thickness)
-                        stripes.Clear()
+                    stripes.Clear()
                     bounds <- Rectangle.Empty
             let order = this.adjustedLorder
             order.iteri(fun index tab ->
@@ -2327,7 +2628,7 @@ type TabStripSprite<'id> when 'id : equality = {
                     let pt = position tab (this.tabLocationAt tab (Some index))
                     let r = Rectangle(pt.Point,(this.tabSizeAt tab (Some index)).Size)
                     let info = this.tabs.find tab
-                    if not this.isVertical && (info.tint.IsSome || info.activeIndicator="Edge") then
+                    if themedEdge || info.activeIndicator="Edge" || (not this.isVertical && info.tint.IsSome) then
                         (this.tabSpriteAt order (Some index) tab).stackLineColor |> Option.iter(fun color -> stripes.Add(r,color))
                     if r.Height>0 then bounds <- if bounds.IsEmpty then r else Rectangle.Union(bounds,r)
                 | _ -> finish())

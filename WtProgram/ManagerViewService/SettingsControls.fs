@@ -4,6 +4,21 @@ open System.Drawing
 open System.Windows.Forms
 open System.Runtime.InteropServices
 
+/// The native cue uses a fixed grey, nearly invisible on dark backgrounds.
+type internal SettingsSearchInput(cue:string,keepCueOnFocus:bool) as this =
+    inherit TextBox(BorderStyle=BorderStyle.None,AccessibleName=cue)
+    do
+        this.GotFocus.Add(fun _ -> this.Invalidate())
+        this.LostFocus.Add(fun _ -> this.Invalidate())
+    override _.WndProc(m:Message byref) =
+        base.WndProc(&m)
+        let print = (m.Msg=0x0318 || m.Msg=0x0317) && m.WParam<>IntPtr.Zero
+        if (m.Msg=0x000F || print) && this.TextLength=0 && (keepCueOnFocus || not this.Focused) then
+            use g = if print then Graphics.FromHdc(m.WParam) else this.CreateGraphics()
+            let flags = TextFormatFlags.NoPrefix ||| TextFormatFlags.SingleLine ||| TextFormatFlags.EndEllipsis |||
+                        TextFormatFlags.VerticalCenter ||| TextFormatFlags.PreserveGraphicsClipping
+            TextRenderer.DrawText(g,cue,this.Font,this.ClientRectangle,(SettingsColors.current()).muted,flags)
+
 type SettingsSearchBox(search:TextBox) as this =
     inherit Panel()
     let mutable underlined = false
@@ -612,22 +627,24 @@ type SettingsResetButton(text:string, ?help:string) as this =
                 else p.muted
             let side = float32(Dpi.scale 16)
             let box = RectangleF((float32 this.Width-side)/2.0f,(float32 this.Height-side)/2.0f,side,side)
-            if not (UiFace.glyph e.Graphics 0xE777 box color) then
-                let radius = Dpi.scaleF 6.5
-                let cx,cy = float this.Width/2.0,float this.Height/2.0
-                use pen = new Pen(color,float32(max 1.0 (Dpi.scaleF 1.5)))
-                // Most of a circle, open at the top right, where the arrow points back the way it came.
-                let start = 300.0
-                e.Graphics.DrawArc(pen,float32(cx-radius),float32(cy-radius),float32(radius*2.0),float32(radius*2.0),float32 start,290.0f)
-                let angle = start*Math.PI/180.0
-                let x,y = cx+radius*cos angle,cy+radius*sin angle
-                let along,across = (sin angle,-(cos angle)),(cos angle,sin angle)
-                let length,width = radius*0.75,radius*0.5
-                use brush = new SolidBrush(color)
-                e.Graphics.FillPolygon(brush,[|PointF(float32(x+fst along*length),float32(y+snd along*length))
-                                               PointF(float32(x+fst across*width),float32(y+snd across*width))
-                                               PointF(float32(x-fst across*width),float32(y-snd across*width))|])
+            SettingsResetButton.DrawGlyph(e.Graphics,box,color)
             if this.Focused && this.ShowFocusCues then SettingsShapes.drawFocusRing e.Graphics (RectangleF(0.0f,0.0f,float32 this.Width,float32 this.Height)) (SettingsShapes.controlRadius()) (SettingsColors.current())
+    static member internal DrawGlyph(g:Graphics,box:RectangleF,color:Color) =
+        if not (UiFace.glyph g 0xE777 box color) then
+            let radius = Dpi.scaleF 6.5
+            let cx,cy = float (box.Left+box.Width/2.f),float (box.Top+box.Height/2.f)
+            use pen = new Pen(color,float32(max 1.0 (Dpi.scaleF 1.5)))
+            // Most of a circle, open at the top right, where the arrow points back the way it came.
+            let start = 300.0
+            g.DrawArc(pen,float32(cx-radius),float32(cy-radius),float32(radius*2.0),float32(radius*2.0),float32 start,290.0f)
+            let angle = start*Math.PI/180.0
+            let x,y = cx+radius*cos angle,cy+radius*sin angle
+            let along,across = (sin angle,-(cos angle)),(cos angle,sin angle)
+            let length,width = radius*0.75,radius*0.5
+            use brush = new SolidBrush(color)
+            g.FillPolygon(brush,[|PointF(float32(x+fst along*length),float32(y+snd along*length))
+                                  PointF(float32(x+fst across*width),float32(y+snd across*width))
+                                  PointF(float32(x-fst across*width),float32(y-snd across*width))|])
     override this.OnMouseEnter(e) = base.OnMouseEnter(e); this.Invalidate()
     override this.OnMouseLeave(e) = base.OnMouseLeave(e); this.Invalidate()
     override this.OnEnabledChanged(e) = base.OnEnabledChanged(e); this.Invalidate()
@@ -835,16 +852,18 @@ type SettingsRadio() as this =
     do this.SetStyle(ControlStyles.UserPaint ||| ControlStyles.OptimizedDoubleBuffer ||| ControlStyles.ResizeRedraw,true)
     override this.OnMouseEnter(e) = base.OnMouseEnter(e); hot <- true; this.Invalidate()
     override this.OnMouseLeave(e) = base.OnMouseLeave(e); hot <- false; this.Invalidate()
+    member val TrailingSpace = 0 with get,set
+    member this.Highlighted = hot && this.Enabled && SystemInformation.HighContrast
     override this.GetPreferredSize(_) =
         let label = TextRenderer.MeasureText(this.Text,this.Font,Size.Empty,TextFormatFlags.SingleLine ||| TextFormatFlags.NoPrefix)
-        Size(textOffset()+label.Width,max (Dpi.scale 22) (label.Height+Dpi.scale 2))
+        Size(textOffset()+label.Width+this.TrailingSpace,max (Dpi.scale 22) (label.Height+Dpi.scale 2))
     override this.OnPaint(e) =
         let p = SettingsColors.current()
         let g = e.Graphics
         g.Clear(this.BackColor)
         g.SmoothingMode <- Drawing2D.SmoothingMode.AntiAlias
         let hovered = hot && this.Enabled
-        let contrast = hovered && SystemInformation.HighContrast
+        let contrast = this.Highlighted
         if hovered then
             use shape = SettingsShapes.rounded (SettingsShapes.outlineRect this.Width this.Height) (SettingsShapes.controlRadius())
             use fill = new SolidBrush(if contrast then SystemColors.Highlight else p.hover)
@@ -862,7 +881,7 @@ type SettingsRadio() as this =
             let inset = disk.Width/4.0f
             use fill = new SolidBrush(color)
             g.FillEllipse(fill,RectangleF.Inflate(disk,-inset,-inset))
-        let label = Rectangle(textOffset(),0,max 0 (this.Width-textOffset()),this.Height)
+        let label = Rectangle(textOffset(),0,max 0 (this.Width-textOffset()-this.TrailingSpace),this.Height)
         let ink = if contrast then SystemColors.HighlightText elif this.Enabled then p.text else p.disabledText
         TextRenderer.DrawText(g,this.Text,this.Font,label,ink,TextFormatFlags.NoPrefix ||| TextFormatFlags.VerticalCenter ||| TextFormatFlags.SingleLine ||| TextFormatFlags.EndEllipsis)
         if this.Focused && this.ShowFocusCues then ControlPaint.DrawFocusRectangle(g,label,ink,this.BackColor)
@@ -996,8 +1015,11 @@ type SettingsThemeTile(mode:string) as this =
 /// A themed overlay-style scrollbar like Windows 11: a thin rounded line that widens into
 /// a pill on a faint track while pointed at, dragged or focused. The whole control width
 /// stays clickable.
-type SettingsScrollBar() as this =
+type SettingsScrollBar(orientation:Orientation) as this =
     inherit Control()
+    let horizontal = orientation=Orientation.Horizontal
+    let along (pt:Point) = if horizontal then pt.X else pt.Y
+    let breadth() = if horizontal then this.Height else this.Width
     let positionChanged = Event<int>()
     let mutable position = 0
     let mutable maximum = 0
@@ -1010,8 +1032,9 @@ type SettingsScrollBar() as this =
     let mutable collapseAt = DateTime.MinValue
     let animation = new Timer(Interval=15)
     let margin() = Dpi.scale 3
+    let trackLength() = max 1 ((if horizontal then this.Width else this.Height)-margin()*2)
     do
-        this.Width <- Dpi.scale 14
+        if horizontal then this.Height <- Dpi.scale 14 else this.Width <- Dpi.scale 14
         this.TabStop <- true
         this.AccessibleRole <- AccessibleRole.ScrollBar
         this.AccessibleName <- tr Strings.SettingsWindow.pageScroll
@@ -1026,12 +1049,13 @@ type SettingsScrollBar() as this =
             // Input events restart the timer; only a pending collapse needs it to keep running.
             elif DateTime.Now>=collapseAt then animation.Stop())
         this.Disposed.Add(fun _ -> animation.Dispose())
-    /// Full-width thumb bounds, for hit testing.
+    new() = new SettingsScrollBar(Orientation.Vertical)
+    /// Painting and hit testing share the same interval along the track.
     member private this.thumb =
-        let track = max 1 (this.Height-margin()*2)
-        let height = max (Dpi.scale 32) (track * viewport / max 1 (viewport+maximum)) |> min track
-        let y = margin() + (if maximum=0 then 0 else position*(track-height)/maximum)
-        Rectangle(0,y,this.Width,height)
+        let track = trackLength()
+        let length = max (Dpi.scale 32) (track * viewport / max 1 (viewport+maximum)) |> min track
+        let start = margin() + (if maximum=0 then 0 else position*(track-length)/maximum)
+        start,length
     member private this.animate() = if not animation.Enabled then animation.Start()
     member private this.keyboardFocused = this.Focused && this.ShowFocusCues
     member this.configure(maxValue,viewSize,value) =
@@ -1054,14 +1078,17 @@ type SettingsScrollBar() as this =
         let t = if highContrast then 1.0f else expansion
         let thin,wide = float32(Dpi.scale 2),float32(Dpi.scale 6)
         let thickness = thin+(wide-thin)*t
-        let x = float32(this.Width-margin())-thickness
+        let edge = float32(breadth()-margin())-thickness
+        let bounds start length =
+            if horizontal then RectangleF(float32 start,edge,float32 length,thickness)
+            else RectangleF(edge,float32 start,thickness,float32 length)
         if t>0.0f && not highContrast then
             let alpha = int(255.0f*t)
             use track = new SolidBrush(Color.FromArgb(alpha,p.hover))
-            let trackRect = RectangleF(x,float32(margin()),thickness,float32(this.Height-margin()*2))
+            let trackRect = bounds (margin()) (trackLength())
             use path = SettingsShapes.rounded trackRect (thickness/2.0f)
             g.FillPath(track,path)
-        let thumb = this.thumb
+        let start,length = this.thumb
         let color =
             if highContrast then SystemColors.WindowText
             else
@@ -1070,7 +1097,7 @@ type SettingsScrollBar() as this =
                 let mix (a:int) (b:int) = a+int(float32(b-a)*amount)
                 Color.FromArgb(mix (int p.muted.R) (int p.text.R),mix (int p.muted.G) (int p.text.G),mix (int p.muted.B) (int p.text.B))
         use brush = new SolidBrush(color)
-        use path = SettingsShapes.rounded (RectangleF(x,float32 thumb.Y,thickness,float32 thumb.Height)) (thickness/2.0f)
+        use path = SettingsShapes.rounded (bounds start length) (thickness/2.0f)
         g.FillPath(brush,path)
     override this.OnMouseEnter(e) =
         base.OnMouseEnter(e)
@@ -1087,14 +1114,16 @@ type SettingsScrollBar() as this =
         base.OnMouseDown(e)
         if e.Button=MouseButtons.Left then
             this.Focus() |> ignore
-            if this.thumb.Contains(e.Location) then dragOffset<-Some(e.Y-this.thumb.Y)
-            else this.setPosition(position+(if e.Y<this.thumb.Y then -viewport else viewport))
+            let start,length = this.thumb
+            let point = along e.Location
+            if point>=start && point<start+length then dragOffset<-Some(point-start)
+            else this.setPosition(position+(if point<start then -viewport else viewport))
             this.Capture <- true
             this.Invalidate()
     override this.OnMouseMove(e) =
         base.OnMouseMove(e)
         match dragOffset with
-        | Some offset -> this.setPosition((e.Y-margin()-offset)*maximum / max 1 (this.Height-margin()*2-this.thumb.Height))
+        | Some offset -> this.setPosition((along e.Location-margin()-offset)*maximum / max 1 (trackLength()-snd this.thumb))
         | None -> ()
     override this.OnMouseUp(e) =
         base.OnMouseUp(e)
@@ -1104,14 +1133,18 @@ type SettingsScrollBar() as this =
         this.animate()
     override this.IsInputKey(key) =
         match key &&& Keys.KeyCode with
-        | Keys.Up | Keys.Down | Keys.PageUp | Keys.PageDown | Keys.Home | Keys.End -> true
+        | Keys.Left | Keys.Right when horizontal -> true
+        | Keys.Up | Keys.Down when not horizontal -> true
+        | Keys.PageUp | Keys.PageDown | Keys.Home | Keys.End -> true
         | _ -> base.IsInputKey(key)
     member val LineStep = 0 with get,set
     override this.OnKeyDown(e) =
         let line = if this.LineStep>0 then this.LineStep else Dpi.scale 32
         match e.KeyCode with
-        | Keys.Up -> this.setPosition(position-line)
-        | Keys.Down -> this.setPosition(position+line)
+        | Keys.Left when horizontal -> this.setPosition(position-line)
+        | Keys.Right when horizontal -> this.setPosition(position+line)
+        | Keys.Up when not horizontal -> this.setPosition(position-line)
+        | Keys.Down when not horizontal -> this.setPosition(position+line)
         | Keys.PageUp -> this.setPosition(position-viewport)
         | Keys.PageDown -> this.setPosition(position+viewport)
         | Keys.Home -> this.setPosition(0)
@@ -1120,24 +1153,44 @@ type SettingsScrollBar() as this =
 
 /// Paint the entire list in one buffered pass. Native owner-draw selection messages
 /// otherwise paint rows directly to the screen between background erases.
-type SettingsChoiceList() as this =
+type SettingsChoiceList(?columns:int) =
     inherit ListBox()
+    let columns = max 1 (defaultArg columns 1)
     let scrolled = Event<EventArgs>()
     let wheel = Event<int>()
     do
-        this.SetStyle(ControlStyles.UserPaint ||| ControlStyles.AllPaintingInWmPaint |||
+        base.MultiColumn <- columns>1
+        base.SetStyle(ControlStyles.UserPaint ||| ControlStyles.AllPaintingInWmPaint |||
                       ControlStyles.OptimizedDoubleBuffer ||| ControlStyles.ResizeRedraw,true)
-        this.SelectedIndexChanged.Add(fun _ -> scrolled.Trigger(EventArgs.Empty))
+    override _.OnSelectedIndexChanged(e) =
+        base.OnSelectedIndexChanged(e)
+        scrolled.Trigger(EventArgs.Empty)
+    /// Use spare width on a short display before making the list scroll.
+    static member FitColumns(preferred,count,room:Size,cell:Size) =
+        let rows = max 1 (room.Height/cell.Height)
+        let needed = (count+rows-1)/rows
+        let fit = max 1 (room.Width/cell.Width)
+        min (min fit count) (max preferred needed)
+    member _.Columns = columns
+    member this.Rows = (this.Items.Count+columns-1)/columns
     /// The first shown row or the rows themselves may have changed.
     member _.Scrolled = scrolled.Publish
     /// A wheel turned over the rows, its signed delta, for the frame that scrolls them.
     member _.Wheel = wheel.Publish
     member val IsHeading : int -> bool = (fun _ -> false) with get,set
+    override _.CreateParams =
+        let cp = base.CreateParams
+        // WinForms adds a horizontal bar to every multi-column list. Even
+        // before it scrolls, it takes a row away and pushes items off-screen.
+        if base.MultiColumn then cp.Style <- cp.Style &&& ~~~WindowsStyles.WS_HSCROLL
+        cp
     override this.OnPaint(e) =
         e.Graphics.Clear(this.BackColor)
         if this.Items.Count>0 then
             let first = max 0 this.TopIndex
-            let last = min (this.Items.Count-1) (first+this.ClientSize.Height/max 1 this.ItemHeight)
+            let last =
+                if this.MultiColumn then this.Items.Count-1
+                else min (this.Items.Count-1) (first+this.ClientSize.Height/max 1 this.ItemHeight)
             for index in first..last do
                 let bounds = this.GetItemRectangle(index)
                 if e.ClipRectangle.IntersectsWith(bounds) then
@@ -1170,7 +1223,10 @@ type SettingsListFrame(list:SettingsChoiceList) as this =
     inherit Panel()
     let bar = new SettingsScrollBar(TabStop=false)
     let mutable offset = 0
-    let rowsHeight() = list.Items.Count*list.ItemHeight
+    let rowsHeight() = list.Rows*list.ItemHeight
+    // Native list boxes fill each column from the top. Fit all columns side by
+    // side, even after filtering, and let the frame handle vertical overflow.
+    let listHeight() = max (if list.MultiColumn then list.ItemHeight else this.ClientSize.Height) (rowsHeight())
     let maximum() = max 0 (rowsHeight()-this.ClientSize.Height)
     let clamp value = max 0 (min (maximum()) value)
     let apply value =
@@ -1186,7 +1242,8 @@ type SettingsListFrame(list:SettingsChoiceList) as this =
     let arrange() =
         let size = this.ClientSize
         let content = content()
-        list.Bounds <- Rectangle(0,-(clamp offset),content,max size.Height (rowsHeight()))
+        if list.MultiColumn then list.ColumnWidth <- max 1 (content/list.Columns)
+        list.Bounds <- Rectangle(0,-(clamp offset),content,listHeight())
         // Whatever the list's own scrollbar takes is added back, outside the frame.
         let native = list.Width-list.ClientSize.Width
         if native>0 then list.Width <- content+native
@@ -1196,10 +1253,10 @@ type SettingsListFrame(list:SettingsChoiceList) as this =
     let reveal() =
         let index = list.SelectedIndex
         if index>=0 then
-            let top = index*list.ItemHeight
+            let top = (if list.MultiColumn then index % max 1 list.Rows else index)*list.ItemHeight
             if top<offset then smooth.jump top
             elif top+list.ItemHeight>offset+this.ClientSize.Height then smooth.jump(top+list.ItemHeight-this.ClientSize.Height)
-    let sync() = if list.Height<>max this.ClientSize.Height (rowsHeight()) then arrange() else apply offset
+    let sync() = if list.Height<>listHeight() then arrange() else apply offset
     do
         // Resizing the list briefly exposes its native scrollbar before the custom
         // bar repaints. Present both child HWNDs together, including during filtering.
@@ -1373,6 +1430,43 @@ module SettingsFlash =
 type private ChoiceRow =
     | GroupHeading of string
     | Choice of int
+    | Spacer
+
+/// Native multi-column lists use one height for every column. Start each
+/// group under its heading and leave unused cells at the foot of a column.
+module private ChoiceGrid =
+    let pack columns (groups:(string * int list) list) =
+        let count = groups |> List.sumBy(fun (_,items) -> items.Length+1)
+        let target = max 2 ((count+columns-1)/columns)
+        // Only large libraries need continuation headings.
+        let blocks =
+            [ for title,items in groups do
+                  for part in List.chunkBySize (target-1) items do
+                      yield [|yield ChoiceRow.GroupHeading title
+                              for item in part do yield ChoiceRow.Choice item|] ]
+        let rec arrange height =
+            let cells = ResizeArray<ChoiceRow>()
+            let pad n = for _ in 1..n do cells.Add ChoiceRow.Spacer
+            for block in blocks do
+                let left = height-cells.Count%height
+                if block.Length>left then pad left
+                cells.AddRange block
+            if cells.Count>columns*height then arrange (height+1)
+            else
+                let used = (cells.Count+height-1)/height
+                pad (height*used-cells.Count)
+                used,height,cells.ToArray()
+        arrange target
+
+    /// Prefer the usual column count and keep the preview above the trigger visible.
+    let fit preferred maxColumns available rowHeight minimum groups =
+        let layouts =
+            seq { for n in min preferred maxColumns..maxColumns -> pack n groups }
+            |> Seq.cache
+        let columns,rows,cells =
+            layouts |> Seq.tryFind(fun (_,rows,_) -> rows*rowHeight<=available)
+            |> Option.defaultWith(fun () -> layouts |> Seq.minBy(fun (_,rows,_) -> rows))
+        columns,max minimum (min rowHeight (available/rows)),cells
 
 type SettingsMultiPick = {
     count: int
@@ -1383,10 +1477,11 @@ type SettingsMultiPick = {
 type SettingsCombo(items:string[]) as this =
     inherit Button()
     /// A copy, so SetItemText changes this control's labels only.
-    let items = Array.copy items
+    let mutable items = Array.copy items
     let changed = Event<EventArgs>()
     /// A choice taken from the list, the one already chosen included.
     let chosen = Event<int>()
+    let preview = Event<int option>()
     /// A search result's accent highlight, 1 to 0; see Flash.
     let mutable flash = 0.0
     let flashClock = Diagnostics.Stopwatch()
@@ -1394,15 +1489,21 @@ type SettingsCombo(items:string[]) as this =
     let mutable selected = -1
     let mutable hovering = false
     let mutable popup : SettingsChoicePopup option = None
+    let mutable pickedWithMouse = false
     let mutable itemColors : Color array = [||]
     let mutable itemImages : Image array = [||]
     /// When set, the closed control shows a globe and this short label instead of the full choice.
     let mutable compactLabel : (unit -> string) option = None
+    let iconSpace withDots =
+        if this.ItemGlyph.IsSome then Dpi.scale this.ItemGlyphWidth+Dpi.scale 8
+        elif itemImages.Length>0 then Dpi.scale 24
+        elif itemColors.Length>0 || withDots then Dpi.scale 22
+        else 0
     let drawDot (graphics:Graphics) (bounds:Rectangle) index foreground =
         if index>=0 && this.ItemGlyph.IsSome then
-            let size = Dpi.scale 16
-            this.ItemGlyph.Value index graphics (Rectangle(bounds.Left+Dpi.scale 12,bounds.Top+(bounds.Height-size)/2,size,size)) foreground
-            Dpi.scale 24
+            let size : Size = this.ItemGlyphSize
+            this.ItemGlyph.Value index graphics (Rectangle(Point(bounds.Left+Dpi.scale 12,bounds.Top+(bounds.Height-size.Height)/2),size)) foreground
+            iconSpace false
         elif index>=0 && index<itemImages.Length && not(isNull itemImages.[index]) then
             let size = Dpi.scale 16
             graphics.DrawImage(itemImages.[index],Rectangle(bounds.Left+Dpi.scale 12,bounds.Top+(bounds.Height-size)/2,size,size))
@@ -1449,7 +1550,11 @@ type SettingsCombo(items:string[]) as this =
     /// A choice was taken from the open list, whether or not it was the chosen one already: for
     /// a menu, whose current item does something again when chosen again.
     member _.Chosen = chosen.Publish
+    /// A transient highlight never changes the selected item.
+    member _.PreviewItemChanged = preview.Publish
     member val ItemGlyph : (int -> Graphics -> Rectangle -> Color -> unit) option = None with get,set
+    member val ItemGlyphWidth = 16 with get,set
+    member this.ItemGlyphSize = Size(Dpi.scale this.ItemGlyphWidth,Dpi.scale 16)
     /// Takes a choice as the open list would: closes it, chooses, and says so.
     member this.Choose(index:int) =
         popup |> Option.iter(fun window -> window.Close())
@@ -1471,13 +1576,27 @@ type SettingsCombo(items:string[]) as this =
             if index=selected then this.Text <- text
             this.Invalidate()
     member _.ItemText(index) = items.[index]
+    /// Match the insets used by paintLabel, including a custom swatch.
+    member this.PreferredLabelWidth =
+        let text = TextRenderer.MeasureText(this.Text,this.Font,Size.Empty,TextFormatFlags.NoPrefix).Width
+        text + iconSpace false + Dpi.scale 12 + Dpi.scale 28
+    /// A profile switch can replace the available choices while the page stays open.
+    member this.ReplaceItems(labels:string[]) =
+        if items<>labels then
+            popup |> Option.iter(fun window -> window.Close())
+            items <- Array.copy labels
+            itemColors <- [||]
+            itemImages <- [||]
+            selected <- -1
+            this.Text <- ""
+            this.Invalidate()
     /// Narrowest width that shows every choice untrimmed, matching the insets used by paintFull:
     /// with a colour dot before each, where the colours come later, and with what the choices
     /// may yet have added to their names, such as the * of an edited preset.
     member this.FitToItems(?withDots:bool, ?suffix:string) =
         let suffix = defaultArg suffix ""
         let textWidth = items |> Array.map(fun text -> TextRenderer.MeasureText(text+suffix,this.Font).Width) |> Array.fold max 0
-        let dot = if this.ItemGlyph.IsSome || itemImages.Length>0 then Dpi.scale 24 elif itemColors.Length>0 || defaultArg withDots false then Dpi.scale 22 else 0
+        let dot = iconSpace (defaultArg withDots false)
         // One width for lists of short words, so stacked rows line up their left edges too.
         this.Width <- max (Dpi.scale SettingsShapes.editorWidth) (textWidth+dot+Dpi.scale 60)
     member _.CompactLabel with set(label:unit -> string) = compactLabel <- Some label; this.Invalidate()
@@ -1496,6 +1615,10 @@ type SettingsCombo(items:string[]) as this =
     member val MatchDropDownWidth : Control option = None with get,set
     /// The most rows shown at once; more scroll.
     member val MaxRows : int option = None with get,set
+    /// A list can use extra columns to keep the choices on screen.
+    member val PreferredColumns = 1 with get,set
+    /// Menu order and headings, independent of the control's choice indices.
+    member val GridGroups : (string * int list) list = [] with get,set
     /// Each row's height in logical pixels, where a long list should show whole: tighter than the
     /// settings' own rows, never tighter than its text.
     member val RowHeight : int option = None with get,set
@@ -1507,6 +1630,9 @@ type SettingsCombo(items:string[]) as this =
     /// is chosen, and left out of the list.
     member val PromptFirst = false with get,set
     member val Borderless = false with get,set
+    /// An icon can stand in for the closed menu's label and chevron. The list still
+    /// measures and draws the full item labels.
+    member val TriggerGlyph : (Graphics -> Rectangle -> Color -> unit) option = None with get,set
     member _.ItemColors
         with get() = Array.copy itemColors
         and set(value:Color array) =
@@ -1526,7 +1652,38 @@ type SettingsCombo(items:string[]) as this =
                                                 AccessibleName=this.AccessibleName)
             SettingsPopupLifetime.own this window true
             SettingsPopupLifetime.toggleOn this this.DropDownAnchor window
-            let list = new SettingsChoiceList(Dock=DockStyle.Fill,BorderStyle=BorderStyle.None,IntegralHeight=false,
+            let anchorBox = match this.DropDownAnchor with Some box -> box | None -> this.RectangleToScreen(this.ClientRectangle)
+            let anchorBox =
+                match this.MatchDropDownWidth with
+                | Some row ->
+                    let bounds = row.RectangleToScreen(row.ClientRectangle)
+                    Rectangle(bounds.Left,anchorBox.Top,bounds.Width,anchorBox.Height)
+                | None -> anchorBox
+            let area = Screen.FromRectangle(anchorBox).WorkingArea
+            let labelWidth = items |> Array.map(fun text -> TextRenderer.MeasureText(text,this.Font).Width) |> Array.max
+            let itemWidth = labelWidth+Dpi.scale 42+iconSpace false
+            // One long imported name should not turn a grid back into a full-height list.
+            let cellWidth = max (Dpi.scale 156) (min (Dpi.scale 244) itemWidth)
+            let room = max (anchorBox.Top-area.Top) (area.Bottom-anchorBox.Bottom) - Dpi.scale 4
+            let rowHeight =
+                match this.RowHeight with
+                | Some height -> max (Dpi.scale height) (this.Font.Height+Dpi.scale 6)
+                | None -> max (Dpi.scale 34) (this.Font.Height+Dpi.scale 12)
+            let grid = this.PreferredColumns>1 && this.MatchDropDownWidth.IsNone
+            let groups = if grid then this.GridGroups else []
+            let columns,rowHeight,grouped =
+                if not grid then 1,rowHeight,[||] else
+                let search = if this.SearchCue.IsSome then Dpi.scale 40 else 0
+                let chrome = window.Padding.Vertical+search+2
+                let space = Size(area.Width-Dpi.scale 48,min room (area.Height-Dpi.scale 12)-chrome)
+                if groups.IsEmpty then
+                    SettingsChoiceList.FitColumns(this.PreferredColumns,items.Length,space,Size(cellWidth,rowHeight)),rowHeight,[||]
+                else
+                    let below = area.Bottom-anchorBox.Bottom-Dpi.scale 4-chrome
+                    let available = min space.Height (max below (room/2-chrome))
+                    let minimum = max (Dpi.scale 22) (this.Font.Height+Dpi.scale 4)
+                    ChoiceGrid.fit this.PreferredColumns (max 1 (space.Width/cellWidth)) available rowHeight minimum groups
+            let list = new SettingsChoiceList(columns=columns,Dock=DockStyle.Fill,BorderStyle=BorderStyle.None,IntegralHeight=false,
                                    DrawMode=DrawMode.OwnerDrawFixed,ItemHeight=Dpi.scale 34,
                                    BackColor=p.hover,ForeColor=p.text,Font=this.Font,
                                    AccessibleName=this.AccessibleName)
@@ -1543,23 +1700,32 @@ type SettingsCombo(items:string[]) as this =
                     let batch = List.ofSeq marked
                     marked.Clear()
                     this.MultiPick |> Option.iter(fun mode -> mode.pick batch)
-            let rowText = function ChoiceRow.GroupHeading title -> title | ChoiceRow.Choice index -> items.[index]
+            let rowText = function
+                | ChoiceRow.GroupHeading title -> title
+                | ChoiceRow.Choice index -> items.[index]
+                | ChoiceRow.Spacer -> ""
+            let itemAt row =
+                if row<0 || row>=shown.Count then None
+                else match shown.[row] with ChoiceRow.Choice index -> Some index | _ -> None
             let isHeading row =
-                row>=0 && row<shown.Count && (match shown.[row] with ChoiceRow.GroupHeading _ -> true | ChoiceRow.Choice _ -> false)
+                row>=0 && row<shown.Count && (itemAt row).IsNone
             list.IsHeading <- isHeading
+            let order = if groups.IsEmpty then [first..items.Length-1] else groups |> List.collect snd
             let populate (query:string) =
                 let mutable previousGroup = None
                 list.BeginUpdate()
                 try
                     list.Items.Clear()
                     shown.Clear()
-                    for index in first..items.Length-1 do
-                        if query="" || (SearchText.fold items.[index]).IndexOf(query,StringComparison.CurrentCultureIgnoreCase)>=0 ||
-                           (this.SearchAliases index |> List.exists(fun alias -> (SearchText.fold alias).IndexOf(query,StringComparison.OrdinalIgnoreCase)>=0)) then
-                            let group = this.GroupForItem index
-                            if group<>previousGroup then group |> Option.iter(ChoiceRow.GroupHeading >> shown.Add)
-                            previousGroup <- group
-                            shown.Add(ChoiceRow.Choice index)
+                    if query="" && grouped.Length>0 then shown.AddRange grouped
+                    else
+                        for index in order do
+                            if query="" || (SearchText.fold items.[index]).IndexOf(query,StringComparison.CurrentCultureIgnoreCase)>=0 ||
+                               (this.SearchAliases index |> List.exists(fun alias -> (SearchText.fold alias).IndexOf(query,StringComparison.OrdinalIgnoreCase)>=0)) then
+                                let group = this.GroupForItem index
+                                if group<>previousGroup then group |> Option.iter(ChoiceRow.GroupHeading >> shown.Add)
+                                previousGroup <- group
+                                shown.Add(ChoiceRow.Choice index)
                     list.Items.AddRange(shown |> Seq.map(rowText >> box) |> Array.ofSeq)
                 finally list.EndUpdate()
             populate ""
@@ -1579,6 +1745,13 @@ type SettingsCombo(items:string[]) as this =
             let mutable words = ""
             let mutable hovered = -1
             let mutable keyboardNavigation = false
+            let mutable previewing = None
+            let highlight row =
+                let item = itemAt row
+                if item<>previewing then
+                    previewing <- item
+                    preview.Trigger item
+            window.Disposed.Add(fun _ -> highlight -1)
             let invalidateRow index =
                 if index>=0 && index<list.Items.Count then
                     list.Invalidate(list.GetItemRectangle(index))
@@ -1656,21 +1829,19 @@ type SettingsCombo(items:string[]) as this =
                 if e.Index>=0 && e.Index<shown.Count then
                     match shown.[e.Index] with
                     | ChoiceRow.Choice item -> drawChoice e item
+                    | ChoiceRow.Spacer -> ()
                     | ChoiceRow.GroupHeading title ->
                         use background = new SolidBrush(p.hover)
                         e.Graphics.FillRectangle(background,e.Bounds)
                         let bounds = Rectangle.Inflate(e.Bounds,-Dpi.scale 10,0)
-                        if e.Index>0 then
+                        if e.Index % max 1 list.Rows<>0 then
                             let color = if SystemInformation.HighContrast then SystemColors.WindowText else Color.FromArgb(110,p.muted)
                             use divider = new SolidBrush(color)
                             e.Graphics.FillRectangle(divider,bounds.Left,bounds.Top,bounds.Width,Dpi.scale 1)
                         let flags = TextFormatFlags.NoPrefix ||| TextFormatFlags.VerticalCenter ||| TextFormatFlags.EndEllipsis
                         let ink = if SystemInformation.HighContrast then p.text else p.accentText
                         TextRenderer.DrawText(e.Graphics,title,groupFont.Value,bounds,ink,flags))
-            let currentItem() =
-                let row = list.SelectedIndex
-                if row<0 || row>=shown.Count then None
-                else match shown.[row] with ChoiceRow.Choice item -> Some item | ChoiceRow.GroupHeading _ -> None
+            let currentItem() = itemAt list.SelectedIndex
             let finish commit =
                 let value = if marked.Count>0 then None else currentItem()
                 window.Close()
@@ -1695,24 +1866,37 @@ type SettingsCombo(items:string[]) as this =
                     commitMarked()
                     this.Choose item
                 | _ -> finish true
+            let pointIndex (point:Point) =
+                let index = list.IndexFromPoint point
+                if list.MultiColumn && index>=0 && not (list.GetItemRectangle(index).Contains point) then -1
+                else index
             list.MouseMove.Add(fun e ->
-                let index = list.IndexFromPoint(e.Location)
+                let index = pointIndex e.Location
                 if index<>hovered || keyboardNavigation then
                     let previous = hovered
+                    let wasKeyboard = keyboardNavigation && previous<0
                     hovered <- index
                     keyboardNavigation <- false
+                    highlight index
                     invalidateRow previous
                     invalidateRow index
-                    invalidateRow list.SelectedIndex)
+                    // Invalidating a distant selection on every move repaints
+                    // the entire rectangle between it and the hovered cell.
+                    if wasKeyboard then invalidateRow list.SelectedIndex)
             list.MouseLeave.Add(fun _ ->
                 let previous = hovered
                 hovered <- -1
+                highlight -1
                 invalidateRow previous)
             list.MouseClick.Add(fun e ->
-                let index = list.IndexFromPoint(e.Location)
+                let index = pointIndex e.Location
                 if e.Button=MouseButtons.Left && index>=0 && not (isHeading index) then
                     list.SelectedIndex <- index
-                    chooseItem (Control.ModifierKeys.HasFlag Keys.Control))
+                    chooseItem (Control.ModifierKeys.HasFlag Keys.Control)
+                    // Restoring focus from the popup's search box can leave keyboard cues enabled.
+                    if not this.IsDisposed && this.Focused && popup.IsNone then
+                        pickedWithMouse <- true
+                        this.Invalidate())
             list.KeyDown.Add(fun e ->
                 keyboardNavigation <- true
                 hovered <- -1
@@ -1738,24 +1922,37 @@ type SettingsCombo(items:string[]) as this =
             // through the rows work from the box too.
             let search =
                 this.SearchCue |> Option.map(fun cue ->
-                    let input = new TextBox(Font=this.Font,BorderStyle=BorderStyle.None,BackColor=p.hover,ForeColor=p.text,AccessibleName=cue)
-                    input.HandleCreated.Add(fun _ -> WinUserApi.SendMessage(input.Handle,0x1501,IntPtr(1),cue) |> ignore) // EM_SETCUEBANNER
+                    let input = new SettingsSearchInput(cue,true,Font=this.Font,BackColor=p.hover,ForeColor=p.text)
                     let field = new SettingsSearchBox(input,Height=Dpi.scale 36,Underlined=true,BackColor=p.hover)
                     input.TextChanged.Add(fun _ ->
+                        highlight -1
                         words <- SearchText.fold (input.Text.Trim())
                         populate words
                         hovered <- -1
                         list.SelectedIndex <- selectable 0 1 |> Option.defaultValue -1
                         list.Invalidate())
                     input.KeyDown.Add(fun e ->
-                        match e.KeyCode with
-                        | Keys.Down | Keys.Up ->
+                        let move step =
                             keyboardNavigation <- true
                             hovered <- -1
-                            let step = if e.KeyCode=Keys.Down then 1 else -1
-                            selectable (list.SelectedIndex+step) step |> Option.iter(fun row -> list.SelectedIndex <- row)
+                            let target = list.SelectedIndex+step
+                            let next =
+                                if abs step<=1 || groups.IsEmpty then selectable target step
+                                elif target<0 || target>=shown.Count then None
+                                else
+                                    // A neighbouring column can have a heading or end earlier.
+                                    let inColumn row = row/list.Rows=target/list.Rows
+                                    selectable target 1 |> Option.filter inColumn
+                                    |> Option.orElseWith(fun () -> selectable target -1 |> Option.filter inColumn)
+                            next |> Option.iter(fun row -> list.SelectedIndex <- row)
+                            highlight list.SelectedIndex
                             list.Invalidate()
                             e.SuppressKeyPress <- true
+                        match e.KeyCode with
+                        | Keys.Left when list.MultiColumn && input.TextLength=0 -> move -list.Rows
+                        | Keys.Right when list.MultiColumn && input.TextLength=0 -> move list.Rows
+                        | Keys.Down -> move 1
+                        | Keys.Up -> move -1
                         | Keys.Enter -> finish true; e.SuppressKeyPress <- true
                         | Keys.Escape -> finish false; e.SuppressKeyPress <- true
                         | _ -> ())
@@ -1790,24 +1987,12 @@ type SettingsCombo(items:string[]) as this =
                     let host = new ToolStripControlHost(panel,AutoSize=false,Margin=Padding.Empty,Padding=Padding.Empty,BackColor=p.hover)
                     window.Items.Add(host) |> ignore
                     host)
-            let anchorBox = match this.DropDownAnchor with Some box -> box | None -> this.RectangleToScreen(this.ClientRectangle)
-            let anchorBox =
-                match this.MatchDropDownWidth with
-                | Some row ->
-                    let bounds = row.RectangleToScreen(row.ClientRectangle)
-                    Rectangle(bounds.Left,anchorBox.Top,bounds.Width,anchorBox.Height)
-                | None -> anchorBox
-            let area = Screen.FromRectangle(anchorBox).WorkingArea
-            let labelWidth = items |> Array.map(fun text -> TextRenderer.MeasureText(text,this.Font).Width) |> Array.max
             // Native handle creation can change item metrics at non-100% DPI.
             // Realize the list first, then size the client area using its final row height.
             list.Handle |> ignore
-            list.ItemHeight <-
-                match this.RowHeight with
-                | Some height -> max (Dpi.scale height) (list.Font.Height+Dpi.scale 6)
-                | None -> max (Dpi.scale 34) (list.Font.Height+Dpi.scale 12)
+            list.ItemHeight <- rowHeight
             // As tall as all the choices, or as MaxRows of them, whatever a search leaves.
-            let rows = match this.MaxRows with Some most -> min most shown.Count | None -> shown.Count
+            let rows = match this.MaxRows with Some most -> min most list.Rows | None -> list.Rows
             let searchHeight = match search with Some host -> host.Control.Height+Dpi.scale 4 | None -> 0
             let headingHeight = match heading with Some host -> host.Control.Height | None -> 0
             let footerHeight = footer |> Option.map(fun host -> host.Control.Height) |> Option.defaultValue 0
@@ -1818,20 +2003,24 @@ type SettingsCombo(items:string[]) as this =
             let boxHeight = searchHeight+headingHeight+footerHeight
             // What a row keeps beside its label, as the rows are drawn: the inset before it, the dot or
             // image, the room for the tick, and the scrollbar the frame keeps whether rows overflow or not.
-            let chrome = Dpi.scale 42+(if this.ItemGlyph.IsSome || itemImages.Length>0 then Dpi.scale 24 elif itemColors.Length>0 then Dpi.scale 22 else 0)+frame.BarWidth+window.Padding.Horizontal
+            let chrome = frame.BarWidth+window.Padding.Horizontal
             let chosenRow = shown.IndexOf(ChoiceRow.Choice selected)
             // As WinUI opens a ComboBox: over the box, the chosen row where the box was and its text
             // where the box's text was, so the eye stays on the choice; then the list reaches past
             // the box by its own padding on each side. Lists that scroll or search open below,
             // where the rows and the box stay apart.
             let fits = rows*list.ItemHeight+window.Padding.Vertical+2<=area.Height-Dpi.scale 12
-            let overBox = this.DropDownAnchor.IsNone && search.IsNone && heading.IsNone && rows=shown.Count && fits && chosenRow>=0
+            let overBox = columns=1 && this.DropDownAnchor.IsNone && search.IsNone && heading.IsNone && rows=shown.Count && fits && chosenRow>=0
             let boxWidth = anchorBox.Width+(if overBox then window.Padding.Horizontal else 0)
             let width,available =
                 if this.MatchDropDownWidth.IsSome then
-                    let room = max (anchorBox.Top-area.Top) (area.Bottom-anchorBox.Bottom) - Dpi.scale 4
                     boxWidth, max (boxHeight+list.ItemHeight+window.Padding.Vertical+2) room
-                else max boxWidth (labelWidth+chrome), area.Height-Dpi.scale 12
+                elif grid then
+                    let overhead = boxHeight+window.Padding.Vertical+2
+                    // When neither side is tall enough, overlap the trigger before resorting to scrolling.
+                    let wholeRows = max 1 ((area.Height-Dpi.scale 12-overhead)/list.ItemHeight)
+                    max boxWidth (columns*cellWidth+chrome), wholeRows*list.ItemHeight+overhead
+                else max boxWidth (itemWidth+chrome), area.Height-Dpi.scale 12
             window.Size <- Size(min area.Width (max width footerWidth),
                                 min available (rows*list.ItemHeight+boxHeight+window.Padding.Vertical+2))
             for host in Option.toList heading @ Option.toList search @ Option.toList footer do host.Size <- Size(window.Width-window.Padding.Horizontal,host.Control.Height)
@@ -1849,13 +2038,17 @@ type SettingsCombo(items:string[]) as this =
                     anchorBox.X-host.X,max area.Top (min (area.Bottom-window.Height) y)
                 else
                     let anchor = Point(anchorBox.X,anchorBox.Bottom+Dpi.scale 4)
-                    let y = if anchor.Y+window.Height<=area.Bottom then anchor.Y else anchorBox.Y-window.Height-Dpi.scale 4
+                    let y =
+                        if groups.IsEmpty then
+                            if anchor.Y+window.Height<=area.Bottom then anchor.Y else anchorBox.Y-window.Height-Dpi.scale 4
+                        else min anchor.Y (area.Bottom-window.Height)
                     (if this.DropDownAnchor.IsSome || this.Borderless then anchor.X else anchor.X+anchorBox.Width-window.Width),max area.Top y
             window.Location <- Point(max area.Left (min (area.Right-window.Width) x),y)
             popup <- Some window
             this.Invalidate()
             window.Closed.Add(fun e ->
                 popup <- None
+                highlight -1
                 if not this.IsDisposed then this.Invalidate()
                 if e.CloseReason=ToolStripDropDownCloseReason.AppClicked || e.CloseReason=ToolStripDropDownCloseReason.AppFocusChange then
                     commitMarked())
@@ -1875,7 +2068,13 @@ type SettingsCombo(items:string[]) as this =
     override this.OnClick(e) =
         base.OnClick(e)
         this.OpenDropDown()
+    override this.OnLostFocus(e) =
+        pickedWithMouse <- false
+        base.OnLostFocus(e)
     override this.OnKeyDown(e) =
+        if pickedWithMouse then
+            pickedWithMouse <- false
+            this.Invalidate()
         if e.KeyCode=Keys.F4 || (e.Alt && e.KeyCode=Keys.Down) then
             this.OpenDropDown()
             e.SuppressKeyPress <- true
@@ -1903,8 +2102,16 @@ type SettingsCombo(items:string[]) as this =
         if not this.Borderless then
             if SystemInformation.HighContrast then graphics.DrawPath(border,shape)
             else SettingsShapes.drawControlEdge graphics shape (SettingsShapes.outlineRect this.Width this.Height) false false Color.Empty p
-        if this.Focused && this.ShowFocusCues then
+        if this.Focused && this.ShowFocusCues && (not pickedWithMouse || SystemInformation.HighContrast) then
             SettingsShapes.drawFocusRing graphics (RectangleF(0.0f,0.0f,float32 this.Width,float32 this.Height)) (SettingsShapes.controlRadius()) p
+        match this.TriggerGlyph with
+        | Some draw ->
+            let size = Dpi.scale 16
+            let box = Rectangle((this.Width-size)/2,(this.Height-size)/2,size,size)
+            let color = if not this.Enabled then p.disabledText elif hovering || popup.IsSome then p.text else p.muted
+            draw graphics box color
+        | None -> this.paintLabel(graphics,p)
+    member private this.paintLabel(graphics:Graphics,p:SettingsPalette) =
         // Disabled in the disabled grey, as buttons are: the secondary grey is nearly as light as the
         // text, so a disabled list looked as if it would open.
         let foreground =
@@ -1917,12 +2124,7 @@ type SettingsCombo(items:string[]) as this =
         let left = (if this.Borderless then Dpi.scale 2 else Dpi.scale 12)+offset
         TextRenderer.DrawText(graphics,this.Text,this.Font,Rectangle(left,0,this.Width-left-Dpi.scale 28,this.Height),label,
             TextFormatFlags.NoPrefix ||| TextFormatFlags.VerticalCenter ||| TextFormatFlags.EndEllipsis)
-        let x,y = this.Width-Dpi.scale 17,this.Height/2
-        // WinUI's chevron, at the 12px it gives a ComboBox's.
-        let em = float32(Dpi.scale 12)
-        if not (UiFace.glyph graphics 0xE70D (RectangleF(float32 x-em/2.0f,float32 y-em/2.0f,em,em)) foreground) then
-            use arrow = new Pen(foreground,1.3f)
-            graphics.DrawLines(arrow,[|Point(x-Dpi.scale 4,y-Dpi.scale 2);Point(x,y+Dpi.scale 2);Point(x+Dpi.scale 4,y-Dpi.scale 2)|])
+        SettingsShapes.dropArrow graphics foreground (this.Width-Dpi.scale 17) (this.Height/2)
     /// Borderless: a globe and a short label; a subtle fill on hover or while the list is open.
     member private this.paintCompact(graphics:Graphics,p:SettingsPalette,label:string) =
         use shape = SettingsShapes.rounded (SettingsShapes.outlineRect this.Width this.Height) (SettingsShapes.controlRadius())

@@ -22,8 +22,8 @@ and QuestionKind =
     /// A whole number in a range, typed in the settings pages' number box with its − and +.
     | NumberQuestion of low:int * high:int
     | TextQuestion
-    /// A colour as #RRGGBB, in the settings pages' colour box, its picker open.
-    | ColorQuestion
+    /// Use the lightness of the target, which may differ from the settings page.
+    | ColorQuestion of dark:bool
 /// One further step: its name, a detail beside it, a colour to show for it where it is one,
 /// and what choosing it does. A value that can be tried also says how to show it as the choice
 /// moves onto it, and how to put back what there was if none is chosen.
@@ -135,27 +135,34 @@ module SettingRows =
     let presetId = "palette-preset"
     /// The preset of the look in use, light or dark, by name; Custom for the user's own colours.
     let presetNow() =
-        let dark = ThemeService.currentIsDark()
-        let s = Services.settings.appearance
-        match PaletteEditing.selection dark s with
-        | Some index -> PaletteEditing.presetLabel dark s index
-        | None -> tr Strings.Appearance.custom
-    /// The presets and Custom as the Appearance page lists them, each with its dot and tried as
-    /// the choice moves onto it; the one chosen ticked.
-    let presetChoices() : CommandChoice list =
+        PaletteEditing.currentLabel (ThemeService.currentIsDark()) Services.settings.appearance
+    /// A saved shortcut can still select or restore a retired preset.
+    let presetChoices fromShortcut : CommandChoice list =
         let dark = ThemeService.currentIsDark()
         let s = Services.settings.appearance
         let now = PaletteEditing.selection dark s
-        let undo = Some(fun () -> Services.settings.updateAppearance(fun _ -> s))
+        let themes =
+            if fromShortcut then TabThemeBuiltins.retired @ ThemeRegistry.all()
+            else ThemeRegistry.withCurrent now
+        let selectedSide = ThemePresets.variantForProfile dark s
+        // Preview from the original pair, keeping any layout changes made while the list was open.
+        let restore = PaletteEditing.restoreSelection s
+        let undo = Some(fun () -> Services.settings.updateAppearance restore)
         let entry key label chosen (color:Drawing.Color) change =
-            let apply () = Services.settings.updateAppearance change
+            let apply () = Services.settings.updateAppearance(restore >> change)
             { label=label; shortcutKey=Some(ChoiceShortcut.key presetId key); detail=(if chosen then "✓" else ""); swatch=Some(ThemePresets.previewColor dark color); templateTargets=[]; windows=[]
               run=(fun () -> apply(); Done); preview=Some apply; undo=undo; concealed=true }
-        [ for index in 0..ThemePresets.names.Length-1 do
-            yield entry ThemePresets.keys.[index] (PaletteEditing.presetLabel dark s index) (now=Some index) (PaletteEditing.presetPalette dark s index).tabNormalBgColor
-                  (PaletteEditing.choosePreset dark index)
-          yield entry ThemePresets.customKey (tr Strings.Appearance.custom) now.IsNone (PaletteEditing.customForProfile dark s).tabNormalBgColor
-                      (PaletteEditing.chooseCustom dark) ]
+        let variants id paired preferred selected label palette change =
+            [ for side in (if paired then [preferred;not preferred] else [preferred]) do
+                  let key = if side=preferred then id else ThemeRegistry.alternateKey id
+                  let name = if paired then PaletteEditing.variantLabel side (label side) else label side
+                  yield entry key name (selected && selectedSide=side) (palette side:TabPalette).tabNormalBgColor (change side) ]
+        [ for theme in themes do
+            yield! variants theme.id (ThemeRegistry.paired theme) (ThemeRegistry.availableSide dark theme) (now=Some theme.id)
+                      (fun side -> PaletteEditing.presetLabel side s theme) (fun side -> PaletteEditing.presetPalette side s theme.id)
+                      (fun side -> PaletteEditing.chooseVariant dark side theme.id)
+          yield! variants ThemePresets.customKey true dark now.IsNone (fun _ -> tr Strings.Appearance.custom)
+                    (fun side -> PaletteEditing.customForProfile side s) (PaletteEditing.chooseCustomVariant dark) ]
     /// A size typed in the box: a whole number in the setting's range.
     let askNumber (item:SettingDefinition) =
         let low,high = SettingsCatalog.range item.id
@@ -179,20 +186,19 @@ module SettingRows =
                   match NumberLeaderKeys.tryNormalize typed with
                   | Some keys -> Services.settings.setValue(key,box keys); None
                   | None -> Some(tr Strings.Settings.invalidLeaderKeys) }
-    /// A colour picked in the system's colour box, for the look in use.
+    /// Keep a colour linked even when the accent happens to equal the previous RGB.
     let askColor (item:SettingDefinition) =
-        Ask { kind=ColorQuestion
+        let dark = ThemeService.currentIsDark()
+        let prefs = Services.settings.appearance
+        Ask { kind=ColorQuestion(ThemePresets.variantForProfile dark prefs)
               live=true
               prompt=tr item.text.caption
-              value=hex (colorNow item.id)
+              value=PaletteEditing.colorToken dark item.id prefs |> Theme.formatColorToken
               hint=tr item.text.description
               accept=fun typed ->
-                  let code = typed.Trim().TrimStart('#')
-                  match Int32.TryParse(code,Globalization.NumberStyles.HexNumber,Globalization.CultureInfo.InvariantCulture) with
-                  | true,value when code.Length=6 ->
-                      let color = Drawing.Color.FromArgb((value >>> 16) &&& 255,(value >>> 8) &&& 255,value &&& 255)
-                      let _,_,write = colorField item.id
-                      Services.settings.updateAppearance(PaletteEditing.edit (ThemeService.currentIsDark()) (write color))
+                  match Theme.parseColorToken (typed.Trim()) with
+                  | Some token ->
+                      Services.settings.updateAppearance(PaletteEditing.setColor dark item.id token)
                       None
                   | _ -> Some(tr Strings.TabSearch.colorRefused) }
     /// The id of the command that opens the setting's row, in kebab-case as every command's is,
@@ -232,7 +238,7 @@ module SettingRows =
                          undo=(if key="language" then None else Some(fun () -> Services.settings.setValue(key,box current)))
                          // Alt+Tab must see the application immediately, before the palette's delayed hide.
                          concealed=(key<>"switcherStyle") } ]
-        | _ when item.id=presetId -> Choose(presetChoices())
+        | _ when item.id=presetId -> Choose(presetChoices false)
         | Number _ -> askNumber item
         | Text(key,_) when key="numberLeaderKeys" -> askText item key
         | Colour -> askColor item
@@ -240,6 +246,29 @@ module SettingRows =
 
 type IWindowSwitcher =
     abstract member OpenForMouse : unit -> unit
+
+type TabThemeAction =
+    | BrowseThemes | NewTheme | EditTheme | DuplicateTheme | SaveThemeAs | ImportThemeFile | PasteTheme
+    | CopyTheme | ExportTheme | OpenThemesFolder | ReloadThemes | DeleteTheme | RestoreBuiltinTheme
+
+type ITabThemeActions =
+    abstract member Run : TabThemeAction -> unit
+
+module TabThemeActions =
+    let entries =
+        [ "browse-tab-themes",Strings.Themes.browse,BrowseThemes
+          "new-tab-theme",Strings.Themes.newTheme,NewTheme
+          "edit-tab-theme",Strings.Themes.edit,EditTheme
+          "duplicate-tab-theme",Strings.Themes.duplicate,DuplicateTheme
+          "save-tab-theme-as",Strings.Themes.saveAs,SaveThemeAs
+          "import-tab-theme",Strings.Themes.importFile,ImportThemeFile
+          "paste-tab-theme",Strings.Themes.paste,PasteTheme
+          "copy-tab-theme",Strings.Themes.copy,CopyTheme
+          "export-tab-theme",Strings.Themes.exportFile,ExportTheme
+          "open-tab-themes-folder",Strings.Themes.folder,OpenThemesFolder
+          "reload-tab-themes",Strings.Themes.reload,ReloadThemes
+          "delete-tab-theme",Strings.Themes.remove,DeleteTheme
+          "restore-builtin-theme",Strings.Themes.restoreBuiltin,RestoreBuiltinTheme ]
 
 /// Every command, in the order the palette lists them within a category. Each runs on the main
 /// thread and reaches the groups through the dispatched services, as the hotkeys always did.
@@ -435,21 +464,22 @@ module Commands =
         | Some(CustomColor _ as c) -> Theme.formatTabColor c
         | _ -> fst borderColorChoice hwnd
     let private borderColors hwnd =
+        let dark = Theme.darkBar (ThemeService.currentAppearance().tabNormalBgColor)
         let initial =
             shownChoices hwnd |> Option.bind(fun s -> s.border.color)
-            |> Option.map (Theme.tabColor (ThemeService.currentIsDark()))
-            |> Option.defaultValue (SettingsColors.current()).accent
+            |> Option.map (Theme.colorToken dark)
+            |> Option.defaultValue (FixedColor (SettingsColors.current()).accent)
         let custom = tr Strings.TabMenu.borderHex
         snd borderColorChoice hwnd @
             [{ choice custom "" ignore with
                 run=fun () ->
-                    Ask { kind=ColorQuestion; live=false; prompt=custom; value=SettingRows.hex initial
+                    Ask { kind=ColorQuestion dark; live=false; prompt=custom; value=Theme.formatColorToken initial
                           hint=tr Strings.Commands.borderColor.description
                           accept=fun text ->
-                              match GroupBorder.tryHex text with
+                              match Theme.parseColorToken (text.Trim()) with
                               | None -> Some(tr Strings.TabSearch.colorRefused)
                               | Some c ->
-                                  onGroup (fun g -> g.run(SetGroupBorderColor(Some c)); readAgain g) hwnd
+                                  onGroup (fun g -> g.run(SetGroupBorderColor(Some(Theme.colorChoice c))); readAgain g) hwnd
                                   None } }]
     /// A row dragged to a place of its own is on no alignment.
     let private alignmentChoice =
@@ -575,13 +605,13 @@ module Commands =
     /// takes each colour as it is picked, and Cancel or Esc gives it back the one it had.
     let private customTabColor hwnd =
         let dark = Theme.darkBar (ThemeService.currentAppearance().tabNormalBgColor)
-        let initial = currentTabColor hwnd |> Option.map(Theme.tabColor dark) |> Option.defaultValue Drawing.Color.SteelBlue
+        let initial = currentTabColor hwnd |> Option.map(Theme.colorToken dark) |> Option.defaultValue (FixedColor Drawing.Color.SteelBlue)
         let previous = Services.program.getTabColorOverride hwnd
         let show color = onTab (fun g hwnd -> g.run(SetTabColor(hwnd,color))) hwnd
         let mutable last = initial
-        ColorPicker.show (Win32Helper.GetVisibleWindowRectangle hwnd) initial
-            (fun color -> last <- color; show (Some(CustomColor color)))
-            (fun kept -> if kept && last<>initial then setTabColor hwnd (CustomColor last) else show previous)
+        ColorPicker.show (Win32Helper.GetVisibleWindowRectangle hwnd) (dark,initial)
+            (fun color -> last <- color; show (Some(Theme.colorChoice color)))
+            (fun kept -> if kept && last<>initial then setTabColor hwnd (Theme.colorChoice last) else show previous)
     /// Something to remember or forget: a colour on the tab, or one the app keeps.
     let private canRememberTabColor hwnd =
         hasGroup hwnd && (AppTabColors.remembered (processPath hwnd) || (currentTabColor hwnd).IsSome)
@@ -1068,9 +1098,13 @@ module Commands =
             snd (workspaces()) |> List.map(fun (ws,count) ->
                 choice ws.name (tr (Strings.TabSearch.windows count)) (fun () -> Services.program.restoreWorkspaceNamed ws.name)))
         choosing "delete-workspace" Strings.Commands.deleteWorkspace WorkspaceCommands anyWorkspace (fun _ -> deleteChoices())
+        for id,label,action in TabThemeActions.entries do
+            let text = {Strings.Settings.tabColorPreset with caption=label;description=Strings.Themes.title}
+            plain id text SettingsCommands always (fun _ ->
+                Services.tryGet<ITabThemeActions>() |> Option.iter(fun themes -> themes.Run action))
         // The buttons beside the Appearance page's preset list, for the look in use.
         plain "swap-tab-colors" Strings.Commands.swapTabColors SettingsCommands always (fun _ ->
-            Services.settings.updateAppearance(PaletteEditing.edit (ThemeService.currentIsDark()) PaletteEditing.swapActiveInactive))
+            Services.settings.updateAppearance(PaletteEditing.swapColors (ThemeService.currentIsDark())))
         // Never dimmed, as no settings command is: with nothing to reset it changes nothing.
         plain "reset-tab-colors" Strings.Commands.resetTabColors SettingsCommands always (fun _ ->
             Services.settings.updateAppearance(PaletteEditing.resetColors (ThemeService.currentIsDark())))
@@ -1181,22 +1215,27 @@ module Commands =
 
     /// A shortcut acts on the foreground window and the current appearance, never on
     /// the preview or window captured when the shortcut was recorded.
-    let choiceCommands =
+    let private fixedChoices,libraryChoices =
         let parents = all |> List.map(fun command -> command.id,command) |> Map.ofList
         let direct parentId key label run =
             let parent = parents.[parentId]
             { parent with id=key; shortcut=Some key; listed=false; chooses=false; choiceLabels=[]
                           text={ parent.text with caption=both parent.text.caption label }
                           current=(fun _ -> ""); run=run }
+        let presetHistory = ChoiceHistory<string>(),ChoiceHistory<string>()
         let setting (item:SettingDefinition) options =
             let parent = SettingRows.commandId item
             // Only the previous value's key survives the press. Rebuild its action
             // so restoring a preset keeps subsequent edits and the current theme.
-            let light,dark = ChoiceHistory<string>(),ChoiceHistory<string>()
+            let light,dark =
+                if item.id=SettingRows.presetId then presetHistory else ChoiceHistory<string>(),ChoiceHistory<string>()
             [ for stored,label in options do
                 let key = ChoiceShortcut.key item.id stored
                 yield direct parent key label (finished (fun hwnd ->
-                    match parents.[parent].run hwnd with
+                    let result =
+                        if item.id=SettingRows.presetId then Choose(SettingRows.presetChoices true)
+                        else parents.[parent].run hwnd
+                    match result with
                     | Choose choices ->
                         let apply next =
                             choices |> List.tryFind(fun option -> option.shortcutKey=Some next)
@@ -1236,6 +1275,12 @@ module Commands =
                     if inherited && g.borderStyle=style then g.run UseGlobalBorder
                 history.Toggle(name,(field before=value),(before,g.borderOverrideStyle.IsNone),(fun () -> set value),restore))
         let groupIcons = Runtime.CompilerServices.ConditionalWeakTable<IGroup,ChoiceHistory<string option>>()
+        let themeOptions (theme:TabThemeDefinition) =
+            [ for key in ThemeRegistry.choiceKeys theme ->
+                key,(if key=theme.id then theme.name else both theme.name Strings.Themes.alternate) ]
+        let userThemes() =
+            setting (SettingsCatalog.find SettingRows.presetId)
+                [for file in ThemeRegistry.files() do yield! themeOptions file.definition]
         [ for item in SettingsCatalog.all |> List.filter SettingRows.takesKey do
               let options =
                   match item.binding with
@@ -1243,7 +1288,9 @@ module Commands =
                   | _ when item.id="switch-tabs-by-number" ->
                       List.zip SettingRows.numberKeyValues (SettingRows.numberKeyOptions() |> List.map fst)
                   | _ when item.id=SettingRows.presetId ->
-                      List.ofArray (Array.zip ThemePresets.keys ThemePresets.names) @ [ThemePresets.customKey,Strings.Appearance.custom]
+                      [ for theme in TabThemeBuiltins.withLegacy do yield! themeOptions theme
+                        yield ThemePresets.customKey,Strings.Appearance.custom
+                        yield ThemeRegistry.alternateKey ThemePresets.customKey,both Strings.Appearance.custom Strings.Themes.alternate ]
                   | _ -> []
               if not options.IsEmpty then yield! setting item options
           for id,label,commands,_ in groupDefaults do
@@ -1293,11 +1340,12 @@ module Commands =
                       history.Toggle(target,(current=action),current,(fun () -> set action),set)))
               yield bind "none" Strings.MouseGestures.noAction None
               for command in forGestures() do
-                  yield bind command.id command.text.caption (Some(GestureCommand command.id)) ]
-    let shortcutCommands = all @ choiceCommands
+                  yield bind command.id command.text.caption (Some(GestureCommand command.id)) ],userThemes
+    let choiceCommands() = libraryChoices() @ fixedChoices
+    let shortcutCommands() = all @ choiceCommands()
     /// Most values have no binding. Avoid registering or writing thousands of empty shortcuts.
-    let boundChoices getHotKey = choiceCommands |> List.filter(fun command -> getHotKey command.id<>0)
-    let private byKey = shortcutCommands |> List.choose(fun command -> command.shortcut |> Option.map(fun key -> key,command)) |> Map.ofList
+    let boundChoices getHotKey = choiceCommands() |> List.filter(fun command -> getHotKey command.id<>0)
+    let private byKey = all @ fixedChoices |> List.choose(fun command -> command.shortcut |> Option.map(fun key -> key,command)) |> Map.ofList
 
     /// What a command is called for the window in front: pinning says which way it goes.
     let textFor (command:Command) (hwnd:IntPtr) =
@@ -1307,7 +1355,11 @@ module Commands =
             { command.text with caption=Strings.TabMenu.closeBelow }
         else command.text
     /// The command a shortcut key belongs to.
-    let byShortcut key = Map.tryFind key byKey
+    let byShortcut key =
+        match Map.tryFind key byKey with
+        | None when key.StartsWith(ChoiceShortcut.key SettingRows.presetId "",StringComparison.Ordinal) ->
+            libraryChoices() |> List.tryFind(fun command -> command.id=key)
+        | command -> command
     let categoryOf key = byShortcut key |> Option.map(fun command -> command.category)
     /// Where a key is held, by its registration's name: a window shortcut's, which brings a window
     /// from anywhere, everywhere.
@@ -1331,7 +1383,7 @@ module Commands =
     /// The command, other than the one on `key`, whose shortcut is `code`.
     let holder (getHotKey:string -> int) key code =
         if code=0 then None
-        else shortcutCommands |> List.tryFind(fun other -> match other.shortcut with Some k -> k<>key && getHotKey k=code | None -> false)
+        else shortcutCommands() |> List.tryFind(fun other -> match other.shortcut with Some k -> k<>key && getHotKey k=code | None -> false)
     /// Keys the palette and the window search take inside them, set as shortcuts are but never
     /// registered for the whole desktop.
     let listKeys = ["listNext";"listPrevious"]

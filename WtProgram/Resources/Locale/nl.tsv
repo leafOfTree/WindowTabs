@@ -545,7 +545,7 @@ Settings.tabOpacity.caption	Dekking van tabbladen (%)
 Settings.tabOpacity.description	Onder 100% zijn tabbladen doorschijnend. Onder de muisaanwijzer worden ze ondoorzichtig.
 Settings.tabOpacity.keywords	transparantie transparant doorschijnend alfa
 Settings.activeTabIndicator.caption	Markering van actief tabblad
-Settings.activeTabIndicator.description	Kies hoe het actieve tabblad wordt gemarkeerd.
+Settings.activeTabIndicator.description	Standaardstijl als het thema geen indicator instelt.
 Settings.activeTabIndicator.keywords	geselecteerd tabblad markeren
 Settings.indicatorStyles.0	Lange balk
 Settings.indicatorStyles.1	Korte balk
@@ -637,7 +637,7 @@ Appearance.tabColors	Tabbladkleuren
 Appearance.show	Weergeven
 Appearance.tabBar	Tabbladbalk
 Appearance.colorPreset	Kleurvoorinstelling
-Appearance.custom	Aangepast
+Appearance.custom	Handmatige kleuren
 Appearance.switcherMagic	Magische kaarten
 Appearance.wheelArc	Boog
 Appearance.wheelCards	Horizontale kaarten
@@ -1426,3 +1426,132 @@ Diagnostics.eventHooks	Gebeurtenishooks
 Diagnostics.desktopHooks	Globale hooks
 Diagnostics.groups	Groepen
 Diagnostics.tabs	Tabbladen
+Themes.title	Tabbladthema’s
+Themes.browse	Thema’s beheren…
+Themes.edit	Tabbladthema bewerken…
+Themes.duplicate	Kopiëren naar Mijn thema’s
+Themes.saveAs	Thema opslaan als…
+Themes.importFile	Themabestand importeren…
+Themes.paste	Thema-JSON plakken…
+Themes.copy	Thema-JSON kopiëren
+Themes.exportFile	Thema exporteren…
+Themes.folder	Themamap openen
+Themes.reload	Thema’s opnieuw laden
+Themes.remove	Thema verwijderen…
+Themes.search	Thema’s zoeken
+Themes.all	Alle thema’s
+Themes.classic	Kleuren
+Themes.editors	Editors
+Themes.vivid	Levendig
+Themes.gradients	Kleurverlopen
+Themes.styled	Bijzondere stijlen
+Themes.tryEffects	Klik op een rij om kleurverlopen, matglas of andere effecten toe te passen.
+Themes.collapseAll	Alles samenvouwen
+Themes.expandAll	Alles uitvouwen
+Themes.restore	Herstellen
+Themes.restoreBuiltin	Ingebouwd thema herstellen…
+Themes.confirmRestore	De oorspronkelijke kleuren en effecten van de lichte en donkere versies herstellen? Je wijzigingen aan dit thema gaan verloren.
+Themes.inUse	Huidig
+Themes.personal	Mijn thema’s
+Themes.noneFound	Geen overeenkomende thema’s
+Themes.alert	Melding
+Themes.active	Actief
+Themes.inactive	Inactief
+Themes.hover	Aanwijzen
+Themes.alternate	Andere variant
+Themes.more	Meer
+Themes.editCopy	Dupliceren en bewerken
+Themes.newTheme	Nieuw thema
+Themes.preview	Livevoorbeeld
+Themes.effects	Effecten
+Themes.accent	Indicatorkleur
+Themes.border	Scheidingslijn
+Themes.activeInk	Actieve tekst
+Themes.inactiveInk	Inactieve tekst
+Themes.fixedColor	Eigen kleur
+Themes.autoColor	Automatisch
+Themes.followText	Tekstkleur gebruiken
+Themes.followAccent	Accentkleur gebruiken
+Themes.followBorder	Kleur van scheidingslijn
+Themes.byBackground	Volgens achtergrondtint
+Themes.startColor	Begin kleurverloop
+Themes.systemAccent	Windows-accent
+Themes.adaptiveAccent	Adaptief accent
+Themes.windowsAllTabs	Windows (alle tabbladen)
+Themes.windowsActiveTab	Windows (actief tabblad)
+Themes.gradient	Kleurverloop
+Themes.solid	Effen
+Themes.fill	Tabbladvulling
+Themes.imageFit	Passend
+Themes.imageZoomIn	Inzoomen
+Themes.imageZoomOut	Uitzoomen
+Themes.imagePan	Zoom met het muiswiel. Sleep buiten de selectie om te verschuiven.
+Themes.imageCrop	Versleep een rand om bij te snijden. Zoom met het muiswiel.
+Themes.imageText	Op drukke afbeeldingen maakt een halfdoorzichtige achtergrond titels beter leesbaar.
+Themes.imagePaste	Afbeelding plakken
+Themes.imageUrl	Afbeeldings-URL (HTTPS)
+Themes.imageLoad	Laden
+Themes.imageLoading	Afbeelding laden…
+Themes.imageLinkError	Kan de afbeelding niet laden. Controleer de link of plak de afbeelding.
+Themes.imageLayout	Plaatsing
+Themes.imageTile	Naast elkaar
+Themes.imageStrip	Over de hele balk
+Themes.imageActive	Alleen actief tabblad
+Themes.imageEach	Elk tabblad
+Themes.imageAdjust	Vervangen of bijsnijden…
+Themes.imageDrop	Sleep hier een afbeelding naartoe of plak met Ctrl+V.
+Themes.imageError	Kies een PNG-, JPEG-, GIF- of BMP-afbeelding van maximaal 32 MB en 48 megapixels.
+Themes.glass	Matglas
+Themes.materials	Materialen
+Themes.metal	Geborsteld metaal
+Themes.wood	Houtnerf
+Themes.carbon	Koolstofvezel
+Themes.foil	Holografische folie
+Themes.blueprint	Blauwdruk
+Themes.film	Filmstrook
+Themes.celadon	Celadonglazuur
+Themes.gold	Geborsteld goud
+Themes.blurRadius	Bureaubladachtergrond vervagen
+Themes.tintOpacity	Dekking van de tint (%)
+Themes.glassFallback	Het glaseffect is niet beschikbaar. Er wordt een effen kleur gebruikt.
+Themes.endColor	Eindkleur
+Themes.angle	Hoek (°)
+Themes.activeStroke	Actieve rand
+Themes.inactiveStroke	Inactieve rand
+Themes.both	Licht en donker
+Themes.variants	Varianten
+Themes.editing	Bewerken
+Themes.invalid	Controleer het themabestand
+Themes.nameRequired	Voer een themanaam van maximaal 100 tekens in.
+Themes.nameUsed	Deze themanaam is al in gebruik.
+Themes.changed	Het themabestand is gewijzigd. Laad de thema’s opnieuw voordat u ze bewerkt.
+Themes.tooLarge	Themabestanden mogen maximaal 256 kB groot zijn.
+Themes.confirmDelete	Dit themabestand verwijderen? Tabbladen met dit thema krijgen het standaardthema terug.
+Themes.copied	Thema-JSON gekopieerd.
+Themes.skipped	Overgeslagen themabestanden
+Themes.badGradient	De tekst is niet goed leesbaar met dit kleurverloop. Er wordt een effen kleur gebruikt.
+Themes.highContrast	Hoog contrast in Windows heeft voorrang op tabbladthema’s.
+Themes.nord	Nord
+Themes.dracula	Dracula
+Themes.solarized	Solarized
+Themes.gruvbox	Gruvbox
+Themes.catppuccin	Catppuccin
+Themes.tokyoNight	Tokyo Night
+Themes.oneDark	One Dark
+Themes.github	GitHub
+Themes.vividGreen	Felgroen
+Themes.vividOrange	Feloranje
+Themes.vividSky	Helder hemelsblauw
+Themes.vividRed	Felrood
+Themes.underline	Onderstreping
+Themes.minimalOutline	Fijne rand
+Themes.sunsetGradient	Zonsondergang
+Themes.auroraGradient	Poollicht
+Themes.sunriseGradient	Zonsopgang
+Themes.sakuraGradient	Kersenbloesem
+Themes.irisGradient	Iris
+Themes.lagoonGradient	Lagune
+Themes.limeGradient	Limoen
+Themes.moonlightGradient	Maanlicht
+Themes.highContrastMono	Hoog contrast zwart-wit
+Themes.retroTerminal	Retroterminal

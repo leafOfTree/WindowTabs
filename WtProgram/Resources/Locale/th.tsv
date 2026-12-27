@@ -545,7 +545,7 @@ Settings.tabOpacity.caption	ความทึบของแท็บ (%)
 Settings.tabOpacity.description	เมื่อค่าต่ำกว่า 100% แท็บจะโปร่งแสงและจะทึบเมื่อวางตัวชี้เมาส์เหนือแท็บ
 Settings.tabOpacity.keywords	ความโปร่งใส โปร่งใส โปร่งแสง อัลฟา
 Settings.activeTabIndicator.caption	ตัวบ่งชี้แท็บที่ใช้งาน
-Settings.activeTabIndicator.description	เลือกวิธีเน้นแท็บที่กำลังใช้งาน
+Settings.activeTabIndicator.description	ใช้รูปแบบเริ่มต้นนี้เมื่อธีมไม่ได้กำหนดตัวบ่งชี้
 Settings.activeTabIndicator.keywords	แท็บที่เลือก เน้น
 Settings.indicatorStyles.0	แถบยาว
 Settings.indicatorStyles.1	แถบสั้น
@@ -637,7 +637,7 @@ Appearance.tabColors	สีของแท็บ
 Appearance.show	แสดง
 Appearance.tabBar	แถบแท็บ
 Appearance.colorPreset	ชุดสีสำเร็จรูป
-Appearance.custom	กำหนดเอง
+Appearance.custom	สีที่กำหนดเอง
 Appearance.switcherMagic	การ์ด Magic
 Appearance.wheelArc	ส่วนโค้ง
 Appearance.wheelCards	การ์ดแนวนอน
@@ -1426,3 +1426,132 @@ Diagnostics.eventHooks	ฮุกเหตุการณ์
 Diagnostics.desktopHooks	ฮุกทั่วทั้งเดสก์ท็อป
 Diagnostics.groups	กลุ่ม
 Diagnostics.tabs	แท็บ
+Themes.title	ธีมแท็บ
+Themes.browse	จัดการธีม…
+Themes.edit	แก้ไขธีมแท็บ…
+Themes.duplicate	คัดลอกไปยังธีมของฉัน
+Themes.saveAs	บันทึกธีมเป็น…
+Themes.importFile	นำเข้าไฟล์ธีม…
+Themes.paste	วาง JSON ของธีม…
+Themes.copy	คัดลอก JSON ของธีม
+Themes.exportFile	ส่งออกธีม…
+Themes.folder	เปิดโฟลเดอร์ธีม
+Themes.reload	โหลดธีมใหม่
+Themes.remove	ลบธีม…
+Themes.search	ค้นหาธีม
+Themes.all	ธีมทั้งหมด
+Themes.classic	สี
+Themes.editors	โปรแกรมแก้ไข
+Themes.vivid	สดใส
+Themes.gradients	การไล่ระดับสี
+Themes.styled	สไตล์พิเศษ
+Themes.tryEffects	คลิกแถวเพื่อใช้การไล่สี กระจกฝ้า หรือเอฟเฟกต์อื่นๆ
+Themes.collapseAll	ยุบทั้งหมด
+Themes.expandAll	ขยายทั้งหมด
+Themes.restore	คืนค่า
+Themes.restoreBuiltin	คืนค่าธีมในตัว…
+Themes.confirmRestore	คืนค่าสีและเอฟเฟ็กต์เดิมทั้งแบบสว่างและแบบมืดหรือไม่ การเปลี่ยนแปลงที่คุณทำกับธีมนี้จะหายไป
+Themes.inUse	ปัจจุบัน
+Themes.personal	ธีมของฉัน
+Themes.noneFound	ไม่พบธีมที่ตรงกัน
+Themes.alert	แจ้งเตือน
+Themes.active	ใช้งาน
+Themes.inactive	ไม่ได้ใช้งาน
+Themes.hover	ชี้เมาส์
+Themes.alternate	อีกแบบหนึ่ง
+Themes.more	เพิ่มเติม
+Themes.editCopy	ทำสำเนาแล้วแก้ไข
+Themes.newTheme	ธีมใหม่
+Themes.preview	ตัวอย่างแบบสด
+Themes.effects	เอฟเฟ็กต์
+Themes.accent	สีตัวบ่งชี้
+Themes.border	เส้นคั่น
+Themes.activeInk	ข้อความแท็บที่ใช้งาน
+Themes.inactiveInk	ข้อความแท็บที่ไม่ได้ใช้งาน
+Themes.fixedColor	กำหนดสีเอง
+Themes.autoColor	อัตโนมัติ
+Themes.followText	ใช้สีข้อความ
+Themes.followAccent	ใช้สีเน้น
+Themes.followBorder	ใช้สีเส้นคั่น
+Themes.byBackground	ตามความสว่างของพื้นหลัง
+Themes.startColor	สีเริ่มต้นของการไล่ระดับ
+Themes.systemAccent	สีเน้น Windows
+Themes.adaptiveAccent	สีเน้นแบบปรับได้
+Themes.windowsAllTabs	Windows (ทุกแท็บ)
+Themes.windowsActiveTab	Windows (แท็บที่ใช้งาน)
+Themes.gradient	ไล่ระดับสี
+Themes.solid	สีเดียว
+Themes.fill	พื้นหลังแท็บ
+Themes.imageFit	พอดี
+Themes.imageZoomIn	ขยาย
+Themes.imageZoomOut	ย่อ
+Themes.imagePan	เลื่อนล้อเมาส์เพื่อซูม ลากด้านนอกกรอบเพื่อเลื่อนภาพ
+Themes.imageCrop	ลากขอบเพื่อปรับกรอบ เลื่อนล้อเมาส์เพื่อซูม
+Themes.imageText	เพิ่มพื้นหลังโปร่งแสงใต้ชื่อแท็บเมื่อภาพมีรายละเอียดมาก
+Themes.imagePaste	วางรูปภาพ
+Themes.imageUrl	URL รูปภาพ (HTTPS)
+Themes.imageLoad	โหลด
+Themes.imageLoading	กำลังโหลดรูปภาพ…
+Themes.imageLinkError	โหลดรูปภาพไม่ได้ ตรวจสอบลิงก์หรือวางรูปภาพ
+Themes.imageLayout	การจัดวาง
+Themes.imageTile	เรียงซ้ำ
+Themes.imageStrip	ตลอดทั้งแถบ
+Themes.imageActive	เฉพาะแท็บที่ใช้งาน
+Themes.imageEach	แต่ละแท็บ
+Themes.imageAdjust	เปลี่ยนหรือครอบตัด…
+Themes.imageDrop	วางรูปภาพที่นี่หรือกด Ctrl+V เพื่อวาง
+Themes.imageError	เลือกรูปภาพ PNG, JPEG, GIF หรือ BMP ขนาดไม่เกิน 32 MB และ 48 ล้านพิกเซล
+Themes.glass	กระจกฝ้า
+Themes.materials	วัสดุ
+Themes.metal	โลหะขัดลาย
+Themes.wood	ลายไม้
+Themes.carbon	คาร์บอนไฟเบอร์
+Themes.foil	ฟอยล์โฮโลแกรม
+Themes.blueprint	พิมพ์เขียว
+Themes.film	ฟิล์มภาพยนตร์
+Themes.celadon	เคลือบศิลาดล
+Themes.gold	ทองลายขัด
+Themes.blurRadius	เบลอวอลเปเปอร์
+Themes.tintOpacity	ความทึบของสี (%)
+Themes.glassFallback	ขณะนี้ใช้เอฟเฟ็กต์กระจกไม่ได้ จะแสดงสีทึบแทน
+Themes.endColor	สีสิ้นสุด
+Themes.angle	มุม (°)
+Themes.activeStroke	เส้นขอบที่ใช้งาน
+Themes.inactiveStroke	เส้นขอบที่ไม่ได้ใช้งาน
+Themes.both	สว่างและมืด
+Themes.variants	รูปแบบ
+Themes.editing	กำลังแก้ไข
+Themes.invalid	ตรวจสอบไฟล์ธีม
+Themes.nameRequired	ป้อนชื่อธีมไม่เกิน 100 อักขระ
+Themes.nameUsed	มีการใช้ชื่อธีมนี้แล้ว
+Themes.changed	ไฟล์ธีมมีการเปลี่ยนแปลง โปรดโหลดธีมใหม่ก่อนแก้ไข
+Themes.tooLarge	ไฟล์ธีมต้องมีขนาดไม่เกิน 256 KB
+Themes.confirmDelete	ลบไฟล์ธีมนี้หรือไม่ แท็บที่ใช้ธีมนี้จะกลับไปใช้ธีมเริ่มต้น
+Themes.copied	คัดลอก JSON ของธีมแล้ว
+Themes.skipped	ไฟล์ธีมที่ข้าม
+Themes.badGradient	การไล่ระดับสีนี้ทำให้ข้อความอ่านยาก จึงจะใช้สีเดียวแทน
+Themes.highContrast	โหมดความคมชัดสูงของ Windows จะแทนที่ธีมแท็บ
+Themes.nord	Nord
+Themes.dracula	Dracula
+Themes.solarized	Solarized
+Themes.gruvbox	Gruvbox
+Themes.catppuccin	Catppuccin
+Themes.tokyoNight	Tokyo Night
+Themes.oneDark	One Dark
+Themes.github	GitHub
+Themes.vividGreen	เขียวสด
+Themes.vividOrange	ส้มสด
+Themes.vividSky	ฟ้าสด
+Themes.vividRed	แดงสด
+Themes.underline	ขีดเส้นใต้
+Themes.minimalOutline	เส้นขอบบาง
+Themes.sunsetGradient	ไล่สีอาทิตย์ตก
+Themes.auroraGradient	ไล่สีแสงเหนือ
+Themes.sunriseGradient	ไล่สีอรุณรุ่ง
+Themes.sakuraGradient	ไล่สีซากุระ
+Themes.irisGradient	ไล่สีไอริส
+Themes.lagoonGradient	ไล่สีลากูน
+Themes.limeGradient	ไล่สีมะนาว
+Themes.moonlightGradient	ไล่สีแสงจันทร์
+Themes.highContrastMono	ขาวดำความคมชัดสูง
+Themes.retroTerminal	เทอร์มินัลย้อนยุค

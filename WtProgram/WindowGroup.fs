@@ -197,6 +197,8 @@ module WindowTabLayout =
             match style.color with
             | None -> 0
             | Some(PaletteColor i) -> i+1
+            | Some(AccentColor WindowsAccent) -> 0x2000000
+            | Some(AccentColor AdaptiveAccent) -> 0x2000001
             | Some(CustomColor c) -> 0x1000000 ||| (c.ToArgb() &&& 0xffffff)
         WinUserApi.SetProp(hwnd,borderKey,IntPtr(shape)) |> ignore
         if color=0 then WinUserApi.RemoveProp(hwnd,colorKey) |> ignore
@@ -208,6 +210,8 @@ module WindowTabLayout =
         let color =
             if code>0 && code<=Theme.tabPaletteSize then Some(PaletteColor(code-1))
             elif code>=0x1000000 && code<=0x1ffffff then Some(CustomColor(Color.FromRGB(code &&& 0xffffff)))
+            elif code=0x2000000 then Some(AccentColor WindowsAccent)
+            elif code=0x2000001 then Some(AccentColor AdaptiveAccent)
             else None
         let visibility = match shape >>> 21 with 1 -> Some true | 2 -> Some false | _ -> None
         let style = { visibility=visibility; width=shape &&& 31; radius=((shape >>> 5) &&& 127)-1; opacity=(shape >>> 12) &&& 127
@@ -679,8 +683,10 @@ module GroupBorder =
         let code = text.Trim()
         let digits = if code.StartsWith("#") then code.Substring(1) else code
         if digits.Length=6 && Seq.forall Uri.IsHexDigit digits then Theme.parseTabColor ("#"+digits) else None
-    let colors = (Strings.TabMenu.borderAuto,None) ::
-                 (Theme.tabColorOrder |> List.map(fun index -> Strings.Settings.tabColorNames.[index],Some(PaletteColor index)))
+    let colors =
+        [ yield Strings.TabMenu.borderAuto,None
+          for index in Theme.tabColorOrder do yield Strings.Settings.tabColorNames.[index],Some(PaletteColor index)
+          for source in [WindowsAccent;AdaptiveAccent] do yield SystemAccent.label source,Some(AccentColor source) ]
     let visible count width = count>1 && width>0
     let alpha activeOnly active opacity =
         if activeOnly && not active then 0uy
@@ -1524,7 +1530,24 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
                     | None when captionMoving -> this.onExitMoveSize()
                     | _ -> ()))
 
-        this.ts.setTabAppearance(this.tabAppearance)
+        themeSubscription <- Some(ThemeService.changed.Subscribe(fun () ->
+            this.invokeAsync <| fun() ->
+                if not isDestroyed.value then
+                    logicalAppearance <- ThemeService.currentAppearance()
+                    this.applyTabColors()
+                    let next = logicalAppearance.scaled
+                    let geometryChanged = TabGeometry.fromAppearance next <> TabGeometry.fromAppearance appearanceSnapshot
+                    if next <> appearanceSnapshot then
+                        appearanceSnapshot <- next
+                        this.ts.setTabAppearance(next)
+                        this.updateSplitChrome()
+                        if geometryChanged then geometryChangedEvent.Trigger()
+                    groupFrame |> Option.iter(fun frame -> frame.refreshTheme(); this.updateGroupFrame())))
+        // The wallpaper or a theme edit can arrive between the initial
+        // snapshot and strip setup. Subscribe before taking the first frame.
+        logicalAppearance <- ThemeService.currentAppearance()
+        appearanceSnapshot <- logicalAppearance.scaled
+        this.ts.setTabAppearance(appearanceSnapshot)
         let borderSubscription = Services.settings.notifyValue "showGroupBorders" (fun value ->
             this.invokeAsync(fun () ->
                 if not isDestroyed.value then
@@ -1563,19 +1586,6 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
         let opacitySubscription = Services.settings.notifyValue "tabOpacity" (fun value ->
             this.invokeAsync(fun() -> if not isDestroyed.value then this.ts.opacity <- unbox value))
         exitedEvent.Publish.Add(fun _ -> opacitySubscription.Dispose())
-        themeSubscription <- Some(ThemeService.changed.Subscribe(fun () ->
-            this.invokeAsync <| fun() ->
-                if not isDestroyed.value then
-                    logicalAppearance <- ThemeService.currentAppearance()
-                    this.applyTabColors()
-                    let next = logicalAppearance.scaled
-                    let geometryChanged = TabGeometry.fromAppearance next <> TabGeometry.fromAppearance appearanceSnapshot
-                    if next <> appearanceSnapshot then
-                        appearanceSnapshot <- next
-                        this.ts.setTabAppearance(next)
-                        this.updateSplitChrome()
-                        if geometryChanged then geometryChangedEvent.Trigger()
-                    groupFrame |> Option.iter(fun frame -> frame.refreshTheme(); this.updateGroupFrame())))
 
         Cell.listen <| fun() ->
             this.ts.zorder <- zorderCell.value.map(Tab)
@@ -2321,7 +2331,7 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
         this.updateGroupFrame()
 
     member private this.setBorder(value:GroupBorderStyle option) =
-        let validColor = function PaletteColor i -> i>=0 && i<Theme.tabPaletteSize | CustomColor _ -> true
+        let validColor = function PaletteColor i -> i>=0 && i<Theme.tabPaletteSize | CustomColor _ | AccentColor _ -> true
         if value<>borderOverride && Option.forall (fun (style:GroupBorderStyle) -> style.valid && Option.forall validColor style.color) value then
             let wasEnabled = borderEnabled()
             borderOverride <- value

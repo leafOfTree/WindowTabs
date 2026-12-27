@@ -7,6 +7,7 @@ module ThemeService =
     let private changedEvent = Event<unit>()
     let changed = changedEvent.Publish
     let notifyChanged() = changedEvent.Trigger()
+
     let private darkPreference name =
         try
             use key = Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize")
@@ -47,14 +48,30 @@ module ThemeService =
         | Some(owner,value) when owner<>System.Threading.Thread.CurrentThread.ManagedThreadId -> value
         | _ -> Services.settings.appearance
 
-    let currentIsDark() =
-        Theme.usesDark (currentPreferences()).mode (cachedSystemDark())
+    let isDarkFor (preferences:AppearancePreferences) =
+        Theme.usesDark preferences.mode (cachedSystemDark())
+    let currentIsDark() = isDarkFor (currentPreferences())
+
+    let mutable private wallpaper : GlassWallpaperCache option = None
+    let wallpaperUnavailable() =
+        System.Threading.Volatile.Read(&wallpaper) |> Option.exists(fun cache -> cache.Unavailable)
+    let withWallpaper (appearance:TabAppearanceInfo) =
+        let effects = appearance.tabEffects
+        match effects.fill with
+        | GlassFill _ ->
+            match System.Threading.Volatile.Read(&wallpaper) |> Option.bind(fun cache -> cache.Get()) with
+            | Some picture ->
+                let layer = {wallpaper=picture;origin=picture.PreviewCenter}
+                {appearance with tabEffects={effects with glassLayer=Some layer}}
+            | None -> {appearance with tabEffects={effects with fill=SolidFill; glassLayer=None}}
+        | _ -> appearance
 
     let currentAppearance() =
         let settings = currentPreferences()
-        Theme.resolve settings.mode (cachedSystemDark()) SystemInformation.HighContrast
-            settings.useCustomColors settings.geometry
-            (ThemePresets.following false settings settings.lightPalette) (ThemePresets.following true settings settings.darkPalette)
+        let dark = isDarkFor settings
+        let palette,effects = ThemePresets.profile dark settings
+        Theme.resolveWith dark SystemInformation.HighContrast settings.useCustomColors settings.geometry palette effects
+        |> withWallpaper
 
     /// SystemEvents raises each notification from the thread that owns its hidden window and
     /// waits while every subscribing thread handles it - WinForms controls on the tab group
@@ -69,9 +86,23 @@ module ThemeService =
         thread.Start()
         thread.Join()
 
-    let startMonitoring() =
+    let startMonitoring dispatcher readWallpaper =
         refreshSystemTheme()
-        let handler = UserPreferenceChangedEventHandler(fun _ _ -> refreshSystemTheme(); notifyChanged())
+        let cache = new GlassWallpaperCache(dispatcher,readWallpaper,notifyChanged)
+        System.Threading.Volatile.Write(&wallpaper,Some cache)
+        let handler = UserPreferenceChangedEventHandler(fun _ e ->
+            refreshSystemTheme()
+            match e.Category with
+            | UserPreferenceCategory.Desktop | UserPreferenceCategory.General | UserPreferenceCategory.Color
+            | UserPreferenceCategory.VisualStyle | UserPreferenceCategory.Accessibility -> cache.Invalidate()
+            | _ -> ()
+            notifyChanged())
+        let display = EventHandler(fun _ _ -> cache.Invalidate(); notifyChanged())
         SystemEvents.UserPreferenceChanged.AddHandler(handler)
+        SystemEvents.DisplaySettingsChanged.AddHandler(display)
         { new IDisposable with
-            member _.Dispose() = SystemEvents.UserPreferenceChanged.RemoveHandler(handler) }
+            member _.Dispose() =
+                SystemEvents.UserPreferenceChanged.RemoveHandler(handler)
+                SystemEvents.DisplaySettingsChanged.RemoveHandler(display)
+                System.Threading.Volatile.Write(&wallpaper,None)
+                (cache :> IDisposable).Dispose() }

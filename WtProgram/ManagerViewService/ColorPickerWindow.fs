@@ -7,11 +7,12 @@ open System.Windows.Forms
 /// place a colour is picked looks the same rather than opening the system's colour box. A window
 /// of its own rather than a drop-down: a drop-down never hears of a click in another app, so it
 /// stayed open over the window it was colouring. A click elsewhere keeps the colour, as in Settings.
-type ColorPickerWindow(initial:Color) =
+type ColorPickerWindow(initial:Color,?source:ThemeColorToken,?dark:bool) =
     inherit Form(FormBorderStyle=FormBorderStyle.None,ShowInTaskbar=false,StartPosition=FormStartPosition.Manual,
                  TopMost=true,KeyPreview=true,Font=SettingsUi.bodyFont())
     let finished = Event<bool>()
     let picker = new SettingsColorPicker(Color=initial)
+    let changed = Event<ThemeColorToken>()
     let mutable ended = false
     let mutable wired = false
     let finish keep =
@@ -25,6 +26,7 @@ type ColorPickerWindow(initial:Color) =
     member val Area = Rectangle.Empty with get,set
     /// Each colour as it is picked or typed.
     member _.Changed = picker.Changed
+    member _.TokenChanged = changed.Publish
     /// Once, as it closes: whether the colour is kept.
     member _.Finished = finished.Publish
     member _.Picker = picker
@@ -52,6 +54,20 @@ type ColorPickerWindow(initial:Color) =
             this.ForeColor <- p.text
             this.Controls.Add(picker)
             picker.ShowCode()
+            let dark = defaultArg dark (ThemeService.currentIsDark())
+            let mutable current = defaultArg source (FixedColor initial)
+            let select token =
+                current <- token
+                picker.Color <- SystemAccent.color dark token
+                changed.Trigger token
+            let sources = new ColorSourcePanel("tab-color",false,Option.iter select)
+            let sync() = sources.ShowSource(dark,Some current,None) |> ignore
+            picker.AddOptions(sources,sources.Measure)
+            sync()
+            changed.Publish.Add(fun _ -> sync())
+            picker.Changed.Add(fun value ->
+                current <- FixedColor value
+                changed.Trigger current)
             picker.BackColor <- p.surface
             picker.ApplyTheme()
             // The picker keeps 6px round its parts; 8 more make the window's margin 14 all round.
@@ -82,8 +98,8 @@ type ColorPickerWindow(initial:Color) =
             e.Graphics.DrawRectangle(pen,0,0,this.ClientSize.Width-1,this.ClientSize.Height-1)
 
 module ColorPickerPopup =
-    let show (area:Rectangle) (initial:Color) (changed:Color -> unit) (closed:bool -> unit) =
-        let window = new ColorPickerWindow(initial,Area=area)
-        window.Changed.Add(changed)
+    let show (area:Rectangle) (dark,initial) (changed:ThemeColorToken -> unit) (closed:bool -> unit) =
+        let window = new ColorPickerWindow(SystemAccent.color dark initial,source=initial,dark=dark,Area=area)
+        window.TokenChanged.Add(changed)
         window.Finished.Add(closed)
         window.Show()

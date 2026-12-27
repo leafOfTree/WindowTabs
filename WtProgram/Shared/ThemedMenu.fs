@@ -56,16 +56,32 @@ module SettingsPopupShadowPixels =
     let createRounded dpi width height corner =
         let padding = Dpi.scaleAt dpi 6
         let w,h = width+padding*2,height+padding*2
-        let radius = float (min (min width height/2) (Dpi.scaleAt dpi corner))
+        let radius = min (min width height/2) (Dpi.scaleAt dpi corner)
         let sigma = float (max 1 (Dpi.scaleAt dpi 2))
         let pixels = Array.zeroCreate<byte> (w*h*4)
-        for y in 0..h-1 do
-            for x in 0..w-1 do
-                let dx = abs(float(x-padding)+0.5-float width/2.0)-(float width/2.0-radius)
-                let dy = abs(float(y-padding)+0.5-float height/2.0)-(float height/2.0-radius)
-                let distance = sqrt(max dx 0.0 ** 2.0+max dy 0.0 ** 2.0)+min (max dx dy) 0.0-radius
-                if distance>=0.0 then
-                    pixels.[(y*w+x)*4+3] <- byte(Math.Round(22.0*exp(-distance*distance/(2.0*sigma*sigma))))
+        // The whole interior is transparent. Only a corner needs distances in
+        // two dimensions. Mirror it and reuse the straight edges on every side.
+        let alpha distance =
+            if distance<0.0 then 0uy
+            else byte(Math.Round(22.0*exp(-distance*distance/(2.0*sigma*sigma))))
+        let edge = Array.init padding (fun i -> alpha (float(padding-i)-0.5))
+        let band = padding+radius
+        for y in 0..band-1 do
+            let dy = float(band-y)-0.5
+            let row = y*w*4
+            for x in 0..band-1 do
+                let dx = float(band-x)-0.5
+                let a = alpha (sqrt(dx*dx+dy*dy)-float radius)
+                pixels.[row+x*4+3] <- a
+                pixels.[row+(w-x)*4-1] <- a
+            if y<padding then
+                for x in band..w-band-1 do pixels.[row+x*4+3] <- edge.[y]
+            Buffer.BlockCopy(pixels,row,pixels,(h-1-y)*w*4,w*4)
+        for y in band..h-band-1 do
+            let row = y*w*4
+            for x in 0..padding-1 do
+                pixels.[row+x*4+3] <- edge.[x]
+                pixels.[row+(w-x)*4-1] <- edge.[x]
         pixels
     /// For the settings dropdowns, with their 10px corners.
     let create dpi width height = createRounded dpi width height 10

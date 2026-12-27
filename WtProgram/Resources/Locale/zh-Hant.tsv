@@ -545,7 +545,7 @@ Settings.tabOpacity.caption	分頁不透明度（%）
 Settings.tabOpacity.description	不透明度低於 100% 時，滑鼠指向的分頁會變為完全不透明。
 Settings.tabOpacity.keywords	透明度 透明 半透明
 Settings.activeTabIndicator.caption	作用中分頁指示器
-Settings.activeTabIndicator.description	選擇如何突顯作用中分頁。
+Settings.activeTabIndicator.description	主題未另行設定指示器時，使用此預設樣式。
 Settings.activeTabIndicator.keywords	目前分頁 醒目提示
 Settings.indicatorStyles.0	長條
 Settings.indicatorStyles.1	短條
@@ -637,7 +637,7 @@ Appearance.tabColors	分頁配色
 Appearance.show	顯示
 Appearance.tabBar	分頁列
 Appearance.colorPreset	配色預設
-Appearance.custom	自訂
+Appearance.custom	手動配色
 Appearance.switcherMagic	Magic 卡牌
 Appearance.wheelArc	圓弧
 Appearance.wheelCards	橫向卡片
@@ -1426,3 +1426,132 @@ Diagnostics.eventHooks	事件掛鉤
 Diagnostics.desktopHooks	全域掛鉤
 Diagnostics.groups	群組
 Diagnostics.tabs	分頁
+Themes.title	分頁主題
+Themes.browse	管理主題…
+Themes.edit	編輯分頁主題…
+Themes.duplicate	複製到我的主題
+Themes.saveAs	另存主題為…
+Themes.importFile	匯入主題檔案…
+Themes.paste	貼上主題 JSON…
+Themes.copy	複製主題 JSON
+Themes.exportFile	匯出主題…
+Themes.folder	開啟主題資料夾
+Themes.reload	重新載入主題
+Themes.remove	刪除主題…
+Themes.search	搜尋主題
+Themes.all	所有主題
+Themes.classic	配色
+Themes.editors	編輯器
+Themes.vivid	鮮明
+Themes.gradients	漸層
+Themes.styled	特色
+Themes.tryEffects	按一下整列即可套用漸層、毛玻璃等效果
+Themes.collapseAll	全部收合
+Themes.expandAll	全部展開
+Themes.restore	還原
+Themes.restoreBuiltin	還原內建主題…
+Themes.confirmRestore	要還原此主題淺色和深色版本的配色與效果嗎？您對此主題的修改將會清除。
+Themes.inUse	目前
+Themes.personal	我的主題
+Themes.noneFound	沒有符合的主題
+Themes.alert	提醒
+Themes.active	使用中
+Themes.inactive	非使用中
+Themes.hover	停留
+Themes.alternate	另一個配色版本
+Themes.more	更多
+Themes.editCopy	複製並編輯
+Themes.newTheme	新增主題
+Themes.preview	即時預覽
+Themes.effects	效果
+Themes.accent	指示器輔色
+Themes.border	分隔線
+Themes.activeInk	使用中分頁文字
+Themes.inactiveInk	非使用中分頁文字
+Themes.fixedColor	自訂色彩
+Themes.autoColor	自動
+Themes.followText	使用文字色彩
+Themes.followAccent	使用輔色
+Themes.followBorder	使用分隔線色彩
+Themes.byBackground	依背景明暗選色
+Themes.startColor	漸層起點
+Themes.systemAccent	Windows 輔色
+Themes.adaptiveAccent	自適應強調色
+Themes.windowsAllTabs	系統色（所有分頁）
+Themes.windowsActiveTab	系統色（作用中分頁）
+Themes.gradient	漸層
+Themes.solid	純色
+Themes.fill	分頁填滿
+Themes.imageFit	全圖
+Themes.imageZoomIn	放大
+Themes.imageZoomOut	縮小
+Themes.imagePan	滾輪縮放，拖曳選框外的圖片平移。
+Themes.imageCrop	拖曳邊緣調整選框比例，滾輪縮放圖片。
+Themes.imageText	圖片背景複雜時，標題下方會自動加上一層半透明底色。
+Themes.imagePaste	貼上圖片
+Themes.imageUrl	圖片連結 (HTTPS)
+Themes.imageLoad	載入
+Themes.imageLoading	正在載入圖片…
+Themes.imageLinkError	無法載入圖片，請檢查連結或直接貼上圖片。
+Themes.imageLayout	鋪放方式
+Themes.imageTile	重複平鋪
+Themes.imageStrip	橫跨整列
+Themes.imageActive	僅作用中分頁
+Themes.imageEach	每個分頁
+Themes.imageAdjust	更換或裁切圖片…
+Themes.imageDrop	將圖片拖到這裡，或按 Ctrl+V 貼上。
+Themes.imageError	請選擇 PNG、JPEG、GIF 或 BMP 圖片，大小不超過 32 MB，像素不超過 4800 萬。
+Themes.glass	毛玻璃
+Themes.materials	材質
+Themes.metal	髮絲金屬
+Themes.wood	木紋
+Themes.carbon	碳纖維
+Themes.foil	全像銀箔
+Themes.blueprint	工程藍圖
+Themes.film	電影膠片
+Themes.celadon	青瓷釉
+Themes.gold	黑金髮絲紋
+Themes.blurRadius	桌布模糊半徑
+Themes.tintOpacity	著色不透明度 (%)
+Themes.glassFallback	目前無法使用毛玻璃效果，將以純色顯示。
+Themes.endColor	結束色彩
+Themes.angle	角度 (°)
+Themes.activeStroke	使用中分頁外框
+Themes.inactiveStroke	非使用中分頁外框
+Themes.both	淺色和深色
+Themes.variants	明暗版本
+Themes.editing	正在編輯
+Themes.invalid	請檢查主題檔案
+Themes.nameRequired	請輸入不超過 100 個字元的主題名稱。
+Themes.nameUsed	此主題名稱已有人使用。
+Themes.changed	主題檔案已變更，編輯前請重新載入主題。
+Themes.tooLarge	主題檔案不能超過 256 KB。
+Themes.confirmDelete	要刪除此主題檔案嗎？使用此主題的分頁將回復為預設主題。
+Themes.copied	已複製主題 JSON。
+Themes.skipped	已略過的主題檔案
+Themes.badGradient	此漸層無法讓文字保持清晰，將改用純色。
+Themes.highContrast	Windows 高對比模式會覆寫分頁主題。
+Themes.nord	Nord
+Themes.dracula	Dracula
+Themes.solarized	Solarized
+Themes.gruvbox	Gruvbox
+Themes.catppuccin	Catppuccin
+Themes.tokyoNight	Tokyo Night
+Themes.oneDark	One Dark
+Themes.github	GitHub
+Themes.vividGreen	鮮綠
+Themes.vividOrange	亮橘
+Themes.vividSky	天藍
+Themes.vividRed	鮮紅
+Themes.underline	底線
+Themes.minimalOutline	極簡外框
+Themes.sunsetGradient	日落漸層
+Themes.auroraGradient	極光漸層
+Themes.sunriseGradient	晨曦漸層
+Themes.sakuraGradient	櫻花漸層
+Themes.irisGradient	鳶尾漸層
+Themes.lagoonGradient	海灣漸層
+Themes.limeGradient	青檸漸層
+Themes.moonlightGradient	月光漸層
+Themes.highContrastMono	高對比黑白
+Themes.retroTerminal	復古終端機

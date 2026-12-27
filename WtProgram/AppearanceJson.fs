@@ -59,6 +59,26 @@ module AppearanceJson =
         let json = JObject()
         for key,get,_ in paletteFields do json.setString(key,sprintf "%X" ((get palette).ToRGB()))
         json
+    let readSources (entries:JObject) =
+        entries.Properties() |> Seq.choose(fun entry ->
+            match entry.Value with
+            | :? JObject as fields ->
+                let sources =
+                    PaletteEditing.colorFields |> List.choose(fun (key,_,_) ->
+                        match fields.[key] with
+                        | :? JValue as v when v.Type=JTokenType.String ->
+                            Theme.parseColorToken (string v.Value) |> Option.map(fun token -> key,token)
+                        | _ -> None)
+                if sources.IsEmpty then None else Some(entry.Name,Map.ofList sources)
+            | _ -> None)
+        |> Map.ofSeq
+    let writeSources (sources:Map<string,Map<string,ThemeColorToken>>) =
+        let entries = JObject()
+        for KeyValue(key,fields) in sources do
+            let row = JObject()
+            for KeyValue(name,token) in fields do row.setString(name,Theme.formatColorToken token)
+            entries.[key] <- row
+        entries
     let writeLegacy geometry palette =
         let json = writePalette palette
         for key,get,_ in geometryFields do json.setInt64(key,int64(get geometry))

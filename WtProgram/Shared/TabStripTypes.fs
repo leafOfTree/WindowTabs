@@ -78,10 +78,61 @@ module PinnedTabs =
     /// The pinned ones first, each part in the order it had.
     let ordered (isPinned:'a -> bool) (items:'a list) = List.filter isPinned items @ List.filter (isPinned >> not) items
 
-/// Palette choices follow the theme. Custom colours keep their RGB value.
+/// Keep the source independently of the shade Windows supplies today.
+type AccentSource = WindowsAccent | AdaptiveAccent
+type ThemeColorToken = FixedColor of Color | AccentToken of AccentSource
+
 type TabColorChoice =
     | PaletteColor of int
     | CustomColor of Color
+    | AccentColor of AccentSource
+
+type GlassOptions = { blurRadius:int; tintOpacity:int }
+
+module GlassOptions =
+    let defaults = { blurRadius=18; tintOpacity=30 }
+    let minBlur,maxBlur = 4,64
+
+/// The wallpaper belongs to a rendered appearance, never to an exported theme.
+type GlassLayer = { wallpaper:GlassWallpaper; origin:Point }
+
+type TabMaterial = BrushedMetal | WoodGrain | CarbonFiber | HolographicFoil | Blueprint | Filmstrip
+
+type TabFillStyle =
+    | SolidFill
+    | GradientFill of endColor:Color * angle:float32
+    | GlassFill of GlassOptions
+    | MaterialFill of TabMaterial * origin:Point
+    | ImageFill of TabImage * TabImageLayout * frame:Rectangle
+
+type TabFontStyle = SystemFont | MonospaceFont
+
+/// Widths stay in logical pixels until the path is painted on its own monitor.
+type TabStrokeStyle = {
+    activeWidth: int
+    inactiveWidth: int
+    activeColor: Color option
+    inactiveColor: Color option }
+
+type TabEffects = {
+    fill: TabFillStyle
+    glassLayer: GlassLayer option
+    /// A gradient's contrast correction must not affect text on a solid hover colour.
+    gradientTextColor: Color option
+    activeTextColor: Color option
+    inactiveTextColor: Color option
+    accentColor: Color option
+    indicator: string option
+    inactiveEdgeAccent: bool
+    stroke: TabStrokeStyle option
+    font: TabFontStyle }
+
+module TabEffects =
+    let usesPicture effects = match effects.fill with ImageFill _ -> true | _ -> false
+
+    let plain = {
+        fill=SolidFill; glassLayer=None; gradientTextColor=None; activeTextColor=None; inactiveTextColor=None; accentColor=None
+        indicator=None; inactiveEdgeAccent=false; stroke=None; font=SystemFont }
 
 type GroupBorderStyle = {
     /// None follows the global switch even when the group has custom colors or dimensions.
@@ -144,6 +195,7 @@ and TabStyle =
 
 and TabAppearanceInfo = {
     tabStyle: TabStyle
+    tabEffects: TabEffects
     tabHeight: int
     tabMaxWidth: int
     tabOverlap: int

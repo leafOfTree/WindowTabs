@@ -545,7 +545,7 @@ Settings.tabOpacity.caption	Độ mờ đục của thẻ (%)
 Settings.tabOpacity.description	Nếu độ mờ đục dưới 100%, các thẻ sẽ hiện rõ hoàn toàn khi bạn di chuột lên thanh thẻ.
 Settings.tabOpacity.keywords	độ trong suốt trong suốt trong mờ alpha
 Settings.activeTabIndicator.caption	Chỉ báo thẻ đang hoạt động
-Settings.activeTabIndicator.description	Chọn cách làm nổi bật thẻ hiện hoạt.
+Settings.activeTabIndicator.description	Dùng kiểu mặc định này khi chủ đề chưa đặt chỉ báo.
 Settings.activeTabIndicator.keywords	thẻ đã chọn tô sáng
 Settings.indicatorStyles.0	Thanh dài
 Settings.indicatorStyles.1	Thanh ngắn
@@ -637,7 +637,7 @@ Appearance.tabColors	Màu các thẻ
 Appearance.show	Hiển thị
 Appearance.tabBar	Thanh thẻ
 Appearance.colorPreset	Bộ màu định sẵn
-Appearance.custom	Tùy chỉnh
+Appearance.custom	Màu thủ công
 Appearance.switcherMagic	Thẻ Magic
 Appearance.wheelArc	Vòng cung
 Appearance.wheelCards	Thẻ ngang
@@ -1426,3 +1426,132 @@ Diagnostics.eventHooks	Hook sự kiện
 Diagnostics.desktopHooks	Hook toàn cục
 Diagnostics.groups	Nhóm
 Diagnostics.tabs	Thẻ
+Themes.title	Chủ đề thẻ
+Themes.browse	Quản lý chủ đề…
+Themes.edit	Chỉnh sửa chủ đề thẻ…
+Themes.duplicate	Sao chép vào Chủ đề của tôi
+Themes.saveAs	Lưu chủ đề dưới dạng…
+Themes.importFile	Nhập tệp chủ đề…
+Themes.paste	Dán JSON của chủ đề…
+Themes.copy	Sao chép JSON của chủ đề
+Themes.exportFile	Xuất chủ đề…
+Themes.folder	Mở thư mục chủ đề
+Themes.reload	Tải lại chủ đề
+Themes.remove	Xóa chủ đề…
+Themes.search	Tìm chủ đề
+Themes.all	Tất cả chủ đề
+Themes.classic	Màu sắc
+Themes.editors	Trình soạn thảo
+Themes.vivid	Rực rỡ
+Themes.gradients	Chuyển sắc
+Themes.styled	Kiểu đặc biệt
+Themes.tryEffects	Nhấp vào một hàng để áp dụng hiệu ứng chuyển màu, kính mờ hoặc hiệu ứng khác.
+Themes.collapseAll	Thu gọn tất cả
+Themes.expandAll	Mở rộng tất cả
+Themes.restore	Khôi phục
+Themes.restoreBuiltin	Khôi phục chủ đề tích hợp…
+Themes.confirmRestore	Khôi phục màu và hiệu ứng gốc cho cả phiên bản sáng và tối? Bạn sẽ mất các thay đổi đối với chủ đề này.
+Themes.inUse	Hiện tại
+Themes.personal	Chủ đề của tôi
+Themes.noneFound	Không có chủ đề phù hợp
+Themes.alert	Thông báo
+Themes.active	Đang dùng
+Themes.inactive	Không dùng
+Themes.hover	Di chuột
+Themes.alternate	Phiên bản còn lại
+Themes.more	Thêm
+Themes.editCopy	Nhân bản và chỉnh sửa
+Themes.newTheme	Chủ đề mới
+Themes.preview	Xem trước trực tiếp
+Themes.effects	Hiệu ứng
+Themes.accent	Màu chỉ báo
+Themes.border	Đường phân cách
+Themes.activeInk	Chữ trên thẻ đang dùng
+Themes.inactiveInk	Chữ trên thẻ không dùng
+Themes.fixedColor	Màu tùy chỉnh
+Themes.autoColor	Tự động
+Themes.followText	Dùng màu chữ
+Themes.followAccent	Dùng màu nhấn
+Themes.followBorder	Dùng màu đường phân cách
+Themes.byBackground	Theo độ sáng nền
+Themes.startColor	Đầu dải chuyển màu
+Themes.systemAccent	Màu nhấn Windows
+Themes.adaptiveAccent	Màu nhấn tự điều chỉnh
+Themes.windowsAllTabs	Windows (tất cả các thẻ)
+Themes.windowsActiveTab	Windows (thẻ đang chọn)
+Themes.gradient	Chuyển sắc
+Themes.solid	Đơn sắc
+Themes.fill	Nền thẻ
+Themes.imageFit	Vừa khung
+Themes.imageZoomIn	Phóng to
+Themes.imageZoomOut	Thu nhỏ
+Themes.imagePan	Cuộn để thu phóng. Kéo bên ngoài vùng chọn để di chuyển ảnh.
+Themes.imageCrop	Kéo cạnh để đổi tỉ lệ khung cắt. Cuộn để thu phóng.
+Themes.imageText	Nền bán trong suốt giúp bạn đọc tiêu đề trên ảnh có nhiều chi tiết.
+Themes.imagePaste	Dán ảnh
+Themes.imageUrl	URL hình ảnh (HTTPS)
+Themes.imageLoad	Tải
+Themes.imageLoading	Đang tải ảnh…
+Themes.imageLinkError	Không thể tải ảnh. Hãy kiểm tra liên kết hoặc dán ảnh.
+Themes.imageLayout	Bố trí
+Themes.imageTile	Lát ảnh
+Themes.imageStrip	Trên toàn thanh
+Themes.imageActive	Chỉ thẻ đang hoạt động
+Themes.imageEach	Trên mỗi thẻ
+Themes.imageAdjust	Đổi hoặc cắt ảnh…
+Themes.imageDrop	Thả ảnh vào đây hoặc nhấn Ctrl+V để dán.
+Themes.imageError	Chọn ảnh PNG, JPEG, GIF hoặc BMP tối đa 32 MB và 48 megapixel.
+Themes.glass	Kính mờ
+Themes.materials	Chất liệu
+Themes.metal	Kim loại xước
+Themes.wood	Vân gỗ
+Themes.carbon	Sợi carbon
+Themes.foil	Lá bạc ba chiều
+Themes.blueprint	Bản vẽ kỹ thuật
+Themes.film	Dải phim
+Themes.celadon	Men ngọc
+Themes.gold	Vàng xước
+Themes.blurRadius	Độ mờ hình nền
+Themes.tintOpacity	Độ đục của màu (%)
+Themes.glassFallback	Hiện không thể dùng hiệu ứng kính. Sẽ dùng màu đơn sắc.
+Themes.endColor	Màu cuối
+Themes.angle	Góc (°)
+Themes.activeStroke	Viền thẻ đang dùng
+Themes.inactiveStroke	Viền thẻ không dùng
+Themes.both	Sáng và tối
+Themes.variants	Biến thể
+Themes.editing	Đang chỉnh sửa
+Themes.invalid	Kiểm tra tệp chủ đề
+Themes.nameRequired	Nhập tên chủ đề dài tối đa 100 ký tự.
+Themes.nameUsed	Tên chủ đề này đã được sử dụng.
+Themes.changed	Tệp chủ đề đã thay đổi. Hãy tải lại chủ đề trước khi chỉnh sửa.
+Themes.tooLarge	Tệp chủ đề không được vượt quá 256 KB.
+Themes.confirmDelete	Xóa tệp chủ đề này? Các thẻ đang dùng chủ đề này sẽ trở về chủ đề mặc định.
+Themes.copied	Đã sao chép JSON của chủ đề.
+Themes.skipped	Tệp chủ đề bị bỏ qua
+Themes.badGradient	Kiểu chuyển sắc này khiến chữ khó đọc. Hệ thống sẽ dùng màu đơn sắc.
+Themes.highContrast	Chế độ tương phản cao của Windows được ưu tiên hơn chủ đề thẻ.
+Themes.nord	Nord
+Themes.dracula	Dracula
+Themes.solarized	Solarized
+Themes.gruvbox	Gruvbox
+Themes.catppuccin	Catppuccin
+Themes.tokyoNight	Tokyo Night
+Themes.oneDark	One Dark
+Themes.github	GitHub
+Themes.vividGreen	Xanh lá rực rỡ
+Themes.vividOrange	Cam rực rỡ
+Themes.vividSky	Xanh da trời
+Themes.vividRed	Đỏ rực rỡ
+Themes.underline	Gạch chân
+Themes.minimalOutline	Viền tối giản
+Themes.sunsetGradient	Chuyển sắc hoàng hôn
+Themes.auroraGradient	Chuyển sắc cực quang
+Themes.sunriseGradient	Chuyển sắc bình minh
+Themes.sakuraGradient	Chuyển sắc anh đào
+Themes.irisGradient	Chuyển sắc diên vĩ
+Themes.lagoonGradient	Chuyển sắc đầm phá
+Themes.limeGradient	Chuyển sắc chanh xanh
+Themes.moonlightGradient	Chuyển sắc ánh trăng
+Themes.highContrastMono	Đơn sắc tương phản cao
+Themes.retroTerminal	Thiết bị đầu cuối cổ điển

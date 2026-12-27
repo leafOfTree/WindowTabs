@@ -5,6 +5,8 @@ open System.Windows.Forms
 open System.Runtime.InteropServices
 
 module SettingsUi =
+    let defaultWindowSize() = Size(Dpi.scale 980,Dpi.scale 760)
+
     [<DllImport("dwmapi.dll")>]
     extern int private DwmSetWindowAttribute(IntPtr hwnd, int attribute, int& value, int size)
     [<DllImport("uxtheme.dll")>]

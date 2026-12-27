@@ -545,7 +545,7 @@ Settings.tabOpacity.caption	标签不透明度（%）
 Settings.tabOpacity.description	不透明度低于 100% 时，悬停在标签上可使其完全不透明。
 Settings.tabOpacity.keywords	透明度 透明 半透明
 Settings.activeTabIndicator.caption	活动标签指示器
-Settings.activeTabIndicator.description	选择活动标签的高亮方式。
+Settings.activeTabIndicator.description	主题未单独设置指示器时，使用此默认样式。
 Settings.activeTabIndicator.keywords	当前标签 高亮
 Settings.indicatorStyles.0	长条
 Settings.indicatorStyles.1	短条
@@ -637,7 +637,7 @@ Appearance.tabColors	标签配色
 Appearance.show	显示
 Appearance.tabBar	标签栏
 Appearance.colorPreset	配色预设
-Appearance.custom	自定义
+Appearance.custom	手动配色
 Appearance.switcherMagic	Magic 卡牌
 Appearance.wheelArc	圆弧
 Appearance.wheelCards	横向卡片
@@ -1426,3 +1426,132 @@ Diagnostics.eventHooks	事件监听
 Diagnostics.desktopHooks	全局监听
 Diagnostics.groups	分组
 Diagnostics.tabs	标签
+Themes.title	标签主题
+Themes.browse	管理主题…
+Themes.edit	编辑标签主题…
+Themes.duplicate	复制到我的主题
+Themes.saveAs	主题另存为…
+Themes.importFile	导入主题文件…
+Themes.paste	粘贴主题 JSON…
+Themes.copy	复制主题 JSON
+Themes.exportFile	导出主题…
+Themes.folder	打开主题文件夹
+Themes.reload	重新加载主题
+Themes.remove	删除主题…
+Themes.search	搜索主题
+Themes.all	全部主题
+Themes.classic	配色
+Themes.editors	编辑器
+Themes.vivid	鲜明
+Themes.gradients	渐变
+Themes.styled	特色
+Themes.tryEffects	单击整行即可应用渐变、毛玻璃等效果
+Themes.collapseAll	收起全部
+Themes.expandAll	展开全部
+Themes.restore	还原
+Themes.restoreBuiltin	还原内置主题…
+Themes.confirmRestore	要还原这款主题浅色和深色版的配色与效果吗？你对这款主题的修改将被清除。
+Themes.inUse	当前
+Themes.personal	我的主题
+Themes.noneFound	没有匹配的主题
+Themes.alert	提醒
+Themes.active	活动
+Themes.inactive	非活动
+Themes.hover	悬停
+Themes.alternate	另一配色版本
+Themes.more	更多
+Themes.editCopy	复制并编辑
+Themes.newTheme	新建主题
+Themes.preview	实时预览
+Themes.effects	效果
+Themes.accent	指示器强调色
+Themes.border	分隔线
+Themes.activeInk	活动标签文字
+Themes.inactiveInk	非活动标签文字
+Themes.fixedColor	指定颜色
+Themes.autoColor	自动
+Themes.followText	跟随文字色
+Themes.followAccent	跟随强调色
+Themes.followBorder	跟随分隔线色
+Themes.byBackground	按背景明暗选色
+Themes.startColor	渐变起点
+Themes.systemAccent	Windows 强调色
+Themes.adaptiveAccent	自适应强调色
+Themes.windowsAllTabs	系统色（全部标签）
+Themes.windowsActiveTab	系统色（活动标签）
+Themes.gradient	渐变
+Themes.solid	纯色
+Themes.fill	标签填充
+Themes.imageFit	全图
+Themes.imageZoomIn	放大
+Themes.imageZoomOut	缩小
+Themes.imagePan	滚轮缩放，拖动选框外的图片平移。
+Themes.imageCrop	拖动边缘调整选框比例，滚轮缩放图片。
+Themes.imageText	图片背景复杂时，标题下方会自动加一层半透明底色。
+Themes.imagePaste	粘贴图片
+Themes.imageUrl	图片链接 (HTTPS)
+Themes.imageLoad	加载
+Themes.imageLoading	正在加载图片…
+Themes.imageLinkError	无法加载图片，请检查链接或直接粘贴图片。
+Themes.imageLayout	铺放方式
+Themes.imageTile	平铺重复
+Themes.imageStrip	整条连续
+Themes.imageActive	仅活动标签
+Themes.imageEach	每个标签
+Themes.imageAdjust	更换或裁剪图片…
+Themes.imageDrop	将图片拖到这里，或按 Ctrl+V 粘贴。
+Themes.imageError	请选择 PNG、JPEG、GIF 或 BMP 图片，大小不超过 32 MB，像素不超过 4800 万。
+Themes.glass	毛玻璃
+Themes.materials	材质
+Themes.metal	拉丝金属
+Themes.wood	木纹
+Themes.carbon	碳纤维
+Themes.foil	全息银箔
+Themes.blueprint	工程蓝图
+Themes.film	电影胶片
+Themes.celadon	青瓷釉
+Themes.gold	黑金拉丝
+Themes.blurRadius	壁纸模糊半径
+Themes.tintOpacity	着色不透明度 (%)
+Themes.glassFallback	暂时无法使用毛玻璃效果，将以纯色显示。
+Themes.endColor	结束颜色
+Themes.angle	角度 (°)
+Themes.activeStroke	活动标签描边
+Themes.inactiveStroke	非活动标签描边
+Themes.both	浅色和深色
+Themes.variants	明暗版本
+Themes.editing	正在编辑
+Themes.invalid	请检查主题文件
+Themes.nameRequired	请输入不超过 100 个字符的主题名称。
+Themes.nameUsed	已有同名主题。
+Themes.changed	主题文件已变化，请重新加载后再编辑。
+Themes.tooLarge	主题文件不能超过 256 KB。
+Themes.confirmDelete	要删除此主题文件吗？正在使用它的标签将恢复默认主题。
+Themes.copied	已复制主题 JSON。
+Themes.skipped	已跳过的主题文件
+Themes.badGradient	此渐变无法保证文字清晰，将使用纯色。
+Themes.highContrast	Windows 高对比度模式会覆盖标签主题。
+Themes.nord	Nord
+Themes.dracula	Dracula
+Themes.solarized	Solarized
+Themes.gruvbox	Gruvbox
+Themes.catppuccin	Catppuccin
+Themes.tokyoNight	Tokyo Night
+Themes.oneDark	One Dark
+Themes.github	GitHub
+Themes.vividGreen	鲜绿
+Themes.vividOrange	亮橙
+Themes.vividSky	天蓝
+Themes.vividRed	鲜红
+Themes.underline	下划线
+Themes.minimalOutline	极简描边
+Themes.sunsetGradient	日落渐变
+Themes.auroraGradient	极光渐变
+Themes.sunriseGradient	晨曦渐变
+Themes.sakuraGradient	樱花渐变
+Themes.irisGradient	鸢尾渐变
+Themes.lagoonGradient	海湾渐变
+Themes.limeGradient	青柠渐变
+Themes.moonlightGradient	月光渐变
+Themes.highContrastMono	高对比度黑白
+Themes.retroTerminal	复古终端

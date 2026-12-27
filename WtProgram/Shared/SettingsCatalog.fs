@@ -260,6 +260,7 @@ module SettingsCatalog =
     let shortcutDefault key = Map.tryFind key shortcutDefaults |> Option.defaultValue 0
     let textDefault key =
         all |> List.pick(fun item -> match item.binding with Text(k,value) when k=key -> Some value | _ -> None)
+
     let choiceDefault key =
         all |> List.pick(fun item -> match item.binding with Choice(k,_,value) when k=key -> Some value | _ -> None)
     let range id = match (find id).binding with Number(low,high) -> low,high | _ -> invalidArg "id" "Not a numeric setting"

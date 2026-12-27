@@ -8,14 +8,16 @@ module SettingsBindings =
     open SettingsUi
     /// Keeps a control showing its setting as the palette, a shortcut or a reset changes it, on
     /// the control's own thread.
-    let follow (control:Control) key (show:obj -> unit) =
-        let subscription = Services.settings.notifyValue key (fun value ->
+    let followWith (settings:ISettings) (control:Control) key (show:obj -> unit) =
+        let subscription = settings.notifyValue key (fun value ->
             if not control.IsDisposed then
                 if control.InvokeRequired then
                     try control.BeginInvoke(Action(fun () -> if not control.IsDisposed then show value)) |> ignore
                     with :? InvalidOperationException -> ()
                 else show value)
         control.Disposed.Add(fun _ -> subscription.Dispose())
+
+    let follow control key show = followWith Services.settings control key show
 
     let settingToggle key =
         let check = new SettingsToggle()

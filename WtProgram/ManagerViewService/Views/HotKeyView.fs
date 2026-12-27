@@ -274,7 +274,7 @@ type HotKeyView() =
                                || not (List.isEmpty (Services.program.windowShortcuts()))
                                || (Services.program.customCommands() |> List.exists(fun c -> c.code<>0))
                                || not (List.isEmpty (Services.program.groupShortcuts()))
-                               || (Commands.choiceCommands |> List.exists(fun command -> Services.program.getHotKey command.id<>0))
+                               || (Commands.choiceCommands() |> List.exists(fun command -> Services.program.getHotKey command.id<>0))
         for _,editor in editors do editor.Changed.Add(fun _ -> updateRestore())
         let pointer = SettingsUi.sectionCard table (tr Strings.Shortcuts.mouse)
         SettingsBindings.toggleRow pointer "activate-on-hover"

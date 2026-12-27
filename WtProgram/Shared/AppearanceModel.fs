@@ -35,26 +35,28 @@ module TabPalette =
         tabTextColor=a.tabTextColor; tabNormalBgColor=a.tabNormalBgColor
         tabHighlightBgColor=a.tabHighlightBgColor; tabActiveBgColor=a.tabActiveBgColor
         tabBorderColor=a.tabBorderColor; tabFlashBgColor=a.tabFlashBgColor }
-    let compose (g:TabGeometry) (p:TabPalette) : TabAppearanceInfo = {
+    let composeWith (g:TabGeometry) (p:TabPalette) effects : TabAppearanceInfo = {
+        tabEffects=effects
         tabStyle=g.style; tabHeight=g.height; tabMaxWidth=g.maxWidth; tabOverlap=g.overlap
         tabHeightOffset=g.heightOffset; tabIndentNormal=g.indentNormal
         tabIndentFlipped=g.indentNormal+TabGeometry.captionButtonsReserve
         tabTextColor=p.tabTextColor; tabNormalBgColor=p.tabNormalBgColor
         tabHighlightBgColor=p.tabHighlightBgColor; tabActiveBgColor=p.tabActiveBgColor
         tabBorderColor=p.tabBorderColor; tabFlashBgColor=p.tabFlashBgColor }
+    let compose geometry palette = composeWith geometry palette TabEffects.plain
 
-/// Keeps tab text readable on each tab colour. One text colour serves the active, hovered,
-/// inactive and flashing tabs, and no single choice suits every combination a user can pick,
-/// so each tab is judged on its own: one that reads well keeps the colour as chosen.
+/// Judge each state against its own background and preserve readable choices.
 module TextContrast =
     /// WCAG 2 contrast for normal-sized text.
     let minimum = 4.5
+    // A picture can require hundreds of samples per title but only 256 channel values.
+    let private linear =
+        Array.init 256 (fun value ->
+            let c = float value/255.0
+            if c <= 0.03928 then c/12.92 else ((c+0.055)/1.055) ** 2.4)
     /// WCAG relative luminance, 0 for black to 1 for white.
     let luminance (color:Color) =
-        let channel (value:byte) =
-            let c = float value/255.0
-            if c <= 0.03928 then c/12.92 else ((c+0.055)/1.055) ** 2.4
-        0.2126*channel color.R+0.7152*channel color.G+0.0722*channel color.B
+        0.2126*linear.[int color.R]+0.7152*linear.[int color.G]+0.0722*linear.[int color.B]
     /// From 1 (the same) to 21 (black on white).
     let ratio (a:Color) (b:Color) =
         let la,lb = luminance a,luminance b
@@ -74,6 +76,32 @@ module TextContrast =
             shades text target
             |> List.tryFind(fun candidate -> ratio candidate background >= minimum)
             |> Option.defaultValue target
+    /// Bound every RGB value between adjacent stops, including channel rounding.
+    /// Opposing channels can make the middle darker than either end.
+    let gradient (text:Color) (start:Color) (finish:Color) =
+        let steps = 32
+        let channel (a:byte) (b:byte) i = (int a*(steps-i)+int b*i)
+        let bound upper i =
+            let componentValue a b =
+                let left,right = channel a b i,channel a b (i+1)
+                if upper then min 255 ((max left right+steps-1)/steps+1)
+                else max 0 (min left right/steps-1)
+            Color.FromArgb(componentValue start.R finish.R,componentValue start.G finish.G,componentValue start.B finish.B)
+            |> luminance
+        let mutable low,high = 1.0,0.0
+        for i in 0..steps-1 do
+            low <- min low (bound false i)
+            high <- max high (bound true i)
+        let readableEverywhere colour =
+            let ink = luminance colour
+            (low+0.05)/(ink+0.05)>=minimum || (ink+0.05)/(high+0.05)>=minimum
+        if readableEverywhere text then Some text
+        else
+            List.zip (shades text Color.Black) (shades text Color.White)
+            |> List.tryPick(fun (darker,lighter) ->
+                if readableEverywhere darker then Some darker
+                elif readableEverywhere lighter then Some lighter
+                else None)
     /// The other way round: the background taken lighter or darker, just until the text reads
     /// on it, for a background that may change where the text must not.
     let readableBackground (text:Color) (background:Color) =
@@ -91,6 +119,7 @@ module ThemeMode =
 
 type AppearancePreferences = {
     geometry:TabGeometry
+    /// None follows the active theme, independently of palette and boldness.
     legacyPalette:TabPalette
     lightPalette:TabPalette
     darkPalette:TabPalette
@@ -99,10 +128,14 @@ type AppearancePreferences = {
     darkCustomPalette:TabPalette
     mode:ThemeMode
     useCustomColors:bool
-    /// The colour preset chosen for each profile: its English name, "custom", or "" when none
-    /// has been stored yet (settings from before presets were saved), and it is worked out from
-    /// the colours instead.
+    /// Stable theme IDs. "custom" selects a personal palette. Older settings
+    /// leave the ID empty and infer the classic preset from its colours.
     lightPreset:string
     darkPreset:string
+    /// Each interface mode can display either variant of its tab theme.
+    lightPresetDark:bool
+    darkPresetDark:bool
     /// Colours changed in a preset, by "light:Name" or "dark:Name"; the preset keeps them.
-    presetEdits:Map<string,TabPalette> }
+    presetEdits:Map<string,TabPalette>
+    /// Per-variant sources, including a fixed shade explicitly detached from a live colour.
+    colorSources:Map<string,Map<string,ThemeColorToken>> }

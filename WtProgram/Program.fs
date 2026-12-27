@@ -111,7 +111,7 @@ type Program(lifetime:LifetimeScope, ?settings:Settings, ?readMergeDesktop:IntPt
     let delayTabExeNames = Set2(List2(["outlook.exe"]))
 
     let settingsManager = lifetime.Own(settings |> Option.defaultWith(fun () -> new Settings(isStandAlone)))
-    let themeMonitor = lifetime.Own(ThemeService.startMonitoring())
+    let themeMonitor = lifetime.Own(ThemeService.startMonitoring invoker GlassWallpaper.Read)
     do lifetime.Own({new IDisposable with member _.Dispose() = StandalonePinnedFrames.clear()}) |> ignore
 
     let inShutdown = Cell.create(false)
@@ -302,6 +302,15 @@ type Program(lifetime:LifetimeScope, ?settings:Settings, ?readMergeDesktop:IntPt
         lifetime.Own({new IDisposable with
             member _.Dispose() = tabSearchCell.value.iter(fun search -> search.Close())}) |> ignore
         this.registerHotKeys()
+        // A reload can remove a file temporarily. Release its chord, retaining the
+        // binding in settings so putting the file back restores it without a restart.
+        lifetime.Own(ThemeRegistry.fileChoicesChanged.Subscribe(fun (removed,added) ->
+            let key = ChoiceShortcut.key SettingRows.presetId
+            for id in removed do hotKeyManager.unregister (key id)
+            for id in added do
+                let name = key id
+                let code = (this :> IProgram).getHotKey name
+                if code<>0 then Commands.byShortcut name |> Option.iter(fun command -> this.restoreCommandKey command name code))) |> ignore
         this.holdHotKeys()
         // While a shortcut is recorded, the keys go to the box rather than to what they run.
         lifetime.Own(ShortcutRecording.Changed.Subscribe(fun recording ->
@@ -1832,14 +1841,17 @@ type Program(lifetime:LifetimeScope, ?settings:Settings, ?readMergeDesktop:IntPt
         this.restoreWith (fun workspaces -> workspaces.workspaces.tryFind(fun ws -> ws.name=name))
                          (fun workspaces -> workspaces.restoreNamed name)
 
+    member private this.restoreCommandKey command key (code:int) =
+        let shortcut = HotKeyShortcut(HotKeyControlCode=int16 code)
+        hotKeyManager.restore key (shortcut.RegisterHotKeyModifierFlags, shortcut.RegisterHotKeyVirtualKeyCode) (this.runCommand command) |> ignore
+
     /// Saved shortcuts blocked at startup are retried by the usual foreground handler.
     member this.registerHotKeys() =
         let program = this.cast<IProgram>()
         for command in Commands.all @ Commands.boundChoices program.getHotKey do
             command.shortcut |> Option.iter(fun key ->
                 let shortcut = if key="numberLeader" && not settingsManager.settings.enableNumberLeader then 0 else program.getHotKey key
-                let shortcut = HotKeyShortcut(HotKeyControlCode=int16(shortcut))
-                hotKeyManager.restore key (shortcut.RegisterHotKeyModifierFlags, shortcut.RegisterHotKeyVirtualKeyCode) (this.runCommand command) |> ignore)
+                this.restoreCommandKey command key shortcut)
         for shortcut in this.windowShortcuts() do this.registerWindowShortcut(shortcut,saved=true) |> ignore
         for shortcut in this.groupShortcuts() do this.registerGroupShortcut(shortcut,saved=true) |> ignore
         for command in this.customCommands() do this.registerCustomCommand(command,saved=true) |> ignore
@@ -2444,6 +2456,10 @@ type Program(lifetime:LifetimeScope, ?settings:Settings, ?readMergeDesktop:IntPt
         Services.register(DispatchedProgram(this, dispatcher) :> IProgram)
         Services.register(DispatchedFilterService(FilterService(), dispatcher) :> IFilterService)
         Services.register(DispatchedManagerView(ManagerViewService(), dispatcher) :> IManagerView)
+        Services.register<ITabThemeActions>(
+            { new ITabThemeActions with
+                member _.Run action =
+                    dispatcher.Post(fun () -> TabThemeWindows.show null Services.settings action) })
         // Not dispatched: it builds its drop-down on the group thread that opens it.
         Services.register(WebsiteIconPicker() :> IWebsiteIconPicker)
         Services.register(EmojiPicker() :> IEmojiPicker)
