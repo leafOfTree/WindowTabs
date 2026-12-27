@@ -25,6 +25,178 @@ let settleSwitcherResize() =
         Application.DoEvents()
         Threading.Thread.Sleep(10)
 
+let checkMagicColors() =
+    let colors (bands:(int*Color) list) =
+        use image = new Bitmap(100,20)
+        do
+            use g = Graphics.FromImage(image)
+            let mutable x = 0
+            for width,color in bands do
+                use brush = new SolidBrush(color)
+                g.FillRectangle(brush,x,0,width,image.Height)
+                x <- x+width
+        MagicCardLayout.frameColors image
+    let blue,orange = colors [60,Color.DodgerBlue;40,Color.OrangeRed]
+    check (blue.B>blue.R && orange.R>orange.B) "A prominent secondary icon colour was discarded"
+    let pink,red = Color.FromArgb(229,26,48),Color.FromArgb(229,48,26)
+    let first,second = colors [68,Color.RoyalBlue;10,pink;10,red;12,Color.LimeGreen]
+    check (first.B>first.R && second.R>second.B) "A warm accent split across 0 degrees was lost"
+    for bands in [[92,Color.Blue;8,Color.Orange];[52,pink;48,red];[60,Color.White;32,Color.Red;8,Color.Navy];[100,Color.Gray]] do
+        let primary,accent = colors bands
+        check (primary=accent) "A minor accent or a nearby hue triggered a two-colour Magic frame"
+
+let checkMagicSampling() =
+    // Full and partial paints must sample the same pixels even with a fractional
+    // translation, a tilted edge and a translucent card over an opaque neighbour.
+    let format = PixelFormat.Format32bppPArgb
+    use face = new Bitmap(80,104,format)
+    do
+        use g = Graphics.FromImage(face)
+        use shade = new SolidBrush(Color.FromArgb(140,250,160,45))
+        g.FillRectangle(shade,2,2,76,100)
+        for i in 14..4..65 do g.DrawLine(Pens.White,i,8,i,92)
+    use full = new Bitmap(140,142,format)
+    use partial = new Bitmap(full.Width,full.Height,format)
+    use reference = new Bitmap(full.Width,full.Height,format)
+    let strip = Rectangle(46,20,49,84)
+    let paint (image:Bitmap) (clip:Rectangle) original =
+        use g = Graphics.FromImage(image)
+        g.Clear(Color.White)
+        g.SetClip(clip)
+        g.TranslateTransform(36.25f,28.75f)
+        g.RotateTransform(-5.5f)
+        g.InterpolationMode <- Drawing2D.InterpolationMode.Bilinear
+        let size = Size(65,84)
+        if original then g.DrawImage(face,Rectangle(Point.Empty,size))
+        else CardRaster.Draw(image,g,face,size,clip)
+    let bounds = Rectangle(Point.Empty,full.Size)
+    paint full bounds false
+    paint partial strip false
+    paint reference bounds true
+    for y in 0..2..full.Height-1 do
+        for x in 0..2..full.Width-1 do
+            let actual,expected = full.GetPixel(x,y),reference.GetPixel(x,y)
+            let clipped = if strip.Contains(x,y) then actual else Color.White
+            check (partial.GetPixel(x,y).ToArgb()=clipped.ToArgb()) "A clipped Magic repaint changed its sampling or leaked outside the strip"
+            let close a b = abs(int a-int b)<=4
+            check (actual.A=255uy && close actual.R expected.R && close actual.G expected.G && close actual.B expected.B)
+                  "The bilinear Magic card changed opacity or blurred fine lines"
+    use window = new Form(BackColor=Color.FromArgb(19,21,23))
+    let cards = TaskSwitchIconView(List2([TaskWindowItem(window.Handle,None)]),magic=true)
+    let view = cards :> ITaskSwitchView
+    try
+        use pattern = new Bitmap(Dpi.scale 320,Dpi.scale 380,format)
+        do
+            use g = Graphics.FromImage(pattern)
+            g.Clear(window.BackColor)
+        MagicPreviewCache.save window.Handle (MagicPreviewCache.identity window.Handle) pattern
+        view.show()
+        Threading.Thread.Sleep(100)
+        Application.DoEvents()
+        use frame = cards.Render()
+        for offset in -60..5..60 do
+            let pixel = frame.GetPixel(frame.Width/2+Dpi.scale offset,frame.Height/2)
+            check (pixel.ToArgb()=window.BackColor.ToArgb()) "A moving highlight swept across the Magic preview"
+    finally
+        view.hide()
+        MagicPreviewCache.forget window.Handle
+
+let checkMagicPointer (windows:Form list) (items:List2<TaskWindowItem>) =
+    let delta x y = Point(Dpi.scale x,Dpi.scale y)
+    check (not(MagicCardLayout.isDrag (delta 2 -1)) && MagicCardLayout.isDrag (delta 10 0))
+          "Magic click tolerance no longer distinguishes a drag"
+    check (not(MagicCardLayout.playReady false (delta 200 0)) &&
+           not(MagicCardLayout.playReady false (delta 0 -55)) &&
+           MagicCardLayout.playReady false (delta 0 -70) &&
+           MagicCardLayout.playReady true (delta 0 -55) &&
+           not(MagicCardLayout.playReady true (delta 0 -40)))
+          "The Magic drag should arm only upwards and allow a steady grip near the boundary"
+    let sendAt (host:Control) (point:Point) message x y =
+        let at = IntPtr(((point.Y+Dpi.scale y) <<< 16) ||| ((point.X+Dpi.scale x) &&& 0xffff))
+        let button = if message=WindowMessages.WM_LBUTTONUP then IntPtr.Zero else IntPtr(1)
+        WinUserApi.SendMessage(host.Handle,message,button,at) |> ignore
+    let run altFirst play gesture =
+        let cards = TaskSwitchIconView(items,magic=true)
+        let view = cards :> ITaskSwitchView
+        let targets = ResizeArray<IntPtr>()
+        let action = TaskSwitchAction(items,"Magic",view=view,activate=targets.Add)
+        let mutable ended = 0
+        action.ended.Add(fun () -> ended <- ended+1)
+        try
+            let send = sendAt view.inputControl (cards.CardIconCenter 1)
+            send WindowMessages.WM_LBUTTONDOWN 0 0
+            if altFirst then
+                action.releaseAlt()
+                check (ended=0 && targets.Count=0) "Alt-up played a card before the mouse was released"
+                action.switchPrev()
+                check (view.inputControl.Capture && action.selectedHwnd=windows.[1].Handle)
+                      "Tab took over a held Magic card after Alt-up"
+                use queue = new SwitchInputQueue()
+                let keys = SwitchShortcutKeys(action,(fun () -> "123"),queue)
+                keys.Replay(int Keys.Enter)
+                check (ended=0 && targets.Count=0) "Enter played a Magic card while the mouse was still held"
+            gesture (send WindowMessages.WM_MOUSEMOVE) (send WindowMessages.WM_LBUTTONUP) view.inputControl
+            if not altFirst && not play then action.releaseAlt()
+            check (ended=1 && List.ofSeq targets=(if play then [windows.[1].Handle] else []))
+                  "The Magic drag activated the wrong window or committed a cancelled drop"
+        finally action.switchEnd(true)
+    run false true (fun _ up _ -> up 1 0)
+    run true true (fun move up _ -> move 160 -20; move 120 -90; up 120 -160)
+    run false false (fun move up _ -> move 0 -90; move 0 -20; up 0 -2)
+    run true false (fun move up _ -> move 130 0; up 130 0)
+    run true false (fun move _ (host:Control) -> move 0 -80; host.Capture <- false)
+
+    // Search owns the keyboard after Alt-up. Pump the queued deactivation check
+    // while the card is still held, before mouse-up can hide the problem.
+    let cards = TaskSwitchIconView(items,magic=true,search=ignore)
+    let view = cards :> ITaskSwitchView
+    let targets = ResizeArray<IntPtr>()
+    let action = TaskSwitchAction(items,"Magic",view=view,activate=targets.Add,search=(fun () _ -> []))
+    try
+        action.enterSearch()
+        action.releaseAlt()
+        Application.DoEvents()
+        let host = view.inputControl
+        let editor = controls host |> Seq.pick(function :? TextBox as input -> Some input | _ -> None)
+        check editor.Focused "Magic search did not take focus after Alt-up"
+        let pickUp() =
+            let send = sendAt host (cards.CardIconCenter 1)
+            send WindowMessages.WM_LBUTTONDOWN 0 0
+            send WindowMessages.WM_MOUSEMOVE 0 -80
+            Application.DoEvents()
+            check (host.Visible && host.Capture && editor.Focused && targets.Count=0)
+                  "Picking up a Magic card dismissed search or stole its focus"
+            send
+        let flags = Reflection.BindingFlags.Instance ||| Reflection.BindingFlags.NonPublic ||| Reflection.BindingFlags.Public
+        let altTab() = action.GetType().GetMethod("resumeBrowse",flags).Invoke(action,[|box true|]) |> ignore
+        let first = pickUp()
+        // Model the editor waiting for the original window to finish its Alt chord.
+        let pending = host.GetType().BaseType.GetField("pendingFocus",flags)
+        pending.SetValue(host,Some(editor :> Control))
+        action.releaseAlt()
+        first WindowMessages.WM_MOUSEMOVE 0 -20
+        first WindowMessages.WM_LBUTTONUP 0 0
+        settleSwitcherResize()
+        check (isNull(pending.GetValue host) && editor.Focused && not host.Capture && targets.Count=0)
+              "Returning a Magic card after Alt-up left search waiting for focus"
+        altTab()
+        let cancelled = pickUp()
+        cancelled WindowMessages.WM_MOUSEMOVE 0 -15
+        cancelled WindowMessages.WM_LBUTTONUP 0 0
+        action.releaseAlt()
+        Application.DoEvents()
+        check (editor.Focused && targets.Count=0) "Alt-up committed a search choice after a cancelled drag"
+        let second = pickUp()
+        action.moveArrow Keys.Right |> ignore
+        altTab()
+        action.releaseAlt()
+        Application.DoEvents()
+        check (host.Capture && editor.Focused && action.selectedHwnd=windows.[1].Handle && targets.Count=0)
+              "Arrow or Alt+Tab replaced the dragged search result before mouse-up"
+        second WindowMessages.WM_LBUTTONUP 0 -80
+        check (List.ofSeq targets=[windows.[1].Handle]) "A second drag from search did not play exactly once"
+    finally action.switchEnd(true)
+
 let main() =
     Application.EnableVisualStyles()
     let originalDirectory = Environment.CurrentDirectory
@@ -1680,6 +1852,43 @@ let main() =
                     temporary.Dispose()
                     check ((MagicPreviewCache.load expired).IsNone) "Magic retains a destroyed window preview"
                 do
+                    // Single-pixel strokes reveal a second resize, even on a stationary card.
+                    use pattern = new Bitmap(Dpi.scale 320,Dpi.scale 360)
+                    do
+                        use g = Graphics.FromImage(pattern)
+                        g.Clear(Color.White)
+                        for x in 0..2..pattern.Width-1 do g.DrawLine(Pens.Navy,x,0,x,pattern.Height-1)
+                    let nativePreview count selected =
+                        let hwnd = windows.[selected%windows.Length].Handle
+                        MagicPreviewCache.save hwnd (MagicPreviewCache.identity hwnd) pattern
+                        let hand = TaskSwitchIconView(items count,magic=true,workArea=Rectangle(0,0,Dpi.scale 2048,Dpi.scale 1104))
+                        let view = hand :> ITaskSwitchView
+                        try
+                            view.select selected
+                            use image = hand.Render()
+                            let heading = hand.CardIconCenter selected
+                            let x,y = heading.X+Dpi.scale 100,heading.Y+Dpi.scale 120
+                            let pixel x y = image.GetPixel(x,y).ToArgb()
+                            let first,second = pixel x y,pixel (x+1) y
+                            check (Set.ofList [first;second]=Set.ofList [Color.White.ToArgb();Color.Navy.ToArgb()] &&
+                                   [0..31] |> List.forall(fun i -> pixel (x+i) y=(if i%2=0 then first else second)))
+                                  "A raised Magic preview blurred the window's single-pixel strokes"
+                            let rows = [0..image.Height-1] |> List.filter(fun row -> pixel x row=first && pixel (x+1) row=second)
+                            let columns = [0..image.Width-2] |> List.filter(fun col ->
+                                let a,b = pixel col y,pixel (col+1) y
+                                (a=first && b=second) || (a=second && b=first))
+                            Size(columns.Length+1,rows.Length)
+                        finally
+                            view.hide()
+                            MagicPreviewCache.forget hwnd
+                    let single = nativePreview 1 0
+                    let previewHeight = Dpi.scale 370-Dpi.scale 72-Dpi.scale 18-Dpi.scale 44
+                    check (single.Height>=int(float32 previewHeight*MagicCardLayout.focusScale)-Dpi.scale 5)
+                          "The Magic preview has recessed shadows along the paper seams"
+                    // Check upright middle cards in a dense row and the second of two rows.
+                    check (nativePreview 19 9=single && nativePreview 42 31=single)
+                          "Magic changed the native preview area when more windows joined the hand"
+                do
                     let many = [for _ in 1..20 -> new Form()]
                     try
                         let crop = MagicCardLayout.previewSource (Size(3840,2160)) (Size(268,308))
@@ -1698,6 +1907,13 @@ let main() =
                         view.select 1
                         use frame = crowded.Render()
                         printfn "Magic 60-card first render: %.2f ms" watch.Elapsed.TotalMilliseconds
+                        if crowded.HasDeferredCards then
+                            use before = frame.Clone() :?> Bitmap
+                            crowded.Render(target=frame,omitSelection=true) |> ignore
+                            for i in 3..59 do
+                                let p = crowded.CardIconCenter i
+                                check (frame.GetPixel(p.X,p.Y)=before.GetPixel(p.X,p.Y))
+                                      "A deferred Magic preview appeared just as the hand started fading"
                         watch.Restart()
                         for i in 2..13 do
                             view.select i
@@ -1737,18 +1953,10 @@ let main() =
                                   "Expanding a small Magic group lost the chosen window"
                         finally smallView.hide()
                     finally view.hide()
-                    for progress in [0.0f;0.25f;0.45f] do
-                        check (MagicCardLayout.tierElevation progress=0.0f) "Multi-row card rose through its neighbour before the gap opened"
-                    check (abs(MagicCardLayout.tierElevation 0.725f-0.5f)<0.001f && MagicCardLayout.tierElevation 1.0f=1.0f)
-                          "Multi-row elevation curve did not complete smoothly"
-                    check (abs((MagicCardLayout.tierTransition false 1.0f 0.5f |> MagicCardLayout.tierElevation)-0.5f)<0.001f)
-                          "Outgoing multi-row card dropped too fast during its descent"
-                    for start in [0.2f;0.45f;0.75f;1.0f] do
-                        check (MagicCardLayout.tierTransition false start 0.0f=start && MagicCardLayout.tierTransition true start 0.0f=start &&
-                               MagicCardLayout.tierTransition false start 1.0f=0.0f && MagicCardLayout.tierTransition true start 1.0f=1.0f)
-                              "Multi-row transition jumped or missed its endpoints"
-                    check (MagicCardLayout.tierStackOrder 6 3 [|0.0f;0.8f;0.0f;0.0f;0.2f;0.0f|]=[0;2;1;3;5;4])
-                          "Multi-row Z-order popped a lifted card above later rows"
+                    check (MagicCardLayout.handoffOrder 6 3 1 1.0f=[0;2;1;3;4;5] &&
+                           MagicCardLayout.handoffOrder 6 3 4 1.0f=[0;1;2;3;5;4] &&
+                           MagicCardLayout.handoffOrder 5 3 3 1.0f=[0;1;2;4;3])
+                          "The active Magic card must lead its own row without covering later rows"
                     let tiered,tieredCount =
                         let candidate = TaskSwitchIconView(items 24,magic=true)
                         if ((candidate :> ITaskSwitchView).navigationSteps |> snd)>1 then candidate,24
@@ -1766,11 +1974,15 @@ let main() =
                         tieredView.show()
                         if tieredStride>2 && SystemInformation.IsMenuAnimationEnabled then
                             use beforeSameRow = tiered.Render()
-                            let beforeCenter1 = tiered.CardIconCenter 1
+                            let beforeCenter = tiered.CardIconCenter 0
+                            let beforeNeighbour = tiered.CardIconCenter 1
+                            let beforeTarget = tiered.CardIconCenter 2
                             tieredView.select 2
-                            let immediateCenter1 = tiered.CardIconCenter 1
+                            let immediateCenter = tiered.CardIconCenter 0
                             use immediateSameRow = tiered.Render()
-                            check (immediateCenter1=beforeCenter1) "Multi-row horizontal shift snapped immediately on select"
+                            check (immediateCenter=beforeCenter) "Multi-row horizontal shift snapped immediately on select"
+                            check (tiered.CardIconCenter 1=beforeNeighbour && tiered.CardIconCenter 2=beforeTarget)
+                                  "Selecting the next Magic card moved its heading to the other edge"
                             check (seq {for y in 0..4..immediateSameRow.Height-1 do for x in 0..4..immediateSameRow.Width-1 do yield immediateSameRow.GetPixel(x,y)<>beforeSameRow.GetPixel(x,y)} |> Seq.exists id)
                                   "Multi-row selection delayed immediate highlight feedback"
                             waitMotion 50L
@@ -1778,8 +1990,7 @@ let main() =
                             check (seq {for y in 0..4..midSameRow.Height-1 do for x in 0..4..midSameRow.Width-1 do yield midSameRow.GetPixel(x,y)<>immediateSameRow.GetPixel(x,y)} |> Seq.exists id)
                                   "Multi-row card animation stalled during early frames"
                             waitMotion 280L
-                            let settledCenter1 = tiered.CardIconCenter 1
-                            check (settledCenter1<>immediateCenter1) "Multi-row same-row card never slid into its resting slot"
+                            check (tiered.CardIconCenter 0<>immediateCenter) "Multi-row same-row card never slid into its resting slot"
                             let crossIndex = min (tieredCount-1) tieredStride
                             let beforeBelow = tiered.CardIconCenter crossIndex
                             tieredView.select crossIndex
@@ -1800,85 +2011,224 @@ let main() =
                                 for x in 0..17..settledFrame.Width-1 do
                                     check (settledFrame.GetPixel(x,y)=cleanCross.GetPixel(x,y)) "Multi-row animated selection left stale pixels after settling"
                     finally tieredView.hide()
-                let magicCards = TaskSwitchIconView(items 12,magic=true,search=ignore,highlight=TabSearch.highlights)
+                for w,h,count in [800,600,12;800,600,60;1024,768,12;1024,768,24;1280,720,12;1920,1080,12;2048,1104,13;2048,1104,22;2048,1104,23;2048,1104,44] do
+                    let area = Rectangle(0,0,Dpi.scale w,Dpi.scale h)
+                    let hand = TaskSwitchIconView(items count,magic=true,workArea=area)
+                    let view = hand :> ITaskSwitchView
+                    try
+                        check (hand.Size.Width<=area.Width && hand.Size.Height<=area.Height) "Magic hand grew outside the work area"
+                        if w=2048 && count<=22 then
+                            check (snd view.navigationSteps=1) "The Magic hand wrapped before using the exposed icon strips"
+                        if count=22 then
+                            view.select 1
+                            let middle = hand.CardIconCenter (count/2)
+                            for index in [0;count-1] do
+                                let edge = hand.CardIconCenter index
+                                check (edge.Y>middle.Y && edge.Y-middle.Y<=Dpi.scale 26)
+                                      "The outer Magic headings should follow a shallow arc"
+                            for index in [0;count/2;count-1] do
+                                view.select ((index+1)%count)
+                                let rest = hand.CardIconCenter index
+                                view.select index
+                                let travel = rest.Y-(hand.CardIconCenter index).Y
+                                check (travel>=Dpi.scale 42 && travel<=Dpi.scale 55)
+                                      "The Magic heading should lift a short distance from its own slot across the fan"
+                        if count=44 then
+                            check (snd view.navigationSteps=22) "A dense Magic hand should fill two rows before opening a third"
+                        if count=23 then
+                            check (snd view.navigationSteps=12) "The second Magic row did not balance with the first"
+                            view.select 4
+                            let resting = hand.CardIconCenter 5
+                            view.select 5
+                            let raised = hand.CardIconCenter 5
+                            let draw = resting.X-raised.X
+                            let clearance = (hand.CardIconCenter 6).X-raised.X
+                            check (draw>=Dpi.scale 24 && draw<=(MagicCardLayout.cardSize area.Size).Width*2/3 &&
+                                   clearance>=Dpi.scale 265 && clearance<=Dpi.scale 285 &&
+                                   resting.Y-raised.Y>=Dpi.scale 30 && resting.Y-raised.Y<=Dpi.scale 38)
+                                  "A tiered Magic card must draw out from under its neighbour and rise"
+                            check (raised.Y>Dpi.scale 60) "The selected Magic heading overlaps search"
+                            view.select 4
+                            check (hand.CardIconCenter 5=resting) "Reversing a Magic handoff did not restore the same heading"
+                        for active in [0;1;5;count-2;count-1] do
+                            view.select active
+                            for i in 0..count-1 do
+                                let icon = hand.CardIconCenter i
+                                check (hand.IndexAt(icon)=Some i) (sprintf "Magic icon %d occluded at %A with %d selected on %dx%d" i icon active w h)
+                                if w=1024 && count=24 then
+                                    check (hand.IndexAt(Point(icon.X,icon.Y+Dpi.scale 12))=Some i)
+                                          "A tightly stacked Magic row clipped the bottom of an icon"
+                    finally view.hide()
+                checkMagicColors()
+                if not SystemInformation.HighContrast then
+                    checkMagicSampling()
+                    checkMagicPointer windows (items 3)
+                let magicCards = TaskSwitchIconView(items 12,magic=true,search=ignore,highlight=TabSearch.highlights,workArea=Rectangle(0,0,Dpi.scale 2048,Dpi.scale 1000))
                 let magicView = magicCards :> ITaskSwitchView
                 try
-                    for progress in [0.0f;0.2f;0.5f;0.7f] do
-                        check (MagicCardLayout.elevation progress=0.0f) "Magic card rises through its neighbour before sliding out"
-                        let incoming = MagicCardLayout.elevation progress
-                        for left,right in [1.0f,0.0f;0.0f,1.0f;0.8f,0.6f] do
-                            check (MagicCardLayout.handoffOrder 0 1 [|left;incoming;right|]=[0;1;2])
-                                "The sliding card must cover the left neighbour and stay under the right neighbour"
-                    check (MagicCardLayout.handoffOrder 0 1 [|0.8f;MagicCardLayout.elevation 0.85f;0.0f|]=[0;2;1])
-                        "The card did not come forward after clearing its neighbour"
-                    check (MagicCardLayout.handoffOrder 3 1 [|1.0f;0.0f;0.8f;0.0f|]=[0;1;2;3] &&
-                           MagicCardLayout.handoffOrder 3 1 [|0.8f;0.5f;0.0f;0.0f|]=[0;2;1;3])
-                        "Tiered cards lost their overlap during extraction or crossed into the next tier"
-                    for progress in [0.0f;0.25f;0.5f;0.75f;1.0f] do
-                        let returning = MagicCardLayout.tierTransition false 1.0f progress |> MagicCardLayout.tierElevation
-                        let incoming = MagicCardLayout.tierTransition true 0.0f progress |> MagicCardLayout.tierElevation
-                        let depth = [|0.0f;returning;0.0f;0.0f;incoming;0.0f|]
-                        check (MagicCardLayout.handoffOrder 3 4 depth |> List.take 3 = [0;1;2])
-                            "A returning card covered its right neighbour after switching rows"
-                        check (MagicCardLayout.handoffOrder 3 1 (Array.rev depth) |> List.skip 3 = [3;4;5])
-                            "Returning to the upper row changed the lower row's overlap"
-                    check (MagicCardLayout.extraction 0.7f=1.0f && MagicCardLayout.elevation 1.0f=1.0f) "Magic extraction and elevation do not finish in order"
+                    let early = MagicCardLayout.transitionValue true 0.0f (float32(60.0/MagicCardLayout.riseMs))
+                    let tucked = MagicCardLayout.transitionValue true 0.0f 0.20f
+                    check (tucked>0.0f && tucked<0.10f && MagicCardLayout.extraction 0.20f>0.30f &&
+                           MagicCardLayout.handoffOrder 5 5 1 tucked=[0..4] &&
+                           early>=0.18f && early<=0.25f && MagicCardLayout.handoffOrder 5 5 1 early=[0;2;3;4;1])
+                          "The Magic card must start under its neighbour, slide out and then rise in front"
+                    for index in 0..11 do
+                        let order = MagicCardLayout.handoffOrder 12 12 index 1.0f
+                        check (List.last order=index && List.sort order=[0..11]) "A Magic handoff lost or covered the selected card"
+                    let at ms = ms/float32 MagicCardPlay.durationMs
+                    let cyan = MagicCardPlay.rimColor 0.0f
+                    let gold = MagicCardPlay.rimColor (at 60.0f)
+                    for ms in 0..60 do
+                        let edge = MagicCardPlay.rimColor (at (float32 ms))
+                        check (edge.G<=cyan.G && edge.G>=gold.G) "A white flash interrupted the Magic rim changing from cyan to gold"
+                    check (cyan.B>cyan.G && cyan.G>cyan.R && gold.R>gold.G && gold.G>150uy && gold.B<65uy &&
+                           gold=MagicCardPlay.rimColor (at 160.0f)) "The played Magic card lost its cyan-to-gold confirmation"
                     let startZoom,startRise,startAlpha = MagicCardPlay.progressValues 0.0f
+                    let midZoom,midRise,midAlpha = MagicCardPlay.progressValues (at 60.0f)
+                    let peakZoom,peakRise,peakAlpha = MagicCardPlay.progressValues (at 160.0f)
+                    let exitZoom,exitRise,exitAlpha = MagicCardPlay.progressValues (at 210.0f)
                     let endZoom,endRise,endAlpha = MagicCardPlay.progressValues 1.0f
                     check (startZoom=1.0f && startRise=0.0f && startAlpha=255uy && endZoom>1.0f && endRise>0.0f && endAlpha=0uy) "Magic played card does not advance and disappear"
+                    check (midZoom>1.0f && midRise>25.0f && midRise<peakRise && midAlpha=255uy &&
+                           peakZoom>=1.15f && peakRise>=110.0f && peakAlpha=255uy)
+                          "The played Magic card must leave the hand at full opacity"
+                    check (endZoom<exitZoom && exitZoom<peakZoom && endRise<exitRise && exitRise<peakRise &&
+                           exitAlpha>110uy && exitAlpha<145uy && endRise>=90.0f)
+                          "The played Magic card should settle back during the final fade"
+                    let startFold,startDrop,startOpacity = MagicCardPlay.foldValues 0.0f
+                    let endFold,endDrop,endOpacity = MagicCardPlay.foldValues 1.0f
+                    check (startFold=1.0f && startDrop=0.0f && startOpacity=255uy && endFold<1.0f && endDrop<0.0f && endOpacity=0uy)
+                          "The dismissed hand must shrink, drop and disappear"
                     let openBeforePlay = Application.OpenForms.Count
                     let foregroundBeforePlay = Bemo.WinUserApi.GetForegroundWindow()
-                    MagicCardPlay.show (new Bitmap(80,120)) (PointF(200.0f,200.0f)) 1.0f
-                    check (Application.OpenForms.Count=openBeforePlay+1) "Magic play effect did not create its detached overlay"
+                    let first = new Bitmap(640,217)
+                    let remaining = new Bitmap(first.Width,first.Height)
+                    let edges = [Point(3,100);Point(636,100)]
+                    for point in edges do
+                        first.SetPixel(point.X,point.Y,Color.Teal)
+                        remaining.SetPixel(point.X,point.Y,Color.Teal)
+                    first.SetPixel(300,100,Color.Gold)
+                    use combined = new Bitmap(first.Width,first.Height)
+                    use graphics = Graphics.FromImage(combined)
+                    let mutable previousAlpha = 255uy
+                    for ms in [0;16;32;64;100;140;160] do
+                        graphics.Clear(Color.Transparent)
+                        MagicCardPlay.drawHand graphics first remaining Point.Empty (at (float32 ms))
+                        if ms=0 then
+                            check (combined.GetPixel(300,100).ToArgb()=Color.Gold.ToArgb()) "The first release frame lost the selected Magic card"
+                        for point in edges do
+                            let opacity = combined.GetPixel(point.X,point.Y).A
+                            check (opacity<=previousAlpha && (if ms>=140 then opacity=0uy elif ms=0 then opacity=255uy else opacity>0uy))
+                                  "The sides of the Magic hand flashed or moved during the fade"
+                            previousAlpha <- opacity
+                    MagicCardPlay.show (new Bitmap(80,120)) (PointF(372.0f,279.0f)) 1.0f -6.0f (Point(72,179)) first remaining
+                    check (Application.OpenForms.Count=openBeforePlay+1) "The played card and the remaining hand must share one overlay"
                     check (Bemo.WinUserApi.GetForegroundWindow()=foregroundBeforePlay) "Magic play effect steals focus from the target window"
-                    settleSwitcherResize()
+                    let playing = Application.OpenForms.[openBeforePlay]
+                    let playBounds = playing.Bounds
+                    let playClock = Diagnostics.Stopwatch.StartNew()
+                    while Application.OpenForms.Count>openBeforePlay && playClock.ElapsedMilliseconds<750L do
+                        check (playing.Bounds=playBounds) "The Magic play surface shifted the resting cards"
+                        Application.DoEvents()
+                        Threading.Thread.Sleep(5)
                     check (Application.OpenForms.Count=openBeforePlay) "Magic play effect leaves its overlay open"
+                    MagicCardPlay.fold (new Bitmap(240,150)) (Point(80,125))
+                    check (Application.OpenForms.Count=openBeforePlay+1 && Bemo.WinUserApi.GetForegroundWindow()=foregroundBeforePlay)
+                          "Folding a hand must leave the active window alone"
+                    settleSwitcherResize()
+                    check (Application.OpenForms.Count=openBeforePlay) "Folded Magic hand left an overlay open"
                     let motionValues = [|1.0f;0.0f;0.0f;0.0f|]
-                    let motionStarts = Array.copy motionValues
-                    let motionTimes = Array.zeroCreate<float> 4
-                    MagicCardLayout.retarget motionValues motionStarts motionTimes 0 1 10.0
-                    motionValues.[0] <- 0.9f
+                    let ends = Array.zeroCreate<float> 4
+                    let fast = MagicCardLayout.riseDuration 45.0
+                    let normal = MagicCardLayout.riseDuration 180.0
+                    let medium = MagicCardLayout.riseDuration 135.0
+                    check (fast=140.0 && fast<medium && medium<normal && normal=200.0 && MagicCardLayout.openingMs>normal)
+                          "Magic draws should shorten gradually for rapid switching and stay visible on opening"
+                    MagicCardLayout.retarget motionValues ends -1 0 1 10.0 normal
+                    check (ends.[0]=190.0 && ends.[1]=210.0) "The previous card should settle just before a full draw"
+                    motionValues.[0] <- 0.5f
                     motionValues.[1] <- 0.4f
-                    MagicCardLayout.retarget motionValues motionStarts motionTimes 1 2 60.0
-                    MagicCardLayout.retarget motionValues motionStarts motionTimes 2 3 110.0
-                    check (motionTimes.[0]=10.0 && motionStarts.[0]=1.0f && motionTimes.[1]=60.0) "Rapid selection restarts an unrelated outgoing card"
-                    check (MagicCardLayout.transitionValue false motionStarts.[0] (float32((270.0-motionTimes.[0])/260.0))=0.0f) "Older outgoing card misses its original settling deadline"
+                    MagicCardLayout.retarget motionValues ends 0 1 2 50.0 fast
+                    check (ends.[0]=140.0 && ends.[1]>160.0 && ends.[1]<170.0 && ends.[2]=190.0)
+                          "Rapid selection did not retain a short second return and a softer partial descent"
+                    motionValues.[2] <- 0.6f
+                    MagicCardLayout.retarget motionValues ends 1 2 1 60.0 fast
+                    check (ends.[0]=60.0 && ends.[1]>165.0 && ends.[1]<170.0 && ends.[2]>190.0)
+                          "Reversing restarted an older descent or a full lift"
+                    let heightAt (elapsed:float) incoming ms =
+                        MagicCardLayout.transitionValue incoming (if incoming then 0.0f else 1.0f) (float32(elapsed/ms))
+                    for ms in [fast;normal;MagicCardLayout.openingMs] do
+                        let heights = [for t in 0..10 -> heightAt (float t*ms/10.0) true ms]
+                        check (heights.[5]>0.45f && heights.[5]<0.58f && heights.[8]<0.96f &&
+                               heights |> List.pairwise |> List.forall(fun (a,b) -> b>a && b-a<0.20f))
+                              "The Magic draw skipped intermediate poses or settled too early"
+                    check (heightAt 75.0 true fast>heightAt 75.0 false MagicCardLayout.fallMs &&
+                           heightAt 95.0 true normal>heightAt 95.0 false MagicCardLayout.fallMs)
+                          "The incoming Magic card must lead by the middle of a handoff"
+                    let lead = MagicCardLayout.presentationLead 26.0
+                    check (heightAt (16.0+lead) true fast<0.12f && heightAt (16.0+lead) true normal<0.06f &&
+                           MagicCardLayout.presentationLead 8.0=4.0 && MagicCardLayout.presentationLead 120.0<=12.0)
+                          "A slow frame should show the new Magic focus without skipping the next lift"
                     let halfLowered = MagicCardLayout.transitionValue false 1.0f 0.5f |> MagicCardLayout.elevation
-                    check (abs(halfLowered-0.5f)<0.001f) "Outgoing Magic card drops too quickly during the extraction phase"
+                    check (halfLowered>0.32f && halfLowered<0.40f) "The old Magic card must drop promptly and ease into place"
                     for start in [0.2f;0.6f;0.85f;1.0f] do
                         check (MagicCardLayout.transitionValue false start 0.0f=start && MagicCardLayout.transitionValue true start 0.0f=start) "Retargeting Magic motion jumps from the current pose"
                         check (MagicCardLayout.transitionValue false start 1.0f=0.0f && MagicCardLayout.transitionValue true start 1.0f=1.0f) "Interrupted Magic transition does not reach its endpoint"
                     check (MagicCardLayout.glowAmount 0.0f=0.0f && MagicCardLayout.glowAmount 1.0f=1.0f) "Magic border appears before its card moves"
-                    check (MagicCardLayout.stackOrder 5 [|0.00009f;0.0f;0.00004f;0.0f;1.0f|]=[0;1;2;3;4]) "Settled Magic cards retain stale animation depth and conceal neighbours"
-                    check (MagicCardLayout.stackOrder 4 [|0.0f;0.6f;0.4f;0.0f|]=[0;3;2;1]) "Outgoing Magic card drops behind the stack during handoff"
-                    check (MagicCardLayout.stackOrder 4 [|0.0f;0.4f;0.6f;0.0f|]=[0;3;1;2]) "Incoming Magic card and border do not advance together"
-                    check (MagicCardLayout.slideOffset 0.0f=0.0f && MagicCardLayout.slideOffset 0.5f= -8.0f && MagicCardLayout.slideOffset 1.0f= -16.0f) "Magic cards must slide continuously out to the left"
-                    check (MagicCardLayout.fanAngle 1=0.0f && MagicCardLayout.fanAngle 3=1.5f) "Small Magic hands tilt too steeply"
-                    check (MagicCardLayout.fanAngle 5<MagicCardLayout.fanAngle 9 && MagicCardLayout.fanAngle 30=7.0f) "Magic fan angles do not grow gradually within their limit"
-                    let lastOffset = MagicCardLayout.focusOffset 12 120.0f 240.0f 370.0f (Array.init 12 (fun i -> if i=11 then 1.0f else 0.0f)) 11
-                    check (lastOffset< -50.0f) "Last Magic card does not slide left like the rest of the hand"
-                    check (MagicCardLayout.cycleOffset -100.0f 0.0f= -100.0f && MagicCardLayout.cycleOffset -100.0f 0.5f= -50.0f && MagicCardLayout.cycleOffset -100.0f 1.0f=0.0f) "Magic cycle reset jumps or retains parked positions"
-                    let travel = [0.0f;-30.0f;-80.0f;-120.0f;-80.0f;-30.0f;0.0f] |> List.scan MagicCardLayout.retainedOffset 0.0f
-                    check (travel |> List.skip 4 |> List.forall((=) -120.0f)) "Previously selected Magic card returns right while its lift settles"
-                    let anchors = Array.init 12 (MagicCardLayout.restingOffset 12 120.0f 240.0f)
-                    check (anchors.[0]>0.0f && abs(anchors.[11]-1320.0f)<0.01f) "Magic fixed layout loses its outside clearance or screen bounds"
-                    check ([1..10] |> List.forall(fun i -> abs((anchors.[i+1]-anchors.[i])-(anchors.[1]-anchors.[0]))<0.01f)) "Magic first card is separated by a larger internal gap"
-                    for progress in [0.0f;0.25f;0.5f;0.75f;1.0f] do
-                        for active in [0;1;4;11] do
-                            let positions = Array.init 12 (MagicCardLayout.focusOffset 12 120.0f 240.0f 370.0f (Array.init 12 (fun i -> if i=active then progress else 0.0f)))
-                            check ([0..11] |> List.forall(fun i -> i=active || positions.[i]=0.0f)) "Magic selection gradually drags resting cards"
-                            if progress=1.0f && active<11 then
-                                let angle i = (float i/11.0*2.0-1.0)*7.0*Math.PI/180.0
-                                let right = (240.0f*float32(cos(angle active))-370.0f*float32(sin(angle active)))*0.53f
-                                let nextLeft = (-240.0f*float32(cos(angle(active+1)))-370.0f*float32(sin(angle(active+1))))*0.5f
-                                check (anchors.[active]+positions.[active]+right-(anchors.[active+1]+nextLeft)<=6.1f) "Magic selected card obscures the right neighbour, including the first two cards"
-                    let positions active progress = Array.init 10 (fun i -> MagicCardLayout.horizontalPosition 10 160.0f 1000.0f i (if i=active then progress else 0.0f))
-                    let before,after = positions 6 1.0f,positions 7 1.0f
-                    check ([0..9] |> List.filter(fun i -> i<>6 && i<>7) |> List.forall(fun i -> before.[i]=after.[i])) "Changing Magic selection moves unrelated cards"
-                    let midway = positions 7 0.5f
-                    check ([0..9] |> List.filter((<>) 7) |> List.forall(fun i -> midway.[i]=after.[i])) "Magic animation shifts the surrounding stack"
+                    check (MagicCardLayout.fanAngle 1=0.0f && MagicCardLayout.fanAngle 3<3.0f) "Small Magic hands tilt too steeply"
+                    check (MagicCardLayout.fanAngle 5<MagicCardLayout.fanAngle 9 && MagicCardLayout.fanAngle 9<6.0f &&
+                           MagicCardLayout.fanAngle 12=6.0f && MagicCardLayout.fanAngle 30=6.0f)
+                          "The Magic fan should open gradually and keep the outer titles within six degrees"
+                    for count in [1;2;5;12;18] do
+                        for span in [380.0f;900.0f;1500.0f] do
+                            let fan = MagicCardLayout.fan count span 240.0f
+                            for active in 0..count-1 do
+                                let offsets = Array.init count (MagicCardLayout.fanPosition count fan active)
+                                check (offsets |> Array.forall(fun x -> abs x<=span/2.0f+0.01f)) "Magic fan extends past its reserved edges"
+                                check (offsets |> Array.pairwise |> Array.forall(fun (a,b) -> a<b)) "Magic neighbours crossed during focus changes"
+                    for logicalWidth in [176;240] do
+                        let width = float32(Dpi.scale logicalWidth)
+                        let fan = MagicCardLayout.fan 12 (width*8.2f) width
+                        let slot = MagicCardLayout.fanPosition 12 fan
+                        for i in 0..10 do
+                            let forward = slot i (i+1)-slot (i+1) (i+1)
+                            let backward = slot i i-slot (i+1) i
+                            check (forward>backward && backward>0.0f && forward<width*0.5f &&
+                                   slot i (i+1)-slot i i>=width*0.98f)
+                                  "The Magic draw should open just enough room for the next left-aligned icon"
+                            for other in 0..11 do
+                                if other<>i && other<>i+1 then
+                                    check (slot i other=slot (i+1) other) "A Magic handoff moved an unrelated card"
+                    check (MagicCardLayout.cycleOffset -100.0f 0.0f= -100.0f && MagicCardLayout.cycleOffset -100.0f 0.5f= -50.0f && MagicCardLayout.cycleOffset -100.0f 1.0f=0.0f) "Magic group transition retains its starting offset"
+                    let outer = Rectangle(-1280,0,1280,720)
+                    let visible = Rectangle(-1272,0,1264,712)
+                    let capture = MagicCardLayout.captureBounds outer.Size outer
+                    let target = Size(240,300)
+                    check (capture visible target=Rectangle(8,0,240,300) &&
+                           capture (Rectangle(-1272,8,1264,704)) outer.Size=Rectangle(8,8,1264,704))
+                          "A Magic preview included invisible resize borders or cropped the visible title bar"
+                    check (capture outer target=Rectangle(Point.Empty,target) &&
+                           capture Rectangle.Empty target=Rectangle(Point.Empty,target) &&
+                           MagicCardLayout.captureBounds (Size(180,200)) outer visible target=Rectangle(0,0,180,200))
+                          "A borderless or resized Magic preview lost its top-left pixels"
+                    // A native caption and an extended frame can report the very same title bar.
+                    let caption = Rectangle(-1243,9,1234,29)
+                    let client = Rectangle(-1271,38,1262,673)
+                    let content style (body:Rectangle) height =
+                        let info = WINDOWINFO(rcWindow=RECT.FromRectangle outer,rcClient=RECT.FromRectangle body,
+                                              cyWindowBorders=9u,dwStyle=uint32 style)
+                        MagicCardLayout.previewContent visible target info caption height
+                    let native = content WindowsStyles.WS_CAPTION
+                    check (capture (native client 29) target=Rectangle(9,38,240,300))
+                          "A native Magic preview retained the window caption or resized its client pixels"
+                    for top in [0;1;37;39;64] do
+                        let body = Rectangle.FromLTRB(client.Left,top,client.Right,client.Bottom)
+                        check (native body 29=visible) "A Magic preview cropped custom tabs, a menu or an uncertain frame"
+                    check (content 0 client 29=visible && native client 23=visible &&
+                           native (Rectangle(client.Location,Size(400,299))) 29=visible)
+                          "Magic removed an unconfirmed caption or left too few native pixels for the preview"
                     let crop = MagicCardLayout.previewSource (Size(3840,2160)) (Size(240,300))
-                    check (crop.X=0.0f && crop.Y=0.0f && abs(crop.Width-240.0f/0.65f)<0.01f && abs(crop.Height-300.0f/0.65f)<0.01f) "Magic preview shrinks or centers a large window instead of taking a readable top-left crop"
+                    check (crop=RectangleF(0.0f,0.0f,240.0f,300.0f)) "A large Magic preview must use native pixels from the top left"
                     let smallCrop = MagicCardLayout.previewSource (Size(100,80)) (Size(240,300))
                     check (smallCrop.Width<=100.0f && smallCrop.Height<=80.0f && abs(smallCrop.Width/smallCrop.Height-0.8f)<0.001f) "Magic preview distorts small windows or reads outside their bounds"
                     check (SettingsCatalog.normalizeChoice "switcherStyle" "Magic"="Magic") "Magic style is not persisted"
@@ -1897,27 +2247,41 @@ let main() =
                             let top = [0..image.Height/2] |> List.tryFind(fun y -> let c=image.GetPixel(x,y) in c.A>180uy && c.G>220uy && c.B>230uy && c.R<150uy)
                             match top with Some y -> yield x,y | None -> ()] |> List.toArray
                     check (rim.Length>Dpi.scale 100) "Magic selected rim is not bright and continuous"
-                    let _,leftY = rim.[rim.Length/4]
-                    let _,rightY = rim.[rim.Length*3/4]
-                    check (rightY-leftY>Dpi.scale 5) "Selecting the rightmost Magic card straightens its fan angle"
-                    magicView.select 0
-                    let screen = Screen.FromHandle(magicView.inputControl.Handle).WorkingArea
-                    let cardWidth = min (Dpi.scale 240) (screen.Width/3)
-                    let cardHeight = min (Dpi.scale 370) (screen.Height*2/3)
-                    let exposedLeft = Point(image.Width-Dpi.scale 50-cardWidth+Dpi.scale 30,Dpi.scale 50+cardHeight/2+Dpi.scale 60)
-                    check (magicCards.IndexAt(exposedLeft)=Some 11) "The right-hand stack exposes right edges instead of left edges"
-                    magicView.select 11
+                    let leftX,leftY = rim.[rim.Length/4]
+                    let rightX,rightY = rim.[rim.Length*3/4]
+                    let angle = atan2 (float(rightY-leftY)) (float(rightX-leftX))
+                    check (abs(angle*180.0/Math.PI-float(MagicCardLayout.fanAngle 12))<1.0 && leftY>=Dpi.scale 60 && leftY<Dpi.scale 90)
+                          "The raised Magic card should retain its tilt and stay near the hand"
+                    let cardSize = MagicCardLayout.cardSize (Size(Dpi.scale 2048,Dpi.scale 1000))
+                    check (rim.Length>cardSize.Width*12/10) "Raised Magic card did not enlarge"
+                    let heading = magicCards.CardIconCenter 11
+                    let inset = float(heading.Y-leftY)*cos angle-float(heading.X-leftX)*sin angle
+                    let leftEdge = fst rim.[rim.Length-1]-int(float cardSize.Width*float MagicCardLayout.focusScale*cos angle)
+                    check (heading.X-leftEdge>=Dpi.scale 28 && heading.X-leftEdge<=Dpi.scale 50 &&
+                           int inset>=Dpi.scale 42 && int inset<=Dpi.scale 55)
+                          "The Magic icon must stay on the left of the application name"
                     image.Save(System.IO.Path.Combine(__SOURCE_DIRECTORY__,"Debug","magic-stack.png"))
                     magicView.show()
                     check ((magicView.inputControl :?> Form).TransparencyKey=Color.Empty) "Magic host is not transparent"
+                    if SystemInformation.IsMenuAnimationEnabled then
+                        let openingTravel = (magicCards.CardIconCenter 11).Y-heading.Y
+                        check (openingTravel>=Dpi.scale 50 && openingTravel<=Dpi.scale 68)
+                              "The opening Magic draw should rise from its slot without overshooting the hand"
                     use beforeSelection = magicCards.Render()
                     magicView.select 5
+                    let corner = magicCards.CardIconCenter 5
+                    check (magicCards.IndexAt(corner)=Some 5) "A neighbour intercepted the exposed Magic icon before its first lift"
                     use moving = magicCards.Render()
                     if SystemInformation.IsMenuAnimationEnabled then
                         check (seq {for y in 0..3..moving.Height-1 do for x in 0..3..moving.Width-1 do yield moving.GetPixel(x,y)<>beforeSelection.GetPixel(x,y)} |> Seq.exists id)
                               "Magic selection feedback waits for the extraction animation"
                     for lift in [0.0f;0.1f;0.5f;1.0f] do
-                        check (MagicCardLayout.selectionGlow true lift=1.0f && MagicCardLayout.selectionGlow false lift<=0.15f) "Rapid Magic switching leaves the new target dimmer than the outgoing card"
+                        check (MagicCardLayout.selectionGlow true lift>=0.75f && MagicCardLayout.selectionGlow false lift<=0.2f)
+                              "Rapid Magic switching leaves the new target dimmer than the outgoing card"
+                    check (MagicCardLayout.selectionGlow true 0.0f<MagicCardLayout.selectionGlow true 0.5f &&
+                           MagicCardLayout.selectionGlow true 1.0f=1.0f && MagicCardLayout.selectionGlow false 0.5f>0.0f &&
+                           MagicCardLayout.selectionGlow false 0.0f=0.0f)
+                          "Magic glow no longer follows the cards as they rise and settle"
                     let renderClock = Diagnostics.Stopwatch.StartNew()
                     for _ in 1..12 do
                         let reused = magicCards.Render(target=moving)
@@ -1931,6 +2295,20 @@ let main() =
                         let changed = seq {for y in 0..5..moving.Height-1 do for x in 0..5..moving.Width-1 do yield moving.GetPixel(x,y)<>settled.GetPixel(x,y)} |> Seq.exists id
                         check changed "Magic selection does not animate into its raised pose"
                     check (seq {for y in 0..5..settled.Height-1 do for x in 0..5..settled.Width-1 do let a=settled.GetPixel(x,y).A in yield a>0uy && a<255uy} |> Seq.exists id) "Magic shadows do not contain translucent pixels"
+                    let focusIcon = magicCards.CardIconCenter 5
+                    if SystemInformation.IsMenuAnimationEnabled then
+                        magicView.select 6
+                        use handoff = magicCards.Render(omitSelection=true)
+                        for y in focusIcon.Y-Dpi.scale 7..focusIcon.Y+Dpi.scale 7 do
+                            for x in focusIcon.X..focusIcon.X+Dpi.scale 75 do
+                                check (handoff.GetPixel(x,y)=settled.GetPixel(x,y))
+                                      "The outgoing Magic heading changed sharpness before its first motion frame"
+                        magicView.select 5
+                    let folded = magicCards.Render(target=settled,omitSelection=true)
+                    check (Object.ReferenceEquals(folded,settled) && folded.GetPixel(focusIcon.X,focusIcon.Y).A=0uy)
+                        "Reusing the final frame leaves a copy of the played card behind"
+                    use rest = magicCards.Render(omitSelection=true)
+                    check (rest.GetPixel(focusIcon.X,focusIcon.Y).A=0uy) "The closing hand duplicates the played card"
                     magicView.beginSearch(ignore,ignore)
                     use idleSearch = magicCards.Render()
                     check (idleSearch.GetPixel(idleSearch.Width/2,Dpi.scale 5).A>0uy) "Magic search hides its empty input"
