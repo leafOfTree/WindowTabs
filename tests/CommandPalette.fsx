@@ -303,7 +303,7 @@ let main() =
                 note (not withTab) (sprintf "%s is offered before starting split view" command.id)
             elif command.id="move-window-next-monitor" && Screen.AllScreens.Length<=1 then
                 note (not withTab) "move-window-next-monitor is offered on a single monitor"
-            elif not (needsWorkspace.Contains command.id) && command.id<>"change-group-icon" && command.id<>"restore-group-icon" && command.id<>"remember-tab-color" && command.id<>"remember-group-color" && command.id<>"restore-tab-icon" then
+            elif not (needsWorkspace.Contains command.id) && command.id<>"change-group-icon" && command.id<>"restore-group-icon" && command.id<>"remember-tab-color" && command.id<>"remember-title-color" && command.id<>"remember-group-color" && command.id<>"restore-tab-icon" then
                 note withTab (sprintf "%s is dimmed with a tab in front" command.id)
         for command in Commands.all do
             // Settings toggles are walked below, each turned and turned back.
@@ -413,13 +413,31 @@ let main() =
             note (tabColors.[active]=PaletteColor Theme.tabColorOrder.[1]) "A colour key did not set the colour"
             next.run active |> ignore
             settle active
-            note (tabColors.[active]=PaletteColor Theme.tabColorOrder.Head) "A repeated colour key did not restore the previous colour")
+            note (tabColors.[active]=PaletteColor Theme.tabColorOrder.Head) "A repeated colour key did not restore the previous colour"
+            // The colour a title remembers follows the key and comes back with it.
+            let title = TabTitleColors.titleOf active
+            let before = PaletteColor Theme.tabColorOrder.Head
+            TabTitleColors.save path title (Some before)
+            next.run active |> ignore
+            settle active
+            note (TabTitleColors.colorOf path title=Some(PaletteColor Theme.tabColorOrder.[1])) "A colour key did not change the title's remembered colour"
+            next.run active |> ignore
+            settle active
+            note (TabTitleColors.colorOf path title=Some before) "A repeated colour key did not restore the title's remembered colour"
+            TabTitleColors.save path title None)
         attempt "remember-tab-color" (fun () ->
             note ((Commands.find "remember-tab-color").Value.enabled active) "Remember tab color is dimmed on a coloured tab"
             runDone "remember-tab-color" active
             note (AppTabColors.remembered path) "Remember tab color did not remember the app's colour"
             runDone "remember-tab-color" active
             note (not (AppTabColors.remembered path)) "Remember tab color run again did not forget it")
+        attempt "remember-title-color" (fun () ->
+            let title = TabTitleColors.titleOf active
+            note (title<>"" && (Commands.find "remember-title-color").Value.enabled active) "Remember tab color for this title is dimmed on a coloured tab"
+            runDone "remember-title-color" active
+            note (TabTitleColors.remembered path title) "Remember tab color for this title did not remember it"
+            runDone "remember-title-color" active
+            note (not (TabTitleColors.remembered path title)) "Remember tab color for this title run again did not forget it")
         attempt "remember-group-color" (fun () ->
             note ((Commands.find "remember-group-color").Value.enabled active) "Remember tab color for this group is dimmed on a coloured tab"
             runDone "remember-group-color" active
@@ -428,11 +446,12 @@ let main() =
             note groupColor.Value.IsNone "Remember tab color for this group run again did not forget it")
         attempt "clear-tab-color" (fun () ->
             runDone "remember-tab-color" active
+            runDone "remember-title-color" active
             runDone "remember-group-color" active
-            note (AppTabColors.remembered path && groupColor.Value.IsSome) "No remembered colours to clear"
+            note (AppTabColors.remembered path && TabTitleColors.remembered path (TabTitleColors.titleOf active) && groupColor.Value.IsSome) "No remembered colours to clear"
             runDone "clear-tab-color" active
             settle active
-            note (not (AppTabColors.remembered path) && groupColor.Value.IsNone) "Clear tab color left an app or group colour"
+            note (not (AppTabColors.remembered path) && not (TabTitleColors.remembered path (TabTitleColors.titleOf active)) && groupColor.Value.IsNone) "Clear tab color left an app, title or group colour"
             let help = Strings.Commands.clearTabColor.description.en
             note (help.Contains "app" && help.Contains "group") "Clear tab color must mention both remembered colours"
             note (not (tabColors.ContainsKey active)) "Clear tab color left the colour")

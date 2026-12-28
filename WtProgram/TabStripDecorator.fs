@@ -924,6 +924,8 @@ type TabStripDecorator(group:WindowGroup) as this =
             let currentColor = common group.tabColor
             let dark = Theme.darkBar group.tabAppearance.tabNormalBgColor
             let saveAppColor color = AppTabColors.save processPath color
+            let title = if multiple then "" else TabTitleColors.titleOf hwnd
+            let titleRemembered = not multiple && TabTitleColors.remembered processPath title
             // The group's own colour, while it keeps one: a colour chosen goes to the group too.
             let groupColor = if multiple then None else Services.program.getGroupColor hwnd
             let keepsGroupColor = not multiple && Services.program.canKeepGroupColor hwnd
@@ -932,6 +934,7 @@ type TabStripDecorator(group:WindowGroup) as this =
                 setColor (Some color)
                 if not multiple then
                     AppTabColors.chosen processPath color
+                    TabTitleColors.chosen processPath title color
                     if groupColor.IsSome then Services.program.setGroupColor(hwnd,Some color)
             // A colour chosen keeps the menu up, its swatch ticked, so the colour can be remembered
             // for the app or the group right after; so does either of those, so both can be.
@@ -964,16 +967,20 @@ type TabStripDecorator(group:WindowGroup) as this =
                             if kept && (multiple || last<>initial) then choose (Theme.colorChoice last)
                             else group.setTabColors previous)})
                 if not multiple then
+                    // Multi-selection edits never replace a remembered title, app or group colour.
+                    CmiRegular({text=tr Strings.Settings.rememberTitleColor;image=None
+                                flags=(checkedFlag titleRemembered).appendList staysOpen |> fun flags -> if String.IsNullOrWhiteSpace title || (not titleRemembered && currentColor.IsNone) then flags.append(MenuFlags.MF_GRAYED) else flags
+                                click=fun() -> TabTitleColors.save processPath title (if titleRemembered then None else currentColor)})
                     CmiRegular({text=tr Strings.Settings.rememberTabColor;image=None
                                 flags=(checkedFlag remembered).appendList staysOpen |> fun flags -> if not remembered && currentColor.IsNone then flags.append(MenuFlags.MF_GRAYED) else flags
                                 click=fun() -> saveAppColor (if remembered then None else currentColor)})
-                    // Multi-selection edits never replace a remembered app or group colour.
                     CmiRegular({text=tr Strings.Settings.rememberGroupColor;image=None
                                 flags=(checkedFlag groupColor.IsSome).appendList staysOpen |> fun flags -> if not keepsGroupColor || (groupColor.IsNone && currentColor.IsNone) then flags.append(MenuFlags.MF_GRAYED) else flags
                                 click=fun() -> Services.program.setGroupColor(hwnd,(if groupColor.IsSome then None else currentColor))})
                 CmiRegular({text=tr Strings.Settings.clearTabColor;image=None;flags=List2();click=fun() ->
                     if not multiple then
                         saveAppColor None
+                        TabTitleColors.save processPath title None
                         Services.program.setGroupColor(hwnd,None)
                     setColor None})])
         let restoreTabNameItem =

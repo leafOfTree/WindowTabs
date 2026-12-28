@@ -227,6 +227,20 @@ module AppTabColors =
     /// A colour chosen for one of the app's tabs: the app's own too, while it remembers one.
     let chosen path color = if remembered path then save path (Some color)
 
+/// A colour remembered for a window title, as `AppTabColors` does for an app.
+module TabTitleColors =
+    let private rules() = Services.settings.getValue("tabTitleColors") :?> TabTitleColor list
+    let titleOf (hwnd:IntPtr) = try OS().windowFromHwnd(hwnd).text with _ -> ""
+    let remembered path title = TitleColors.remembers (rules()) path title
+    /// The colour kept for exactly this title, whatever a pattern gives it.
+    let colorOf path title = TitleColors.kept (rules()) path title
+    let save path title color =
+        // Nothing to forget: leave the settings file alone.
+        if Option.isSome color || remembered path title then
+            Services.settings.setValue("tabTitleColors",box (TitleColors.set (rules()) path title color))
+    /// A colour chosen for a tab: its title's own too, while the title remembers one.
+    let chosen path title color = if remembered path title then save path title (Some color)
+
 /// Where an app's tabs were dragged to along their row, in `appTabPositions` by its program's
 /// path as a share of the width left beside them: a new group of the app starts there.
 module AppTabPositions =

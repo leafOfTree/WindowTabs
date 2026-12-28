@@ -1267,6 +1267,8 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
     let mutable placementCompletion : IDisposable option = None
     /// Each tab's colour as chosen, turned into a colour for the current theme when drawn.
     let mutable tabColors : Map<IntPtr,TabColorChoice> = Map.empty
+    /// What each tab's title matched when its colour was last read (`TitleColors.matching`).
+    let mutable titleColors : Map<IntPtr,(string * TabColorChoice) list> = Map.empty
     let isDraggingCell = Cell.create(false)
     let isDraggingExport = Cell.export <| fun() -> isDraggingCell.value
     let zorderExport = Cell.export <| fun() -> zorderCell.value
@@ -1564,7 +1566,7 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
         exitedEvent.Publish.Add(fun _ -> colorModeSubscription.Dispose())
         // A group given a colour, or its colour taken away, recolours its tabs: a group across
         // apps keeps it with its rule, one made by hand says so under "groupColors".
-        for key in ["appGroupingTargets";"groupColors"] do
+        for key in ["appGroupingTargets";"groupColors";"tabTitleColors"] do
             let groupColorsSubscription = Services.settings.notifyValue key (fun _ ->
                 this.invokeAsync(fun() -> if not isDestroyed.value then this.refreshTabColors()))
             exitedEvent.Publish.Add(fun _ -> groupColorsSubscription.Dispose())
@@ -1918,8 +1920,25 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
     member private this.applyTabColors() =
         this.windows.items.iter(this.tintTab this.tintsDark)
 
+    member private this.titleColorsOf hwnd =
+        match Services.settings.getValue "tabTitleColors" :?> TabTitleColor list with
+        | [] -> []
+        | rules -> TitleColors.matching rules (TabTitleColors.titleOf hwnd)
+
+    member private this.noteTitleColors hwnd =
+        titleColors <-
+            match this.titleColorsOf hwnd with
+            | [] -> titleColors.Remove hwnd
+            | found -> titleColors.Add(hwnd,found)
+
+    /// Titles change often and rarely name another colour: that is checked here, off the settings
+    /// already at hand, and only then is the main thread asked.
+    member private this.followTitleColor hwnd =
+        if this.titleColorsOf hwnd <> (titleColors.TryFind hwnd |> Option.defaultValue []) then this.refreshTabColor hwnd
+
     /// Asks the main thread, so only for a new tab or a changed colour; titles change far more often.
     member private this.fetchTabColor hwnd =
+        this.noteTitleColors hwnd
         let order = this.lorder.list
         let peers = if List.contains hwnd order then order else order @ [hwnd]
         tabColors <-
@@ -1937,6 +1956,7 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
         let order = this.lorder.list
         let hwnds = this.windows.items.list
         let peers = order @ (hwnds |> List.filter(fun hwnd -> not(List.contains hwnd order)))
+        hwnds |> List.iter this.noteTitleColors
         let colors = Services.program.getTabColors(hwnds,peers)
         // Keep main-thread colour reads out of the move and resize path.
         let saved = if defaultArg (currentBorder()).visibility bordersEnabled && hwnds.Length>1 then Services.program.getGroupColor hwnds.Head else None
@@ -3848,6 +3868,7 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
                 if Win32Helper.GetClassName(hwnd)="CabinetWClass" then
                     iconCache.explorerNavigation(hwnd)
                 this.setTabInfo hwnd
+                this.followTitleColor hwnd
         | WinEvent.EVENT_SYSTEM_MOVESIZESTART ->
             if this.isTop(hwnd) || (this.splitLayout |> Option.exists(SplitView.contains hwnd)) then
                 this.onEnterMoveSize(hwnd)
@@ -4125,6 +4146,7 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
                 this.onExitMoveSize()
             this.ts.removeTab(Tab(hwnd))
             tabColors <- tabColors.Remove hwnd
+            titleColors <- titleColors.Remove hwnd
             this.setWindows(this.windows.remove hwnd)
             if not this.parkInactive then this.windows.items.iter IndependentWindowParking.restore
             hookCleanup.value.find(hwnd).Dispose()

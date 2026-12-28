@@ -17,6 +17,10 @@ type RuleField =
     | WindowClass
     | CommandLine
 
+/// A colour kept for the windows of an app that have a title (`TitleColors`).
+[<RequireQualifiedAccess>]
+type TabTitleColor = { processPath: string; title: string; matchType: int; color: string }
+
 type AppGroupingRule = {
     id: string
     enabled: bool
@@ -57,6 +61,8 @@ type SettingsRec = {
     enableCtrlNumberHotKey: bool
     enableNumberLeader: bool
     appTabColors: Map<string,string>
+    /// Colours kept by window title (`TitleColors`).
+    tabTitleColors: TabTitleColor list
     /// Where each app's tabs were dragged to along their row (`AppTabPositions`).
     appTabPositions: Map<string,float>
     tabColorMode: string

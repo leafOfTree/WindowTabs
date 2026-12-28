@@ -689,7 +689,7 @@ in `SettingRows`, ahead of the commands, so a hidden command for each setting
 (`SettingRows.commandId`, `setting-<id>` in kebab-case) does the same from a key of its own;
 Alt+Enter is offered only while the chosen row can take a key. A row's value at the right is
 kept while typing and worked out again once the value is set from that row. The tab
-colour command offers what the tab menu does, with `AppTabColors` shared between them. Sizes and
+colour command offers what the tab menu does, with `AppTabColors` and `TabTitleColors` shared between them. Sizes and
 the tab style are read and written by key (`SettingsCatalog.geometryNumbers`), so the palette
 and the command line set them as any other setting. Rows are found by their caption, keywords and description in every
 language, and matches are drawn in the accent colour, as the settings search shows them. A command that leaves a choice (`Choose`) shows its options in place under the
@@ -809,7 +809,7 @@ segment and the line bridges seams between members.
 A multi-selected tab uses the selection highlight in place of its fill or stripe until
 selection clears. The check mark floats over the icon without taking clicks. The
 multi-selection menu targets visible selected windows
-in strip order. Its colour operations leave remembered group and application colours
+in strip order. Its colour operations leave remembered title, group and application colours
 alone. Cancelling a preview restores each window's individual override.
 
 Resting on a tab, the tip shows a title cut short in full (`TabTitleTip`). With the hover
@@ -1276,9 +1276,11 @@ stay with the HWND across group transfers and are removed when it is destroyed.
 App colours keep their path, match it ignoring case and survive settings reset with
 other app rules. Palette colours are stored by index (`palette:N`) so they follow the
 light or dark theme; only custom colours are stored as `#RRGGBB`. A group asks the main
-STA for a tab's colour only when the tab appears or a colour setting changes, never on
-title changes, and the main STA looks up each window's process path once.
-The rendering priority is attention, window override, app colour, automatic colour.
+STA for a tab's colour only when the tab appears, a colour setting changes, or a new title
+matches other `tabTitleColors` entries than the last one did. The group checks that itself, so
+most title changes ask nothing. The main STA looks up each window's process path once.
+The rendering priority is attention, window override, title colour, group colour, app colour,
+automatic colour.
 High contrast suppresses tints, and tints never make an inactive tab raised. A stripe leaves
 the tab colors in place; a fill colors the whole tab, the active one in its color and the
 others in a paler shade on a light bar or a deeper one on a dark bar. Whether the

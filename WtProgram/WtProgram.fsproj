@@ -89,6 +89,7 @@
     <Compile Include="Shared\RuntimeDiagnostics.fs" />
     <Compile Include="Shared\SystemAccent.fs" />
     <Compile Include="Shared\Theme.fs" />
+    <Compile Include="Shared\TitleColors.fs" />
     <Compile Include="Shared\TabTheme.fs" />
     <Compile Include="Shared\TabThemeBuiltins.fs" />
     <Compile Include="Shared\ThemePresets.fs" />

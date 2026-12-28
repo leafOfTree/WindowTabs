@@ -66,6 +66,13 @@ that is not running still applies when it runs. Full paths remain in settings to
 locate executables and icons, while tabbing, grouping, number-shortcut and
 remembered-colour rules match through `AppIdentity`.
 
+`tabTitleColors` keeps colours by window title: `processPath`, `title`, `color`, and an
+optional `matchType` as in the app rules (0 exact, the default; 1 starts with, 2 ends with,
+3 contains, 4 regular expression; case is ignored). The tab menu and the palette write exact
+titles only. A tab's own colour comes first, then its title's, its group's, its app's and the
+automatic one. Each group remembers what its tabs' titles matched, so a changed title asks the
+main thread for a colour only when it matches something else.
+
 The default applies to newly discovered applications. Discovery records each valid
 app's effective tab choice in `includedPaths` or `excludedPaths`, and changing the
 default snapshots currently running apps before applying the new value. Existing
