@@ -487,6 +487,10 @@ Settings.tabColors	Couleur de l’onglet
 Settings.customTabColor	Couleur personnalisée…
 Settings.clearTabColor	Effacer la couleur
 Settings.rememberTabColor	Mémoriser la couleur de l’onglet pour cette application
+Settings.rememberTitleColor	Mémoriser la couleur pour ce titre
+Settings.rememberTitlePartColor	Mémoriser la couleur si le titre contient…
+Settings.titleContains	Le titre contient
+Settings.titlePartHint	Gardez la partie du titre commune aux fenêtres de cette application qui doivent utiliser cette couleur.
 Settings.rememberGroupColor	Mémoriser la couleur de l’onglet pour ce groupe
 Settings.tabColorNames.0	Gris
 Settings.tabColorNames.1	Bleu

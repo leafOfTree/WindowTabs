@@ -2598,6 +2598,7 @@ module Bootstrap =
         Dpi.enableWinFormsRescaling()
         ThemeService.moveSystemEventsOffMainThread()
         ColorPicker.show <- ColorPickerPopup.show
+        TabTitleColors.promptPart <- TitleColorPrompt.show
         BorderEditor.show <- BorderEditorPopup.show
         BorderEditor.showGlobal <- BorderEditorPopup.showGlobal
         Application.SetCompatibleTextRenderingDefault(false)

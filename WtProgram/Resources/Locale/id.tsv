@@ -487,6 +487,10 @@ Settings.tabColors	Warna tab
 Settings.customTabColor	Kustom…
 Settings.clearTabColor	Hapus warna
 Settings.rememberTabColor	Ingat warna tab untuk aplikasi ini
+Settings.rememberTitleColor	Ingat warna untuk judul ini
+Settings.rememberTitlePartColor	Ingat warna jika judul berisi…
+Settings.titleContains	Judul berisi
+Settings.titlePartHint	Sisakan bagian judul yang sama pada jendela aplikasi ini yang akan menggunakan warna ini.
 Settings.rememberGroupColor	Ingat warna tab untuk grup ini
 Settings.tabColorNames.0	Abu-abu
 Settings.tabColorNames.1	Biru

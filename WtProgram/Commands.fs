@@ -627,6 +627,9 @@ module Commands =
     /// Remembers the tab's colour for its title, or forgets the title's.
     let private rememberTitleColor hwnd =
         TabTitleColors.save (processPath hwnd) (TabTitleColors.titleOf hwnd) (if titleColorRemembered hwnd then None else currentTabColor hwnd)
+    let private titlePartChoice hwnd =
+        if not (hasGroup hwnd) then None else
+        TabTitleColors.partChoice hwnd (processPath hwnd) (TabTitleColors.titleOf hwnd) (currentTabColor hwnd)
     /// Something to keep for the group, or forget: a colour on the tab, or one the group keeps.
     let private canRememberGroupColor hwnd =
         hasGroup hwnd && Services.program.canKeepGroupColor hwnd && ((Services.program.getGroupColor hwnd).IsSome || (currentTabColor hwnd).IsSome)
@@ -830,7 +833,7 @@ module Commands =
             let path = processPath hwnd
             let remembered = AppTabColors.remembered path
             let rules = Services.settings.getValue "tabTitleColors" :?> TabTitleColor list
-            let title = if rules.IsEmpty then "" else TabTitleColors.titleOf hwnd
+            let title = TabTitleColors.titleOf hwnd
             let remembersTitle = TitleColors.remembers rules path title
             let targetGroup = if (Services.program.getGroupColor hwnd).IsSome then groupOf hwnd else None
             // Preview only tabs whose winning colour source will change when this choice is saved.
@@ -874,6 +877,10 @@ module Commands =
               // Off with nothing to remember, as the tab menu greys it.
               if canRememberTitleColor hwnd then
                   yield keyed "remember-title-color" (choice (tr Strings.Settings.rememberTitleColor) (if titleColorRemembered hwnd then "✓" else "") (fun () -> rememberTitleColor hwnd))
+              match TabTitleColors.partChoice hwnd path title current with
+              | Some(part,run) ->
+                  yield keyed "remember-title-part-color" (choice (tr Strings.Settings.rememberTitlePartColor) (if part.IsSome then "✓" else "") run)
+              | None -> ()
               if canRememberTabColor hwnd then
                   yield keyed "remember-tab-color" (choice (tr Strings.Settings.rememberTabColor) (if remembered then "✓" else "") (fun () -> rememberTabColor hwnd))
               if canRememberGroupColor hwnd then
@@ -896,6 +903,8 @@ module Commands =
             (onTab (fun g hwnd -> g.run(SetTabIcon(hwnd,None))))
         plain "custom-tab-color" Strings.Commands.customTabColor TabCommands hasGroup customTabColor
         plain "remember-title-color" Strings.Commands.rememberTitleColor TabCommands canRememberTitleColor rememberTitleColor
+        plain "remember-title-part-color" Strings.Commands.rememberTitlePartColor TabCommands (titlePartChoice >> Option.isSome)
+            (fun hwnd -> titlePartChoice hwnd |> Option.iter(fun (_,run) -> run()))
         plain "remember-tab-color" Strings.Commands.rememberTabColor TabCommands canRememberTabColor rememberTabColor
         plain "remember-group-color" Strings.Commands.rememberGroupColor TabCommands canRememberGroupColor rememberGroupColor
         plain "clear-tab-color" Strings.Commands.clearTabColor TabCommands hasGroup clearTabColor

@@ -926,6 +926,7 @@ type TabStripDecorator(group:WindowGroup) as this =
             let saveAppColor color = AppTabColors.save processPath color
             let title = if multiple then "" else TabTitleColors.titleOf hwnd
             let titleRemembered = not multiple && TabTitleColors.remembered processPath title
+            let partChoice = TabTitleColors.partChoice hwnd processPath title currentColor
             // The group's own colour, while it keeps one: a colour chosen goes to the group too.
             let groupColor = if multiple then None else Services.program.getGroupColor hwnd
             let keepsGroupColor = not multiple && Services.program.canKeepGroupColor hwnd
@@ -971,6 +972,11 @@ type TabStripDecorator(group:WindowGroup) as this =
                     CmiRegular({text=tr Strings.Settings.rememberTitleColor;image=None
                                 flags=(checkedFlag titleRemembered).appendList staysOpen |> fun flags -> if String.IsNullOrWhiteSpace title || (not titleRemembered && currentColor.IsNone) then flags.append(MenuFlags.MF_GRAYED) else flags
                                 click=fun() -> TabTitleColors.save processPath title (if titleRemembered then None else currentColor)})
+                    CmiRegular({text=tr Strings.Settings.rememberTitlePartColor;image=None
+                                flags=match partChoice with
+                                      | None -> List2([MenuFlags.MF_GRAYED])
+                                      | Some(part,_) -> checkedFlag part.IsSome
+                                click=fun () -> partChoice |> Option.iter(fun (_,run) -> run())})
                     CmiRegular({text=tr Strings.Settings.rememberTabColor;image=None
                                 flags=(checkedFlag remembered).appendList staysOpen |> fun flags -> if not remembered && currentColor.IsNone then flags.append(MenuFlags.MF_GRAYED) else flags
                                 click=fun() -> saveAppColor (if remembered then None else currentColor)})

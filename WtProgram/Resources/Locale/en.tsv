@@ -487,6 +487,10 @@ Settings.tabColors	Tab color
 Settings.customTabColor	Custom…
 Settings.clearTabColor	Clear color
 Settings.rememberTabColor	Remember color for this app
+Settings.rememberTitleColor	Remember color for this title
+Settings.rememberTitlePartColor	Remember color if title contains…
+Settings.titleContains	Title contains
+Settings.titlePartHint	Keep the part of the title shared by windows of this app that should use this color.
 Settings.rememberGroupColor	Remember color for this group
 Settings.tabColorNames.0	Grey
 Settings.tabColorNames.1	Blue

@@ -487,6 +487,10 @@ Settings.tabColors	Color de la pestaña
 Settings.customTabColor	Personalizado…
 Settings.clearTabColor	Quitar color
 Settings.rememberTabColor	Recordar el color de la pestaña para esta aplicación
+Settings.rememberTitleColor	Recordar el color de este título
+Settings.rememberTitlePartColor	Recordar el color si el título contiene…
+Settings.titleContains	El título contiene
+Settings.titlePartHint	Conserva la parte del título que comparten las ventanas de esta aplicación que deben usar este color.
 Settings.rememberGroupColor	Recordar el color de la pestaña para este grupo
 Settings.tabColorNames.0	Gris
 Settings.tabColorNames.1	Azul

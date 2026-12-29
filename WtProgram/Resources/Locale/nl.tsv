@@ -487,6 +487,10 @@ Settings.tabColors	Tabbladkleur
 Settings.customTabColor	Aangepast…
 Settings.clearTabColor	Kleur verwijderen
 Settings.rememberTabColor	Tabbladkleur voor deze app onthouden
+Settings.rememberTitleColor	Kleur voor deze titel onthouden
+Settings.rememberTitlePartColor	Kleur onthouden als de titel … bevat
+Settings.titleContains	Titel bevat
+Settings.titlePartHint	Laat het deel van de titel staan dat de vensters van deze app die deze kleur moeten krijgen gemeen hebben.
 Settings.rememberGroupColor	Tabbladkleur voor deze groep onthouden
 Settings.tabColorNames.0	Grijs
 Settings.tabColorNames.1	Blauw

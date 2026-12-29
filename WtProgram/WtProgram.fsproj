@@ -160,6 +160,7 @@
     <Compile Include="ManagerViewService\EmojiPicker.fs" />
     <Compile Include="ManagerViewService\SettingsAlert.fs" />
     <Compile Include="ManagerViewService\ColorPickerWindow.fs" />
+    <Compile Include="ManagerViewService\TitleColorPrompt.fs" />
     <Compile Include="ManagerViewService\SettingsTreeList.fs" />
     <Compile Include="ManagerViewService\SettingsBindings.fs" />
     <Compile Include="ManagerViewService\TabThemePreview.fs" />

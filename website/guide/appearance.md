@@ -26,11 +26,12 @@ Automatic stacking is off by default. In Settings, use **Appearance → Tab bar 
 
 Right-click a tab and choose a color under **Tab color**. The menu stays open so you can decide where to reuse it.
 
-- **Remember color for this title** applies to windows of the same app with the same title. For example, give two projects different colors and reopen them to see each color return. WindowTabs uses the original window title, even if you rename the tab. A changing filename or unread count can prevent a match.
+- **Remember color for this title** applies to windows of the same app with the same full title. WindowTabs uses the original window title, even if you rename the tab.
+- **Remember color if title contains…** lets you keep just the part that stays the same. For example, shorten `Notes.txt – Project A` to `Project A` and press Enter. Other windows of that app with `Project A` in the title will use this color too. Matching ignores case.
 - **Remember color for this app** sets the default for that app.
 - **Remember color for this group** is available for groups you create manually or with a cross-app rule.
 
-A color picked directly on a tab takes priority, followed by its title, group and app colors. Uncheck a specific **Remember** option to forget just that choice. **Clear color** also removes the saved colors for the exact title, group and app.
+A color picked directly on a tab takes priority, followed by its exact title, partial title, group and app colors. Uncheck a **Remember** option to forget just that choice. **Clear color** removes the saved colors for the exact title, group and app. It leaves partial matches in place.
 
 <GuideDiagram kind="colors" caption="The same two tab colors shown as fills and as stripes." />
 

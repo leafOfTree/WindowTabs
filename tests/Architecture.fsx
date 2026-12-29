@@ -752,10 +752,18 @@ let main() =
         check (colors.[@"C:\Apps\Editor.exe"]="#1234AB") "App colours did not survive save/reset/reload with their path"
         check (isNull (SettingsCatalog.resetRoot api.root true false).["appTabColors"]) "Clear rules retained app colours"
         // Colours kept by title are the user's own records too.
+        let partial = TitleColors.setPart [] @"C:\Apps\Editor.exe" "Budget" (Some(PaletteColor 1))
+        api.setValue("tabTitleColors",box partial)
         TabTitleColors.save @"C:\Apps\Editor.exe" "Budget" (Some(PaletteColor 4))
         api.root <- SettingsCatalog.resetRoot api.root false false
         check (TabTitleColors.remembered @"D:\Other\editor.exe" "budget") "Title colours did not survive save/reset/reload"
         check (isNull (SettingsCatalog.resetRoot api.root true false).["tabTitleColors"]) "Clear rules retained title colours"
+        let reloaded = api.getValue "tabTitleColors" :?> TabTitleColor list
+        check (TitleColors.colorOf reloaded "editor.exe" "BUDGET"=Some(PaletteColor 4) &&
+               TitleColors.colorOf reloaded "editor.exe" "Budget 2027"=Some(PaletteColor 1) &&
+               TitleColors.colorOf reloaded "other.exe" "Budget 2027"=None)
+              "A partial title lost its app scope, exact precedence or colour on reload"
+        api.setValue("tabTitleColors",box (TitleColors.setPart reloaded "editor.exe" "budget" None))
         TabTitleColors.chosen "editor.exe" "Budget" (PaletteColor 5)
         TabTitleColors.chosen "editor.exe" "Other" (PaletteColor 5)
         let titles = api.getValue("tabTitleColors") :?> TabTitleColor list
@@ -894,7 +902,7 @@ let main() =
             check (List.contains (tr Strings.Settings.customTabColor) labels && List.last labels=tr Strings.Settings.clearTabColor) "The tab colour list left out Custom or Clear"
             // Each found by name among the actions too, not only inside Tab color….
             let actions = CommandPalette.actionsPage IntPtr.Zero
-            for caption in [Strings.Commands.customTabColor;Strings.Commands.rememberTabColor;Strings.Commands.rememberTitleColor;Strings.Commands.clearTabColor] do
+            for caption in [Strings.Commands.customTabColor;Strings.Commands.rememberTabColor;Strings.Commands.rememberTitleColor;Strings.Commands.rememberTitlePartColor;Strings.Commands.clearTabColor] do
                 check (actions.entries |> List.exists(fun entry -> entry.title=tr caption.caption && TabSearch.matches "color" entry)) (sprintf "%s is not an action of its own" (tr caption.caption))
         | _ -> failwith "The tab colour command did not list colours"
         // A colour remembered for an app follows the colour chosen for its tabs, and only then.

@@ -4,10 +4,11 @@ open System.Collections.Generic
 open Bemo.Json
 
 /// Tab colours kept by window title, in `tabTitleColors`: a window opened again under the same
-/// name takes its colour, after its app or Windows restarted too. The tab menu and the palette
-/// keep exact titles; the settings file can also match part of a title, as app rules do.
+/// name takes its colour, after its app or Windows restarted too. Exact and partial titles
+/// have separate menu entries and share the app rules' matching conventions.
 module TitleColors =
     let exact = 0
+    let contains = 3
     /// Why a rule cannot be kept: it would match nothing, or everything.
     let private isValid (rule:TabTitleColor) =
         let filled = not (String.IsNullOrWhiteSpace rule.processPath) && not (String.IsNullOrWhiteSpace rule.title)
@@ -86,14 +87,25 @@ module TitleColors =
 
     let colorOf rules path title = forApp rules path |> Option.bind(fun lookup -> lookup title)
 
-    /// The rule the menu and the palette keep and forget: this app's, for this very title.
-    let private isFor path (title:string) (rule:TabTitleColor) =
-        rule.matchType=exact && AppIdentity.same rule.processPath path && String.Equals(rule.title,title,StringComparison.OrdinalIgnoreCase)
-    let kept rules path title = rules |> List.tryFind(isFor path title) |> Option.bind(fun rule -> Theme.parseTabColor rule.color)
-    let remembers rules path title = rules |> List.exists(isFor path title)
-    /// Keeps a colour for the title, or with None forgets it.
-    let set (rules:TabTitleColor list) path title (color:TabColorChoice option) : TabTitleColor list =
-        let others = rules |> List.filter(isFor path title >> not)
+    let private isFor kind path title (rule:TabTitleColor) =
+        rule.matchType=kind && AppIdentity.same rule.processPath path && String.Equals(rule.title,title,StringComparison.OrdinalIgnoreCase)
+    let kept rules path title = rules |> List.tryFind(isFor exact path title) |> Option.bind(fun rule -> Theme.parseTabColor rule.color)
+    let remembers rules path title = rules |> List.exists(isFor exact path title)
+
+    /// Only offer text from the current title so the rule can be removed from the same tab.
+    let validPart (title:string) (part:string) =
+        not (String.IsNullOrWhiteSpace part) && part.Length<=4096 && title.IndexOf(part,StringComparison.OrdinalIgnoreCase)>=0
+
+    /// The first matching Contains rule, even when an exact title temporarily takes precedence.
+    let matchingPart (rules:TabTitleColor list) path title =
+        rules |> List.tryPick(fun rule ->
+            if rule.matchType=contains && AppIdentity.same rule.processPath path && validPart title rule.title then Some rule.title else None)
+
+    let private update kind (rules:TabTitleColor list) path title (color:TabColorChoice option) =
+        let others = rules |> List.filter(isFor kind path title >> not)
         match color with
-        | Some value -> others @ [{ processPath=path; title=title; matchType=exact; color=Theme.formatTabColor value }]
+        | Some value -> others @ [{ processPath=path; title=title; matchType=kind; color=Theme.formatTabColor value }]
         | None -> others
+
+    let set = update exact
+    let setPart = update contains

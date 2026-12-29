@@ -487,6 +487,10 @@ Settings.tabColors	Màu thẻ
 Settings.customTabColor	Tùy chỉnh…
 Settings.clearTabColor	Xóa màu
 Settings.rememberTabColor	Ghi nhớ màu thẻ cho ứng dụng này
+Settings.rememberTitleColor	Nhớ màu cho tiêu đề này
+Settings.rememberTitlePartColor	Nhớ màu nếu tiêu đề chứa…
+Settings.titleContains	Tiêu đề chứa
+Settings.titlePartHint	Giữ lại phần tiêu đề chung của các cửa sổ trong ứng dụng này mà bạn muốn dùng màu này.
 Settings.rememberGroupColor	Ghi nhớ màu thẻ cho nhóm này
 Settings.tabColorNames.0	Xám
 Settings.tabColorNames.1	Xanh dương

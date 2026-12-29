@@ -70,6 +70,7 @@ let main() =
     Environment.CurrentDirectory <- isolated
     try
         BorderEditor.showGlobal <- BorderEditorPopup.showGlobal
+        TabTitleColors.promptPart <- TitleColorPrompt.show
         use settings = new Settings(true)
         let api = settings :> ISettings
         api.setValue("enableCtrlNumberHotKey",box false)
@@ -303,7 +304,7 @@ let main() =
                 note (not withTab) (sprintf "%s is offered before starting split view" command.id)
             elif command.id="move-window-next-monitor" && Screen.AllScreens.Length<=1 then
                 note (not withTab) "move-window-next-monitor is offered on a single monitor"
-            elif not (needsWorkspace.Contains command.id) && command.id<>"change-group-icon" && command.id<>"restore-group-icon" && command.id<>"remember-tab-color" && command.id<>"remember-title-color" && command.id<>"remember-group-color" && command.id<>"restore-tab-icon" then
+            elif not (needsWorkspace.Contains command.id) && command.id<>"change-group-icon" && command.id<>"restore-group-icon" && command.id<>"remember-tab-color" && command.id<>"remember-title-color" && command.id<>"remember-title-part-color" && command.id<>"remember-group-color" && command.id<>"restore-tab-icon" then
                 note withTab (sprintf "%s is dimmed with a tab in front" command.id)
         for command in Commands.all do
             // Settings toggles are walked below, each turned and turned back.
@@ -438,6 +439,41 @@ let main() =
             note (TabTitleColors.remembered path title) "Remember tab color for this title did not remember it"
             runDone "remember-title-color" active
             note (not (TabTitleColors.remembered path title)) "Remember tab color for this title run again did not forget it")
+        attempt "remember-title-part-color" (fun () ->
+            let title = TabTitleColors.titleOf active
+            let part = title.Substring(1).ToUpperInvariant()
+            let rules() = api.getValue "tabTitleColors" :?> TabTitleColor list
+            let original = rules()
+            let option() = choicesOf "tab-color" active |> List.find(fun item -> item.label=tr Strings.Settings.rememberTitlePartColor)
+            let prompt() =
+                pump 50
+                let form = Application.OpenForms |> Seq.cast<Form> |> Seq.find(fun f -> f.Name="title-color-prompt")
+                let editor = form.Controls.Find("title-part",true).[0] :?> TextBox
+                note (editor.Text=title && editor.SelectedText=title) "The prompt did not preselect the original window title"
+                form,editor
+            try
+                note ((Commands.find "remember-title-part-color").Value.enabled active) "A coloured tab could not remember part of its title"
+                runDone "remember-title-part-color" active
+                let form,editor = prompt()
+                editor.Text <- "   "
+                note (not (form.AcceptButton :?> Control).Enabled) "A blank title pattern could be saved"
+                editor.Text <- "unrelated text"
+                note (not (form.AcceptButton :?> Control).Enabled) "The prompt accepted text outside this title"
+                form.CancelButton.PerformClick()
+                note (form.IsDisposed && rules()=original) "Cancel kept the title prompt or changed the rules"
+                (option()).run() |> ignore
+                let form,editor = prompt()
+                editor.Text <- part
+                form.AcceptButton.PerformClick()
+                note (form.IsDisposed && (option()).detail="✓") "The partial title was not checked after saving"
+                let expected = Some(PaletteColor Theme.tabColorOrder.Head)
+                note (TitleColors.colorOf (rules()) path ("New "+title)=expected && not (TabTitleColors.remembered path title))
+                     "A partial title was saved as an exact one"
+                runDone "remember-title-color" active
+                runDone "remember-title-part-color" active
+                note (TabTitleColors.remembered path title && TitleColors.matchingPart (rules()) path title=None)
+                     "Removing a partial title changed the exact rule or left the partial rule"
+            finally api.setValue("tabTitleColors",box original))
         attempt "remember-group-color" (fun () ->
             note ((Commands.find "remember-group-color").Value.enabled active) "Remember tab color for this group is dimmed on a coloured tab"
             runDone "remember-group-color" active

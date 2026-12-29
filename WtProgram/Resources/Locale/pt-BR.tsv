@@ -487,6 +487,10 @@ Settings.tabColors	Cor da aba
 Settings.customTabColor	Cor personalizada…
 Settings.clearTabColor	Remover cor
 Settings.rememberTabColor	Lembrar a cor da aba para este aplicativo
+Settings.rememberTitleColor	Lembrar a cor deste título
+Settings.rememberTitlePartColor	Lembrar a cor se o título contiver…
+Settings.titleContains	O título contém
+Settings.titlePartHint	Mantenha a parte do título que as janelas deste aplicativo que devem usar esta cor têm em comum.
 Settings.rememberGroupColor	Lembrar a cor da aba para este grupo
 Settings.tabColorNames.0	Cinza
 Settings.tabColorNames.1	Azul

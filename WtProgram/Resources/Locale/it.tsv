@@ -487,6 +487,10 @@ Settings.tabColors	Colore della scheda
 Settings.customTabColor	Personalizzato…
 Settings.clearTabColor	Rimuovi colore
 Settings.rememberTabColor	Memorizza il colore della scheda per questa app
+Settings.rememberTitleColor	Ricorda il colore per questo titolo
+Settings.rememberTitlePartColor	Ricorda il colore se il titolo contiene…
+Settings.titleContains	Il titolo contiene
+Settings.titlePartHint	Mantieni la parte del titolo comune alle finestre di questa app che devono usare questo colore.
 Settings.rememberGroupColor	Memorizza il colore della scheda per questo gruppo
 Settings.tabColorNames.0	Grigio
 Settings.tabColorNames.1	Blu

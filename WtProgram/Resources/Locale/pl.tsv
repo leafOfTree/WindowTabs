@@ -487,6 +487,10 @@ Settings.tabColors	Kolor karty
 Settings.customTabColor	Niestandardowy…
 Settings.clearTabColor	Usuń kolor
 Settings.rememberTabColor	Zapamiętaj kolor karty dla tej aplikacji
+Settings.rememberTitleColor	Zapamiętaj kolor dla tego tytułu
+Settings.rememberTitlePartColor	Zapamiętaj kolor, gdy tytuł zawiera…
+Settings.titleContains	Tytuł zawiera
+Settings.titlePartHint	Zostaw wspólny fragment tytułu okien tej aplikacji, które mają używać tego koloru.
 Settings.rememberGroupColor	Zapamiętaj kolor karty dla tej grupy
 Settings.tabColorNames.0	Szary
 Settings.tabColorNames.1	Niebieski

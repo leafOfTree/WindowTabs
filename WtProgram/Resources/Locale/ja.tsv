@@ -487,6 +487,10 @@ Settings.tabColors	タブの色
 Settings.customTabColor	カスタム…
 Settings.clearTabColor	色を解除
 Settings.rememberTabColor	このアプリの色を記憶
+Settings.rememberTitleColor	このタイトルの色を記憶
+Settings.rememberTitlePartColor	タイトルに…を含む場合に色を記憶
+Settings.titleContains	タイトルに含まれる文字列
+Settings.titlePartHint	タイトルの変わらない部分を残してください。同じアプリでこの文字列を含むタイトルのウィンドウにこの色を使います。
 Settings.rememberGroupColor	このグループの色を記憶
 Settings.tabColorNames.0	グレー
 Settings.tabColorNames.1	青
