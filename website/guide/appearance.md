@@ -24,7 +24,13 @@ Choose a tab style in **Settings → Appearance**.
 
 Automatic stacking is off by default. In Settings, use **Appearance → Tab bar → Stack tabs by app** to choose how to [stack tabs within a group](./tabs.md#stacks).
 
-Right-click a tab and choose a color under **Tab color**. To reuse it, select **Remember color for this app**. **Remember color for this title** keeps it for one window name instead, so a project or chat you open again gets its color back. The **Remember color for this group** option is available for groups you create manually or with a cross-app rule.
+Right-click a tab and choose a color under **Tab color**. The menu stays open so you can decide where to reuse it.
+
+- **Remember color for this title** applies to windows of the same app with the same title. For example, give two projects different colors and reopen them to see each color return. WindowTabs uses the original window title, even if you rename the tab. A changing filename or unread count can prevent a match.
+- **Remember color for this app** sets the default for that app.
+- **Remember color for this group** is available for groups you create manually or with a cross-app rule.
+
+A color picked directly on a tab takes priority, followed by its title, group and app colors. Uncheck a specific **Remember** option to forget just that choice. **Clear color** also removes the saved colors for the exact title, group and app.
 
 <GuideDiagram kind="colors" caption="The same two tab colors shown as fills and as stripes." />
 

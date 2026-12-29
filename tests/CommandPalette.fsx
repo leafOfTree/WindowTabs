@@ -2387,6 +2387,29 @@ let main() =
                 pumpUntil "The app's other tab tried with the colour" (fun () -> settle follower; (Services.program.getTabColorOverride follower).IsSome)
                 options.[1].undo.Value()
                 pumpUntil "The app's other tab back on the app's colour" (fun () -> settle follower; (Services.program.getTabColorOverride follower).IsNone))
+            attempt "title colour preview" (fun () ->
+                let previous = api.getValue "tabTitleColors"
+                try
+                    let title = TabTitleColors.titleOf follower
+                    TabTitleColors.save path title (Some(PaletteColor 2))
+                    let option = (choicesOf "tab-color" active).[1]
+                    option.preview.Value()
+                    settle active
+                    settle follower
+                    note ((Services.program.getTabColorOverride follower).IsNone) "App preview overwrote another title's colour"
+                    option.undo.Value()
+                    settle active
+                    // A matching pattern protects its tabs from the same app-wide preview.
+                    let pattern : TabTitleColor = { processPath=path; title=title; matchType=3; color="palette:2" }
+                    api.setValue("tabTitleColors",box [pattern])
+                    let patterned = (choicesOf "tab-color" active).[1]
+                    patterned.preview.Value()
+                    settle active
+                    settle follower
+                    note ((Services.program.getTabColorOverride follower).IsNone) "App preview overwrote a title pattern"
+                    patterned.undo.Value()
+                    settle active
+                finally api.setValue("tabTitleColors",previous))
             api.setValue("appTabColors",appColorsBefore)
         else issues.Add "No tab of the app without a colour of its own to try the remembered colour on"
         // The second choice used to edit the second command, even on a filtered list.

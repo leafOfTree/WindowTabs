@@ -2215,9 +2215,7 @@ type Program(lifetime:LifetimeScope, ?settings:Settings, ?readMergeDesktop:IntPt
             let path = windowColors.path hwnd (fun () -> try os.windowFromHwnd(hwnd).pid.processPath with _ -> "")
             // A colour kept for the window's title says more about it than its group's or its app's.
             let kept =
-                match settingsManager.settings.tabTitleColors with
-                | [] -> None
-                | rules -> TitleColors.colorOf rules path (TabTitleColors.titleOf hwnd)
+                TabTitleColors.matching settingsManager.settings.tabTitleColors path hwnd
                 |> Option.orElseWith(fun () -> this.groupColorOf hwnd peers)
             windowColors.resolveIn kept hwnd path settingsManager.settings.tabColorMode settingsManager.settings.appTabColors peers
 

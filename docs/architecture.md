@@ -1276,9 +1276,11 @@ stay with the HWND across group transfers and are removed when it is destroyed.
 App colours keep their path, match it ignoring case and survive settings reset with
 other app rules. Palette colours are stored by index (`palette:N`) so they follow the
 light or dark theme; only custom colours are stored as `#RRGGBB`. A group asks the main
-STA for a tab's colour only when the tab appears, a colour setting changes, or a new title
-matches other `tabTitleColors` entries than the last one did. The group checks that itself, so
-most title changes ask nothing. The main STA looks up each window's process path once.
+STA for a tab's colour when the tab appears, a colour setting changes or a new title
+changes the matched colour. The group caches each window's app-specific matcher when it
+joins or the rules change. Only that app's patterns run, and an exact title wins before any
+pattern runs. During a move or resize the group records affected windows and checks each
+once on release. The main STA caches each window's process path.
 The rendering priority is attention, window override, title colour, group colour, app colour,
 automatic colour.
 High contrast suppresses tints, and tints never make an inactive tab raised. A stripe leaves

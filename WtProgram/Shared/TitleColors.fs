@@ -12,7 +12,7 @@ module TitleColors =
     let private isValid (rule:TabTitleColor) =
         let filled = not (String.IsNullOrWhiteSpace rule.processPath) && not (String.IsNullOrWhiteSpace rule.title)
         filled && (Theme.parseTabColor rule.color).IsSome &&
-        (try WindowTitleMatcher.compileIgnoringCase rule.matchType rule.title |> ignore; true with _ -> false)
+        (rule.matchType=exact || (try WindowTitleMatcher.compileIgnoringCase rule.matchType rule.title |> ignore; true with _ -> false))
 
     /// An entry that cannot be used is left out, and the others still apply.
     let read (root:JObject) : TabTitleColor list =
@@ -40,50 +40,51 @@ module TitleColors =
             if rule.matchType<>exact then item.Add("matchType",JValue(rule.matchType))
             item))
 
-    type private Entry = { app:string; test:string -> bool; choice:TabColorChoice }
-    /// Exact titles are found by name, so a long list costs a title no more than a short one.
-    type private Index = { titles:Dictionary<string,Entry list>; patterns:Entry list }
+    /// Only the owning app's patterns are tried, and only when no exact title wins.
+    type private AppRules = {
+        titles: Dictionary<string,TabColorChoice>
+        patterns: ResizeArray<(string -> bool) * TabColorChoice>
+    }
     let private build (rules:TabTitleColor list) =
-        let titles = Dictionary<string,Entry list>(StringComparer.OrdinalIgnoreCase)
-        let patterns = ResizeArray<Entry>()
+        let apps = Dictionary<string,AppRules>()
         for rule in rules do
+            let app = AppIdentity.key rule.processPath
             match Theme.parseTabColor rule.color with
-            | None -> ()
-            | Some choice when rule.matchType=exact ->
-                let entry = { app=AppIdentity.key rule.processPath; test=(fun _ -> true); choice=choice }
-                match titles.TryGetValue rule.title with
-                | true,known -> titles.[rule.title] <- known @ [entry]
-                | _ -> titles.[rule.title] <- [entry]
-            | Some choice ->
-                match (try Some(WindowTitleMatcher.compileIgnoringCase rule.matchType rule.title) with _ -> None) with
-                | Some test -> patterns.Add { app=AppIdentity.key rule.processPath; test=test; choice=choice }
-                | None -> ()
-        { titles=titles; patterns=List.ofSeq patterns }
-    /// The rules last asked about, compiled. Every group's thread asks, so it is replaced whole.
-    let mutable private last : (TabTitleColor list * Index) option = None
-    let private indexOf rules =
-        match last with
-        | Some(known,index) when obj.ReferenceEquals(known,rules) -> index
-        | _ ->
-            let index = build rules
-            last <- Some(rules,index)
-            index
+            | Some choice when app<>"" ->
+                let entries =
+                    match apps.TryGetValue app with
+                    | true,known -> known
+                    | _ ->
+                        let created = { titles=Dictionary(StringComparer.OrdinalIgnoreCase); patterns=ResizeArray() }
+                        apps.Add(app,created)
+                        created
+                if rule.matchType=exact then
+                    if not (entries.titles.ContainsKey rule.title) then entries.titles.Add(rule.title,choice)
+                else
+                    try entries.patterns.Add(WindowTitleMatcher.compileIgnoringCase rule.matchType rule.title,choice)
+                    with :? ArgumentException -> ()
+            | _ -> ()
+        apps
 
-    /// The colours a title is given, each with the app it is for: exact titles first, then the
-    /// patterns in their order. It reads no process, so a changed title can be checked cheaply.
-    let matching (rules:TabTitleColor list) (title:string) : (string * TabColorChoice) list =
-        if rules.IsEmpty || String.IsNullOrWhiteSpace title then [] else
-        let index = indexOf rules
-        let named = match index.titles.TryGetValue title with | true,entries -> entries | _ -> []
-        let patterned = index.patterns |> List.filter(fun entry -> try entry.test title with _ -> false)
-        named @ patterned |> List.map(fun entry -> entry.app,entry.choice)
+    /// Each group reads the same immutable settings list. Keep its compiled index across lookups.
+    let private indexes = Runtime.CompilerServices.ConditionalWeakTable<TabTitleColor list,Dictionary<string,AppRules>>()
+    let private indexOf rules = indexes.GetValue(rules,fun items -> build items)
 
-    let colorOf rules path title =
-        match matching rules title with
-        | [] -> None
-        | found ->
-            let app = AppIdentity.key path
-            found |> List.tryPick(fun (owner,choice) -> if owner=app then Some choice else None)
+    let forApp (rules:TabTitleColor list) path =
+        if rules.IsEmpty then None else
+        match (indexOf rules).TryGetValue(AppIdentity.key path) with
+        | false,_ -> None
+        | true,entries ->
+            Some(fun title ->
+                if String.IsNullOrWhiteSpace title then None else
+                match entries.titles.TryGetValue title with
+                | true,choice -> Some choice
+                | _ ->
+                    entries.patterns |> Seq.tryPick(fun (test,choice) ->
+                        try if test title then Some choice else None
+                        with :? Text.RegularExpressions.RegexMatchTimeoutException -> None))
+
+    let colorOf rules path title = forApp rules path |> Option.bind(fun lookup -> lookup title)
 
     /// The rule the menu and the palette keep and forget: this app's, for this very title.
     let private isFor path (title:string) (rule:TabTitleColor) =

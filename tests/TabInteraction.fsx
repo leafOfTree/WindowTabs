@@ -1215,11 +1215,25 @@ let main() =
         let mixed = Bemo.Json.JObject.Parse "{\"tabTitleColors\":[5,{\"title\":\"A\"},{\"processPath\":\"a.exe\",\"title\":\"A\",\"color\":\"#nothex\"},{\"processPath\":\"a.exe\",\"title\":\"A\",\"color\":\"#010203\"}]}"
         check ((TitleColors.read mixed).Length=1) "One unusable title colour took the others with it"
         check ((TitleColors.read (Bemo.Json.JObject())).IsEmpty) "Settings from before title colours could not be read"
+        // The display caption is shortened. Two native titles may differ only past that point.
+        do
+            let prefix = String('x',4096)
+            use a = new Form(Text=prefix+"A")
+            use b = new Form(Text=prefix+"B")
+            let key = TabTitleColors.titleOf a.Handle
+            root.["tabTitleColors"] <- TitleColors.write [titled key "palette:4"]
+            let saved = TitleColors.read root
+            check (key=a.Text && TitleColors.colorOf saved "editor.exe" a.Text=Some(PaletteColor 4) &&
+                   TitleColors.colorOf saved "editor.exe" (TabTitleColors.titleOf b.Handle)=None)
+                  "Distinct long titles collided or the full saved title was lost"
+        let unrelated = [{titled "^(a+)+$" "palette:1" with matchType=4}]
+        check ((TitleColors.forApp unrelated "other.exe").IsNone) "An unrelated app would run another app's regex"
         // A long list costs each title no more than a short one.
         let many = [for n in 1..5000 -> titled (sprintf "Window %d" n) "palette:1"]
-        TitleColors.matching many "Window 1" |> ignore
+        let lookup = (TitleColors.forApp many "editor.exe").Value
+        lookup "Window 1" |> ignore
         let watch = Diagnostics.Stopwatch.StartNew()
-        for n in 1..20000 do TitleColors.matching many (sprintf "Window %d" n) |> ignore
+        for n in 1..20000 do lookup (sprintf "Window %d" n) |> ignore
         check (watch.ElapsedMilliseconds<2000L) (sprintf "20000 title lookups among 5000 took %dms" watch.ElapsedMilliseconds)
         // Close tabs to the right: the tabs after one along the strip; none after the last, or for a tab not on it.
         check (TabOrder.after [1;2;3;4] 2=[3;4] && TabOrder.after [1;2;3] 3=[] && TabOrder.after [1;2;3] 9=[]) "The tabs after one are not the rest of the strip"

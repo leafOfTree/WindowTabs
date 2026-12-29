@@ -827,21 +827,35 @@ module Commands =
         // the app, and none. The last three are actions of their own too, to be found by name.
         choosing "tab-color" Strings.Commands.tabColor TabCommands hasGroup (fun hwnd ->
             let current = currentTabColor hwnd
-            let remembered = AppTabColors.remembered (processPath hwnd)
-            // While the app remembers its colour, a colour chosen goes to every tab of the app that
-            // takes the app's colour, in any group, so they are tried with it; a tab with a colour
-            // of its own keeps it, as it will.
-            let followers =
-                if not remembered then []
+            let path = processPath hwnd
+            let remembered = AppTabColors.remembered path
+            let rules = Services.settings.getValue "tabTitleColors" :?> TabTitleColor list
+            let title = if rules.IsEmpty then "" else TabTitleColors.titleOf hwnd
+            let remembersTitle = TitleColors.remembers rules path title
+            let targetGroup = if (Services.program.getGroupColor hwnd).IsSome then groupOf hwnd else None
+            // Preview only tabs whose winning colour source will change when this choice is saved.
+            let follows sameGroup other =
+                if other=hwnd || (Services.program.getTabColorOverride other).IsSome then false
                 else
-                    let path = processPath hwnd
+                    let otherPath = processPath other
+                    let sameApp = AppIdentity.same path otherPath
+                    if not sameGroup && not (sameApp && (remembered || remembersTitle)) then false
+                    else
+                        let matchedTitle =
+                            TitleColors.forApp rules otherPath |> Option.bind(fun lookup ->
+                                let name = TabTitleColors.titleOf other
+                                lookup name |> Option.map(fun _ -> name))
+                        match matchedTitle with
+                        | Some name -> remembersTitle && sameApp && String.Equals(title,name,StringComparison.OrdinalIgnoreCase)
+                        | None -> sameGroup || (remembered && sameApp && (Services.program.getGroupColor other).IsNone)
+            let followers =
+                if not remembered && not remembersTitle && targetGroup.IsNone then []
+                else
                     Services.desktop.groups.list |> List.filter live |> List.collect(fun group ->
-                        group.windows.list
-                        |> List.filter(fun other -> other<>hwnd && processPath other=path && (Services.program.getTabColorOverride other).IsNone)
-                        |> List.map(fun other -> group,other))
+                        let sameGroup = targetGroup |> Option.exists(fun target -> target.hwnd=group.hwnd)
+                        group.windows.list |> List.filter (follows sameGroup) |> List.map(fun other -> group,other))
             let colorFollowers color = for group,other in followers do group.run(SetTabColor(other,color))
-            // Tried on the tab, and on the tabs that follow the app's colour, the app's colour left
-            // as it is; then the tab's own colour, or none, put back, and the others follow the app.
+            // Preview with temporary overrides so Escape can restore each tab's normal source.
             let tryOn color = fun () ->
                 onTab (fun g hwnd -> g.run(SetTabColor(hwnd,color))) hwnd
                 colorFollowers color
@@ -849,7 +863,7 @@ module Commands =
             let undo = Some(fun () ->
                 onTab (fun g hwnd -> g.run(SetTabColor(hwnd,original))) hwnd
                 colorFollowers None)
-            // Chosen, the app's colour is the one shown: the others follow it again, as before.
+            // On commit the remembered colours take over from the preview.
             let choose color = fun () ->
                 setTabColor hwnd color
                 colorFollowers None
