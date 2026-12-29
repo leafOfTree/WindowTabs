@@ -95,6 +95,7 @@
     <Compile Include="Shared\ThemeService.fs" />
     <Compile Include="Shared\TabGlass.fs" />
     <Compile Include="Shared\TabMaterials.fs" />
+    <Compile Include="Shared\TabDecorations.fs" />
     <Compile Include="Shared\AppearanceEditing.fs" />
     <Compile Include="Shared\TabThemeLibrary.fs" />
     <Compile Include="Shared\SettingsColors.fs" />

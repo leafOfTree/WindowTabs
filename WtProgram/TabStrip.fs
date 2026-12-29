@@ -39,6 +39,7 @@ type TabStrip(monitor:ITabStripMonitor, ?appKey:Tab -> string) as this =
     let foregroundCell = Cell.create(None:Tab option)
     let sizeCell = Bemo.Cell<Sz>(Cell, Sz.empty, (=))
     let dimmedCell = Bemo.Cell<bool>(Cell, false, (=))
+    let pointerRevealCell = Bemo.Cell<bool>(Cell, false, (=))
     let mutable location = Pt.empty
     let mutable destination = Pt.empty
     let mutable shortcutTarget : (Tab * Pt) option = None
@@ -1386,7 +1387,12 @@ type TabStrip(monitor:ITabStripMonitor, ?appKey:Tab -> string) as this =
                     match revealImages with
                     | Some images -> images
                     | None ->
+                        // The fully hidden target only exists for hit testing. Never
+                        // cross-fade its opaque colours into the last visible frames.
                         let images = this.renderAt false,this.renderAt true
+                        if hideCollapsedBarCell.value then
+                            use g = (snd images).graphics
+                            g.Clear(Color.Transparent)
                         revealImages <- Some images
                         images
                 if this.isVertical then
@@ -1488,17 +1494,23 @@ type TabStrip(monitor:ITabStripMonitor, ?appKey:Tab -> string) as this =
                     if joinRadius.value.IsSome && this.showInside then UnifiedBar.maximizedWith ts.barAppearance collapsed image
                     elif joinRadius.value.IsSome && not collapsed then UnifiedBar.compose ts.barAppearance ts.renderBounds ts.size.Size image
                     else image
-                if dimmedCell.value && not SystemInformation.HighContrast then
+                // Keep the expanded frame at its hover colours through the leave
+                // delay and slide. Only the resting edge should dim under it.
+                if (collapsed || not pointerRevealCell.value) && dimmedCell.value && not SystemInformation.HighContrast then
                     let keep =
                         if collapsed then None else
                         let origin = ts.renderBounds.Location
                         ts.zorder.tryHead |> Option.map(fun tab ->
                             let rect = ts.tabBounds tab
                             Rectangle(rect.X-origin.X,rect.Y-origin.Y,rect.Width,rect.Height))
+                    let bar =
+                        match this.appearance.tabEffects.fill with
+                        | MaterialFill(Decorative TabMotif.Cassette,_) -> this.appearance.tabBorderColor
+                        | _ -> this.appearance.tabNormalBgColor
                     let dim =
                         match this.matchedCaption with
-                        | Some _ -> TabDimming.renderWithOffset (Theme.blend Theme.dimAmount Color.Black this.appearance.tabNormalBgColor)
-                        | None -> TabDimming.render this.appearance.tabNormalBgColor
+                        | Some _ -> TabDimming.renderWithOffset (Theme.blend Theme.dimAmount Color.Black bar)
+                        | None -> TabDimming.render bar
                     try Img(dim keep image.bitmap)
                     finally image.bitmap.Dispose()
                 else image
@@ -1885,10 +1897,10 @@ type TabStrip(monitor:ITabStripMonitor, ?appKey:Tab -> string) as this =
 
     /// Coordinate polling must respect popups covering the strip, while retaining the
     /// tolerance beyond its edge and the full target bounds during expansion.
-    member private this.pointerUncovered(point:Pt) =
+    member private this.pointerUncovered(point:Pt,?allowGaps:bool) =
         let hit = WinUserApi.WindowFromPoint(point.POINT)
         if hit=IntPtr.Zero || hit=this.hwnd then true
-        elif this.window.bounds.containsPoint(point) then false
+        elif not (defaultArg allowGaps false) && this.window.bounds.containsPoint(point) then false
         else
             let root = WinUserApi.GetAncestor(hit,GetAncestorConstants.GA_ROOT)
             let rec above hwnd =
@@ -1899,6 +1911,18 @@ type TabStrip(monitor:ITabStripMonitor, ?appKey:Tab -> string) as this =
         let cursor = pointerSource()
         let point = Pt(cursor.X,cursor.Y)
         this.pointerBounds.containsPoint(point) && this.pointerUncovered(point)
+
+    /// A leave may already have removed the hover-only plus. Include its former
+    /// slot, but keep the extra space out of hit testing and initial reveal.
+    member internal this.pointerNearTabs =
+        if not this.visible || not this.window.isVisible || this.isShrunk then false else
+        let strip = { this.ts with showAddButton=TabAddButton.visible addButtonModeCell.value true }
+        let bounds = strip.outlineBounds
+        let cursor = pointerSource()
+        let margin = Dpi.scale 16
+        not bounds.IsEmpty &&
+        Rectangle.Inflate(bounds,margin,margin).Contains(cursor.X-location.x,cursor.Y-location.y) &&
+        this.pointerUncovered(Pt(cursor.X,cursor.Y),allowGaps=true)
 
     /// No room outside the window on its monitor, so the tabs sit inside its edge:
     /// true when the window is maximized, snapped to that edge, or moved against it.
@@ -2383,6 +2407,10 @@ type TabStrip(monitor:ITabStripMonitor, ?appKey:Tab -> string) as this =
                     shadowWindow |> Option.iter(fun shadow -> shadow.move())
                 finally relocating <- false
                 this.refreshOutline(true)
+
+    member internal _.pointerRevealed
+        with get() = pointerRevealCell.value
+        and set value = pointerRevealCell.set(value)
 
     member this.dimmed
         with get() = dimmedCell.value

@@ -492,6 +492,17 @@ let main () =
                     {ts with size=Dpi.scaleSize(Sz(480,28)); lorder=List2([1;2;3])
                              appearance={joined.appearance with tabEffects=effects; tabNormalBgColor=palette.tabNormalBgColor}
                              tabs=Map2(List2([1,clear;2,clear;3,clear]))}
+                for theme in ["sticky-notes";"comic";"cassette";"stitch"] do
+                    let palette,effects = ThemeRegistry.resolveVariant true theme |> Option.get
+                    let profile = TabPalette.composeWith (TabGeometry.fromAppearance joined.appearance) palette effects
+                    let strip =
+                        {outlined with appearance={profile with tabStyle=FloatingTabs}; zorder=List2([1;2;3])
+                                       showAddButton=true; reserveAddButton=true}
+                    use cap = buttonImage strip
+                    let last = strip.tabSprites.list |> List.map snd |> List.find(fun tab -> tab.id=3)
+                    use panel = (last :> ISprite).image.bitmap
+                    let backing (image:Bitmap) = image.GetPixel(Dpi.scale 2,image.Height/2)
+                    check (backing cap=backing panel) ("Add button broke the floating strip's backing for "+theme)
                 for order in [[1;2;3];[2;1;3];[3;1;2]] do
                     let row = {outlined with zorder=List2(order)}
                     use pixels = row.render.bitmap
@@ -741,11 +752,21 @@ let main () =
                               if matches (bitmap.GetPixel(x,y)) then yield x,y ]
                 let xs,ys = List.unzip pixels
                 Rectangle.FromLTRB(List.min xs,List.min ys,List.max xs+1,List.max ys+1)
-            use glyph = (({add with drawSurface=ignore} :> ISprite).image).bitmap
+            let bare = {add with drawSurface=ignore}
+            use glyph = (({bare with hover=false} :> ISprite).image).bitmap
+            use hot = (bare :> ISprite).image.bitmap
+            use pressed = (({bare with captured=true} :> ISprite).image).bitmap
             let ink = paintedBounds glyph (fun pixel -> pixel.A>1uy)
             check (ink.Width=ink.Height) "The add glyph was flattened"
+            let sample (image:Bitmap) = image.GetPixel(ink.Left+1,ink.Top+1).A
+            check (sample glyph=0uy && sample hot=34uy && sample pressed=60uy &&
+                   paintedBounds hot (fun pixel -> pixel.A=255uy)=ink)
+                  "The plus must gain the close button's hover and press backgrounds without moving the strokes"
             let photoAdd = {add with drawSurface=ignore;photoBacking=Color.FromArgb(176,Color.Black);foreground=Color.White}
             use backed = (photoAdd :> ISprite).image.bitmap
+            use outlined = ({photoAdd with inColumn=true} :> ISprite).image.bitmap
+            check (sample outlined=0uy && outlined.GetPixel(ink.Left-1,ink.Top+ink.Height/2).A>0uy)
+                  "The vertical photo plus should outline the strokes without a square backing"
             let face = paintedBounds backed (fun pixel -> pixel.A>100uy)
             let plus = paintedBounds backed (fun pixel -> pixel.A=255uy)
             let pad = ink.Left-face.Left
@@ -792,10 +813,10 @@ let main () =
                     use always = buttonImage {shown with reserveAddButton=true}
                     if hover=Some(1,TabNew) || capture.IsSome then
                         use idle = buttonImage {shown with hover=None; captured=None}
-                        for x in 0..idle.Width-1 do
-                            for y in 0..idle.Height-1 do
-                                let changed = idle.GetPixel(x,y)<>onHover.GetPixel(x,y)
-                                check (changed=(glyph.GetPixel(x,y).A>1uy)) "Hover or press must highlight only the plus strokes"
+                        let changed x y = idle.GetPixel(x,y)<>onHover.GetPixel(x,y)
+                        check (changed (ink.Left+1) (ink.Top+1) && not (changed 0 (idle.Height/2)) &&
+                               not (changed (idle.Width/2) 0))
+                              (sprintf "Missing or oversized plus button background in %A" style)
                     check (onHover.Size=always.Size &&
                            (seq { for x in 0..always.Width-1 do for y in 0..always.Height-1 -> x,y }
                             |> Seq.forall(fun (x,y) -> onHover.GetPixel(x,y)=always.GetPixel(x,y))))
@@ -886,6 +907,14 @@ let main () =
                     for x in 0..actual.Width/3 do
                         for y in 0..actual.Height-1 do
                             check (expected.GetPixel(x,y)=actual.GetPixel(x,y)) "The add row's fill or hover inset differed from a vertical tab"
+                for pressed in [false;true] do
+                    let action = Some(1,TabNew)
+                    use row = buttonImage {natural with hover=action; captured=(if pressed then action else None)}
+                    let offset = Dpi.scale 4
+                    let x,y = row.Width/2,row.Height/2
+                    check (row.GetPixel(x-offset,y-offset)=row.GetPixel(x-3*offset,y-offset) &&
+                           row.GetPixel(x,y)<>row.GetPixel(x-offset,y-offset))
+                          "A vertical add row should highlight only once and keep its plus visible"
                 let short = {natural with size=Sz(natural.size.width,natural.size.height-natural.rowStep)}
                 for bar in [natural;short;{short with scrollOffset=short.scrollMaximum}] do
                     let _,button = bar.buttonPlacement.Value
@@ -1433,7 +1462,7 @@ let main () =
         for dpi in [96;144;192] do
             Dpi.set dpi
             let close : ISprite =
-                { CloseButtonSprite.hover=false; captured=false; foreColor=Color.Black; rim=None; size=Dpi.scaleSize(Sz(16,16)) } :> ISprite
+                { CloseButtonSprite.hover=false; captured=false; material=None; foreColor=Color.Black; rim=None; size=Dpi.scaleSize(Sz(16,16)) } :> ISprite
             let extent = Dpi.scale 16
             use closePixels = close.image.bitmap
             check (closePixels.GetPixel(1,1).A=0uy) "Close hit-test test point is not transparent"

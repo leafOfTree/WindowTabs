@@ -58,7 +58,7 @@
         }
       ],
       "properties": {
-        "fill": { "enum": ["solid", "gradient", "glass", "metal", "wood", "carbon", "foil", "blueprint", "film", "image"], "default": "solid" },
+        "fill": { "enum": ["solid", "gradient", "glass", "metal", "wood", "carbon", "foil", "blueprint", "film", "sketch", "pixel", "sticky-notes", "crystal", "retro-lcd", "stitch", "ink-wash", "windows-95", "comic", "cassette", "neon", "image"], "default": "solid" },
         "imageLayout": { "enum": ["tile", "strip", "active", "tab"], "default": "tile" },
         "imagePng": {
           "type": "string", "contentEncoding": "base64", "contentMediaType": "image/png",

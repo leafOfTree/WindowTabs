@@ -35,6 +35,11 @@ module TabThemeBuiltins =
     let private gradient last angle (v:TabThemeVariant) = {v with fill=GradientSpec(colour last,angle)}
     let private glass (v:TabThemeVariant) = {v with fill=GlassSpec GlassOptions.defaults; indicator=Some "Edge"}
     let private material kind (v:TabThemeVariant) = {v with fill=MaterialSpec kind}
+    let private decorated motif light dark =
+        let kind = Decorative motif
+        let _,id,name = TabTheme.materials |> List.find(fun (m,_,_) -> m=kind)
+        let profile v = Some {material kind v with indicator=Some "Off"}
+        theme StyledTheme id name (profile light) (profile dark)
     let private stroke width active inactive (v:TabThemeVariant) =
         {v with stroke=Some {activeWidth=width; inactiveWidth=1; activeColor=Option.map colour active; inactiveColor=Option.map colour inactive}}
 
@@ -130,6 +135,39 @@ module TabThemeBuiltins =
         theme StyledTheme "filmstrip" Strings.Themes.film
             (Some(light 0xFFBE70 0xF4E7D8 0xECD2B1 0xCEAF89 0x452A19 0x371906 0x593825 (colour 0x8A3B0E) |> material Filmstrip))
             (Some(dark 0xFFBE70 0x302622 0x533526 0x8E6953 0xFFEACB 0x371906 0xFFE4C7 (colour 0x73441B) |> material Filmstrip))
+        theme StyledTheme "sketch" Strings.Themes.sketch
+            (Some(light 0xFFFEFA 0xEEEFF1 0xDFEAF6 0x212228 0x222329 0x16171A 0x292A2F (colour 0x0074E0) |> material Sketch |> edge))
+            (Some(dark 0x242529 0x393A3F 0x414D5D 0xF4F3F0 0xEFEFF1 0xFFFFFF 0xF3F3F5 (colour 0x399FFF) |> material Sketch |> edge))
+        decorated TabMotif.Pixel
+            (light 0x235BEB 0xE4E7FF 0xD3E1FF 0x171B4D 0x101538 0xFFFFFF 0x101538 (colour 0xBEF6FF))
+            (dark 0x362181 0x201944 0x493B80 0x937CFF 0xEAE9FF 0xFFFFFF 0xEAE9FF (colour 0x3FEFFF))
+        decorated TabMotif.Sticky
+            (light 0xC3F1D1 0xFFE7A2 0xCEEFFF 0xFFBFAE 0x352816 0x123A24 0x32220C (colour 0x783E1A))
+            (dark 0x195D48 0xE8AB53 0x3D526D 0xD68568 0x211607 0xFFFFFF 0x211607 (colour 0xFFF1AF))
+        decorated TabMotif.Crystal
+            (light 0xBFE6FF 0xE5F0FF 0xD7DEFF 0x87A4D6 0x162949 0x071D40 0x243759 (colour 0x1456BD))
+            (dark 0x11388A 0x172952 0x284578 0x829DDD 0xE2ECFF 0xFFFFFF 0xE2ECFF (colour 0x45DFFF))
+        decorated TabMotif.LCD
+            (light 0x293B14 0xC9D78C 0x52642A 0x667344 0x1D2D0B 0xECFF91 0x1D2D0B (colour 0xDCFC78))
+            (dark 0x203A0C 0x09291D 0x355725 0x45644B 0xC9FC75 0xE4FF49 0xC9FC75 (colour 0xD9FD37))
+        decorated TabMotif.Stitch
+            (light 0x955129 0xEFC78E 0xAC6739 0x633917 0x371F13 0xFFFFFF 0x371F13 (colour 0xFFF0C7))
+            (dark 0x633923 0x182E4A 0x694531 0x130F0F 0xFFF3DC 0xFFFFFF 0xFFF3DC (colour 0xFFE3BC))
+        decorated TabMotif.Ink
+            (light 0xFFF9EC 0xF3F0E8 0xFDEAD9 0x30302F 0x333436 0x171815 0x353433 (colour 0xCC2D21))
+            (dark 0x262728 0x18191C 0x414041 0xE9E5DB 0xEBE9E4 0xFFFAF0 0xEBE9E4 (colour 0xFF5444))
+        decorated TabMotif.Win95
+            (light 0xDADADA 0xC0C0C0 0xE4E4E4 0x393939 0x111111 0x000000 0x111111 (colour 0x000080))
+            (dark 0x555866 0x393E49 0x666D7E 0x101010 0xF4F4F4 0xFFFFFF 0xF4F4F4 (colour 0xD5E6FF))
+        decorated TabMotif.Comic
+            (light 0xFFDD21 0x87DAFF 0xFFAE45 0xFF707D 0x110B1B 0x110B1B 0x110B1B (colour 0x14111B))
+            (dark 0xFF469F 0x287BFF 0xFFB847 0x43E6FF 0x090B17 0x100914 0x080910 (colour 0x090916))
+        decorated TabMotif.Cassette
+            (light 0xFFFBEB 0xECE4D3 0xFFE7B6 0xC4B397 0x322820 0x171514 0x322820 (colour 0xCB230E))
+            (dark 0xFFF9E9 0xEDE4D1 0xFFE3A6 0x242426 0x282426 0x111114 0x282426 (colour 0xCE2412))
+        decorated TabMotif.Neon
+            (light 0xFFF1FB 0xF9FBFF 0xE1F4FF 0x0080F4 0x142545 0x39082F 0x142545 (colour 0xCB009E))
+            (dark 0x290C2A 0x071128 0x143059 0x18DCFF 0xDCF8FF 0xFFFFFF 0xDCF8FF (colour 0xFF20CE))
         theme StyledTheme "celadon-gradient" Strings.Themes.celadon
             (Some(variant {Theme.lightPalette with tabFlashBgColor=Color.FromRGB 0xFBD096}
                       0x147964 0xE3F1EB 0x397B6D 0xB1CEC2 0x183E34 0xFAFFFB 0x2C5347 (colour 0xE6EFED) |> gradient 0x08463F 90.f))

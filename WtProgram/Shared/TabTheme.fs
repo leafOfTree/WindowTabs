@@ -64,7 +64,18 @@ module TabTheme =
           CarbonFiber,"carbon",Strings.Themes.carbon
           HolographicFoil,"foil",Strings.Themes.foil
           Blueprint,"blueprint",Strings.Themes.blueprint
-          Filmstrip,"film",Strings.Themes.film ]
+          Filmstrip,"film",Strings.Themes.film
+          Sketch,"sketch",Strings.Themes.sketch
+          Decorative TabMotif.Pixel,"pixel",Strings.Themes.pixel
+          Decorative TabMotif.Sticky,"sticky-notes",Strings.Themes.sticky
+          Decorative TabMotif.Crystal,"crystal",Strings.Themes.crystal
+          Decorative TabMotif.LCD,"retro-lcd",Strings.Themes.lcd
+          Decorative TabMotif.Stitch,"stitch",Strings.Themes.stitch
+          Decorative TabMotif.Ink,"ink-wash",Strings.Themes.ink
+          Decorative TabMotif.Win95,"windows-95",Strings.Themes.win95
+          Decorative TabMotif.Comic,"comic",Strings.Themes.comic
+          Decorative TabMotif.Cassette,"cassette",Strings.Themes.cassette
+          Decorative TabMotif.Neon,"neon",Strings.Themes.neon ]
 
     let plain palette : TabThemeVariant = {
         palette=palette; activeText=None; inactiveText=None; accent=None; fill=SolidSpec

@@ -156,8 +156,13 @@ module internal TabThemePreview =
             let tab = sampleTab (TabMaterials.offset x 0 a) content active x width box.Height
             surface.ResetTransform()
             surface.TranslateTransform(float32 x,0.f)
-            use fill = tab.fillPath
-            tab.paintFill surface fill None
+            if tab.decorated then
+                surface.SmoothingMode <- Drawing2D.SmoothingMode.AntiAlias
+                tab.drawSurface surface
+                tab.drawIndicator surface
+            else
+                use fill = tab.fillPath
+                tab.paintFill surface fill None
             tab.stroke
         let active = paint true 0 split
         let resting = paint false split (box.Width-split)

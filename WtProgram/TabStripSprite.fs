@@ -534,26 +534,25 @@ type NumberBadgeSprite = { label:string; size:Sz; background:Color; foreground:C
             img
         member _.children = List2()
 
+module private TabButtonFace =
+    let draw (g:Graphics) (bounds:RectangleF) (ink:Color) pressed =
+        let radius = min (float32 (Dpi.scale 4)) (bounds.Width/4.f)
+        use path = DrawingPaths.rounded bounds radius
+        use brush = new SolidBrush(Color.FromArgb((if pressed then 60 else 34),ink))
+        g.FillPath(brush,path)
+
 type CloseButtonSprite = {
     hover: bool
     captured: bool
+    material: TabMaterial option
     foreColor: Color
     rim: Color option
     size: Sz
     }
     with
-    // Derived from the tab's text colour so the button stays legible on a dark
-    // palette as well as a light one. The old version painted a filled circle,
-    // dark red on hover, which read as a 2010 era affordance.
-    member private this.bgColor =
-        let c = this.foreColor
-        match this.hover, this.captured with
-        | true, true -> Some(Color.FromArgb(60, int c.R, int c.G, int c.B))
-        | true, false -> Some(Color.FromArgb(34, int c.R, int c.G, int c.B))
-        | _ -> None
     member private this.penColor =
         let c = this.foreColor
-        if this.rim.IsSome then c
+        if this.rim.IsSome || this.material.IsSome then c
         elif this.hover then Color.FromArgb(230, int c.R, int c.G, int c.B)
         else Color.FromArgb(150, int c.R, int c.G, int c.B)
     member private this.pen = new Pen(this.penColor, float32 (max 1 (Dpi.scale 1)) * 1.2f)
@@ -564,21 +563,8 @@ type CloseButtonSprite = {
         member this.image = 
             let bitmap = Img(this.size)
             use g = bitmap.graphics
-            match this.bgColor with
-            | Some(bg) ->
-                use path = new GraphicsPath()
-                let r = float32 (max 2 (min (Dpi.scale 4) (this.size.width/4)))
-                let d = r * 2.0f
-                let w = float32 this.size.width
-                let h = float32 this.size.height
-                path.AddArc(0.0f, 0.0f, d, d, 180.0f, 90.0f)
-                path.AddArc(w - d, 0.0f, d, d, 270.0f, 90.0f)
-                path.AddArc(w - d, h - d, d, d, 0.0f, 90.0f)
-                path.AddArc(0.0f, h - d, d, d, 90.0f, 90.0f)
-                path.CloseFigure()
-                use brush = new SolidBrush(bg)
-                g.FillPath(brush, path)
-            | None -> ()
+            if this.hover then
+                TabButtonFace.draw g (RectangleF.op_Implicit (Rectangle(Point.Empty,this.size.Size))) this.foreColor this.captured
             // Inset so the cross sits inside the hover square rather than
             // filling it corner to corner.
             let inset = float32 this.size.width * 0.25f
@@ -592,7 +578,22 @@ type CloseButtonSprite = {
                 use outline = new Pen(edge,pen.Width+float32 (Dpi.scaleF 1.5))
                 cross outline
             | None -> ()
-            cross pen
+            if this.material=Some(Decorative TabMotif.Pixel) then
+                g.SmoothingMode <- SmoothingMode.None
+                use square = new SolidBrush(this.penColor)
+                let side = (far-inset)/5.f
+                for i in 0..4 do
+                    let x = inset+float32 i*side
+                    g.FillRectangle(square,x,x,side,side)
+                    g.FillRectangle(square,x,far-float32 (i+1)*side,side,side)
+            elif this.material=Some Sketch then
+                let u = float32 (Dpi.scaleF 1.0)
+                pen.Width <- 1.45f*u
+                pen.StartCap <- LineCap.Round
+                pen.EndCap <- LineCap.Round
+                g.DrawBezier(pen,inset,inset, inset+u,inset+2.f*u, far-2.f*u,far-u, far,far)
+                g.DrawBezier(pen,inset,far, inset+3.f*u,far-2.f*u, far-u,inset+u, far,inset-0.4f*u)
+            else cross pen
             bitmap
         member this.children = List2()
 
@@ -870,6 +871,7 @@ type TabSprite<'id> = {
         let ink,rim = this.inkOver area TabMaterials.Glyph
         {
             CloseButtonSprite.size = this.closeButtonSize
+            material = this.frameMaterial
             foreColor = ink
             rim = rim
             hover = this.hover = Some(TabClose)
@@ -895,6 +897,17 @@ type TabSprite<'id> = {
     member private this.cornerRadius = max (Dpi.scale 4) (this.size.height * 30 / 100)
 
     member private this.style = this.appearance.tabStyle
+
+    member private this.frameMaterial =
+        match this.appearance.tabEffects.fill with
+        | MaterialFill(((Sketch | Decorative _) as kind),_) when this.textured -> Some kind
+        | _ -> None
+
+    member internal this.decorated = this.frameMaterial.IsSome
+    member private this.sketch = this.frameMaterial=Some Sketch
+    member private this.tapeLabel = not this.inColumn && this.frameMaterial=Some(Decorative TabMotif.Cassette)
+    member private this.drop =
+        if this.style=JoinedTabs && not this.isTop && this.decorated then this.raisedInset else 0
 
     /// Folder and floating tabs set the active, hovered or flashing tab off as a shape raised on the
     /// bar; the other tabs are the bar itself.
@@ -1002,8 +1015,13 @@ type TabSprite<'id> = {
         elif this.direction = TabUp then this.contentInset
         else 0
     member private this.contentHeight =
-        if this.style = FloatingTabs && this.dock = TabDockBottom && this.direction = TabDown then this.size.height - 1
-        else this.size.height - this.contentInset
+        let height =
+            if this.style = FloatingTabs && this.dock = TabDockBottom && this.direction = TabDown then this.size.height - 1
+            else this.size.height - this.contentInset
+        // Centre the caption above the printed bands even on short maximized rows.
+        if this.tapeLabel then
+            height - min (Dpi.scale 3) (max 0 (height-TabMetrics.iconSide this.appearance.tabHeight-Dpi.scale 2))
+        else height
 
     /// Rounding in proportion to the raised shape, as for the strip's ends, so a short tab is not
     /// all corner; capped so a tall one does not turn into a lozenge.
@@ -1023,7 +1041,7 @@ type TabSprite<'id> = {
     /// The raised shape. A folder tab is square where it meets the window and runs past it, so
     /// that edge is solid; side is how far inside the slot its sides lie, half a pixel outside it
     /// for the fill, half a pixel inside it for an outline.
-    member private this.raisedShape (side:float32) =
+    member private this.baseRaisedShape (side:float32) =
         let w,h = float32 this.size.width,float32 this.size.height
         let path = new GraphicsPath()
         match this.style with
@@ -1044,7 +1062,12 @@ type TabSprite<'id> = {
             let inset = max 1 (min ((sideGap+1)/3) (min iconRoom (height/4)))
             // Pixel k spans k-0.5 to k+0.5 here: the shape runs half a pixel up and left to sit in
             // the middle with crisp edges.
-            let side = float32 sideGap
+            // Give side marks their own space without moving the icon, title or close target.
+            let side =
+                match this.frameMaterial with
+                | Some(Decorative (TabMotif.Pixel | TabMotif.Ink | TabMotif.Cassette)) when this.inColumn ->
+                    float32 (min sideGap (Dpi.scale 3))
+                | _ -> float32 sideGap
             let l,t,r,b = side - 0.5f,float32 (above + inset) - 0.5f,w - side - 0.5f,float32 (above + height - inset) - 0.5f
             // In a row the ends round to 40% of the shape's height at any tab height: rounder than a
             // box, short of a capsule.
@@ -1084,6 +1107,18 @@ type TabSprite<'id> = {
         path.CloseFigure()
         path
 
+    member private this.raisedShape side =
+        match this.frameMaterial with
+        | Some(Decorative motif) ->
+            use shape = this.baseRaisedShape side
+            let mutable box = RectangleF.Intersect(shape.GetBounds(),RectangleF(-0.5f,-0.5f,float32 this.size.width,float32 this.size.height))
+            if this.style=FolderTabs && not this.isRaised then
+                let drop = min (box.Height/10.f) (float32 this.raisedInset)
+                box.Height <- box.Height-drop
+                if this.direction=TabUp then box.Y <- box.Y+drop
+            TabDecorations.shape motif box this.inColumn this.straightEdgeAtStart this.style
+        | _ -> this.baseRaisedShape side
+
     /// A raised tab hardly lighter or darker than the bar (high contrast, or a palette that makes
     /// them alike) would vanish into it, so it is outlined.
     /// A raised tab the bar's own colour, as in high contrast, is outlined so it still shows. One
@@ -1093,14 +1128,16 @@ type TabSprite<'id> = {
         Theme.OkLab.distance this.fillColor this.barColor < 0.1
 
     // A pixel spans half a unit either side of its centre.
-    member internal this.fillPath =
+    member private this.baseFillPath =
         let path = new GraphicsPath()
-        let l,t = -0.5f,-0.5f
+        let separate = this.style=JoinedTabs && this.sketch
+        let drop = float32 this.drop
+        let l,t = -0.5f,(if this.direction=TabUp then drop else 0.f)-0.5f
         let rgt = float32 this.size.width-0.5f
-        let btm = float32 this.size.height-0.5f
-        let r = this.endRadius
-        let rl = if this.roundLeft then r else 0.0f
-        let rr = if this.roundRight then r else 0.0f
+        let btm = float32 this.size.height-0.5f-(if this.direction=TabDown then drop else 0.f)
+        let r = if separate then min this.endRadius (float32 this.size.width/2.f) else this.endRadius
+        let rl = if separate || this.roundLeft then r else 0.0f
+        let rr = if separate || this.roundRight then r else 0.0f
         match this.direction with
         | TabUp ->
             path.AddLine(l, btm, l, t + rl)
@@ -1116,6 +1153,14 @@ type TabSprite<'id> = {
             path.AddLine(rgt, btm - rr, rgt, t)
         path.CloseFigure()
         path
+
+    member internal this.fillPath =
+        match this.frameMaterial with
+        | Some(Decorative motif) when this.style=JoinedTabs ->
+            let y = if this.direction=TabUp || motif=TabMotif.Cassette then this.drop else 0
+            let box = RectangleF(-0.5f,float32 y-0.5f,float32 this.size.width,float32 (this.size.height-this.drop))
+            TabDecorations.shape motif box this.inColumn this.straightEdgeAtStart this.style
+        | _ -> this.baseFillPath
 
     /// Keep separate hit targets even when the whole strip only has room for icons.
     member private this.stackButton =
@@ -1307,6 +1352,14 @@ type TabSprite<'id> = {
 
     member internal this.indicatorColor = TextContrast.readable this.indicatorSource this.fillColor
 
+    /// The exposed tape edge is the casing, not an entire strip of white paper.
+    member internal this.collapsedColor =
+        match this.frameMaterial with
+        | Some(Decorative TabMotif.Cassette) ->
+            let shell = this.appearance.tabBorderColor
+            if this.isTop then this.indicatorSource else Theme.blend 0.18 this.fillColor shell
+        | _ -> this.fillColor
+
     /// Stripes and indicators must agree on which edge is already occupied.
     member private this.indicator =
         let effects = this.appearance.tabEffects
@@ -1322,13 +1375,13 @@ type TabSprite<'id> = {
         elif this.inColumn then None
         else this.stripeColor
 
-    member private this.drawIndicator(g:Graphics) =
+    member internal this.drawIndicator(g:Graphics) =
         let style = this.indicator
         // Outlines follow the tab surface, including floating and side tabs.
         if style<>"Off" && style<>"Outline" then
             let state = g.Save()
             use path =
-                if this.style=JoinedTabs || not this.isRaised then
+                if this.style=JoinedTabs || not (this.isRaised || this.decorated) then
                     this.fillPath
                 else this.raisedShape -0.5f
             g.SetClip(path,CombineMode.Intersect)
@@ -1346,6 +1399,27 @@ type TabSprite<'id> = {
             let inset = max (Dpi.scale 2) (frame+Dpi.scale 1)
             let edge gap = if this.straightEdgeAtStart then y+gap else y+h-thickness-gap
             match style with
+            | "Edge" when this.sketch && this.inColumn ->
+                let start,length = TabSketch.columnSpan bounds
+                let gap = max (float32 (Dpi.scaleF 3.0)) (float32 (frame+thickness))
+                let baseline = if this.straightEdgeAtStart then bounds.Left+gap else bounds.Right-gap
+                g.SmoothingMode <- SmoothingMode.AntiAlias
+                g.TranslateTransform(baseline,0.f)
+                g.RotateTransform(90.f)
+                TabSketch.underline g accent start (start+length) 0.f
+            | "Edge" when this.sketch ->
+                let margin = max frame (min (Dpi.scale 4) (w/5))
+                let first,last = left+margin,right-margin
+                let start,finish =
+                    if this.onlyIcon || String.IsNullOrWhiteSpace this.displayInfo.text then first,last
+                    else
+                        let area = Rect(this.textLocation,this.textSize).Rectangle
+                        let title = TabTitle.visibleSize g this.displayInfo.text this.displayInfo.textFont area
+                        max first area.Left,min last (area.Left+int (ceil title.Width)+Dpi.scale 3)
+                let gap = min (h/3) (max (frame+thickness) (h/6))
+                let baseline = if this.straightEdgeAtStart then top+gap else bottom-gap
+                g.SmoothingMode <- SmoothingMode.AntiAlias
+                TabSketch.underline g accent (float32 start) (float32 finish) (float32 baseline)
             | "Side" ->
                 // Stay beside the leading icon regardless of where the strip is docked.
                 let width = min (Dpi.scale 3) (right-left-inset-frame)
@@ -1425,6 +1499,8 @@ type TabSprite<'id> = {
             g.CompositingMode <- CompositingMode.SourceCopy
             g.FillPath(brush,path)
             g.CompositingMode <- mode
+        elif this.decorated then
+            TabSurface.paint g path this.fillColor None
         elif this.textured then
             let ink = if this.photo then Color.Empty else this.textColor
             TabMaterials.paint g path this.appearance this.fillColor ink this.isTop this.isRaised this.onlyIcon extent
@@ -1445,7 +1521,15 @@ type TabSprite<'id> = {
 
     member private this.paintShape(g:Graphics,path:GraphicsPath,stroke) =
         this.paintFill g path None
+        match this.frameMaterial with
+        | Some(Decorative motif) ->
+            TabDecorations.paint g path motif this.fillColor this.textColor this.appearance.tabBorderColor
+                                 this.indicatorSource this.isTop this.inColumn this.straightEdgeAtStart
+        | _ -> ()
         match stroke with
+        | None when this.sketch ->
+            let ink = TextContrast.readable this.appearance.tabBorderColor this.fillColor
+            TabSketch.frame g path ink this.isTop (this.style=FloatingTabs) this.inColumn this.straightEdgeAtStart
         | Some(width,ink:Color) when width>0 ->
             // Keep the entire stroke inside the same curves as the fill at every scale.
             let state = g.Save()
@@ -1464,22 +1548,26 @@ type TabSprite<'id> = {
         let stroke = this.stroke
         match this.style with
         | JoinedTabs -> this.paintShape(g,path,stroke)
-        | _ when this.textured && not this.isRaised && stroke.IsNone -> this.paintFill g path None
+        | _ when this.textured && not this.decorated && not this.isRaised && stroke.IsNone -> this.paintFill g path None
         | FolderTabs | FloatingTabs ->
             let color = if this.isRaised then this.barColor else this.fillColor
             use bar =
                 if this.glass || this.textured then TabMaterials.barBrush this.appearance color path
                 else new SolidBrush(color) :> Brush
             g.FillPath(bar, path)
-            if this.isRaised || stroke.IsSome then
+            if this.isRaised || stroke.IsSome || this.decorated then
                 use raised = this.raisedShape -0.5f
+                match this.frameMaterial with
+                | Some(Decorative (TabMotif.Neon | TabMotif.Sticky | TabMotif.Comic as motif)) ->
+                    TabDecorations.underlay g path raised motif this.appearance.tabBorderColor this.indicatorSource this.isTop
+                | _ -> ()
                 this.paintShape(g,raised,stroke)
-                if stroke.IsNone && not this.glass && this.needsOutline &&
+                if stroke.IsNone && not this.decorated && not this.glass && this.needsOutline &&
                    (this.indicator<>"Outline" || SystemInformation.HighContrast) then
                     use outline = this.raisedShape 0.5f
                     use pen = new Pen(this.appearance.tabBorderColor, 1.0f)
                     g.DrawPath(pen, outline)
-        if stroke.IsNone then this.drawSeparator(g)
+        if stroke.IsNone && not this.decorated then this.drawSeparator(g)
 
     interface ISpriteHitTest with
         member this.containsPoint pt =
@@ -1489,7 +1577,8 @@ type TabSprite<'id> = {
             else
                 let inset = int (ceil this.endRadius) + 1
                 let background = if this.style<>JoinedTabs && this.isRaised then this.barColor else this.fillColor
-                if background.A=255uy && pt.x>=inset && pt.x<this.size.width-inset && pt.y>0 && pt.y<this.size.height-1 then true
+                let drop = this.drop
+                if background.A=255uy && pt.x>=inset && pt.x<this.size.width-inset && pt.y>drop && pt.y<this.size.height-1-drop then true
                 else
                     let image = (this :> ISprite).image
                     try image.containsPoint pt
@@ -1628,11 +1717,16 @@ module TabAddButton =
 
     /// Expand the actual glyph by whole pixels on all four sides. A separately
     /// scaled square can land half a pixel off centre at fractional DPI.
-    let photoBacking (g:Graphics) (glyph:Rectangle) (color:Color) (ink:Color) =
+    let faceBounds (glyph:Rectangle) =
         let pad = min (Dpi.scale 3) (min glyph.X glyph.Y)
         let mutable rect = RectangleF.op_Implicit (Rectangle.Inflate(glyph,pad,pad))
-        let radius = float32 (Dpi.scale 4)
         rect.Offset(-0.5f,-0.5f)
+        rect,pad
+
+    let photoBacking (g:Graphics) glyph (color:Color) (ink:Color) =
+        let bounds,pad = faceBounds glyph
+        let mutable rect = bounds
+        let radius = float32 (Dpi.scale 4)
         use shape = DrawingPaths.rounded rect radius
         use fill = new SolidBrush(color)
         g.SmoothingMode <- SmoothingMode.AntiAlias
@@ -1647,9 +1741,12 @@ module TabAddButton =
 type AddButtonSprite = {
     drawSurface: Graphics -> unit
     size: Sz
+    inColumn: bool
     background: Color
     foreground: Color
     photoBacking: Color
+    hover: bool
+    captured: bool
     } with
     interface ISpriteHitTest with
         member this.containsPoint pt = Rect(Pt(),this.size).containsPoint pt
@@ -1667,13 +1764,24 @@ type AddButtonSprite = {
             let arm = (length-stroke)/2
             let side = 2*arm+stroke
             let x,y = (this.size.width-side)/2,(this.size.height-side)/2
-            if not this.photoBacking.IsEmpty then
-                TabAddButton.photoBacking g (Rectangle(x,y,side,side)) this.photoBacking this.foreground
-            g.SmoothingMode <- SmoothingMode.None
             let background = if this.photoBacking.IsEmpty then this.background else this.photoBacking
             use ink = new SolidBrush(TextContrast.readable this.foreground background)
-            g.FillRectangle(ink,x,y+arm,side,stroke)
-            g.FillRectangle(ink,x+arm,y,stroke,side)
+            // In a column the whole row already highlights. Only outline the strokes on photos.
+            if not this.inColumn then
+                let glyph = Rectangle(x,y,side,side)
+                if not this.photoBacking.IsEmpty then
+                    TabAddButton.photoBacking g glyph this.photoBacking this.foreground
+                elif this.hover || this.captured then
+                    let face,_ = TabAddButton.faceBounds glyph
+                    TabButtonFace.draw g face ink.Color this.captured
+            g.SmoothingMode <- SmoothingMode.None
+            let draw (brush:Brush) pad =
+                g.FillRectangle(brush,x-pad,y+arm-pad,side+2*pad,stroke+2*pad)
+                g.FillRectangle(brush,x+arm-pad,y-pad,stroke+2*pad,side+2*pad)
+            if this.inColumn && not this.photoBacking.IsEmpty then
+                use rim = new SolidBrush(this.photoBacking)
+                draw rim (Dpi.scale 1)
+            draw ink 0
             image
 
 /// The collapsed row supplies the anchor and the range for dragging it along the window.
@@ -1829,6 +1937,7 @@ type TabStripSprite<'id> when 'id : equality = {
 
     member private this.tabSpriteAt (order:List2<'id>) place (tab:'id) : TabSprite<'id> =
         let size = this.tabSizeAt tab place
+        let appearance = TabDecorations.forSlot (defaultArg place 0) this.framedAppearance
         {
             TabSprite.id = tab
             isTop =
@@ -1838,7 +1947,7 @@ type TabStripSprite<'id> when 'id : equality = {
             displayInfo = this.tabs.find(tab)
             // A column always raises its tabs as floating ones, as browsers' vertical tabs do: folder
             // tabs have no edge to stand on there, and joined rows read as one block until coloured.
-            appearance = if this.isVertical then { this.framedAppearance with tabStyle=FloatingTabs; tabHeight=this.rowHeight } else this.framedAppearance
+            appearance = if this.isVertical then { appearance with tabStyle=FloatingTabs; tabHeight=this.rowHeight } else appearance
             size = size
             onlyIcon = if this.expandedRow.IsSome then this.onlyIcons || float size.width<this.compactLen else this.isCompact
             dock = this.dock
@@ -2460,12 +2569,18 @@ type TabStripSprite<'id> when 'id : equality = {
             let pressed = this.captured=Some(top,TabNew)
             let last = List.last this.lorder.list
             let tab = this.tabSpriteOf last
-            let bar = if this.isVertical then fst (this.columnColor SystemInformation.HighContrast) else tab.barColor
             let afterTab = not this.isVertical && edge=DockStyle.Right
+            // A narrow end cap cannot fit a miniature frame around the button.
+            let fill,bar =
+                match tab.appearance.tabEffects.fill with
+                | MaterialFill(Decorative motif,_) when not this.isVertical && tab.decorated ->
+                    SolidFill,TabMaterials.motifBar motif tab.appearance
+                | fill when this.isVertical -> fill,fst (this.columnColor SystemInformation.HighContrast)
+                | fill -> fill,tab.barColor
             let slot =
                 { tab with size=bounds.Size.Sz; isTop=false; roundLeft=false; roundRight=true
                            displayInfo={tab.displayInfo with tint=(if not this.isVertical && tab.filled then tab.displayInfo.tint else None); bgColor=None; activeIndicator="Off"}
-                           appearance={tab.appearance with tabNormalBgColor=bar; tabEffects={tab.appearance.tabEffects with stroke=None;inactiveEdgeAccent=false}}
+                           appearance={tab.appearance with tabNormalBgColor=bar; tabEffects={tab.appearance.tabEffects with fill=fill;stroke=None;inactiveEdgeAccent=false}}
                            showLeftSeparator=afterTab && not this.isSpaced && this.isPlain last
                            hover=(if this.isVertical && edge=DockStyle.Fill && hovered then Some TabNew else None)
                            captured=(if this.isVertical && edge=DockStyle.Fill && pressed then Some TabNew else None) }
@@ -2516,7 +2631,8 @@ type TabStripSprite<'id> when 'id : equality = {
                     // Keep the rounded button's corners reachable on a layered window.
                     g.Clear(Color.FromArgb(1,0,0,0))
                     slot.drawSurface g
-            [bounds.Location.Pt,({drawSurface=drawSurface; size=slot.size; background=slot.fillColor; foreground=ink; photoBacking=backing} :> ISprite)]
+            [bounds.Location.Pt,({drawSurface=drawSurface; size=slot.size; background=slot.fillColor; foreground=ink
+                                  inColumn=this.isVertical; photoBacking=backing; hover=hovered; captured=pressed} :> ISprite)]
         | _ -> []
 
     /// Crop the one row at the reveal edge without shrinking its text, icon or hit targets.
@@ -2716,7 +2832,7 @@ type TabStripSprite<'id> when 'id : equality = {
             use background = new SolidBrush(this.appearance.tabNormalBgColor)
             graphics.FillPath(background,outline)
             for location,tab in this.tabSprites.list do
-                let color = tab.stripeColor |> Option.defaultValue tab.fillColor
+                let color = tab.stripeColor |> Option.defaultValue tab.collapsedColor
                 use brush = new SolidBrush(color)
                 let state = graphics.Save()
                 graphics.SetClip(Rectangle(0,location.y,image.size.width,tab.size.height))
@@ -2751,7 +2867,7 @@ type TabStripSprite<'id> when 'id : equality = {
             let leftInset = if first then 0 else gapInset
             let rightInset = if last then 0 else gapInset
             // A flashing tab keeps its colour here too, so a call for attention still shows.
-            let color = tab.fillColor
+            let color = tab.collapsedColor
             use fill = new SolidBrush(color)
             let width = tab.size.width-leftInset-rightInset
             if width>0 then
@@ -2775,7 +2891,11 @@ type TabStripSprite<'id> when 'id : equality = {
                     let markWidth = min (Dpi.scale 6) (width/2)
                     if markWidth>0 then
                         let x = if first then location.x+leftInset else location.x+leftInset+width-markWidth
-                        use ink = new SolidBrush(this.appearance.tabNormalBgColor)
+                        let cap =
+                            match this.appearance.tabEffects.fill with
+                            | MaterialFill(Decorative TabMotif.Cassette,_) when tab.decorated -> this.appearance.tabBorderColor
+                            | _ -> this.appearance.tabNormalBgColor
+                        use ink = new SolidBrush(cap)
                         fillSegment ink x markWidth true true
         image
 

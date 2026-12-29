@@ -40,7 +40,7 @@ while browsing. Choosing a different theme opens its group automatically.
 | My themes | Themes you have created, copied or imported |
 | Materials · 7 | Frosted Glass, Carbon Fiber, Holographic Foil, Celadon Glaze, Brushed Gold, Brushed Metal and Wood Grain |
 | Gradients · 8 | Sunrise, Sakura, Iris, Lagoon, Lime, Moonlight, Sunset and Aurora |
-| Special styles · 4 | Blueprint, Filmstrip, High Contrast Mono and Retro Terminal |
+| Special styles · 15 | Blueprint, Filmstrip, Sketch, Pixel Art, Sticky Notes, Crystal, Retro LCD, Stitch, Ink Wash, Windows 95, Comic, Cassette, Neon, High Contrast Mono and Retro Terminal |
 | Vivid · 4 | Bright active tabs in green, orange, sky blue and red |
 | Colors · 12 | Default, Windows (all tabs), Windows (active tab), eight colour palettes and Manual colors |
 | Editors · 8 | Palettes inspired by code editors |
@@ -54,7 +54,7 @@ keeping layout changes made while you browsed. Ctrl+Z does the same.
 
 Each row shows the version a click will apply. The three tabs show active,
 hovered and inactive states from left to right. Previews follow your
-interface mode, even if it changes while the gallery is open. All 42
+interface mode, even if it changes while the gallery is open. All 53
 built-in themes have both versions. An imported theme with one version
 uses it in either mode.
 
@@ -262,8 +262,8 @@ setting and leaves it out of new exports.
 
 ## Materials
 
-The editor offers six textures, including the patterns used by Blueprint
-and Filmstrip under **Special styles**. Choose **Edit →
+The editor offers 17 textures and decorative fills, including the patterns
+under **Special styles**. Choose **Edit →
 Effects → Tab fill** to try any of them with your own colours.
 WindowTabs draws these patterns from the selected colours. To make a gold
 finish, for example, choose **Brushed Metal** and set a warm gold active
@@ -274,11 +274,33 @@ tab colour. For a pattern of your own, choose **Custom image**.
   other tabs a faint sheen.
 - **Blueprint** combines a drafting grid with arcs along the right edge.
 - **Filmstrip** frames the title with two rows of sprocket holes.
+- **Sketch** outlines each tab in dark ink or white chalk. A blue pencil
+  line marks the active tab and diagonal hatching marks the others.
 - **Brushed Metal** adds fine horizontal highlights. **Brushed Gold** uses
   the same texture with a gold active tab.
 - **Wood Grain** adds curved grain and knots in the colours of your theme.
 
-All six textures work offline with Windows transparency turned off.
+These additional fills change the tab outline and surface together.
+On a bottom or side strip the selection marks and stripes follow the window
+edge while the titles and icons stay upright.
+
+| Fill | Appearance |
+| --- | --- |
+| Pixel Art | Stepped corners, a pixelated close button and a checkerboard edge |
+| Sticky Notes | Folded paper corners with a raised mint or green active note |
+| Crystal | Bevelled glass with coloured reflections |
+| Retro LCD | A green grid with a reverse-video active tab |
+| Stitch | Leather grain and a dashed thread around the edge |
+| Ink Wash | Misty ridges, a vermilion brush stroke and a small seal |
+| Windows 95 | Raised grey buttons and a recessed active tab with a dotted outline |
+| Comic | Slanted ink borders, halftone dots and bright contrasting fills |
+| Cassette | A light paper label, corner screws and three coloured stripes |
+| Neon | Blue and pink luminous outlines |
+
+Sticky Notes and Comic use **Border** for the paper colour of every third
+resting tab and **Accent** for the outline. The dark Cassette theme keeps
+the paper label light and uses a dark casing. All these fills work offline
+with Windows transparency turned off.
 
 ### Frosted Glass
 

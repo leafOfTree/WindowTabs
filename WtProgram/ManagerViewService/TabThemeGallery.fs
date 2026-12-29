@@ -16,7 +16,7 @@ module internal ThemeGallery =
         | UserTheme when theme.id=ThemePresets.customKey -> Family ClassicTheme
         | StyledTheme ->
             match Option.orElse theme.dark theme.light |> Option.map(fun variant -> variant.fill) with
-            | Some (MaterialSpec (Blueprint | Filmstrip)) -> Family StyledTheme
+            | Some (MaterialSpec (Blueprint | Filmstrip | Sketch | Decorative _)) -> Family StyledTheme
             | Some (GlassSpec _ | MaterialSpec _ | ImageSpec _) -> Materials
             | Some (GradientSpec _) -> if theme.id="celadon-gradient" then Materials else Gradients
             | Some SolidSpec | None -> Family StyledTheme
@@ -141,6 +141,7 @@ type private ThemeTable(settings:ISettings,create:SettingsIconButton,more:Settin
     let mutable hot = None
     let mutable overAction = None
     let mutable pressedAction = None
+    let mutable wheelPoint : Point option = None
     let header() = Dpi.scale 37
     let layoutActions() =
         let d = Dpi.scale
@@ -177,29 +178,37 @@ type private ThemeTable(settings:ISettings,create:SettingsIconButton,more:Settin
     let clamp value = max 0 (min value (maximum()))
     let headingColor (p:SettingsPalette) =
         if SystemInformation.HighContrast then p.background else Theme.blend 0.2 p.border p.background
+    let clearHover() =
+        hot <- None
+        overAction <- None
+        actionHint.Hide()
+        if this.Cursor<>Cursors.Default then this.Cursor <- Cursors.Default
     let applyOffset value =
         offset <- value
         bar.configure(maximum(),viewport(),offset)
-        hot <- None
-        overAction <- None
+        clearHover()
         pressedAction <- None
-        actionHint.Hide()
         this.Invalidate()
     let smooth = new SmoothScroller((fun () -> offset),clamp,applyOffset)
     let mutable remainder = 0
     let stop() =
         smooth.stop()
+        wheelPoint <- None
         remainder <- 0
     let scroll value =
+        wheelPoint <- None
         remainder <- 0
         smooth.jump value
-    let wheel (e:MouseEventArgs) =
+    let wheel point (e:MouseEventArgs) =
         let lines = SystemInformation.MouseWheelScrollLines
         let notch = if lines<0 then max 1 (viewport()-heading()) else Dpi.scale 18*lines
         // A high-resolution wheel can deliver less than one pixel per message.
         let distance = remainder-e.Delta*notch
         remainder <- distance%120
-        if distance/120<>0 then smooth.by (distance/120)
+        let delta = distance/120
+        if delta<>0 && (smooth.scrolling || clamp (offset+delta)<>offset) then
+            wheelPoint <- point
+            smooth.by delta
         match e with :? HandledMouseEventArgs as handled -> handled.Handled <- true | _ -> ()
 
     let arrange() =
@@ -309,6 +318,24 @@ type private ThemeTable(settings:ISettings,create:SettingsIconButton,more:Settin
         elif (bounds DuplicateTheme).Contains pt then Some DuplicateTheme
         elif (bounds DeleteTheme).Contains pt then row.secondary
         else None
+
+    let updateHover (pt:Point) showHint =
+        let next = hit pt
+        let action = next |> Option.bind(fun i -> actionAt i pt)
+        let clickable = action.IsSome || (next |> Option.exists(fun i -> canActivate i pt.X))
+        let pointer = if clickable then Cursors.Hand else Cursors.Default
+        if this.Cursor<>pointer then this.Cursor <- pointer
+        if next<>hot || overAction<>action then
+            hot <- next
+            overAction <- action
+            // MouseHover fires once for the whole table. Retarget the hint within a row too.
+            match next,action with
+            | Some i,Some command when showHint ->
+                let row = rows.[i]
+                let label = ThemeGallery.rowLabel row.theme.Value command
+                actionHint.Show(label,actionBounds (header()+row.top-offset) command)
+            | _ -> actionHint.Hide()
+            this.Invalidate()
 
     let showRowMenu index point =
         let row = rows.[index]
@@ -457,12 +484,16 @@ type private ThemeTable(settings:ISettings,create:SettingsIconButton,more:Settin
         this.Controls.AddRange([|bar;library;expandAll;collapseAll;rowMenu|])
         for control in [library :> Control;create;more] do
             control.MouseDown.Add(fun _ -> stop())
-            control.MouseWheel.Add(wheel)
+            control.MouseWheel.Add(wheel None)
         expandAll.Click.Add(fun _ -> foldAll false)
         collapseAll.Click.Add(fun _ -> foldAll true)
         bar.changed.Add(scroll)
         bar.MouseDown.Add(fun _ -> stop())
-        bar.MouseWheel.Add(wheel)
+        bar.MouseWheel.Add(wheel None)
+        smooth.settled.Add(fun () ->
+            let point = wheelPoint
+            wheelPoint <- None
+            point |> Option.iter(fun pt -> updateHover pt (Control.MouseButtons=MouseButtons.None)))
         this.VisibleChanged.Add(fun _ -> if not this.Visible then stop())
         this.Disposed.Add(fun _ ->
             (smooth :> IDisposable).Dispose()
@@ -581,11 +612,13 @@ type private ThemeTable(settings:ISettings,create:SettingsIconButton,more:Settin
 
     override _.OnMouseWheel(e) =
         base.OnMouseWheel(e)
-        wheel e
+        wheel (Some e.Location) e
 
     override _.OnMouseDown(e) =
+        let moving = smooth.scrolling
         stop()
         base.OnMouseDown(e)
+        if moving then updateHover e.Location false
         actionHint.Hide()
         pressedAction <- None
         if e.Button=MouseButtons.Left then
@@ -615,30 +648,14 @@ type private ThemeTable(settings:ISettings,create:SettingsIconButton,more:Settin
 
     override _.OnMouseMove(e) =
         base.OnMouseMove(e)
-        let next = hit e.Location
-        let action = next |> Option.bind(fun i -> actionAt i e.Location)
-        let clickable = action.IsSome || (next |> Option.exists(fun i -> canActivate i e.X))
-        let pointer = if clickable then Cursors.Hand else Cursors.Default
-        if this.Cursor<>pointer then this.Cursor <- pointer
-        if next<>hot || overAction<>action then
-            hot <- next
-            overAction <- action
-            // MouseHover fires once for the whole table. Moving between glyphs
-            // must immediately retarget the hint, even within a single row.
-            match next,action with
-            | Some i,Some command when e.Button=MouseButtons.None ->
-                let row = rows.[i]
-                let label = ThemeGallery.rowLabel row.theme.Value command
-                actionHint.Show(label,actionBounds (header()+row.top-offset) command)
-            | _ -> actionHint.Hide()
-            this.Invalidate()
+        // Rows move under a stationary pointer. Resolve the final one only once.
+        if smooth.scrolling then wheelPoint <- Some e.Location
+        else updateHover e.Location (e.Button=MouseButtons.None)
 
     override _.OnMouseLeave(e) =
         base.OnMouseLeave(e)
-        hot <- None
-        overAction <- None
-        actionHint.Hide()
-        this.Cursor <- Cursors.Default
+        wheelPoint <- None
+        clearHover()
         this.Invalidate()
 
     override _.OnPaint(e) =

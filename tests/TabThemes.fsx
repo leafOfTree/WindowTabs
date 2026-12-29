@@ -961,7 +961,7 @@ let testSections (settings:ISettings) =
     press table Keys.Home
     check (table.AccessibleName.StartsWith(tr Strings.Themes.materials)) "An empty personal group still showed the current theme"
     let names = ResizeArray<string>()
-    let order = [Strings.Themes.materials,7; Strings.Themes.gradients,8; Strings.Themes.styled,4
+    let order = [Strings.Themes.materials,7; Strings.Themes.gradients,8; Strings.Themes.styled,15
                  Strings.Themes.vivid,4; Strings.Themes.classic,12; Strings.Themes.editors,8]
     let catalog = ThemeRegistry.all() @ [ThemeDraft.custom initial]
     for label,count in order do
@@ -975,7 +975,8 @@ let testSections (settings:ISettings) =
     let first =
         [ "毛玻璃";"碳纤维";"全息银箔";"青瓷釉";"黑金拉丝";"拉丝金属";"木纹"
           "晨曦渐变";"樱花渐变";"鸢尾渐变";"海湾渐变";"青柠渐变";"月光渐变";"日落渐变";"极光渐变"
-          "工程蓝图";"电影胶片";"高对比度黑白";"复古终端" ]
+          "工程蓝图";"电影胶片";"手绘";"像素风";"便利贴";"水晶";"复古液晶";"缝线"
+          "水墨";"Windows 95";"漫画";"磁带";"霓虹";"高对比度黑白";"复古终端" ]
     check (names.Count=catalog.Length && (first |> List.mapi(fun i name -> names.[i]=name+" · 浅色") |> List.forall id) &&
            (catalog |> List.forall(fun theme -> names |> Seq.exists(fun name -> name.StartsWith(tr theme.name+" · ")))))
           "The active theme should appear exactly once in its own group"
@@ -1066,9 +1067,9 @@ let testSections (settings:ISettings) =
     press table Keys.Home
     clickAt table 35 headingY
     clickAt table 35 (headingAt 1)
-    clickAt table (table.Width*2/5) (rowY 2+Dpi.scale 32*2)
-    check (settings.appearance.lightPreset="high-contrast-mono" && not settings.appearance.lightPresetDark &&
-           settings.appearance.mode=LightTheme) "The high-contrast row missed its light variant"
+    clickAt table (table.Width*2/5) (rowY 3+Dpi.scale 32*2)
+    check (settings.appearance.lightPreset="pixel" && not settings.appearance.lightPresetDark &&
+           settings.appearance.mode=LightTheme) "The pixel art row missed its light variant"
     click gallery "theme-restore"
     check (settings.appearance=initial) "Folding a section broke Restore"
     click gallery "theme-close"
@@ -1085,7 +1086,7 @@ let testMatchingPreviews (settings:ISettings) =
         if dark then checkPreview table true "one-dark"
         press table Keys.Home
         for ids in
-            [ ["high-contrast-mono";"retro-terminal";"vivid-orange";"vivid-sky";"vivid-red";"vivid-green"]
+            [ ["sketch";"high-contrast-mono";"retro-terminal";"vivid-orange";"vivid-sky";"vivid-red";"vivid-green"]
               ["Accent";"adaptive-accent"]
               ["nord";"dracula";"gruvbox";"tokyo-night";"one-dark";"github"] ] do
             for id in ids do
@@ -1599,6 +1600,24 @@ let testManagement (settings:ISettings) =
             seq { for i in cx-r..cx+r do for j in y-r..y+r -> image.GetPixel(i,j) }
             |> Seq.exists ((<>) background)
         check ((visible pencilX,visible x)=expected && visible copyX=fst expected) (sprintf "Unexpected row icons at %d" y)
+    let lines = SystemInformation.MouseWheelScrollLines
+    if lines>0 && lines<=10 then
+        // Send a move between wheel frames without pumping the timer. The final
+        // hover must use this new point even if the mouse never moves again.
+        let send name cx y delta =
+            let handler = typeof<Control>.GetMethod(name,Reflection.BindingFlags.Instance ||| Reflection.BindingFlags.NonPublic)
+            handler.Invoke(table,[|box (MouseEventArgs(MouseButtons.None,0,cx,y,delta))|]) |> ignore
+        let delta = 60/lines
+        let travel = delta*lines*Dpi.scale 18/120
+        let y = rowY 1-travel
+        send "OnMouseWheel" (Dpi.scale 55) (rowY 0) -delta
+        send "OnMouseMove" pencilX y 0
+        if SystemInformation.UIEffectsEnabled then
+            checkIcons (rowY 1) (false,false)
+        waitFor "Wheel scrolling did not restore the latest row actions" (fun () -> table.Cursor=Cursors.Hand)
+        checkIcons y (true,true)
+        press table Keys.Home
+        Application.DoEvents()
     let editRow cx y name title =
         let mutable opened = None
         let cancel() =

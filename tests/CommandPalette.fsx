@@ -1486,6 +1486,17 @@ let main() =
                                 "frosted-glass",tr Strings.Themes.glass
                                 "carbon-fiber",tr Strings.Themes.carbon; "holographic-foil",tr Strings.Themes.foil
                                 "blueprint",tr Strings.Themes.blueprint; "filmstrip",tr Strings.Themes.film
+                                "sketch",tr Strings.Themes.sketch
+                                "pixel",tr Strings.Themes.pixel
+                                "sticky-notes",tr Strings.Themes.sticky
+                                "crystal",tr Strings.Themes.crystal
+                                "retro-lcd",tr Strings.Themes.lcd
+                                "stitch",tr Strings.Themes.stitch
+                                "ink-wash",tr Strings.Themes.ink
+                                "windows-95",tr Strings.Themes.win95
+                                "comic",tr Strings.Themes.comic
+                                "cassette",tr Strings.Themes.cassette
+                                "neon",tr Strings.Themes.neon
                                 "celadon-gradient",tr Strings.Themes.celadon; "black-gold",tr Strings.Themes.gold] do
                     let before = api.appearance
                     let row,choices = presets()

@@ -103,7 +103,8 @@ without overriding an application AppID. Explorer-only groups have no badge time
   or when the picker is disposed. Opening the menu can fill any gaps immediately.
 - [Manage themes](../WtProgram/ManagerViewService/TabThemeGallery.fs) uses the
   shared 10 ms settings scroll timer for up to 180 ms after wheel input when
-  Windows UI effects are enabled. Direct scrollbar movement, clicking a row,
+  Windows UI effects are enabled. Row actions stay hidden while the list moves.
+  The last tick restores hover at the latest pointer position. Direct scrollbar movement, clicking a row,
   keyboard navigation, search, hiding the table or closing it stops the animation.
 - [Settings help](../WtProgram/ManagerViewService/SettingsControls.fs) checks pointer
   and focus every 200 ms while the popup is shown. [Number shortcuts](../WtProgram/DesktopPlugins/InputManagerPlugin.fs)
@@ -111,6 +112,11 @@ without overriding an application AppID. Explorer-only groups have no badge time
 - [Unified tab bars](../WtProgram/TabStrip.fs) check the pointer every 15 ms
   during a left press on empty bar space, so crossing the edge of an inactive
   strip keeps moving the window. Release, capture loss or disposal stops it.
+- [Auto-hide](../WtProgram/TabStripDecorator.fs) checks every 80 ms while the
+  pointer rests within 16 logical pixels of a revealed maximized group's tabs
+  after leaving them. Beyond that margin the same group timer waits at least
+  350 ms and checks once more before hiding. Returning to the tabs, disabling
+  auto-hide or destroying the group cancels the wait.
 - [Tab strips](../WtProgram/TabStrip.fs) recheck a suspect pointer leave every
   30 ms until capture ends and, for vertical strips, the pointer moves outside.
   A 15 ms repaint timer slides tabs into place on entry, reordering and release.

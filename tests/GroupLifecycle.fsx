@@ -2019,6 +2019,37 @@ let main() =
                 let work = (Mon.fromHwnd(firstHwnd)).Value.workRect
                 let frame,shown = onGroup fixture (fun group -> group.layoutFrame,group.bounds.value)
                 check (frame=work && shown=Some work) (sprintf "A maximized group's frame is %A, not its work area %A" frame work)
+                let previousStyle = api.getValue "autoHideStyle"
+                try
+                    api.setValue("autoHideStyle",box "Full")
+                    onGroup fixture (fun group -> group.bb.write("autoHideMode","Maximized"))
+                    let hidden() = onGroup fixture (fun group -> group.ts.isShrunk)
+                    let hover value = onGroup fixture (fun group -> group.bb.write("titleBarHover",value))
+                    pumpUntil "Maximized tabs did not auto-hide" (fun () ->
+                        onGroup fixture (fun group -> group.ts.hideCollapsedBar && group.ts.isShrunk))
+                    hover true
+                    check (not (hidden())) "Title hover did not reveal maximized tabs"
+                    let pointBelow distance =
+                        onGroup fixture (fun group ->
+                            let row = group.ts.visibleTabBounds
+                            let point = Drawing.Point(row.left+row.width/2,row.bottom+Dpi.scale distance)
+                            let flags = Reflection.BindingFlags.Instance ||| Reflection.BindingFlags.NonPublic ||| Reflection.BindingFlags.Public
+                            typeof<TabStrip>.GetProperty("pointer",flags).SetValue(group.ts,box(fun () -> point)))
+                    pointBelow 14
+                    hover false
+                    let clock = Diagnostics.Stopwatch.StartNew()
+                    pumpUntil "Waiting inside the expanded margin" (fun () -> clock.ElapsedMilliseconds>=550L)
+                    check (not (hidden())) "A small overshoot hid the maximized tabs"
+                    pointBelow 24
+                    clock.Restart()
+                    pumpUntil "Waiting for a brief pointer overshoot" (fun () -> clock.ElapsedMilliseconds>=245L)
+                    check (not (hidden())) "Maximized tabs collapsed during a brief pointer overshoot"
+                    hover true
+                    pumpUntil "Waiting out the original hide delay" (fun () -> clock.ElapsedMilliseconds>=450L)
+                    check (not (hidden())) "Returning to maximized tabs did not cancel auto-hide"
+                    hover false
+                    pumpUntil "Maximized tabs stayed open after a sustained leave" hidden
+                finally api.setValue("autoHideStyle",previousStyle)
             finally
                 (fixture :> IGroup).destroy()
                 pumpUntil "Maximized fixture did not exit" (fun () -> fixture.isExited)

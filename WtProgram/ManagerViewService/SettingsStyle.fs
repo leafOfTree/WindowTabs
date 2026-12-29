@@ -132,6 +132,7 @@ type SmoothScroller(current:unit -> int,clamp:int -> int,apply:int -> unit) =
     static let duration = 180.0
     let timer = new Timer(Interval=10)
     let clock = Diagnostics.Stopwatch()
+    let wheelSettled = Event<unit>()
     let mutable start = 0
     let mutable target = 0
     do
@@ -140,13 +141,18 @@ type SmoothScroller(current:unit -> int,clamp:int -> int,apply:int -> unit) =
             let t = min 1.0 (clock.Elapsed.TotalMilliseconds/duration)
             let eased = 1.0-Math.Pow(1.0-t,3.0)
             apply(start+int(Math.Round(float(target-start)*eased)))
-            if t>=1.0 then timer.Stop())
+            if t>=1.0 then
+                timer.Stop()
+                wheelSettled.Trigger())
     /// Pixels one wheel notch moves: the Windows lines-per-notch setting at 40 logical px a
     /// line (120px by default), or the whole view when Windows scrolls a screen at a time.
     static member wheelStep (delta:int) (view:int) =
         let lines = SystemInformation.MouseWheelScrollLines
         let notch = if lines<0 then view else lines*Dpi.scale 40
         -delta*notch/120
+    member _.scrolling = timer.Enabled
+    /// A jump or an interrupted wheel motion must not restore hover on the old page.
+    member _.settled = wheelSettled.Publish
     member _.stop() = timer.Stop()
     member this.jump value =
         timer.Stop()
@@ -154,7 +160,9 @@ type SmoothScroller(current:unit -> int,clamp:int -> int,apply:int -> unit) =
     /// Quick notches add to where the view is heading, not to where it is now.
     member this.by delta =
         target <- clamp((if timer.Enabled then target else current())+delta)
-        if not SystemInformation.UIEffectsEnabled then this.jump target
+        if not SystemInformation.UIEffectsEnabled then
+            this.jump target
+            wheelSettled.Trigger()
         else
             start <- current()
             clock.Restart()

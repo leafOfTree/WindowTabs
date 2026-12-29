@@ -1959,6 +1959,11 @@ let main() =
                     let dim = pixels()
                     check (dim.Length=bright.Length && Array.forall2(fun (a:Color) (b:Color) -> a.A=b.A) dim bright) "Inactive group became transparent"
                     check (Array.exists2(fun (a:Color) (b:Color) -> a.ToArgb()<>b.ToArgb()) dim bright) "Inactive group was not dimmed"
+                    let revealed = typeof<TabStrip>.GetProperty("pointerRevealed",BindingFlags.Instance ||| BindingFlags.NonPublic)
+                    revealed.SetValue(strip,box true)
+                    check (pixels()=bright) "The pointer-revealed row washed out before finishing auto-hide"
+                    revealed.SetValue(strip,box false)
+                    check (pixels()=dim) "Leaving auto-hide lost normal inactive-group dimming"
                 check (dimmedSprite.fillColor.A=255uy) "Inactive group became transparent"
                 check (dimmedSprite.fillColor=originalFill) "Group dimming was applied twice instead of to the finished surface"
                 strip.dimmed <- false

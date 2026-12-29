@@ -96,7 +96,10 @@ module GlassOptions =
 /// The wallpaper belongs to a rendered appearance, never to an exported theme.
 type GlassLayer = { wallpaper:GlassWallpaper; origin:Point }
 
-type TabMaterial = BrushedMetal | WoodGrain | CarbonFiber | HolographicFoil | Blueprint | Filmstrip
+[<RequireQualifiedAccess>]
+type TabMotif = Pixel | Sticky | Crystal | LCD | Stitch | Ink | Win95 | Comic | Cassette | Neon
+
+type TabMaterial = BrushedMetal | WoodGrain | CarbonFiber | HolographicFoil | Blueprint | Filmstrip | Sketch | Decorative of TabMotif
 
 type TabFillStyle =
     | SolidFill

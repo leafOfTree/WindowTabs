@@ -1228,7 +1228,7 @@ type TabStripDecorator(group:WindowGroup) as this =
         ]).choose(id)
 
     member private this.initAutoHide() =
-        let callbackRef = ref None
+        let hideTimer = new Timer()
         let isMaximized = Cell.import(group.isMaximized)
         let isMoving = Cell.import(group.isMoving)
         let isShownInside = Cell.import(this.ts.isShownInside)
@@ -1276,8 +1276,7 @@ type TabStripDecorator(group:WindowGroup) as this =
             disposed <- true
             autoHideSubscription.Dispose()
             showOnSwitchSubscription.Dispose()
-            callbackRef.Value.iter(fun (pending:IDisposable) -> pending.Dispose())
-            callbackRef := None)
+            hideTimer.Dispose())
         let contextMenuVisibleCell = propCell("contextMenuVisible", false)
         let numberBadgeKeysCell = propCell("numberBadgeKeys", (SettingsCatalog.textDefault "numberLeaderKeys",""))
         Cell.listen(fun() -> this.ts.numberBadgeKeys <- numberBadgeKeysCell.value)
@@ -1302,6 +1301,21 @@ type TabStripDecorator(group:WindowGroup) as this =
                 if switched then
                     cbRef := Some(ThreadHelper.cancelablePostBack 1000 <| fun() -> cell.value <- false)
             cell
+        let mutable pointerHeldOpen = false
+        let mutable checkMargin = false
+        let mutable inMargin = false
+        let mutable hideDelay = 0
+        let armHide near =
+            inMargin <- near
+            hideTimer.Interval <- if near then 80 else hideDelay
+            hideTimer.Start()
+        hideTimer.Tick.Add(fun _ ->
+            if not disposed then
+                let near = checkMargin && this.ts.pointerNearTabs
+                if near<>inMargin then armHide near
+                elif not near then
+                    hideTimer.Stop()
+                    this.ts.isShrunk <- true)
         Cell.listen <| fun() ->
             // Start collapsed before the first window paints, so a new tab never flashes up.
             let hideAlone = singleMode.value<>"Follow" && windowCount.value<=1
@@ -1311,9 +1325,11 @@ type TabStripDecorator(group:WindowGroup) as this =
             let full = autoHide && (if hideAlone then singleMode.value else hideStyle.value)="Full"
             this.ts.hideCollapsedBar <- full
             let revealOnTitle = full && windowCount.value>1 && titleBarHover.value
+            let hovering = autoHide && (revealOnTitle || isMouseOver.value)
+            let pointerLeft = pointerHeldOpen && not hovering
+            pointerHeldOpen <- hovering
             let shrink =
-                autoHide && not revealOnTitle &&
-                isMouseOver.value.not &&
+                autoHide && not hovering &&
                 isDraggingCell.value.not &&
                 titleBarDragCell.value.not &&
                 (isMoving.value.not || (not full && (Services.settings.getValue("titleBarDrop") :?> string)="Off")) &&
@@ -1321,8 +1337,8 @@ type TabStripDecorator(group:WindowGroup) as this =
                 numberBadgesCell.value.not &&
                 renamingTabCell.value.not &&
                 (showOnSwitchCell.value.not || isRecentlySwitchedCell.value.not)
-            callbackRef.Value.iter <| fun(d:IDisposable) -> d.Dispose()
-            callbackRef := None
+            if not shrink then this.ts.pointerRevealed <- hovering
+            hideTimer.Stop()
             if shrink && windowCount.value=0 then
                 this.ts.isShrunk <- true
             elif shrink then
@@ -1332,9 +1348,11 @@ type TabStripDecorator(group:WindowGroup) as this =
                     | Some ms when full && ms<500L -> max 100 (500-int ms)
                     | _ when full -> 200
                     | _ -> 100
-                callbackRef := Some(ThreadHelper.cancelablePostBack delay <| fun() ->
-                    if not disposed then this.ts.isShrunk <- true
-                )
+                // Only a pointer departure gets extra room. Start the grace period
+                // outside it and cancel on re-entry, even during the countdown.
+                checkMargin <- pointerLeft && isMaximized.value
+                hideDelay <- if checkMargin then max 350 delay else delay
+                armHide (checkMargin && this.ts.pointerNearTabs)
             else
                 this.ts.isShrunk <- false
 
