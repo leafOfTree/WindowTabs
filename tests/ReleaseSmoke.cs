@@ -2,6 +2,7 @@ using System;
 using System.Drawing;
 using System.IO;
 using System.Reflection;
+using System.Runtime.InteropServices;
 using System.Windows.Forms;
 
 // No reference to the application or its dependencies: resolve only the packaged EXE.
@@ -39,6 +40,25 @@ internal static class ReleaseSmoke
             Application.EnableVisualStyles();
             assembly.GetTypes(); // Resolve signatures, including statically linked dependencies.
             Console.WriteLine("Release smoke: types resolved");
+            // The static linker can turn MarshalAs(HString) into an invalid COM signature.
+            // Check the packaged ABI even on runners without multiple virtual desktops.
+            var session = assembly.GetType("Bemo.VirtualDesktopSession", true);
+            var desktop = session.GetNestedType("IDesktop11", BindingFlags.NonPublic);
+            var manager = session.GetNestedType("IManager11", BindingFlags.NonPublic);
+            var legacy = session.GetNestedType("IManager10", BindingFlags.NonPublic);
+            if (Marshal.GetComSlotForMethodInfo(legacy.GetMethod("CreateDesktop")) != 10 ||
+                Marshal.GetComSlotForMethodInfo(legacy.GetMethod("RemoveDesktop")) != 11 ||
+                Marshal.GetComSlotForMethodInfo(manager.GetMethod("CreateDesktop23H2")) != 10 ||
+                Marshal.GetComSlotForMethodInfo(manager.GetMethod("RemoveDesktop23H2")) != 12 ||
+                Marshal.GetComSlotForMethodInfo(manager.GetMethod("CreateDesktop24H2")) != 11 ||
+                Marshal.GetComSlotForMethodInfo(manager.GetMethod("RemoveDesktop24H2")) != 13 ||
+                manager.GetMethod("CreateDesktop24H2").GetParameters()[0].ParameterType != desktop.MakeByRefType())
+                throw new Exception("Packaged desktop creation or removal has an incompatible COM signature");
+            var read = desktop.GetMethod("GetName");
+            if (read.ReturnType != typeof(int) || read.GetParameters()[0].ParameterType != typeof(IntPtr).MakeByRefType() ||
+                manager.GetMethod("SetDesktopName23H2").GetParameters()[1].ParameterType != typeof(IntPtr) ||
+                manager.GetMethod("SetDesktopName24H2").GetParameters()[1].ParameterType != typeof(IntPtr))
+                throw new Exception("Desktop names must use explicit HSTRING handles in the packaged app");
             var dpiHelper = typeof(Form).Assembly.GetType("System.Windows.Forms.DpiHelper", true);
             if (!(bool)dpiHelper.GetProperty("EnableDpiChangedMessageHandling", BindingFlags.NonPublic | BindingFlags.Static).GetValue(null, null))
                 throw new Exception("Forms would not rescale on a monitor with another scale");

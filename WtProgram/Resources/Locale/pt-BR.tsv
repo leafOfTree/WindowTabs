@@ -844,15 +844,33 @@ GroupEditor.noNewWindow	O aplicativo não abriu uma nova janela. Talvez ele só 
 GroupEditor.temporaryTab	Aba temporária. As regras do aplicativo não mudam.
 GroupEditor.undo	Desfazer (Ctrl+Z)
 GroupEditor.redo	Refazer (Ctrl+Y)
-GroupEditor.moveLeft	Mover para a esquerda (Alt+←)
-GroupEditor.moveRight	Mover para a direita (Alt+→)
-GroupEditor.multiSelect	Seleção múltipla
+GroupEditor.previousDesktops	Mostrar áreas de trabalho anteriores
+GroupEditor.nextDesktops	Mostrar próximas áreas de trabalho
 GroupEditor.groupByApp	Agrupar por aplicativo
 GroupEditor.previews	Mostrar visualizações
 GroupEditor.previewSetting.caption	Prévias das janelas no editor de grupos
 GroupEditor.previewSetting.description	Mostra prévias no editor de grupos e as distribui em várias linhas quando necessário.
 GroupEditor.previewSetting.keywords	editor grupos miniatura prévia
 GroupEditor.title	Editar grupos
+GroupEditor.addDesktop	Nova área de trabalho
+GroupEditor.removeDesktop	Remover área de trabalho
+GroupEditor.lastDesktop	Mantenha pelo menos uma área de trabalho.
+GroupEditor.desktopChangeFailed	Não foi possível confirmar a alteração. Confira com Win+Tab e reabra o editor de grupos.
+GroupEditor.desktopHint	Clique para trocar de área de trabalho. Arraste uma aba ou uma linha para uma área de trabalho e salve para movê-la.
+GroupEditor.compactDesktopHint	Arraste abas para movê-las ou linhas para mesclá-las. Solte na área de trabalho e salve.
+GroupEditor.switchFailed	O Windows não pôde trocar de área de trabalho. Você ainda pode ver e editar os grupos aqui.
+GroupEditor.saveOnDesktop	Volte à área de trabalho onde adicionou novas guias antes de salvar.
+GroupEditor.currentDesktop	Área de trabalho atual do Windows
+GroupEditor.emptyDesktop	Vazia
+GroupEditor.renameDesktop	Renomear área de trabalho
+GroupEditor.renameDesktopHint	Pressione Enter para renomear a área de trabalho do Windows agora ou Esc para cancelar.
+GroupEditor.renameDesktopFailed	Não foi possível renomear a área de trabalho. Confira o nome com Win+Tab e tente novamente.
+GroupEditor.saveGroupFirst	Salve primeiro as alterações nas janelas do grupo.
+GroupEditor.desktopUnavailable	O Windows não pode mover todas as janelas deste grupo.
+GroupEditor.desktopPending	Salve para aplicar as alterações em todas as áreas de trabalho.
+GroupEditor.moveToDesktop	Mover o grupo inteiro para a área de trabalho
+GroupEditor.desktopFailed	Não foi possível salvar. Confira as janelas e as áreas de trabalho e tente novamente.
+GroupEditor.desktopIncomplete	Algumas janelas podem estar em outra área de trabalho. Confira com Win+Tab antes de editar novamente.
 GroupEditor.save	Salvar
 GroupEditor.hint	Arraste as abas pela barra ou solte-as em um painel. O botão no canto divide o painel. Clique com o botão direito em uma aba para ver mais opções. Pressione Esc para voltar.
 GroupEditor.noGroup	Não há grupos ou janelas para editar nesta área de trabalho.

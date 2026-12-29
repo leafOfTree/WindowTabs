@@ -16,6 +16,20 @@ Aunque las pestañas estén desactivadas para una aplicación, puedes añadir un
 
 <GuideDiagram kind="merge-rows" caption="Arrastra el espacio vacío a la derecha de A y B hasta la fila de C y D. Al soltar, las cuatro pestañas quedan juntas." />
 
+## Mover una ventana o un grupo a otro escritorio {#desktops}
+
+Si tu versión de Windows admite esta función, verás las pestañas de los escritorios debajo de la barra de herramientas. El subrayado indica el escritorio actual de Windows y el fondo resalta la página que estás editando. Cada pestaña muestra el número de grupos. Si no hay grupos, muestra cuántas ventanas hay sin agrupar o indica **Vacío**.
+
+Gira la rueda sobre la barra para ver más pestañas sin cambiar de escritorio. Haz clic en **+** para crear un escritorio. Para eliminarlo, haz clic derecho en su pestaña y elige **Eliminar escritorio**. Solo se omite la confirmación si se comprueba que está vacío. Ambas acciones surten efecto de inmediato en Windows. Se conservan los cambios sin guardar en los grupos. No puedes eliminar el último escritorio.
+
+En las versiones compatibles de Windows 11, haz doble clic en el nombre del escritorio para editarlo. Para cambiarle el nombre sin ir a ese escritorio, haz clic derecho en la pestaña y elige **Cambiar nombre del escritorio**. Pulsa **Enter** para cambiarlo de inmediato en Windows o **Esc** para cancelar.
+
+1. Cada pestaña muestra hasta tres iconos de aplicaciones. Los puntos suspensivos indican que hay más aplicaciones abiertas. Haz clic para cambiar de escritorio. Si Windows lo permite, el editor permanece visible en todos los escritorios. Pulsa **Ctrl+Tab** para recorrer las páginas sin cambiar de escritorio.
+2. Arrastra la pestaña de una ventana a la del escritorio de destino para mover solo esa ventana. Para mover todo el grupo, arrastra la fila desde un espacio vacío. También puedes hacer clic con el botón derecho en la fila y elegir **Mover todo el grupo al escritorio**. El escritorio de destino puede estar vacío.
+3. La página de origen sigue abierta. Revisa el destino o pulsa **Ctrl+Z** para deshacer. **Guardar** o **Ctrl+S** aplica los cambios de todas las páginas. Cancelar descarta todos los cambios.
+
+Al arrastrar un grupo se mueven las ventanas de su fila, incluidas las que acabas de añadir. Todas las ventanas del grupo deben poder moverse. Una ventana fijada en todos los escritorios o una diferencia de permisos pueden impedirlo. Usa **Win+Tab** para crear o cambiar de escritorio y comprobar la ubicación de las ventanas tras una interrupción. En sistemas no compatibles puedes seguir editando el escritorio actual.
+
 ## Organizar las pilas {#stacks}
 
 Haz clic en el botón con el número y la flecha a la izquierda de la pestaña para ver las pestañas en la fila, incluso si usas una lista desplegable. Abre dos pilas y arrastra una pestaña al lugar que quieras de la otra. Para moverlas todas, haz clic derecho en el botón de la pila y elige **Combinar con otra pila**. Pulsa **Guardar** para aplicar los cambios. Abrir una pila aquí no cambia su estado en el escritorio.

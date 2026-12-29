@@ -844,15 +844,33 @@ GroupEditor.noNewWindow	应用未打开新窗口，可能只支持单个窗口�
 GroupEditor.temporaryTab	临时标签。应用规则不变。
 GroupEditor.undo	撤销 (Ctrl+Z)
 GroupEditor.redo	重做 (Ctrl+Y)
-GroupEditor.moveLeft	向左移动 (Alt+←)
-GroupEditor.moveRight	向右移动 (Alt+→)
-GroupEditor.multiSelect	多选
+GroupEditor.previousDesktops	显示前面的桌面标签
+GroupEditor.nextDesktops	显示后面的桌面标签
 GroupEditor.groupByApp	按应用分组
 GroupEditor.previews	显示预览
 GroupEditor.previewSetting.caption	分组编辑器中的窗口预览
 GroupEditor.previewSetting.description	在分组编辑器中显示窗口预览。一行放不下时会自动换行。
 GroupEditor.previewSetting.keywords	分组编辑器 缩略图 预览
 GroupEditor.title	编辑分组
+GroupEditor.addDesktop	新建桌面
+GroupEditor.removeDesktop	删除桌面
+GroupEditor.lastDesktop	至少保留一个桌面。
+GroupEditor.desktopChangeFailed	无法确认桌面更改。请按 Win+Tab 检查后重新打开“编辑分组”。
+GroupEditor.desktopHint	点击桌面标签切换桌面。把窗口标签或整行拖到目标桌面，保存后生效。
+GroupEditor.compactDesktopHint	拖标签换组，拖行内空白合并分组。点击切换桌面。拖到桌面标签，保存后生效。
+GroupEditor.switchFailed	Windows 未能切换桌面。你仍可在这里查看和编辑分组。
+GroupEditor.saveOnDesktop	请切回添加新标签的桌面后再保存。
+GroupEditor.currentDesktop	Windows 当前桌面
+GroupEditor.emptyDesktop	空
+GroupEditor.renameDesktop	重命名桌面
+GroupEditor.renameDesktopHint	按 Enter 立即更改 Windows 桌面名称，按 Esc 取消。
+GroupEditor.renameDesktopFailed	未能重命名桌面。请按 Win+Tab 检查名称后重试。
+GroupEditor.saveGroupFirst	请先保存分组成员的更改。
+GroupEditor.desktopUnavailable	组内有 Windows 无法移动的窗口。
+GroupEditor.desktopPending	保存后，所有桌面的更改将一起生效。
+GroupEditor.moveToDesktop	将整组移到桌面
+GroupEditor.desktopFailed	未能保存更改。请检查窗口和桌面后重试。
+GroupEditor.desktopIncomplete	部分窗口可能已移到其他桌面。请按 Win+Tab 检查后再编辑。
 GroupEditor.save	保存
 GroupEditor.hint	拖动标签可调整顺序，也可将标签拖入窗格。点击窗格一角的按钮可拆分窗格。右键点击标签可查看更多操作。按 Esc 返回分组列表。
 GroupEditor.noGroup	当前桌面上没有可编辑的分组或窗口。
@@ -872,7 +890,7 @@ GroupEditor.keepOpen	保持打开
 GroupEditor.goToWindow	切换到此窗口
 GroupEditor.expandRow	展开
 GroupEditor.collapseRow	折叠
-GroupEditor.overviewHint	将标签拖到其他行，或拖到“+ 新建分组”。要合并两个分组，按住一行的空白处拖到另一行。右键点击可查看更多操作。
+GroupEditor.overviewHint	将标签拖到其他行或“+ 新建分组”。拖动行内空白到另一行可合并分组。右键查看更多操作。
 GroupEditor.leavePane	移出窗格
 GroupEditor.mergeInto	合并到
 GroupEditor.ungroup	解除分组

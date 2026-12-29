@@ -314,6 +314,12 @@ let main() =
     queued.[2]()
     check (lookup.TryGet probeHwnd=Some(Some desktopB) && desktopReady=2) "A reused HWND lost its new desktop answer"
     check (lookup.Confirmed probeHwnd=Some desktopB) "A fresh desktop was unavailable for merging"
+    lookupTime <- lookupTime.AddSeconds(2.0)
+    lookup.TryGet probeHwnd |> ignore
+    lookup.Confirm(probeHwnd,desktopA)
+    queued.[3]()
+    check (lookup.Confirmed probeHwnd=Some desktopA && desktopReady=2 && not (lookup.IsPending probeHwnd))
+          "A query from before a group moved overwrote its verified desktop"
     let desktop value () = value
     let unexpectedDesktop() = failwith "A confirmed desktop unnecessarily fell back to the visible desktop"
     check (VirtualDesktop.resolveGroupingDesktop (desktop(Some desktopB)) unexpectedDesktop unexpectedDesktop unexpectedDesktop=Some desktopB)

@@ -36,6 +36,7 @@ static partial class DesktopE2E
     static readonly List<DesktopAnchor> Anchors = new List<DesktopAnchor>();
     static readonly List<DesktopAnchor> TemporaryDesktops = new List<DesktopAnchor>();
     static readonly List<object> DesktopScenarios = new List<object>();
+    static readonly List<bool> EditorMoveModes = new List<bool>();
     static bool temporaryDesktopsRemoved, originalDesktopRestored;
     static Guid[] originalTopology;
     static int creationRequests;
@@ -260,18 +261,161 @@ static partial class DesktopE2E
     }
     static async Task RestoreFixtureDesktops(List<IntPtr> a, List<IntPtr> b, Guid desktopA, Guid desktopB)
     {
-        // Retain the failure, then reset only our own windows to run the other
-        // matrix cases. The failed exit is not retried.
+        // Reset only our own windows after recording the actual exit result.
         foreach(var item in a.Select(h=>new {hwnd=h,id=desktopA}).Concat(b.Select(h=>new {hwnd=h,id=desktopB}))) {
             uint pid; GetWindowThreadProcessId(item.hwnd,out pid);
             Check(pid==Process.GetCurrentProcess().Id && GetWindow(item.hwnd,4)==IntPtr.Zero,"Refusing to reset a foreign or still-owned fixture");
             if(NativeDesktop(item.hwnd)!=item.id) {
                 var target=item.id;
-                Check(shell.MoveWindowToDesktop(item.hwnd,ref target)==0,"Could not reset fixture desktop after recording a failed exit");
-                Remember("reset failed fixture",new {hwnd=item.hwnd.ToInt64(),desktop=item.id});
+                Check(shell.MoveWindowToDesktop(item.hwnd,ref target)==0,"Could not reset fixture desktop after recording the exit");
+                Remember("reset fixture",new {hwnd=item.hwnd.ToInt64(),desktop=item.id});
             }
         }
         await Until("Fixture desktop reset did not settle",()=>a.All(h=>NativeDesktop(h)==desktopA) && b.All(h=>NativeDesktop(h)==desktopB));
+    }
+    [DllImport("user32.dll", CharSet=CharSet.Unicode)]
+    static extern int GetWindowText(IntPtr hwnd, System.Text.StringBuilder title, int size);
+    static string EditorTitle(IntPtr hwnd)
+    {
+        var title=new System.Text.StringBuilder(256);
+        GetWindowText(hwnd,title,title.Capacity);
+        return title.ToString();
+    }
+    static bool EditorShows(IntPtr hwnd, int count)
+    {
+        return EditorTitle(hwnd).StartsWith("Edit groups \u00b7 "+count+(count==1?" group,":" groups,"),StringComparison.Ordinal);
+    }
+    static AutomationElement DesktopTab(IntPtr editor, Guid id)
+    {
+        var root=AutomationElement.FromHandle(editor);
+        var tab=root.FindFirst(TreeScope.Descendants,new PropertyCondition(AutomationElement.AutomationIdProperty,"Desktop-"+id.ToString("N")));
+        if(tab!=null) return tab;
+        // Older WinForms accessibility providers expose only the label.
+        string name;
+        using(var key=Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Explorer\VirtualDesktops\Desktops\"+id.ToString("B")))
+            name=key==null?null:key.GetValue("Name") as string;
+        if(String.IsNullOrWhiteSpace(name)) name="Desktop "+(Array.IndexOf(DesktopIds(),id)+1);
+        var matches=root.FindAll(TreeScope.Descendants,new PropertyCondition(AutomationElement.NameProperty,name));
+        return matches.Count==1?matches[0]:null;
+    }
+    static bool DesktopPopupVisible(IntPtr editor)
+    {
+        const int noActivateTool=0x08000080;
+        return Windows(app.Id).Any(h=>GetWindow(h,4)==editor && IsWindowVisible(h) && !Cloaked(h) &&
+            (GetWindowLong(h,-20)&noActivateTool)==noActivateTool);
+    }
+    static bool EditorPinned(IntPtr editor)
+    {
+        Guid id;
+        return TryNativeDesktop(editor,out id) && id==new Guid("C2DDEA68-66F2-4CF9-8264-1BFD00FBBBAC");
+    }
+    static async Task VisitEditorDesktop(IntPtr editor, Guid target, int count)
+    {
+        var before=Bounds(editor);
+        bool pinned=EditorPinned(editor);
+        var tab=DesktopTab(editor,target);
+        Check(tab!=null && !tab.Current.IsOffscreen,"Desktop tab is missing from the editor");
+        var rect=tab.Current.BoundingRectangle;
+        var p=new Point((int)(rect.Left+rect.Width/2),(int)(rect.Top+rect.Height/2));
+        Move(p); await Task.Delay(40);
+        Check(GetForegroundWindow()==editor && GetAncestor(WindowFromPoint(p),2)==editor,
+            "Refusing to click an occluded desktop tab");
+        Inject(MouseInput(2),MouseInput(4));
+        await Until("The editor did not follow the desktop click",()=>{
+            Guid id;
+            return CurrentDesktopId()==target && IsWindow(editor) &&
+                (EditorPinned(editor) || (!pinned && TryNativeDesktop(editor,out id) && id==target)) &&
+                !Cloaked(editor) && IsWindowVisible(editor) && GetForegroundWindow()==editor && EditorShows(editor,count);
+        },10000);
+        if(pinned) Check(Bounds(editor).Equals(before),"The pinned editor moved or resized");
+        Check(!DesktopPopupVisible(editor),"A desktop popup covered the editor after switching");
+    }
+    static async Task DragToDesktop(IntPtr editor, Point start, Point end)
+    {
+        Move(start);
+        await Task.Delay(60);
+        Check(GetForegroundWindow()==editor && WindowFromPoint(start)==editor && GetAncestor(WindowFromPoint(end),2)==editor,
+            "Refusing to drag in an occluded editor");
+        Inject(MouseInput(2));
+        try {
+            for(int i=1;i<=20;i++) { Move(new Point(start.X+(end.X-start.X)*i/20,start.Y+(end.Y-start.Y)*i/20)); await Task.Delay(20); }
+        } finally { Inject(MouseInput(4)); }
+    }
+    static async Task CheckEditorMove(List<IntPtr> a, List<IntPtr> b, DesktopAnchor deskA, DesktopAnchor deskB,
+                                      bool combined, Dictionary<IntPtr,int> styles)
+    {
+        phase="Edit groups / combined icons "+combined; step="startup"; Log(phase);
+        Check(CurrentDesktopId()==deskB.Id,"Open the editor on the second temporary desktop");
+        Fixture(combined,"auto",true);
+        await StartDesktopApp(a,b,combined);
+        var stripA=StripFor(a); var stripB=StripFor(b);
+        var front=GetWindow(stripB,4);
+        Forms.Single(f=>!f.IsDisposed && f.Handle==front).Activate();
+        await Activated(front,stripB);
+        step="hover over A without switching";
+        Chord(0x11,0x12,0x78);
+        await Until("Expected one group in the editor",()=>Windows(app.Id).Contains(GetForegroundWindow()) && EditorShows(GetForegroundWindow(),1));
+        var editor=GetForegroundWindow();
+        var tab=DesktopTab(editor,deskA.Id);
+        Check(tab!=null && !tab.Current.IsOffscreen,"Missing desktop tab for the first temporary desktop");
+        var bounds=tab.Current.BoundingRectangle;
+        var frame=Bounds(editor);
+        var start=new Point(frame.Right-(frame.Right-frame.Left)/4,(int)bounds.Bottom+(int)Math.Round(43*GetDpiForWindow(editor)/96.0));
+        var end=new Point((int)(bounds.Left+bounds.Width/2),(int)(bounds.Top+bounds.Height/2));
+        Check(WindowFromPoint(start)==editor && GetAncestor(WindowFromPoint(end),2)==editor,"Desktop drop is occluded");
+        Move(start); await Task.Delay(80); Move(end);
+        await Task.Delay(750);
+        Check(!DesktopPopupVisible(editor),"Hovering the desktop tab opened a popup");
+        Check(CurrentDesktopId()==deskB.Id && GetForegroundWindow()==editor,"Editor lost the active desktop");
+        step="drag one tab from B to A and undo";
+        var initial=EditorTitle(editor);
+        var firstTab=new Point(frame.Left+(int)Math.Round(60*GetDpiForWindow(editor)/96.0),start.Y);
+        await DragToDesktop(editor,firstTab,end);
+        await Until("Dropping one tab did not change the window count while keeping its group",
+            ()=>EditorShows(editor,1) && EditorTitle(editor)!=initial);
+        Check(CurrentDesktopId()==deskB.Id && GetForegroundWindow()==editor && Bounds(editor).Equals(frame),
+            "A draft tab move changed desktops, focus or editor bounds");
+        ProxyRoot(b,combined,deskB.Id);
+        Chord(0x11,0x5A);
+        await Until("Undo did not restore both tabs",()=>EditorTitle(editor)==initial);
+        step="drag B group onto A";
+        await DragToDesktop(editor,start,end);
+        await Until("Dropping the group did not empty the source page",()=>EditorShows(editor,0));
+        ProxyRoot(b,combined,deskB.Id);
+        Check(CurrentDesktopId()==deskB.Id && GetForegroundWindow()==editor,"A draft move changed focus or desktops");
+        step="visit A and B without committing the draft";
+        await VisitEditorDesktop(editor,deskA.Id,2);
+        ProxyRoot(a,combined,deskA.Id); ProxyRoot(b,combined,deskB.Id);
+        await VisitEditorDesktop(editor,deskB.Id,0);
+        ProxyRoot(b,combined,deskB.Id);
+        if(EditorPinned(editor))
+        {
+            step="follow Windows desktop shortcuts without losing the draft";
+            await SwitchDesktop(deskA,0x25);
+            await Until("The pinned editor missed a system switch to A",()=>EditorPinned(editor) && !Cloaked(editor) && EditorShows(editor,2));
+            await SwitchDesktop(deskB,0x27);
+            await Until("The pinned editor missed a system switch to B",()=>EditorPinned(editor) && !Cloaked(editor) && EditorShows(editor,0));
+            if(GetForegroundWindow()!=editor) Chord(0x11,0x12,0x78);
+            await Until("The original editor no longer has focus",()=>GetForegroundWindow()==editor);
+            ProxyRoot(b,combined,deskB.Id);
+        }
+        step="save and verify the original groups";
+        Chord(0x11,0x53);
+        await Until("The editor did not save",()=>!IsWindow(editor),25000);
+        await Until("The transferred group did not settle",()=>OwnersReady(b,combined) && ConcreteRoots(b,combined) &&
+            b.All(h=>{ Guid id; return TryNativeDesktop(RootOwner(h),out id) && id==deskA.Id && Cloaked(h); }),10000);
+        // Wait through an automatic merge pass. Both groups match the same rule.
+        await Task.Delay(2200);
+        Check(CurrentDesktopId()==deskB.Id && FixtureStrips().Count==2 && StripFor(a)==stripA && StripFor(b)==stripB &&
+            GetWindow(stripB,4)==front && SameFrame(b),"Save switched desktops, changed selection or merged/replaced a group");
+        ProxyRoot(a,combined,deskA.Id); ProxyRoot(b,combined,deskA.Id);
+        step="exit after moving B";
+        await ExitNormally();
+        Check(CheckReleased(a,b,deskA.Id,deskA.Id),"Releasing the taskbar proxies undid a group move");
+        Check(styles.All(w=>(GetWindowLong(w.Key,-20)&0x40000)==(w.Value&0x40000)),"A group move changed APPWINDOW");
+        Check(!HasCrash(),"The editor logged an exception");
+        await RestoreFixtureDesktops(a,b,deskA.Id,deskB.Id);
+        Log("PASS: "+phase+" preserved the group and its desktop through Exit");
     }
     static async Task RunVirtualDesktops()
     {
@@ -338,6 +482,11 @@ static partial class DesktopE2E
             Log((passed?"PASS: ":"FAIL: ")+phase+"; desktop, taskbar buttons and original styles preserved on both exits="+passed);
         }
         Check(failedDesktopScenarios==0,failedDesktopScenarios+" virtual-desktop scenarios failed desktop preservation on Exit; see released-windows.jsonl");
+        foreach(bool combined in new[]{false,true}) {
+            await CheckEditorMove(a,b,deskA,deskB,combined,fixtureStyles);
+            await CheckReleasedTaskbar(deskA,deskB,taskbarA,taskbarB,fixtureStyles);
+            EditorMoveModes.Add(combined);
+        }
     }
     static async Task CleanupVirtualDesktops()
     {

@@ -4,7 +4,7 @@ open System
 /// What applying a plan did, told once every group has settled.
 type GroupEditorOutcome = {
     /// Windows that joined a group.
-    moved: int
+    joined: Set<IntPtr>
     /// Groups made.
     made: int
     /// Windows taken out to stand on their own.
@@ -13,6 +13,10 @@ type GroupEditorOutcome = {
     closed: int
     /// Windows that were to join a group and could not: gone meanwhile, or their group was.
     skipped: IntPtr list }
+with
+    member this.moved = this.joined.Count
+    /// A window can change both desktop and group in the same save.
+    member this.movedIncluding transferred = Set.union this.joined transferred |> Set.count
 
 /// Save in the group editor: the plan's steps on the main thread, which owns membership; each
 /// group's order and layout on its own thread once its windows have arrived. The main thread
@@ -43,7 +47,7 @@ module GroupEditorApply =
         let program = Services.program
         let groups = liveGroups()
         let skipped = Collections.Generic.List<IntPtr>()
-        let moved = ref 0
+        let joined = Collections.Generic.HashSet<IntPtr>()
         let made = ref 0
         // The run itself, then one per group with work queued.
         let pending = ref 1
@@ -53,7 +57,7 @@ module GroupEditorApply =
             pending.Value <- pending.Value-1
             if pending.Value=0 then
                 program.resumeTabMonitoring()
-                finished {moved=moved.Value; made=made.Value; detached=plan.detached.Length; closed=closing.Length; skipped=List.ofSeq skipped}
+                finished {joined=set joined; made=made.Value; detached=plan.detached.Length; closed=closing.Length; skipped=List.ofSeq skipped}
         for hwnd in plan.detached do program.detachTab hwnd
         // Asked as their close buttons ask, so an app with unsaved work can still ask about it;
         // each leaves its group as any closed window does.
@@ -103,7 +107,7 @@ module GroupEditorApply =
                 let waiting = ref 0
                 let arrived hwnd added =
                     main.asyncInvoke(fun () ->
-                        if added then moved.Value <- moved.Value+1 else skipped.Add hwnd
+                        if added then joined.Add hwnd |> ignore else skipped.Add hwnd
                         waiting.Value <- waiting.Value-1
                         if waiting.Value=0 then apply())
                 for hwnd in joining do
@@ -114,7 +118,7 @@ module GroupEditorApply =
                     | Some _ -> ()
                     | None ->
                         if temporary.Contains hwnd then target.allowTemporaryTab hwnd
-                        moved.Value <- moved.Value+1
+                        joined.Add hwnd |> ignore
                         (target :> IGroup).addWindow(hwnd,false)
                 if waiting.Value=0 then apply()
         settle()

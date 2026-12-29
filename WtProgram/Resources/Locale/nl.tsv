@@ -844,15 +844,33 @@ GroupEditor.noNewWindow	De app heeft geen nieuw venster geopend. Mogelijk onders
 GroupEditor.temporaryTab	Tijdelijk tabblad. De appregels blijven ongewijzigd.
 GroupEditor.undo	Ongedaan maken (Ctrl+Z)
 GroupEditor.redo	Opnieuw (Ctrl+Y)
-GroupEditor.moveLeft	Naar links verplaatsen (Alt+←)
-GroupEditor.moveRight	Naar rechts verplaatsen (Alt+→)
-GroupEditor.multiSelect	Meerdere selecteren
+GroupEditor.previousDesktops	Vorige bureaubladtabs tonen
+GroupEditor.nextDesktops	Volgende bureaubladtabs tonen
 GroupEditor.groupByApp	Groeperen op app
 GroupEditor.previews	Voorbeelden tonen
 GroupEditor.previewSetting.caption	Venstervoorbeelden in de groepseditor
 GroupEditor.previewSetting.description	Toont voorbeeldkaarten in de groepseditor, zo nodig verdeeld over meerdere rijen.
 GroupEditor.previewSetting.keywords	groepseditor miniatuur voorbeeld
 GroupEditor.title	Groepen bewerken
+GroupEditor.addDesktop	Nieuw bureaublad
+GroupEditor.removeDesktop	Bureaublad verwijderen
+GroupEditor.lastDesktop	Behoud ten minste één bureaublad.
+GroupEditor.desktopChangeFailed	Wijziging niet bevestigd. Controleer met Win+Tab en open de groepseditor opnieuw.
+GroupEditor.desktopHint	Klik om van bureaublad te wisselen. Sleep een tab of een rij naar een bureaublad en sla op om deze te verplaatsen.
+GroupEditor.compactDesktopHint	Sleep tabs om ze te verplaatsen en rijen om ze samen te voegen. Sleep naar een bureaublad en sla op.
+GroupEditor.switchFailed	Windows kon niet van bureaublad wisselen. Je kunt hier nog steeds groepen bekijken en bewerken.
+GroupEditor.saveOnDesktop	Ga voor het opslaan terug naar het bureaublad waar je nieuwe tabs hebt toegevoegd.
+GroupEditor.currentDesktop	Huidig Windows-bureaublad
+GroupEditor.emptyDesktop	Leeg
+GroupEditor.renameDesktop	Bureaublad hernoemen
+GroupEditor.renameDesktopHint	Druk op Enter om het Windows-bureaublad meteen te hernoemen of op Esc om te annuleren.
+GroupEditor.renameDesktopFailed	Kan de naam van het bureaublad niet wijzigen. Controleer de naam met Win+Tab en probeer het opnieuw.
+GroupEditor.saveGroupFirst	Sla eerst de wijzigingen in de vensters van de groep op.
+GroupEditor.desktopUnavailable	Windows kan niet alle vensters van deze groep verplaatsen.
+GroupEditor.desktopPending	Sla op om de wijzigingen op alle bureaubladen toe te passen.
+GroupEditor.moveToDesktop	Hele groep naar bureaublad verplaatsen
+GroupEditor.desktopFailed	Opslaan is mislukt. Controleer de vensters en bureaubladen en probeer het opnieuw.
+GroupEditor.desktopIncomplete	Sommige vensters staan mogelijk op een ander bureaublad. Controleer dit met Win+Tab voor u verdergaat.
 GroupEditor.save	Opslaan
 GroupEditor.hint	Sleep tabbladen binnen de balk of naar een deelvenster. De knop in de hoek splitst het deelvenster. Klik met de rechtermuisknop op een tabblad voor meer opties. Druk op Esc om terug te gaan.
 GroupEditor.noGroup	Op dit bureaublad zijn geen groepen of vensters om te bewerken.

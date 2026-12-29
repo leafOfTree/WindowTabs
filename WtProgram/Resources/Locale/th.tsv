@@ -844,15 +844,33 @@ GroupEditor.noNewWindow	แอปไม่ได้เปิดหน้าต�
 GroupEditor.temporaryTab	แท็บชั่วคราว กฎของแอปจะไม่เปลี่ยนแปลง
 GroupEditor.undo	เลิกทำ (Ctrl+Z)
 GroupEditor.redo	ทำซ้ำ (Ctrl+Y)
-GroupEditor.moveLeft	ย้ายไปทางซ้าย (Alt+←)
-GroupEditor.moveRight	ย้ายไปทางขวา (Alt+→)
-GroupEditor.multiSelect	เลือกหลายรายการ
+GroupEditor.previousDesktops	แสดงแท็บเดสก์ท็อปก่อนหน้า
+GroupEditor.nextDesktops	แสดงแท็บเดสก์ท็อปถัดไป
 GroupEditor.groupByApp	จัดกลุ่มตามแอป
 GroupEditor.previews	แสดงตัวอย่าง
 GroupEditor.previewSetting.caption	ตัวอย่างหน้าต่างในตัวแก้ไขกลุ่ม
 GroupEditor.previewSetting.description	แสดงตัวอย่างหน้าต่างในตัวแก้ไขกลุ่ม หากพื้นที่ไม่พอจะแสดงหลายแถว
 GroupEditor.previewSetting.keywords	แก้ไขกลุ่ม ตัวแก้ไขกลุ่ม ภาพขนาดย่อ ตัวอย่าง
 GroupEditor.title	แก้ไขกลุ่ม
+GroupEditor.addDesktop	เดสก์ท็อปใหม่
+GroupEditor.removeDesktop	ลบเดสก์ท็อป
+GroupEditor.lastDesktop	ต้องมีเดสก์ท็อปอย่างน้อยหนึ่งรายการ
+GroupEditor.desktopChangeFailed	ยืนยันการเปลี่ยนแปลงไม่ได้ ตรวจสอบด้วย Win+Tab แล้วเปิดตัวแก้ไขกลุ่มอีกครั้ง
+GroupEditor.desktopHint	คลิกเพื่อสลับเดสก์ท็อป ลากแท็บหรือแถวไปที่แท็บเดสก์ท็อปแล้วบันทึกเพื่อย้าย
+GroupEditor.compactDesktopHint	ลากแท็บเพื่อย้ายหรือลากแถวเพื่อรวมกลุ่ม วางบนเดสก์ท็อปแล้วบันทึก
+GroupEditor.switchFailed	Windows สลับเดสก์ท็อปไม่ได้ คุณยังดูและแก้ไขกลุ่มที่นี่ได้
+GroupEditor.saveOnDesktop	กลับไปยังเดสก์ท็อปที่เพิ่มแท็บใหม่ก่อนบันทึก
+GroupEditor.currentDesktop	เดสก์ท็อป Windows ปัจจุบัน
+GroupEditor.emptyDesktop	ว่าง
+GroupEditor.renameDesktop	เปลี่ยนชื่อเดสก์ท็อป
+GroupEditor.renameDesktopHint	กด Enter เพื่อเปลี่ยนชื่อเดสก์ท็อป Windows ทันที หรือกด Esc เพื่อยกเลิก
+GroupEditor.renameDesktopFailed	เปลี่ยนชื่อเดสก์ท็อปไม่ได้ กด Win+Tab เพื่อตรวจสอบชื่อแล้วลองอีกครั้ง
+GroupEditor.saveGroupFirst	บันทึกการเปลี่ยนแปลงหน้าต่างในกลุ่มก่อน
+GroupEditor.desktopUnavailable	Windows ไม่สามารถย้ายหน้าต่างทั้งหมดในกลุ่มนี้ได้
+GroupEditor.desktopPending	บันทึกเพื่อใช้การเปลี่ยนแปลงกับทุกเดสก์ท็อป
+GroupEditor.moveToDesktop	ย้ายทั้งกลุ่มไปยังเดสก์ท็อป
+GroupEditor.desktopFailed	บันทึกการเปลี่ยนแปลงไม่ได้ โปรดตรวจสอบหน้าต่างและเดสก์ท็อปแล้วลองอีกครั้ง
+GroupEditor.desktopIncomplete	บางหน้าต่างอาจอยู่บนเดสก์ท็อปอื่น โปรดกด Win+Tab เพื่อตรวจสอบก่อนแก้ไขอีกครั้ง
 GroupEditor.save	บันทึก
 GroupEditor.hint	ลากแท็บไปตามแถบหรือวางบนบานหน้าต่าง ปุ่มที่มุมใช้แบ่งบานหน้าต่าง คลิกขวาที่แท็บเพื่อดูตัวเลือกเพิ่มเติม กด Esc เพื่อกลับ
 GroupEditor.noGroup	ไม่มีหน้าต่างหรือกลุ่มที่แก้ไขได้บนเดสก์ท็อปนี้

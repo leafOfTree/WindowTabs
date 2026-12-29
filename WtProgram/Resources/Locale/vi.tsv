@@ -844,15 +844,33 @@ GroupEditor.noNewWindow	Ứng dụng không mở cửa sổ mới. Có thể ứ
 GroupEditor.temporaryTab	Thẻ tạm thời. Quy tắc ứng dụng không thay đổi.
 GroupEditor.undo	Hoàn tác (Ctrl+Z)
 GroupEditor.redo	Làm lại (Ctrl+Y)
-GroupEditor.moveLeft	Di chuyển sang trái (Alt+←)
-GroupEditor.moveRight	Di chuyển sang phải (Alt+→)
-GroupEditor.multiSelect	Chọn nhiều
+GroupEditor.previousDesktops	Hiện các thẻ màn hình nền trước
+GroupEditor.nextDesktops	Hiện các thẻ màn hình nền tiếp theo
 GroupEditor.groupByApp	Nhóm theo ứng dụng
 GroupEditor.previews	Hiện bản xem trước
 GroupEditor.previewSetting.caption	Xem trước cửa sổ trong trình chỉnh sửa nhóm
 GroupEditor.previewSetting.description	Hiển thị các thẻ xem trước tự động xuống dòng trong trình chỉnh sửa nhóm.
 GroupEditor.previewSetting.keywords	trình chỉnh sửa nhóm hình thu nhỏ xem trước
 GroupEditor.title	Chỉnh sửa nhóm
+GroupEditor.addDesktop	Màn hình nền mới
+GroupEditor.removeDesktop	Xóa màn hình nền
+GroupEditor.lastDesktop	Hãy giữ lại ít nhất một màn hình nền.
+GroupEditor.desktopChangeFailed	Không xác nhận được thay đổi. Kiểm tra bằng Win+Tab rồi mở lại trình chỉnh sửa nhóm.
+GroupEditor.desktopHint	Nhấp để chuyển màn hình nền. Kéo thẻ hoặc hàng vào thẻ màn hình nền rồi lưu để di chuyển.
+GroupEditor.compactDesktopHint	Kéo thẻ để chuyển nhóm hoặc kéo hàng để gộp. Thả vào màn hình nền rồi lưu.
+GroupEditor.switchFailed	Windows không thể chuyển màn hình nền. Bạn vẫn có thể xem và chỉnh sửa nhóm tại đây.
+GroupEditor.saveOnDesktop	Quay lại màn hình nền nơi bạn đã thêm thẻ mới trước khi lưu.
+GroupEditor.currentDesktop	Màn hình nền Windows hiện tại
+GroupEditor.emptyDesktop	Trống
+GroupEditor.renameDesktop	Đổi tên màn hình nền
+GroupEditor.renameDesktopHint	Nhấn Enter để đổi tên màn hình nền Windows ngay hoặc Esc để hủy.
+GroupEditor.renameDesktopFailed	Không thể đổi tên màn hình nền. Hãy nhấn Win+Tab để kiểm tra tên rồi thử lại.
+GroupEditor.saveGroupFirst	Trước tiên, hãy lưu các thay đổi về cửa sổ trong nhóm.
+GroupEditor.desktopUnavailable	Windows không thể di chuyển tất cả cửa sổ trong nhóm này.
+GroupEditor.desktopPending	Lưu để áp dụng thay đổi trên tất cả màn hình nền.
+GroupEditor.moveToDesktop	Di chuyển cả nhóm đến màn hình nền
+GroupEditor.desktopFailed	Không thể lưu thay đổi. Hãy kiểm tra các cửa sổ và màn hình nền rồi thử lại.
+GroupEditor.desktopIncomplete	Một số cửa sổ có thể ở màn hình nền khác. Hãy nhấn Win+Tab để kiểm tra trước khi chỉnh sửa lại.
 GroupEditor.save	Lưu
 GroupEditor.hint	Kéo thẻ để đổi thứ tự hoặc thả vào một ngăn. Dùng nút ở góc để chia ngăn. Nhấp chuột phải vào thẻ để xem thêm tùy chọn. Nhấn Esc để quay lại.
 GroupEditor.noGroup	Không có nhóm hay cửa sổ nào để chỉnh sửa trên màn hình nền này.

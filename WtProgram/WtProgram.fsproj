@@ -193,6 +193,8 @@
     <Compile Include="SplitPanePicker.fs" />
     <Compile Include="GroupEditorPreview.fs" />
     <Compile Include="GroupEditorStacks.fs" />
+    <Compile Include="GroupEditorDesktops.fs" />
+    <Compile Include="GroupEditorDesktopBar.fs" />
     <Compile Include="GroupEditor.fs" />
     <Compile Include="WindowCustomizations.fs" />
     <Compile Include="Program.fs" />

@@ -1016,6 +1016,16 @@ seconds have passed since completion. This uses event timestamps without a timer
 
 ## Settings and diagnostics
 
+The group editor uses [virtual desktop pages](group-editor-virtual-desktops.md)
+when the shell can enumerate desktops on a supported Windows build.
+Desktop queries, switches, renames, creation, removal and cross-process moves
+run on a worker. The main STA owns the draft and its app icons and coordinates
+each taskbar owner through the group's STA. Adding or removing a desktop
+updates the draft and its undo and redo history after shell verification.
+While the desktop bar is available, a separate MTA holds the editor's shell
+view, waits for desktop change or
+close notifications and releases only the view pin it created.
+
 The group editor lists eligible windows even when app rules disable tabs.
 Saving a move into a group gives just that window a temporary exception on
 the destination group. It follows transfers and taskbar rebuilds. Detaching,

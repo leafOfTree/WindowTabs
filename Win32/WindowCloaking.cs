@@ -1,7 +1,9 @@
 using System;
 using System.Collections.Concurrent;
+using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using System.Text;
+using System.Threading;
 using System.Threading.Tasks;
 
 namespace Bemo
@@ -31,6 +33,7 @@ namespace Bemo
         [ThreadStatic] private static IVirtualDesktopManager desktops;
 
         private const int RPC_E_CANTCALLOUT_ININPUTSYNCCALL = unchecked((int)0x8001010D);
+        private const int TYPE_E_ELEMENTNOTFOUND = unchecked((int)0x8002802B);
         private static readonly Guid AppOnAllDesktops = new Guid("BB64D5B7-4DE3-4AB2-A87C-DB7601AEA7DC");
         private static readonly Guid WindowOnAllDesktops = new Guid("C2DDEA68-66F2-4CF9-8264-1BFD00FBBBAC");
 
@@ -49,8 +52,10 @@ namespace Bemo
         /// Pinned windows/apps report sentinel IDs, not desktops a proxy can move to.
         public static bool IsConcreteDesktopId(Guid id)
         {
-            return id != Guid.Empty && id != AppOnAllDesktops && id != WindowOnAllDesktops;
+            return id != Guid.Empty && !IsPinnedDesktopId(id);
         }
+
+        public static bool IsPinnedDesktopId(Guid id) => id == AppOnAllDesktops || id == WindowOnAllDesktops;
 
         /// <summary>
         /// The virtual desktop the window is on. False when that cannot be told: on systems without
@@ -68,11 +73,38 @@ namespace Bemo
             catch (InvalidCastException) { return false; }
         }
 
+        /// <summary>Check the live shell before removing an apparently empty desktop.
+        /// Include minimized windows, taskbar proxies and apps the editor filters out.</summary>
+        public static bool IsDesktopEmpty(Guid desktopId, IntPtr editor, CancellationToken cancellation)
+        {
+            if (!IsConcreteDesktopId(desktopId) || editor == IntPtr.Zero || cancellation.IsCancellationRequested)
+                return false;
+            try
+            {
+                // Snapshot first. Don't make blocking shell calls from the enumeration callback.
+                var windows = new List<IntPtr>();
+                if (!WinUserApi.EnumWindows((hwnd, _) => { windows.Add(hwnd); return true; }, IntPtr.Zero)
+                    || !windows.Remove(editor)) return false;
+                if (desktops == null) desktops = (IVirtualDesktopManager)new VirtualDesktopManager();
+                foreach (var hwnd in windows)
+                {
+                    if (cancellation.IsCancellationRequested) return false;
+                    int hr = desktops.GetWindowDesktopId(hwnd, out var id);
+                    // Unregistered windows have no desktop of their own. An owned
+                    // window's taskbar root is checked separately in the same list.
+                    if (hr == TYPE_E_ELEMENTNOTFOUND) continue;
+                    if (hr != 0 || id == desktopId) return false;
+                }
+                return !cancellation.IsCancellationRequested;
+            }
+            catch (COMException) { return false; }
+            catch (InvalidCastException) { return false; }
+        }
+
         // A pinned window, an unreachable shell and a missing shell record are different.
         // Only the last one warrants rebuilding a native button. Call on a worker.
         public static bool MissingTaskbarRegistration(IntPtr hwnd)
         {
-            const int TYPE_E_ELEMENTNOTFOUND = unchecked((int)0x8002802B);
             try
             {
                 int current;

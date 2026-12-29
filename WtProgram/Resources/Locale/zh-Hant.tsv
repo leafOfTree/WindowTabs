@@ -844,15 +844,33 @@ GroupEditor.noNewWindow	應用程式未開啟新視窗，可能只支援單一�
 GroupEditor.temporaryTab	暫時分頁。應用程式規則維持不變。
 GroupEditor.undo	復原 (Ctrl+Z)
 GroupEditor.redo	取消復原 (Ctrl+Y)
-GroupEditor.moveLeft	向左移動 (Alt+←)
-GroupEditor.moveRight	向右移動 (Alt+→)
-GroupEditor.multiSelect	多選
+GroupEditor.previousDesktops	顯示前面的桌面標籤
+GroupEditor.nextDesktops	顯示後面的桌面標籤
 GroupEditor.groupByApp	依應用程式分組
 GroupEditor.previews	顯示預覽
 GroupEditor.previewSetting.caption	群組編輯器中的視窗預覽
 GroupEditor.previewSetting.description	在群組編輯器中顯示視窗預覽。單列空間不足時會自動換列。
 GroupEditor.previewSetting.keywords	群組編輯器 縮圖 預覽
 GroupEditor.title	編輯群組
+GroupEditor.addDesktop	新增桌面
+GroupEditor.removeDesktop	刪除桌面
+GroupEditor.lastDesktop	至少要保留一個桌面。
+GroupEditor.desktopChangeFailed	無法確認桌面變更。請按 Win+Tab 檢查後重新開啟「編輯群組」。
+GroupEditor.desktopHint	點選桌面標籤切換桌面。將視窗分頁或整列拖到目標桌面，儲存後生效。
+GroupEditor.compactDesktopHint	拖曳分頁換組，拖曳空白處合併群組。點選切換桌面。拖到桌面標籤，儲存後生效。
+GroupEditor.switchFailed	Windows 無法切換桌面。您仍可在這裡查看及編輯群組。
+GroupEditor.saveOnDesktop	請切回新增分頁的桌面後再儲存。
+GroupEditor.currentDesktop	Windows 目前的桌面
+GroupEditor.emptyDesktop	空
+GroupEditor.renameDesktop	重新命名桌面
+GroupEditor.renameDesktopHint	按 Enter 立即變更 Windows 桌面名稱，按 Esc 取消。
+GroupEditor.renameDesktopFailed	無法重新命名桌面。請按 Win+Tab 檢查名稱後再試一次。
+GroupEditor.saveGroupFirst	請先儲存群組成員的變更。
+GroupEditor.desktopUnavailable	Windows 無法移動群組中的所有視窗。
+GroupEditor.desktopPending	儲存後，所有桌面的變更將一起套用。
+GroupEditor.moveToDesktop	將整組移到桌面
+GroupEditor.desktopFailed	無法儲存變更。請檢查視窗和桌面後再試一次。
+GroupEditor.desktopIncomplete	部分視窗可能已移到其他桌面。請按 Win+Tab 檢查後再編輯。
 GroupEditor.save	儲存
 GroupEditor.hint	拖曳分頁可調整順序，也可將分頁拖入窗格。按一下角落的按鈕可分割窗格。在分頁上按右鍵可查看更多操作。按 Esc 返回群組清單。
 GroupEditor.noGroup	目前桌面上沒有可編輯的群組或視窗。
@@ -872,7 +890,7 @@ GroupEditor.keepOpen	保持開啟
 GroupEditor.goToWindow	切換到此視窗
 GroupEditor.expandRow	展開
 GroupEditor.collapseRow	收合
-GroupEditor.overviewHint	將分頁拖到其他列，或拖到「+ 新增群組」。若要合併兩個群組，請按住一列的空白處拖到另一列。按右鍵可查看更多操作。
+GroupEditor.overviewHint	將分頁拖到其他列或「+ 新增群組」。拖曳列內空白處到另一列可合併群組。按右鍵查看更多操作。
 GroupEditor.leavePane	移出窗格
 GroupEditor.mergeInto	合併到
 GroupEditor.ungroup	解散群組

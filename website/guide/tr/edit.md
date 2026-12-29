@@ -16,6 +16,20 @@ Bir uygulama için sekmeler kapalı olsa bile o uygulamanın bir penceresini ge�
 
 <GuideDiagram kind="merge-rows" caption="A ve B’nin sağındaki boş alanı C ve D’nin satırına sürükleyin. Dört sekme tek bir grupta birleşir." />
 
+## Bir pencereyi veya grubu başka bir masaüstüne taşıma {#desktops}
+
+Desteklenen Windows sürümlerinde araç çubuğunun altında masaüstü sekmeleri görünür. Alt çizgi geçerli Windows masaüstünü, arka plan rengi ise düzenlediğiniz sayfayı belirtir. Her sekmede grup sayısı görünür. Grup yoksa gruplandırılmamış pencerelerin sayısı veya **Boş** ifadesi görünür.
+
+Masaüstünü değiştirmeden diğer sekmeleri görmek için çubuğun üzerinde fare tekerleğini çevirin. Masaüstü oluşturmak için **+** düğmesine tıklayın. Kaldırmak için sekmesine sağ tıklayıp **Masaüstünü kaldır** seçeneğini belirleyin. Yalnızca boş olduğu doğrulanan masaüstleri onay istenmeden kaldırılır. Her iki işlem de Windows’ta hemen uygulanır. Gruplarda yaptığınız kaydedilmemiş değişiklikler korunur. Son masaüstünü kaldıramazsınız.
+
+Desteklenen Windows 11 sürümlerinde masaüstü adını düzenlemek için ada çift tıklayın. Masaüstüne geçmeden adını değiştirmek için sekmesine sağ tıklayıp **Masaüstünü yeniden adlandır** seçeneğini belirleyin. Adı Windows’ta hemen değiştirmek için **Enter**, iptal etmek için **Esc** tuşuna basın.
+
+1. Her sekmede en fazla üç uygulama simgesi görünür. Üç nokta, açık başka uygulamalar olduğunu gösterir. Masaüstünü değiştirmek için sekmeye tıklayın. Windows destekliyorsa düzenleyici tüm masaüstlerinde görünür kalır. Masaüstünü değiştirmeden sayfaları gezmek için **Ctrl+Tab** tuşlarına basın.
+2. Tek bir pencereyi taşımak için pencerenin sekmesini hedef masaüstü sekmesine sürükleyin. Grubun tamamını taşımak için satırı boş bir yerinden tutup sürükleyin. Satıra sağ tıklayıp **Grubun tamamını masaüstüne taşı** seçeneğini de kullanabilirsiniz. Boş bir masaüstü de seçebilirsiniz.
+3. İlk sayfa açık kalır. Hedefi kontrol edin veya **Ctrl+Z** ile işlemi geri alın. **Kaydet** veya **Ctrl+S** tüm sayfalardaki değişiklikleri uygular. İptal ederseniz tüm değişiklikler silinir.
+
+Grubu sürüklediğinizde yeni ekledikleriniz de dahil olmak üzere o satırdaki pencereler taşınır. Her pencere taşınabilir olmalıdır. Tüm masaüstlerine sabitlenen pencereler veya farklı izinler taşımayı engelleyebilir. Masaüstü oluşturmak, masaüstleri arasında geçiş yapmak veya kesinti sonrasında pencereleri kontrol etmek için **Win+Tab** tuşlarına basın. Desteklenmeyen sistemlerde geçerli masaüstünü düzenleyebilirsiniz.
+
 ## Yığınları düzenleme {#stacks}
 
 Açılır liste kullanıyor olsanız bile sekmenin solunda yer alan sayılı ve oklu düğmeye tıklayınca sekmeler satırda açılır. İki yığını açıp bir sekmeyi diğer yığında istediğiniz yere sürükleyin. Hepsini taşımak için yığın düğmesine sağ tıklayıp **Başka bir yığınla birleştir** seçeneğini seçin. Değişiklikleri uygulamak için **Kaydet** düğmesine tıklayın. Burada bir yığını açmak masaüstündeki görünümünü değiştirmez.

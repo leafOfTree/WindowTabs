@@ -1782,14 +1782,53 @@ module Strings =
 
     /// The group editor's popup.
     module GroupEditor =
+        let desktopHint = loc "GroupEditor.desktopHint"
+        let compactDesktopHint = loc "GroupEditor.compactDesktopHint"
+        let switchFailed = loc "GroupEditor.switchFailed"
+        let saveOnDesktop = loc "GroupEditor.saveOnDesktop"
+        let currentDesktop = loc "GroupEditor.currentDesktop"
+        let emptyDesktop = loc "GroupEditor.emptyDesktop"
+        let addDesktop = loc "GroupEditor.addDesktop"
+        let removeDesktop = loc "GroupEditor.removeDesktop"
+        let lastDesktop = loc "GroupEditor.lastDesktop"
+        let desktopChangeFailed = loc "GroupEditor.desktopChangeFailed"
+        let confirmRemoveDesktop name fallback =
+            { en=sprintf "Remove “%s” from Windows now?\nIts windows will move to “%s” and stay open." name fallback;
+              zh=sprintf "立即删除 Windows 桌面“%s”吗？\n其中的窗口会移到“%s”，不会关闭。" name fallback;
+              zhHant=sprintf "要立即刪除 Windows 桌面「%s」嗎？\n其中的視窗會移到「%s」，不會關閉。" name fallback;
+              ja=sprintf "Windows のデスクトップ「%s」を今すぐ削除しますか？\nウィンドウは閉じずに「%s」に移動します。" name fallback;
+              ar=sprintf "هل تريد إزالة «%s» من Windows الآن؟\nستنتقل نوافذه إلى «%s» وستبقى مفتوحة." name fallback;
+              ko=sprintf "지금 Windows에서 “%s” 데스크톱을 삭제할까요?\n창은 닫히지 않고 “%s”(으)로 이동합니다." name fallback;
+              id=sprintf "Hapus “%s” dari Windows sekarang?\nJendelanya akan pindah ke “%s” dan tetap terbuka." name fallback;
+              de=sprintf "„%s“ jetzt aus Windows entfernen?\nDie Fenster bleiben geöffnet und wechseln zu „%s“." name fallback;
+              es=sprintf "¿Eliminar «%s» de Windows ahora?\nSus ventanas se moverán a «%s» y seguirán abiertas." name fallback;
+              fr=sprintf "Supprimer « %s » de Windows maintenant ?\nSes fenêtres resteront ouvertes sur « %s »." name fallback;
+              it=sprintf "Rimuovere subito “%s” da Windows?\nLe finestre verranno spostate su “%s” e resteranno aperte." name fallback;
+              nl=sprintf "‘%s’ nu uit Windows verwijderen?\nDe vensters worden naar ‘%s’ verplaatst en blijven open." name fallback;
+              pl=sprintf "Usunąć teraz „%s” z systemu Windows?\nOkna zostaną przeniesione na pulpit „%s” i pozostaną otwarte." name fallback;
+              pt=sprintf "Remover “%s” do Windows agora?\nAs janelas passarão para “%s” e continuarão abertas." name fallback;
+              vi=sprintf "Xóa “%s” khỏi Windows ngay bây giờ?\nCác cửa sổ sẽ chuyển sang “%s” và vẫn mở." name fallback;
+              tr=sprintf "“%s” şimdi Windows’tan kaldırılsın mı?\nPencereleri “%s” masaüstüne taşınacak ve açık kalacak." name fallback;
+              ru=sprintf "Удалить «%s» из Windows сейчас?\nОкна останутся открытыми и переместятся на рабочий стол «%s»." name fallback;
+              uk=sprintf "Видалити «%s» з Windows зараз?\nВікна залишаться відкритими й перемістяться на робочий стіл «%s»." name fallback;
+              hi=sprintf "अभी Windows से “%s” हटाएँ?\nइसकी विंडो “%s” पर चली जाएँगी और खुली रहेंगी।" name fallback;
+              th=sprintf "ลบ “%s” ออกจาก Windows ตอนนี้หรือไม่\nหน้าต่างจะย้ายไปยัง “%s” และยังเปิดอยู่" name fallback } |> inlineLoc
+        let renameDesktop = loc "GroupEditor.renameDesktop"
+        let renameDesktopHint = loc "GroupEditor.renameDesktopHint"
+        let renameDesktopFailed = loc "GroupEditor.renameDesktopFailed"
+        let saveGroupFirst = loc "GroupEditor.saveGroupFirst"
+        let desktopUnavailable = loc "GroupEditor.desktopUnavailable"
+        let desktopPending = loc "GroupEditor.desktopPending"
+        let moveToDesktop = loc "GroupEditor.moveToDesktop"
+        let desktopFailed = loc "GroupEditor.desktopFailed"
+        let desktopIncomplete = loc "GroupEditor.desktopIncomplete"
         let noNewWindow =
             loc "GroupEditor.noNewWindow"
         let temporaryTab = loc "GroupEditor.temporaryTab"
         let undo = loc "GroupEditor.undo"
         let redo = loc "GroupEditor.redo"
-        let moveLeft = loc "GroupEditor.moveLeft"
-        let moveRight = loc "GroupEditor.moveRight"
-        let multiSelect = loc "GroupEditor.multiSelect"
+        let previousDesktops = loc "GroupEditor.previousDesktops"
+        let nextDesktops = loc "GroupEditor.nextDesktops"
         let groupByApp = loc "GroupEditor.groupByApp"
         let previews = loc "GroupEditor.previews"
         let previewSetting = {
@@ -1926,18 +1965,38 @@ module Strings =
               ar=sprintf "عدد الأجزاء الفارغة التي ستُزال عند الحفظ: %d" count
               ko=sprintf "저장하면 빈 창 영역 %d개가 제거됩니다." count } |> inlineLoc
         let splitButton = loc "GroupEditor.splitButton"
+        let private slavic count one several many =
+            let last = count % 10
+            let teen = count % 100 >= 11 && count % 100 <= 14
+            let noun = if last=1 && not teen then one elif last>=2 && last<=4 && not teen then several else many
+            sprintf "%d %s" count noun
+        let private polish count one several many =
+            slavic count (if count=1 then one else many) several many
+        /// Keep the desktop tab to one count. A desktop may have only loose windows.
+        let desktopCount groups loose =
+            if groups=0 then (if loose=0 then emptyDesktop else windows loose) else
+            let number one many = sprintf "%d %s" groups (if groups=1 then one else many)
+            LocalizedText.dynamic (function
+                | "zh" -> sprintf "%d 组" groups
+                | "zh-Hant" -> sprintf "%d 組" groups
+                | "es" | "pt-BR" -> number "grupo" "grupos"
+                | "fr" -> number "groupe" "groupes"
+                | "de" -> number "Gruppe" "Gruppen"
+                | "it" -> number "gruppo" "gruppi"
+                | "ru" -> slavic groups "группа" "группы" "групп"
+                | "hi" -> sprintf "%d समूह" groups
+                | "id" | "tr" -> sprintf "%d grup" groups
+                | "vi" -> sprintf "%d nhóm" groups
+                | "pl" -> polish groups "grupa" "grupy" "grup"
+                | "nl" -> number "groep" "groepen"
+                | "th" -> sprintf "%d กลุ่ม" groups
+                | "uk" -> slavic groups "група" "групи" "груп"
+                | "ja" -> sprintf "%d グループ" groups
+                | "ar" -> arabicGroups groups
+                | "ko" -> sprintf "그룹 %d개" groups
+                | _ -> number "group" "groups")
         /// The title's count of rows and of windows in all.
         let summary groups windows =
-            let slavic count one several many =
-                let last = count % 10
-                let teen = count % 100 >= 11 && count % 100 <= 14
-                let noun = if last=1 && not teen then one elif last>=2 && last<=4 && not teen then several else many
-                sprintf "%d %s" count noun
-            let polish count one several many =
-                let last = count % 10
-                let teen = count % 100 >= 11 && count % 100 <= 14
-                let noun = if count=1 then one elif last>=2 && last<=4 && not teen then several else many
-                sprintf "%d %s" count noun
             { en=sprintf "%d %s, %d %s" groups (if groups=1 then "group" else "groups") windows (if windows=1 then "window" else "windows")
               zh=sprintf "%d 个分组，共 %d 个窗口" groups windows
               zhHant=sprintf "%d 個群組，共 %d 個視窗" groups windows;

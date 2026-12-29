@@ -26,6 +26,1206 @@ let pumpUntil description predicate =
         satisfied <- predicate()
     check satisfied description
 
+/// Exercise movement with a shell model on the hidden Win32 desktop. It has no
+/// Explorer, so a live shell move there would only test missing registration.
+let checkDesktopTransfers() =
+    let a,b,c = Guid.NewGuid(),Guid.NewGuid(),Guid.NewGuid()
+    let first,second,third = IntPtr 301,IntPtr 302,IntPtr 303
+    let source = {strip=Some(IntPtr 200);members=[first;second];origin=a;destination=b}
+    let other = {strip=Some(IntPtr 201);members=[third];origin=c;destination=a}
+    let initial = Map.ofList [first,a;second,a;third,c]
+    let mutable positions = initial
+    let attempted = ResizeArray<IntPtr * Guid>()
+    let move h _ id =
+        attempted.Add(h,id)
+        positions <- positions.Add(h,id)
+        true
+    let shell =
+        {available=set [c;b;a];location=(fun h -> positions.TryFind h)
+         eligible=(fun _ _ _ -> true);move=move}
+    let run handler =
+        attempted.Clear()
+        positions <- initial
+        EditorDesktopTransfer.run handler [source;other]
+    check (run shell=MovedToDesktop && positions=Map.ofList [first,b;second,b;third,a])
+          "An intact batch did not follow desktop IDs after a reorder"
+    for invalid in
+        [{shell with available=set [a;b]}
+         {shell with eligible=(fun h _ _ -> h<>third)}
+         {shell with eligible=(fun h _ _ -> if h=second then failwith "shell exited" else true)}] do
+        check (run invalid=DesktopMoveFailed && attempted.Count=0 && positions=initial)
+              "A stale destination or unavailable member started a partial transfer"
+    check (run {shell with location=(fun h -> if h=third then None else positions.TryFind h)}=DesktopMoveIncomplete (set [third]) && attempted.Count=0)
+          "A missing source was silently accepted"
+    let failLast h src dst =
+        move h src dst |> ignore
+        if h=third && dst=a then failwith "disconnected after move"
+        true
+    check (run {shell with move=failLast}=DesktopMoveFailed && positions=initial &&
+           List.ofSeq attempted=[first,b;second,b;third,a;third,c;second,a;first,a])
+          "Rollback ignored a window whose failing shell call actually moved it"
+    let lie h src dst = if h=second && dst=b then true else move h src dst
+    check (run {shell with move=lie}=DesktopMoveFailed && positions=initial)
+          "An HRESULT without verified placement was reported as success"
+    let partial h src dst = if (h=first && dst=a) || (h=second && dst=b) then false else move h src dst
+    check (run {shell with move=partial}=DesktopMoveIncomplete(set [first]) && positions.[first]=b)
+          "An incomplete rollback was reported as safe to retry"
+    attempted.Clear()
+    check (EditorDesktopTransfer.run shell [source;source]<>MovedToDesktop && attempted.Count=0)
+          "The same native window could appear twice in a transaction"
+    check (VirtualDesktopSession.KnownBuild 26300 && VirtualDesktopSession.KnownBuild 19045 &&
+           not (VirtualDesktopSession.KnownBuild 22000) && not (VirtualDesktopSession.KnownBuild 99999))
+          "Unsupported COM layouts must not receive internal desktop calls"
+
+    // Explorer can finish after the editor has fallen back to its local view.
+    let replies = ResizeArray<int>()
+    use release = new ManualResetEventSlim()
+    use waiting = new ManualResetEventSlim()
+    let worker (token:CancellationToken) =
+        waiting.Set()
+        release.Wait(5000) |> ignore
+        if token.IsCancellationRequested then 1 else 2
+    EditorDesktopWorker.run 60 0 worker replies.Add
+    check (waiting.Wait 2000) "The shell worker did not start"
+    pumpUntil "A stalled shell kept the editor waiting" (fun () -> replies.Count=1)
+    EditorDesktopWorker.run 100 3 (fun _ -> 4) replies.Add
+    check (List.ofSeq replies=[0;3]) "A second shell request piled up behind a timeout"
+    release.Set()
+    let mutable retrying = false
+    pumpUntil "The desktop worker did not recover" (fun () ->
+        if not retrying then
+            retrying <- true
+            EditorDesktopWorker.run 1000 -1 (fun _ -> 5) (fun value ->
+                if value = -1 then retrying <- false else replies.Add value)
+        replies.Contains 5)
+    check (List.ofSeq replies=[0;3;5]) "A late result changed the editor after fallback"
+
+/// Exercise the real group STA and the main-thread monitoring guard on the hidden
+/// desktop. Only Explorer's observations and writes are substituted.
+let checkGroupDesktopSave (group:GroupInfo) (first:IntPtr) second loose (suspended:int ref) =
+    let a,b = Guid.NewGuid(),Guid.NewGuid()
+    let members = [first;second]
+    let move = {strip=Some group.hwnd;members=members;origin=a;destination=b}
+    let draft = DesktopDraft.ofDesktop [GroupDraft.ofGroup group.hwnd members Set.empty Single] [loose]
+    let original = Map.ofList [first,a;second,a;loose,a]
+    let data =
+        {desktops={visible=a;tabs=[a,"A";b,"B"];locations=original;movable=set (loose::members)}
+         identities=original |> Map.map(fun h _ -> EditorDesktopInventory.identity h)}
+    let mutable positions = original
+    let mutable writes = 0
+    let mutable invalidated = Set.empty
+    let mutable readAfterMove = false
+    let report h =
+        if positions.[first]=b then readAfterMove <- true
+        positions.TryFind h
+    let write h _ dest =
+        check (suspended.Value=1) "A native desktop write ran outside the monitoring guard"
+        writes <- writes+1
+        positions <- positions.Add(h,dest)
+        true
+    let save before after moves read update =
+        positions <- original
+        writes <- 0
+        invalidated <- Set.empty
+        readAfterMove <- false
+        let provider =
+            {reported=read
+             connect=(fun _ -> Some {available=set [a;b];location=(fun h -> positions.TryFind h)
+                                     eligible=(fun _ _ _ -> true);move=update})}
+        let result = ref None
+        let invalidate h =
+            VirtualDesktop.forget h
+            invalidated <- invalidated.Add h
+        EditorDesktopTransfer.applyWith provider data (Map.ofList [group.hwnd,group]) (before,after) moves [loose] invalidate
+            (fun value -> result.Value <- Some value)
+        pumpUntil "Moving a group never resumed monitoring" (fun () -> result.Value.IsSome)
+        check (suspended.Value=0 && not group.isMovingDesktop) "A desktop move leaked the monitoring suspension"
+        result.Value.Value
+    let apply plan = save draft draft [plan]
+    try
+        check (apply {move with destination=Guid.NewGuid()} report write=DesktopMoveFailed && writes=0 && invalidated.IsEmpty)
+              "A vanished destination touched the native group"
+        let tab = {move with members=[first]}
+        let extracted = DesktopDraft.newGroup first draft
+        let stale = DesktopDraft.edit 0 (GroupDraft.removeWindow second) draft
+        check (save stale extracted [tab] report write=DesktopMoveFailed && writes=0)
+              "A stale group membership passed the final check"
+        check (apply {move with strip=Some IntPtr.Zero} report write=DesktopMoveFailed && writes=0)
+              "An uninitialized strip was allowed to move windows"
+        let ungrouped = {move with strip=None;members=[loose]}
+        check (apply {tab with strip=None} report write=DesktopMoveFailed && writes=0)
+              "A grouped tab passed as a loose window"
+        check (apply ungrouped report write=MovedToDesktop && writes=1 && positions=original.Add(loose,b) &&
+               invalidated=set [loose]) "A loose window did not move without a taskbar group"
+        let changedSibling h = if h=second then Some b else report h
+        check (save draft extracted [tab] changedSibling write=DesktopMoveFailed && writes=0)
+              "The source changed desktops but a partial group move still ran"
+        let refuseLoose h src dest = if h=loose then false else write h src dest
+        check (save draft extracted [tab;ungrouped] report refuseLoose=DesktopMoveFailed && writes=2 &&
+               positions=original && invalidated=set [first;loose])
+              "A refusal after a single-tab move left a partial result or touched its sibling"
+        check (save draft extracted [tab] report write=MovedToDesktop && writes=1 && positions=original.Add(first,b) &&
+               invalidated=set [first] && not group.group.isManual && not group.hasPendingAdds)
+              "Moving one tab moved another window or marked the remaining group as manual"
+        let failSecond h src dest = if h=second then false else write h src dest
+        check (apply move report failSecond=DesktopMoveFailed && writes=2 && positions=original && invalidated=set members &&
+               members |> List.forall(fun h -> VirtualDesktop.groupingDesktopId h=Some a))
+              "A rollback did not restore the windows and republish their source desktop"
+        let wrongAfterRollback h = if h=first && writes=2 then Some b else report h
+        check (apply move wrongAfterRollback failSecond=DesktopMoveIncomplete(set [first]) && positions=original &&
+               VirtualDesktop.groupingDesktopId first<>Some a)
+              "A rebuilt taskbar button contradicted the rollback but the editor treated it as verified"
+        let stale h = if h=loose && positions.[first]=b then Some b else report h
+        check (apply move stale write=DesktopMoveIncomplete Set.empty && readAfterMove)
+              "A window moved during Save was still eligible for a dependent edit"
+        let wrongOwner h = if h=first && positions.[first]=b then Some a else report h
+        check (apply move wrongOwner write=DesktopMoveIncomplete(set [first]))
+              "A restored taskbar owner on the wrong desktop passed verification"
+        check (apply move report write=MovedToDesktop && readAfterMove && group.group.isManual &&
+               members |> List.forall(fun h -> positions.[h]=b && VirtualDesktop.groupingDesktopId h=Some b))
+              "An explicitly moved group lost its confirmed desktop or protection against automatic merging"
+    finally
+        group.group.isManual <- false
+        for h in loose::members do VirtualDesktop.forget h
+
+/// A desktop switch operates only on the editor. A failed shell call can still
+/// have changed the desktop, so verify both records before deciding to roll back.
+let checkDesktopSwitch() =
+    let a,b,c = Guid.NewGuid(),Guid.NewGuid(),Guid.NewGuid()
+    let mutable current,editor = a,a
+    let places = ResizeArray<Guid>()
+    let switches = ResizeArray<Guid * Guid>()
+    let place id =
+        places.Add id
+        editor <- id
+        true
+    let show src dst =
+        switches.Add(src,dst)
+        current <- dst
+        true
+    let shell = {current=(fun () -> Some current);editor=(fun () -> Some editor);moveEditor=place;switch=show}
+    let run handler target token =
+        current <- a
+        editor <- a
+        places.Clear()
+        switches.Clear()
+        EditorDesktopSwitch.run handler target token
+    let normal handler = run handler b CancellationToken.None
+    check (normal shell=Some b && List.ofSeq places=[b] && List.ofSeq switches=[a,b] && editor=b)
+          "A switch did not bring the editor to the requested desktop"
+    for id in [Guid("C2DDEA68-66F2-4CF9-8264-1BFD00FBBBAC");Guid("BB64D5B7-4DE3-4AB2-A87C-DB7601AEA7DC")] do
+        let stationary = {shell with editor=(fun () -> Some id)}
+        check (normal stationary=Some b && places.Count=0 && List.ofSeq switches=[a,b])
+              "A pinned editor was relocated instead of staying on every desktop"
+        check (normal {stationary with switch=(fun _ _ -> false)}=Some a && places.Count=0)
+              "A refused switch tried to move a pinned editor back"
+        let pinDuringMove _ = editor <- id; false
+        check (normal {shell with moveEditor=pinDuringMove}=Some b && editor=id && List.ofSeq switches=[a,b])
+              "Pinning during the first click lost the switch request"
+    check (run shell a CancellationToken.None=Some a && places.Count=0 && switches.Count=0)
+          "Selecting the current desktop moved a window"
+    for source in [None;Some c] do
+        check (normal {shell with editor=(fun () -> source)}=Some a && places.Count=0 && switches.Count=0)
+              "A stale editor desktop was ignored"
+    check (normal {shell with moveEditor=(fun _ -> false)}=Some a && editor=a && switches.Count=0)
+          "A rejected editor move initiated a switch"
+    check (normal {shell with moveEditor=(fun id -> place id |> ignore; id=a)}=Some a &&
+           List.ofSeq places=[b;a] && switches.Count=0)
+          "A failed public move that took effect stranded the editor"
+    check (normal {shell with editor=(fun () -> if editor=a then Some a else None)}=Some a &&
+           List.ofSeq places=[b;a] && switches.Count=0)
+          "Losing the editor's desktop record during a move stranded the editor"
+    check (normal {shell with switch=(fun _ _ -> false)}=Some a && editor=a && List.ofSeq places=[b;a])
+          "A rejected switch left the draft on the target desktop"
+    check (normal {shell with switch=(fun src dst -> show src dst |> ignore; failwith "late error")}=Some b &&
+           editor=b && List.ofSeq places=[b])
+          "A late shell error undid a confirmed switch"
+    use cancelled = new CancellationTokenSource()
+    let cancel id = cancelled.Cancel(); place id
+    check (run {shell with moveEditor=cancel} b cancelled.Token=Some a && editor=a && switches.Count=0)
+          "Cancellation between moving the editor and switching lost the draft"
+    check (run shell b cancelled.Token=Some a && places.Count=0 && switches.Count=0)
+          "A closed editor started a new switch"
+    printfn "PASS: desktop switch verification, refusal, cancellation and rollback."
+
+let checkDesktopIcons() =
+    let x,y,z,t,w = IntPtr 1,IntPtr 2,IntPtr 3,IntPtr 4,IntPtr 5
+    let group = GroupDraft.ofGroup (IntPtr 123) [x;y;z] Set.empty Single
+    let page = DesktopDraft.ofDesktop [group] [t;w]
+    let app h = if h=x || h=y then "Terminal" else string h
+    let collect = EditorDesktopIcons.collect app Some
+    check (collect page=([x;z;t],true)) "A fourth app did not mark the desktop icon overflow"
+    check (collect {page with loose=[t]}=([x;z;t],false)) "A repeated app caused a false overflow for three apps"
+    let grouped = [group;GroupDraft.ofGroup (IntPtr 124) [t] Set.empty Single;GroupDraft.ofGroup (IntPtr 125) [w] Set.empty Single]
+    check (collect (DesktopDraft.ofDesktop grouped [])=([x;t;w],true)) "One group displaced the icons of later groups"
+    let count = Strings.GroupEditor.desktopCount
+    check ((count 10 16).zh="10 组" && (count 1 0).en="1 group" && (count 2 0).en="2 groups" &&
+           (count 0 3).zh=(Strings.GroupEditor.windows 3).zh && (count 0 0).zh=Strings.GroupEditor.emptyDesktop.zh)
+          "The desktop badge repeated the full title or confused loose windows with an empty desktop"
+    let delayed h = if h=x then None else Some h
+    check (EditorDesktopIcons.collect app delayed page=([y;z;t],true)) "An unloaded icon hid a later icon for the same app"
+    check (collect {page with groups=[];loose=[w];closing=[x]}=([w],false)) "A closed or moved window left its icon behind"
+    check (collect (DesktopDraft.ofDesktop [] [])=([],false)) "An empty desktop displayed a stale icon"
+    let contract name = typeof<VirtualDesktopSession>.GetNestedType(name,Reflection.BindingFlags.NonPublic)
+    let slot name methodName =
+        Runtime.InteropServices.Marshal.GetComSlotForMethodInfo((contract name).GetMethod(methodName))
+    for manager in ["IManager10";"IManager11"] do
+        check (slot manager "SwitchDesktop"=9 && isNull ((contract manager).GetMethod("SwitchDesktopWithAnimation")))
+              "A desktop click could start a whole-screen slide that carries the pinned editor"
+    check (slot "IManager10" "CreateDesktop"=10 && slot "IManager10" "RemoveDesktop"=11 &&
+           slot "IManager11" "CreateDesktop23H2"=10 && slot "IManager11" "RemoveDesktop23H2"=12 &&
+           slot "IManager11" "CreateDesktop24H2"=11 && slot "IManager11" "RemoveDesktop24H2"=13)
+          "Creating or removing a desktop could call a different shell method"
+    check (slot "IDesktop11" "GetName"=5 && slot "IManager11" "SetDesktopName23H2"=15 &&
+           slot "IManager11" "SetDesktopName24H2"=16 && VirtualDesktopSession.SupportsRename 22631 &&
+           VirtualDesktopSession.SupportsRename 26300 && not (VirtualDesktopSession.SupportsRename 19045) &&
+           not (VirtualDesktopSession.SupportsRename 26099) && not (VirtualDesktopSession.SupportsRename 99999))
+          "A desktop rename could use the wrong shell contract"
+    check (slot "IPinnedViews" "IsViewPinned"=6 && slot "IPinnedViews" "PinView"=7 && slot "IPinnedViews" "UnpinView"=8 &&
+           isNull(VirtualDesktopSession.KeepEditorVisible(IntPtr.Zero,ignore)))
+          "An invalid editor handle or application-wide pin was accepted"
+    printfn "PASS: desktop icon sampling, single-window pinning and direct desktop switch contracts."
+
+
+let checkDesktopRename() =
+    let a,b,c = Guid.NewGuid(),Guid.NewGuid(),Guid.NewGuid()
+    let hwnd = IntPtr 951
+    let row = GroupDraft.ofGroup (IntPtr 952) [hwnd] Set.empty Single
+    let draft = DesktopDraft.ofDesktop [row] []
+    let windows = [{hwnd=hwnd;name="Test";icon=None;minimized=false}]
+    let desktops = {visible=a;tabs=[a,"Work";b,"Work";c,""];locations=Map.ofList [hwnd,a];movable=set [hwnd]}
+    let writes = ResizeArray<Guid * string * string * CancellationToken * (string option -> unit)>()
+    let rename id current name token done' = writes.Add(id,current,name,token,done')
+    let switches = ResizeArray<Guid * (Guid option -> unit)>()
+    let visit _ id _ done' = switches.Add(id,done')
+    let create request =
+        let manage = {confirm=(fun _ _ -> failwith "Unexpected removal");change=(fun _ _ _ _ -> failwith "Unexpected desktop change")}
+        let editor = GroupEditorForm(draft,[],windows,None,desktops=desktops,manageDesktops=manage,previews=false,switchDesktop=visit,?renameDesktop=request)
+        editor.Show()
+        Application.DoEvents()
+        let host = Form.FromHandle editor.Handle
+        let button (id:Guid) = host.Controls.Find("Desktop-"+id.ToString("N"),true).[0] :?> RadioButton
+        let field = host.Controls.Find("DesktopName",true).[0] :?> TextBox
+        editor,button,field
+    let doubleClick (button:RadioButton) =
+        button.PerformClick()
+        let xy = IntPtr(((button.Height/2) <<< 16) ||| Dpi.scale 14)
+        WinUserApi.SendMessage(button.Handle,WindowMessages.WM_LBUTTONDBLCLK,IntPtr 1,xy) |> ignore
+        WinUserApi.SendMessage(button.Handle,WindowMessages.WM_LBUTTONUP,IntPtr.Zero,xy) |> ignore
+        Application.DoEvents()
+    let editor,button,field = create (Some rename)
+    let key (key:Keys) =
+        let mutable msg = Message.Create(field.Handle,WindowMessages.WM_KEYDOWN,IntPtr(int key),IntPtr.Zero)
+        check (field.PreProcessMessage(&msg)) "The desktop field did not handle its keyboard command"
+    let finish index expected result =
+        let id,old,name,token,done' = writes.[index]
+        check ((id,old,name)=expected && not token.IsCancellationRequested) "A rename used a display suffix or the wrong desktop ID"
+        done' result
+    let footer() =
+        use bitmap = new Bitmap(editor.Size.Width,editor.Size.Height)
+        editor.Paint bitmap
+        [| for y in bitmap.Height-Dpi.scale 46..2..bitmap.Height-1 do
+               for x in 0..3..bitmap.Width/2 do yield bitmap.GetPixel(x,y).ToArgb() |]
+    let before = footer()
+    let frame = editor.Bounds,editor.DesktopTabs
+    check ((button a).Text="Work (1)" && (button b).Text="Work (2)") "Duplicate desktop names were ambiguous"
+    doubleClick (button a)
+    check (field.Visible && field.Focused && field.SelectedText="Work" && switches.Count=0) "Double-click did not edit the raw desktop name inline"
+    check (field.AccessibleDescription=tr Strings.GroupEditor.renameDesktopHint && footer()<>before &&
+           (editor.Bounds,editor.DesktopTabs)=frame) "The immediate rename hint was missing or shifted the editor"
+    field.Text <- "Cancelled"
+    key Keys.Escape
+    check (not field.Visible && not editor.IsClosed && writes.Count=0 && footer()=before)
+          "Escape renamed the desktop, left a stale hint or dismissed the whole editor"
+    editor.Press Keys.F2
+    check (field.Focused && not editor.NameBox.Visible) "F2 on a desktop renamed a window"
+    field.Text <- "  "
+    key Keys.Enter
+    check (not field.Visible && writes.Count=0) "A blank name overwrote a desktop"
+    doubleClick (button b)
+    field.Text <- "  资料 & Notes  "
+    key Keys.Enter
+    check (switches.Count=1 && writes.Count=0 && not field.Visible) "A rename competed with the initial desktop switch"
+    snd switches.[0] (Some b)
+    check (writes.Count=1 && (button b).Text="Work (2)") "A rename was lost or displayed without confirmation"
+    finish 0 (b,"Work","资料 & Notes") (Some "资料 & Notes")
+    check ((button a).Text="Work" && (button b).Text="资料 & Notes" && (button b).AccessibleName=(button b).Text &&
+           editor.DesktopMoves.IsEmpty && not editor.IsClosed) "A successful rename left stale labels or touched group edits"
+    editor.Press(Keys.Control ||| Keys.Shift ||| Keys.Tab)
+    let menu = editor.RowMenu 0 |> List.pick(function CmiPopUp m when m.text=tr Strings.GroupEditor.moveToDesktop -> Some m.items.list | _ -> None)
+    check (menu |> List.exists(function CmiRegular item -> item.text="资料 & Notes" | _ -> false)) "A destination menu retained the old desktop name"
+    doubleClick (button c)
+    check (field.Text=tr (Strings.TabSearch.desktop 3)) "An unnamed desktop had no editable default"
+    snd switches.[1] (Some c)
+    field.Text <- "Later"
+    editor.Press(Keys.Control ||| Keys.S)
+    finish 1 (c,"","Later") None
+    check (not editor.IsClosed && (button c).Text=tr (Strings.TabSearch.desktop 3)) "Failed rename took effect or saved the whole draft"
+    doubleClick (button c)
+    field.Text <- "Mine"
+    key Keys.Enter
+    (button a).PerformClick()
+    check (switches.Count=2) "A click started a second worker during a rename"
+    finish 2 (c,"","Mine") (Some "External")
+    check ((button c).Text="External" && switches.Count=3 && fst switches.[2]=a) "A stale name hid an external rename or swallowed a click"
+    snd switches.[2] (Some a)
+    doubleClick (button a)
+    field.Text <- "Discard"
+    (button b).Focus() |> ignore
+    check (not field.Visible && writes.Count=3) "Losing focus wrote to the system desktop"
+    doubleClick (button a)
+    field.Text <- "Before close"
+    key Keys.Enter
+    editor.Close()
+    let _,_,_,lifetime,reply = writes.[3]
+    check lifetime.IsCancellationRequested "Closing the editor did not cancel a pending rename"
+    reply (Some "Before close")
+    let other,button,field = create (Some rename)
+    try
+        let target = button b
+        let xy = IntPtr(((target.Height/2) <<< 16) ||| Dpi.scale 14)
+        WinUserApi.SendMessage(target.Handle,WindowMessages.WM_RBUTTONDOWN,IntPtr 2,xy) |> ignore
+        WinUserApi.SendMessage(target.Handle,WindowMessages.WM_RBUTTONUP,IntPtr.Zero,xy) |> ignore
+        Application.DoEvents()
+        let menu = OS().windowsInZorder.list |> List.pick(fun window ->
+            match Control.FromHandle(window.hwnd) with
+            | :? ThemedContextMenu as m when m.Visible -> Some m
+            | _ -> None)
+        check (menu.Items.Count=2 && menu.Items.[0].Text=tr Strings.GroupEditor.renameDesktop &&
+               menu.Items.[1].Text=tr Strings.GroupEditor.removeDesktop) "Rename did not precede Remove in the desktop menu"
+        menu.Items.[0].PerformClick()
+        if menu.Visible then menu.Close(ToolStripDropDownCloseReason.ItemClicked)
+        pumpUntil "Right-click rename did not edit the target inline" (fun () -> field.Visible && field.Focused)
+        check (field.Parent=target && field.SelectedText="Work" && other.ActiveDesktop=a && other.SystemDesktop=a)
+              "Right-click rename changed pages or edited a disambiguation suffix"
+        field.Text <- "Reading"
+        other.Press Keys.Enter
+        finish 4 (b,"Work","Reading") (Some "Reading")
+        check (target.Text="Reading" && other.ActiveDesktop=a && other.SystemDesktop=a && switches.Count=3)
+              "Renaming an inactive desktop switched to it or wrote the wrong label"
+    finally other.Close()
+    let fallback,button,field = create None
+    doubleClick (button a)
+    let offered = fallback.DesktopMenu a |> List.exists(function CmiRegular item -> item.text=tr Strings.GroupEditor.renameDesktop | _ -> false)
+    check (not offered && not field.Visible && (button a).Text="Work (1)") "An unsupported shell offered a local-only rename"
+    fallback.Close()
+    printfn "PASS: inline desktop editing, duplicate names, shell confirmation, failure and cancellation."
+
+let checkDesktopPages() =
+    let a,b,c = Guid.NewGuid(),Guid.NewGuid(),Guid.NewGuid()
+    let x,y,z,loose = IntPtr 8001,IntPtr 8002,IntPtr 8003,IntPtr 8004
+    let members = [x;y]
+    let layout = Split {tree={axis=SideBySide;ratio=0.5;first=Leaf(Occupied x);second=Leaf(Occupied y)};focused=[Second]}
+    let group = GroupDraft.ofGroup (IntPtr 8010) members (set [x]) layout
+    let other = GroupDraft.ofGroup (IntPtr 8011) [z] Set.empty Single
+    let draft = {DesktopDraft.ofDesktop [group;other] [loose] with manual=Map.ofList [group.group.Value,72]}
+    let desktops =
+        {visible=a;tabs=[a,"Work";b,"Personal";c,"New desktop"]
+         locations=Map.ofList [x,a;y,a;z,b;loose,b];movable=set [x;y;z]}
+    let windows = [x;y;z;loose] |> List.mapi(fun i h ->
+        {hwnd=h;name=["Documents";"Project notes";"Terminal";"Archive"].[i];icon=None;minimized=true})
+    let create model commit =
+        GroupEditorForm(draft,[],windows,None,desktops=model,?commitDesktops=commit,previews=false)
+    let centre (r:Rectangle) = Point(r.X+r.Width/2,r.Y+r.Height/2)
+    let tab (editor:GroupEditorForm) id = editor.DesktopTabs |> List.find(fst >> (=) id) |> snd |> centre
+    let click (editor:GroupEditorForm) id =
+        let p = tab editor id
+        editor.MouseDown p
+        editor.MouseUp p
+    let startRow (editor:GroupEditorForm) =
+        let row = editor.Layout.rows.Head
+        let p = Point(row.toggle.X-Dpi.scale 36,row.band.Top+Dpi.scale 4)
+        editor.MouseDown p
+    let drop (editor:GroupEditorForm) target =
+        startRow editor
+        let p = tab editor target
+        editor.MouseMove p
+        editor.MouseUp p
+    let moveMenu (editor:GroupEditorForm) =
+        editor.RowMenu 0 |> List.tryPick(function CmiPopUp m when m.text=tr Strings.GroupEditor.moveToDesktop -> Some m.items.list | _ -> None)
+    let next (editor:GroupEditorForm) = editor.Press(Keys.Control ||| Keys.Tab)
+    let undo (editor:GroupEditorForm) = editor.Press(Keys.Control ||| Keys.Z)
+    let redo (editor:GroupEditorForm) = editor.Press(Keys.Control ||| Keys.Y)
+    let requests = ResizeArray<Guid * CancellationToken * (Guid option -> unit)>()
+    let visit _ id token complete = requests.Add(id,token,complete)
+    let respond n target actual =
+        let id,_,finish = requests.[n]
+        check (id=target) "An intermediate desktop won a rapid sequence of clicks"
+        finish actual
+    let createVisitor() =
+        requests.Clear()
+        GroupEditorForm(draft,[],windows,None,desktops=desktops,previews=false,switchDesktop=visit)
+    let go = createVisitor()
+    go.Show()
+    Application.DoEvents()
+    let desktopButton (editor:GroupEditorForm) id =
+        let host = Form.FromHandle(editor.Handle)
+        host.Controls.Find("Desktop-"+(id:Guid).ToString("N"),true).[0] :?> RadioButton
+    let button = desktopButton go
+    let desktopFill editor id =
+        let b = desktopButton editor id
+        use image = new Bitmap(b.Width,b.Height)
+        b.DrawToBitmap(image,b.ClientRectangle)
+        image.GetPixel(Dpi.scale 7,b.Height/2)
+    let marked id = (button id).AccessibleDescription.StartsWith(tr Strings.GroupEditor.currentDesktop)
+    check ((button c).AccessibleDescription=tr Strings.GroupEditor.emptyDesktop &&
+           (button b).AccessibleDescription=tr (Strings.GroupEditor.desktopCount 1 1))
+          "Desktop labels did not distinguish a group from an empty page"
+    let hasIcon id =
+        let tab = button id
+        use image = new Bitmap(tab.Width,tab.Height)
+        tab.DrawToBitmap(image,tab.ClientRectangle)
+        [0..tab.Width-1] |> List.exists(fun x -> sameColor Color.Magenta (image.GetPixel(x,tab.Height/2)))
+    let loaded = new Bitmap(16,16)
+    do
+        use g = Graphics.FromImage(loaded)
+        g.Clear Color.Magenta
+    go.SetLoadedIcons [z,loaded]
+    check (hasIcon b && not(hasIcon c)) "A late app icon did not reach the matching desktop tab"
+    // Put the hidden form under the pointer without ever moving the real cursor.
+    let host = Form.FromHandle go.Handle :?> Form
+    let original = host.Location
+    let target = button b
+    let anchor = target.RectangleToScreen target.ClientRectangle
+    let point = Control.MousePosition
+    host.Location <- Point(original.X+point.X-anchor.Left-8,original.Y+point.Y-anchor.Top-8)
+    Application.DoEvents()
+    let hover name =
+        typeof<Control>.GetMethod(name,Reflection.BindingFlags.Instance ||| Reflection.BindingFlags.NonPublic)
+            .Invoke(target,[|box EventArgs.Empty|]) |> ignore
+    let openForms = Application.OpenForms.Count
+    hover "OnMouseEnter"
+    let elapsed = Diagnostics.Stopwatch.StartNew()
+    while elapsed.ElapsedMilliseconds<650L do Application.DoEvents(); Thread.Sleep 8
+    check (go.ActiveDesktop=a && requests.Count=0 && Application.OpenForms.Count=openForms &&
+           host.OwnedForms |> Array.forall(fun popup -> not popup.Visible))
+          "Hovering a desktop opened a popup or started a desktop switch"
+    hover "OnMouseLeave"
+    host.Location <- original
+    let launch (editor:GroupEditorForm) hwnd =
+        editor.TabMenu hwnd |> List.tryPick(function CmiRegular r when r.text=tr Strings.TabMenu.newTab -> Some r.click | _ -> None)
+    next go
+    check (requests.Count=0 && go.ActiveDesktop=b && go.SystemDesktop=a && marked a && not(marked b))
+          "Keyboard browsing changed the system desktop"
+    (button b).PerformClick()
+    check (go.SwitchingDesktop && go.SystemDesktop=a && requests.Count=1 && (launch go z).IsNone)
+          "Clicking an already previewed page did not wait for native confirmation"
+    let labelPixels() =
+        use image = new Bitmap(target.Width,target.Height)
+        target.DrawToBitmap(image,target.ClientRectangle)
+        [| for y in Dpi.scale 6..target.Height-Dpi.scale 6 do
+               for x in Dpi.scale 6..target.Width-Dpi.scale 6 do yield image.GetPixel(x,y).ToArgb() |]
+    let beforeSwitch = labelPixels()
+    respond 0 b (Some b)
+    check (not go.SwitchingDesktop && go.SystemDesktop=b && marked b && not(marked a) && (launch go z).IsSome)
+          "The current desktop marker or local actions stayed on the old desktop"
+    check (beforeSwitch=labelPixels()) "Confirming the current desktop shifted its name or icons"
+    (button b).Focus() |> ignore
+    go.Press Keys.Right
+    check (requests.Count=1 && go.ActiveDesktop=c && go.SystemDesktop=b)
+          "Focusing the adjacent desktop tab triggered a native switch"
+    go.Press Keys.Left
+    check (requests.Count=1 && go.ActiveDesktop=b) "Keyboard navigation could not return to the local page"
+    drop go c
+    check (requests.Count=1 && go.DesktopMoves.Length=1) "A row drop requested a Windows desktop switch"
+    check (not(hasIcon b) && hasIcon c) "Dropping a group left its app icon on the source desktop"
+    check ((button b).AccessibleDescription.EndsWith(tr (Strings.GroupEditor.windows 1)))
+          "A desktop with a loose window was marked empty after a group moved away"
+    undo go
+    check (requests.Count=1 && go.DesktopMoves.IsEmpty) "Undo navigated the Windows desktop"
+    check (hasIcon b && not(hasIcon c)) "Undo did not restore the desktop tab icons"
+    go.ObserveDesktop a
+    check (go.SystemDesktop=a && go.ActiveDesktop=a && marked a && requests.Count=1)
+          "An external switch with a pinned editor sent a second switch request"
+    go.ObserveDesktop b
+    check (go.SystemDesktop=b && go.ActiveDesktop=b && marked b && requests.Count=1)
+          "The editor could not follow an external switch back"
+    let created = Guid.NewGuid()
+    go.ObserveDesktop created
+    check (go.SystemDesktop=created && not(marked b) && (launch go z).IsNone && go.ActiveDesktop=b)
+          "A new external desktop retained the previous page's local launch actions"
+    go.ObserveDesktop b
+    click go a
+    go.ObserveDesktop c
+    check (go.SystemDesktop=b && go.ActiveDesktop=a) "A delayed desktop notification stole a pending click"
+    click go b
+    click go c
+    check (requests.Count=2 && go.ActiveDesktop=c) "Concurrent switch calls raced each other"
+    respond 1 a (Some a)
+    check (requests.Count=3 && go.SwitchingDesktop && go.SystemDesktop=a) "The last tab click was lost"
+    go.Save()
+    check (not go.IsClosed) "Save closed a window while it was moving"
+    respond 2 c (Some c)
+    check (go.IsClosed && go.SystemDesktop=c) "Save was lost while switching desktops"
+    let direct = createVisitor()
+    let previous = TabReveal.forced
+    try
+        // Even with Windows effects enabled, the very first paint must already
+        // match the target page, before the shell replies or a timer can tick.
+        TabReveal.forced <- Some true
+        direct.Show()
+        Application.DoEvents()
+        let host = Form.FromHandle direct.Handle :?> Form
+        let frame = direct.Bounds,direct.DesktopTabs
+        let opened = Application.OpenForms.Count
+        let sample() =
+            use image = new Bitmap(host.ClientSize.Width,host.ClientSize.Height)
+            direct.Paint image
+            [| for y in 0..9..image.Height-1 do
+                   for x in 0..11..image.Width-1 do yield image.GetPixel(x,y).ToArgb() |]
+        let source = sample()
+        next direct
+        let target = sample()
+        direct.Press(Keys.Control ||| Keys.Shift ||| Keys.Tab)
+        check (source<>target && sample()=source && requests.Count=0) "Desktop page references did not differ"
+        direct.ObserveDesktop a
+        click direct b
+        check (direct.SwitchingDesktop && direct.SystemDesktop=a && direct.ActiveDesktop=b &&
+               sample()=target && direct.Sliding.IsEmpty && not direct.Morphing)
+              "A click showed the outgoing page or an intermediate frame"
+        check (Application.OpenForms.Count=opened && (host.OwnedForms |> Array.forall(fun form -> not form.Visible)))
+              "A desktop click opened an animation overlay"
+        respond 0 b (Some b)
+        check (direct.SystemDesktop=b && direct.Draft.groups=[other] && sample()=target &&
+               (direct.Bounds,direct.DesktopTabs)=frame) "Confirmation moved the editor or redrew a different page"
+        direct.ObserveDesktop a
+        check (requests.Count=1 && sample()=source && (direct.Bounds,direct.DesktopTabs)=frame)
+              "An external desktop change moved the editor or left stale content"
+        click direct c
+        click direct b
+        direct.Close()
+        respond 1 c (Some c)
+        check (requests.Count=2 && direct.IsClosed) "A closed editor ran a queued switch"
+    finally
+        TabReveal.forced <- previous
+        if not direct.IsClosed then direct.Close()
+    printfn "PASS: desktop clicks show the target immediately without moving or covering the editor."
+    let failed = createVisitor()
+    click failed b
+    respond 0 b (Some a)
+    check (failed.ActiveDesktop=b && failed.SystemDesktop=a && failed.Draft.groups=[other] && (launch failed z).IsNone)
+          "A failed switch hid the preview or allowed a launch on the wrong desktop"
+    click failed b
+    let _,lifetime,_ = requests.[1]
+    failed.Close()
+    respond 1 b (Some b)
+    failed.ObserveDesktop b
+    check (lifetime.IsCancellationRequested && failed.SystemDesktop=a && failed.IsClosed)
+          "A late switch response revived a cancelled editor"
+    let launching = createVisitor()
+    (launch launching x).Value()
+    drop launching b
+    check (launching.DesktopMoves.IsEmpty && (moveMenu launching).IsNone &&
+           launching.RowMenu 0 |> List.exists(function CmiNote n -> n=tr Strings.GroupEditor.saveGroupFirst | _ -> false))
+          "A group with a pending launch could be sent to another desktop"
+    click launching b
+    respond 0 b (Some b)
+    launching.Save()
+    check (not launching.IsClosed && (launch launching z).IsNone)
+          "Pending launches could be committed on a different desktop"
+    click launching a
+    respond 1 a (Some a)
+    launching.Save()
+    check launching.IsClosed "Returning to the launch desktop did not re-enable Save"
+    let commits = ResizeArray<GroupEditorSave * EditorDesktopMove list>()
+    let mutable answer = DesktopMoveFailed
+    let save draft moves finish =
+        commits.Add(draft,moves)
+        finish answer
+    let startTab (editor:GroupEditorForm) h =
+        let l = editor.Layout
+        let tabs = (l.rows |> List.collect(fun row -> row.tabs))@l.looseTabs
+        editor.MouseDown(tabs |> List.find(fst >> (=) h) |> snd |> centre)
+    let dropTab (editor:GroupEditorForm) h id =
+        startTab editor h
+        let dest = tab editor id
+        editor.MouseMove dest
+        editor.MouseUp dest
+    for previews in [false;true] do
+        let one = create desktops (Some save)
+        one.SetPreviews previews
+        let initial = one.Draft
+        startTab one x
+        one.MouseMove(tab one c)
+        one.Press Keys.Escape
+        one.MouseUp(tab one c)
+        dropTab one x a
+        check (one.Draft=initial && one.DesktopMoves.IsEmpty) "Escape or a drop onto the source moved a tab"
+        // A reorder over the bin is a preview. Skip the final move event to
+        // exercise release directly over a different desktop.
+        startTab one x
+        one.MouseMove(centre one.Layout.closing)
+        one.MouseUp(tab one c)
+        let first = {strip=group.group;members=[x];origin=a;destination=c}
+        check (one.Draft.groups=[GroupDraft.removeWindow x group] && one.Draft.closing.IsEmpty &&
+               one.DesktopMoves=[first] && one.ActiveDesktop=a && one.SystemDesktop=a && commits.Count=0)
+              "Dropping one tab lost its source, closed a window, changed desktops or moved a sibling"
+        click one c
+        let single = {GroupDraft.fresh x with pinned=set [x]}
+        check (one.Draft.groups=[single] && one.Plan.groups.Length=1 && one.Plan.groups.Head.joining=[x])
+              "A tab from a split lost its pin or carried the rest of its group"
+        undo one
+        check (one.ActiveDesktop=a && one.Draft=initial && one.DesktopMoves.IsEmpty && DesktopPlan.isEmpty one.Plan)
+              "Undo did not restore the original split and pin"
+        redo one
+        check (one.ActiveDesktop=c && one.Draft.groups=[single] && one.DesktopMoves=[first])
+              "Redo lost a single-tab transfer"
+        dropTab one x b
+        click one b
+        check (one.DesktopMoves=[{first with destination=b}] && one.Draft.groups=[other;single])
+              "Redirecting a tab queued two writes or merged it into another group"
+        dropTab one x a
+        click one a
+        check (one.Draft=initial && one.DesktopMoves.IsEmpty && DesktopPlan.isEmpty one.Plan)
+              "Bringing a tab home did not restore its unchanged source"
+        drop one b
+        click one b
+        dropTab one x c
+        let second = {first with members=[y];destination=b}
+        check (set one.DesktopMoves=set [first;second] && one.Draft.groups=[other;GroupDraft.removeWindow x group])
+              "Redirecting one window from a pending whole-group move lost or duplicated a native write"
+        one.Close()
+    let looseMove = create {desktops with movable=desktops.movable.Add loose} (Some save)
+    next looseMove
+    dropTab looseMove loose c
+    check (looseMove.Draft.loose.IsEmpty && looseMove.DesktopMoves=[{strip=None;members=[loose];origin=b;destination=c}])
+          "An ungrouped window could not be sent to another desktop"
+    next looseMove
+    check (looseMove.Draft.loose=[loose] && looseMove.Draft.groups.IsEmpty && DesktopPlan.isEmpty looseMove.Plan)
+          "Moving a loose window unexpectedly created a group"
+    dropTab looseMove loose b
+    check looseMove.DesktopMoves.IsEmpty "Returning a loose window did not clear its write"
+    click looseMove b
+    dropTab looseMove z c
+    click looseMove c
+    check (looseMove.Draft.groups=[other] && DesktopPlan.isEmpty looseMove.Plan)
+          "Dragging a singleton tab recreated its group"
+    looseMove.Close()
+    let limited = create {desktops with movable=set [x;z]} (Some save)
+    dropTab limited y c
+    check (limited.DesktopMoves.IsEmpty && limited.Draft.groups=[group]) "An ineligible tab accepted a desktop drop"
+    dropTab limited x c
+    check (limited.DesktopMoves.Length=1 && limited.Draft.groups.Head.tabs=[y])
+          "A blocked sibling prevented an eligible tab from moving by itself"
+    limited.Close()
+    check (commits.Count=0) "A desktop drop or cancellation committed the draft"
+    printfn "PASS: single-tab and loose desktop drops, preview, retarget, undo and return."
+    let editor = create desktops (Some save)
+    let mutable saved = None
+    editor.Saved.Add(fun edits -> saved <- Some edits)
+    check (editor.ActiveDesktop=a && editor.Draft.groups=[group] && editor.Draft.loose=[] && editor.DesktopTabs.Length=3 &&
+           editor.DesktopTabs |> List.forall(fun (_,r) -> r.Bottom<editor.Layout.rows.Head.band.Top))
+          "The active desktop did not open above its own groups"
+    editor.Show()
+    Application.DoEvents()
+    let form = Form.FromHandle(editor.Handle)
+    let opening = editor.Bounds
+    let palette = SettingsColors.current()
+    let idle = desktopFill editor b
+    if not SystemInformation.HighContrast then
+        check (not(sameColor idle palette.background) && not(sameColor idle (desktopFill editor a)))
+              "An inactive desktop blended into the background or looked selected"
+    for hint in [Strings.GroupEditor.desktopHint;Strings.GroupEditor.compactDesktopHint;Strings.GroupEditor.desktopPending] do
+        check (not ((tr hint).Contains("Ctrl+"))) "A desktop hint still advertised keyboard shortcuts"
+    let area = Screen.FromControl(form).WorkingArea
+    let chrome = form.Height-form.ClientSize.Height
+    check (form.ClientSize.Height=min (form.ClientSize.Width*3/4) (area.Height*3/4-chrome) &&
+           area.Contains opening) (sprintf "Short desktop opened at a content-dependent size %A in %A" opening area)
+    check (editor.DesktopTabs |> List.forall(fun (_,r) -> form.ClientRectangle.Contains r))
+          "The native dialog clipped the desktop bar"
+    use shot = new Bitmap(form.Width,form.Height)
+    form.DrawToBitmap(shot,Rectangle(Point.Empty,shot.Size))
+    shot.Save(Path.Combine(__SOURCE_DIRECTORY__,"Debug","group-editor-desktops.png"))
+    check ((moveMenu editor).Value.Length=2) "The desktop menu included the current desktop or missed an empty one"
+    next editor
+    check (editor.ActiveDesktop=b && editor.Draft.groups=[other] && editor.Draft.loose=[loose] && DesktopPlan.isEmpty editor.Plan)
+          "Page navigation changed the draft or lost loose windows"
+    check (editor.TabMenu z |> List.forall(function CmiRegular r -> r.text<>tr Strings.TabMenu.newTab && r.text<>tr Strings.GroupEditor.goToWindow | _ -> true))
+          "A remote window could unexpectedly switch the system desktop or launch on the local desktop"
+    editor.Press(Keys.Control ||| Keys.PageUp)
+    startTab editor x
+    let top = (editor.DesktopTabs |> List.find(fst >> (=) b) |> snd).Bottom
+    let imageWindow() =
+        OS().windowsInZorder.list |> List.tryFind(fun w ->
+            w.parent.hwnd=editor.Handle && w.isVisible && w.hasStyleEx WindowsExtendedStyles.WS_EX_LAYERED)
+    editor.MouseMove(tab editor b)
+    check (sameColor (desktopFill editor b) palette.accent &&
+           imageWindow() |> Option.exists(fun w -> form.PointToClient(w.bounds.Rectangle.Location).Y>=top))
+          "A floating tab covered its desktop destination or hid the highlight"
+    editor.Press Keys.Escape
+    check ((imageWindow()).IsNone && sameColor idle (desktopFill editor b))
+          "Cancelling a window drag left a floating tab or a highlighted desktop"
+    startRow editor
+    let below gap = Point((tab editor b).X,top+Dpi.scale gap)
+    editor.MouseMove(below 80)
+    check ((imageWindow()).IsNone) "A row shrank before approaching the desktop bar"
+    editor.MouseMove(below 12)
+    check ((imageWindow()).IsSome) "A row reached the desktop bar without shrinking"
+    editor.MouseMove(below 32)
+    check ((imageWindow()).IsSome) "A small pointer reversal toggled the drag image"
+    editor.MouseMove(below 55)
+    check ((imageWindow()).IsNone && sameColor idle (desktopFill editor b))
+          "A group remained compact after returning to the list"
+    editor.MouseMove(tab editor b)
+    check (sameColor (desktopFill editor b) palette.accent &&
+           imageWindow() |> Option.exists(fun w ->
+               form.PointToClient(w.bounds.Rectangle.Location).Y>=top && w.bounds.width<editor.Layout.rows.Head.band.Width/2))
+          "A full-width row covered the desktop or failed to highlight it"
+    editor.MouseMove(tab editor c)
+    check (sameColor idle (desktopFill editor b) && sameColor (desktopFill editor c) palette.accent)
+          "The row highlight did not follow the pointer"
+    editor.Press Keys.Escape
+    editor.MouseUp(tab editor b)
+    check (editor.DesktopMoves.IsEmpty && editor.Draft.groups=[group] && (imageWindow()).IsNone)
+          "Escape committed a desktop drop or left the group image visible"
+    startRow editor
+    editor.MouseMove(tab editor b)
+    editor.MouseUp(Point(-2,-2))
+    check (editor.DesktopMoves.IsEmpty) "A stale hover target accepted a drop outside the editor"
+    drop editor c
+    check (editor.ActiveDesktop=a && editor.Draft.groups.IsEmpty && commits.Count=0 && editor.DesktopMoves.Length=1)
+          "A desktop drag changed the system immediately or navigated away from the source"
+    click editor c
+    check (editor.Draft.groups=[group] && editor.Draft.manual=draft.manual && DesktopPlan.isEmpty editor.Plan)
+          "Moving a group changed its pin, split, manual token or membership"
+    undo editor
+    check (editor.Draft.groups=[group] && editor.ActiveDesktop=a && editor.DesktopMoves.IsEmpty)
+          "Undo lost the source page or its group"
+    redo editor
+    check (editor.ActiveDesktop=c && editor.Draft.groups=[group]) "Redo lost the target page"
+    drop editor a
+    check (editor.DesktopMoves.IsEmpty && DesktopPlan.isEmpty editor.Plan) "Dropping back on the original desktop still moved native windows"
+    click editor a
+    drop editor b
+    form.DrawToBitmap(shot,Rectangle(Point.Empty,shot.Size))
+    shot.Save(Path.Combine(__SOURCE_DIRECTORY__,"Debug","group-editor-move-pending.png"))
+    editor.Save()
+    check (not editor.IsClosed && saved.IsNone && commits.Count=1 && editor.DesktopMoves.Head.destination=b)
+          "A recoverable shell failure discarded the editor or saved dependent edits"
+    answer <- MovedToDesktop
+    editor.Press(Keys.Control ||| Keys.S)
+    check (editor.IsClosed && saved.IsSome && commits.Count=2 && (fst(saved.Value.Resolve Map.empty)).groups.IsEmpty &&
+           saved.Value.draft.groups=[other;group] && saved.Value.draft.loose=[loose])
+          "Save did not include the other page or treated the transfer as a group merge"
+    let cancel = create desktops (Some save)
+    drop cancel b
+    cancel.Close()
+    check (commits.Count=2) "Cancel moved a live window"
+    let blocked = create {desktops with movable=set [x;z]} None
+    check ((moveMenu blocked).IsNone) "An ineligible member still offered a transfer"
+    check (blocked.RowMenu 0 |> List.exists(function CmiNote n -> n=tr Strings.GroupEditor.desktopUnavailable | _ -> false))
+          "An unavailable move gave no reason"
+    blocked.Show()
+    Application.DoEvents()
+    let blockedHost = Form.FromHandle blocked.Handle
+    let bar = (desktopButton blocked b).Parent :?> EditorDesktopBar
+    startRow blocked
+    blocked.MouseMove(tab blocked b)
+    check (blockedHost.Cursor=Cursors.No && (bar.Target |> Option.bind(fun t -> t.refusal))=Some(tr Strings.GroupEditor.desktopUnavailable) &&
+           not(sameColor (desktopFill blocked b) palette.accent))
+          "An ineligible row left the user guessing whether it could be dropped"
+    blocked.MouseUp(tab blocked b)
+    check (blocked.DesktopMoves.IsEmpty && blocked.Draft.groups=[group] && bar.Target.IsNone && blockedHost.Cursor<>Cursors.No)
+          "An ineligible member was dropped or the blocked state persisted"
+    blocked.Close()
+    let mixed = create {desktops with locations=desktops.locations.Add(y,b)} None
+    check ((moveMenu mixed).IsNone) "A mixed-desktop group was movable"
+    mixed.Close()
+    let pending = ResizeArray<DesktopMoveResult -> unit>()
+    let busy = create desktops (Some(fun _ _ finish -> pending.Add finish))
+    let mutable applied = false
+    busy.Saved.Add(fun _ -> applied <- true)
+    match (moveMenu busy).Value.Head with
+    | CmiRegular item -> item.click()
+    | _ -> failwith "Missing row menu destination"
+    busy.Save()
+    busy.Press(Keys.Control ||| Keys.S)
+    busy.Press(Keys.Control ||| Keys.Z)
+    busy.Close()
+    check (pending.Count=1 && busy.DesktopMoves.Length=1 && not busy.IsClosed)
+          "A pending save could be changed, repeated or abandoned"
+    pending.[0] (DesktopMoveIncomplete(set [y]))
+    check (busy.IsClosed && not applied) "A partially moved group applied dependent edits"
+    let single = create EditorPages.single None
+    check (single.DesktopTabs.IsEmpty && single.Draft=draft && (moveMenu single).IsNone)
+          "The current-desktop fallback altered the ordinary editor"
+    single.Close()
+    let empty = create {desktops with visible=c} None
+    check (empty.Draft.groups.IsEmpty && empty.DesktopTabs.Length=3) "An empty current desktop hid populated pages"
+    empty.Show()
+    Application.DoEvents()
+    check (empty.Bounds=opening) "Opening on an empty desktop changed the window bounds"
+    let blank = empty.Layout
+    if blank.height<empty.Size.Height-(blank.height-blank.body) then
+        for button in [blank.cancel;blank.save] do
+            empty.MouseDown(centre button)
+            empty.MouseUp(centre button)
+            check (not empty.IsClosed) "Blank space above the footer still activated a button"
+    click empty a
+    check (empty.Draft.groups=[group] && empty.Bounds=opening) "Browsing from an empty page resized the editor"
+    let host = Form.FromHandle(empty.Handle)
+    host.ClientSize <- Size(host.ClientSize.Width-Dpi.scale 50,host.ClientSize.Height-Dpi.scale 50)
+    let resized = empty.Bounds
+    empty.SetPreviews true
+    click empty c
+    check (empty.Bounds=resized && resized<>opening) "Changing desktop pages or previews undid a manual resize"
+    let cancel = centre empty.Layout.cancel
+    let visible = Point(cancel.X,cancel.Y+empty.Size.Height-empty.Layout.height)
+    empty.MouseDown visible
+    empty.MouseUp visible
+    check empty.IsClosed "The visible Cancel button failed after a resize"
+    let many = {desktops with tabs=desktops.tabs @ [for i in 4..30 -> Guid.NewGuid(),String.replicate 12 (string i)]}
+    let narrow = create many None
+    narrow.Resize(Size(Dpi.scale 480,Dpi.scale 380))
+    narrow.Press(Keys.Control ||| Keys.Shift ||| Keys.Tab)
+    check (narrow.ActiveDesktop=fst (List.last many.tabs) &&
+           narrow.DesktopTabs |> List.exists(fun (id,r) -> id=narrow.ActiveDesktop && r.Left>=0 && r.Right<=narrow.Size.Width))
+          "The narrow desktop bar lost its active page on wraparound"
+    narrow.Close()
+    printfn "PASS: virtual desktop pages, whole-row drops, cancellation and undo."
+
+/// A row can wrap, gain and lose members, and contain windows that came from
+/// different virtual desktops before Save. Only its displayed members should move.
+let checkEditedDesktopRows() =
+    let a,b,c = Guid.NewGuid(),Guid.NewGuid(),Guid.NewGuid()
+    let six = [for i in 1..6 -> IntPtr(9000+i)]
+    let extra,stay,loose = IntPtr 9007,IntPtr 9008,IntPtr 9009
+    let row = GroupDraft.ofGroup (IntPtr 9010) six (set [six.Head]) Single
+    let single = GroupDraft.ofGroup (IntPtr 9011) [extra] Set.empty Single
+    let third = GroupDraft.ofGroup (IntPtr 9012) [stay] Set.empty Single
+    let group = six@[extra]
+    let all = group@[stay;loose]
+    let before = {DesktopDraft.ofDesktop [row;single;third] [loose] with manual=Map.ofList [row.group.Value,89]}
+    let desks = {visible=a;tabs=[a,"A";b,"B";c,"C"];movable=set all;locations=all |> List.map(fun h -> h,a) |> Map.ofList}
+    let windows = all |> List.map(fun h -> {hwnd=h;name=sprintf "Long title for a wrapped window %O" h;minimized=true;icon=None})
+    let editor = GroupEditorForm(before,[],windows,None,desktops=desks,previews=false)
+    let centre (r:Rectangle) = Point(r.X+r.Width/2,r.Y+r.Height/2)
+    let room i =
+        let r = editor.Layout.rows.[i].band
+        Point(r.Right-Dpi.scale 8,r.Bottom-Dpi.scale 4)
+    let target id = editor.DesktopTabs |> List.find(fst >> (=) id) |> snd |> centre
+    let expected id =
+        set [{strip=row.group;origin=a;destination=id;members=six}
+             {strip=single.group;origin=a;destination=id;members=[extra]}]
+    let effects = TabReveal.forced
+    try
+        TabReveal.forced <- Some false
+        editor.Show()
+        Application.DoEvents()
+        let form = Form.FromHandle editor.Handle
+        let button = form.Controls.Find("Desktop-"+b.ToString("N"),true).[0]
+        let bar = button.Parent :?> EditorDesktopBar
+        editor.MouseDown(room 1)
+        editor.MouseMove(room 0)
+        editor.MouseUp(room 0)
+        let merged = editor.Draft
+        check (merged.groups.Head.tabs=group && (editor.Layout.rows.Head.tabs |> List.distinctBy(fun (_,r) -> r.Top)).Length>1)
+              "The setup did not produce a wrapped seven-window row"
+        // Exercise native capture across child controls. Content scrolls but
+        // desktop targets always use unscrolled client coordinates.
+        let send message buttons (p:Point) =
+            let xy = IntPtr((p.Y <<< 16) ||| p.X)
+            WinUserApi.SendMessage(editor.Handle,message,IntPtr(int buttons),xy) |> ignore
+        let opening = form.ClientSize
+        form.ClientSize <- Size(opening.Width,Dpi.scale 350)
+        let offset = Dpi.scale 22
+        check (editor.Layout.height-editor.Size.Height>=offset) "Scroll fixture did not overflow"
+        editor.ScrollTo offset
+        let grab = room 0
+        send WindowMessages.WM_LBUTTONDOWN 1 (Point(grab.X,grab.Y-offset))
+        send WindowMessages.WM_MOUSEMOVE 1 (target b)
+        check (form.Capture && bar.Target=Some {desktopId=b;refusal=None} && editor.DesktopMoves.IsEmpty)
+              "An unsaved membership edit suppressed the row highlight or moved windows on hover"
+        send WindowMessages.WM_LBUTTONUP 0 (target b)
+        form.ClientSize <- opening
+        check (editor.Draft.groups=[third] && editor.Draft.loose=[loose] && set editor.DesktopMoves=expected b && bar.Target.IsNone)
+              "The edited row lost a window or used its draft strip as a native owner"
+        editor.Press(Keys.Control ||| Keys.Tab)
+        check (editor.Draft.groups=[merged.groups.Head] && editor.Draft.manual=before.manual)
+              "A wrapped row lost its order, pins or manual token"
+        editor.Press(Keys.Control ||| Keys.Z)
+        check (editor.Draft=merged && editor.ActiveDesktop=a && editor.DesktopMoves.IsEmpty)
+              "Undo should preserve the preceding membership change"
+        editor.MouseDown(room 0)
+        editor.MouseUp(room 0)
+        check (set editor.MarkedTabs=set group) "The row click did not select its windows"
+        editor.MouseDown(centre (snd editor.Layout.rows.Head.tabs.Head))
+        editor.MouseMove(target b)
+        editor.MouseUp(target c)
+        check (set editor.DesktopMoves=expected c && editor.Draft.groups=[third])
+              "Dragging the selected row by a tab lost the group or used the previous hover destination"
+    finally
+        editor.Close()
+        TabReveal.forced <- effects
+
+    let local,pages = EditorPages.split desks before
+    let edited = local |> DesktopDraft.moveToGroup extra 0 None |> DesktopDraft.moveToGroup loose 0 None |> DesktopDraft.newGroup six.Head
+    let rest,book = EditorPages.transfer 0 c edited pages
+    let pending = {strip=None;origin=a;destination=c;members=[loose]}
+    let included = {strip=row.group;origin=a;destination=c;members=six.Tail}
+    let added = {strip=single.group;origin=a;destination=c;members=[extra]}
+    check (set book.moves=set [included;added;pending] && rest.groups |> List.exists(fun r -> r.tabs=[six.Head]))
+          "An edited row moved an unseen sibling, dropped a loose member or duplicated a write"
+    let atC,book = EditorPages.select c rest book
+    let _,book = EditorPages.transfer 0 a atC book
+    check (book.moves.IsEmpty && book.others.[a].manual=before.manual)
+          "Returning an edited row did not clear all its native writes"
+    let blocked = {desks with movable=desks.movable.Remove extra}
+    let _,restricted = EditorPages.split blocked before
+    check (EditorPages.transfer 0 b edited restricted=(edited,restricted))
+          "A blocked member allowed a partial row move"
+    let newRow,book = EditorPages.transfer 2 b edited pages
+    check (newRow.groups.Length=2 && book.others.[b].groups=[edited.groups.[2]] &&
+           book.moves=[{strip=row.group;members=[six.Head];origin=a;destination=b}])
+          "A new draft row did not retain the original owner of its window"
+    printfn "PASS: edited and wrapped desktop rows, selected group drag and original owners."
+
+/// Exercise the editor's controls and callbacks without changing Windows desktops.
+let checkDesktopManagement() =
+    let a,b,c,d = Guid.NewGuid(),Guid.NewGuid(),Guid.NewGuid(),Guid.NewGuid()
+    let x,y,z = IntPtr 9101,IntPtr 9102,IntPtr 9103
+    let first = GroupDraft.ofGroup (IntPtr 9110) [x;y] (set [x]) Single
+    let second = GroupDraft.ofGroup (IntPtr 9111) [z] Set.empty Single
+    let before = DesktopDraft.ofDesktop [first;second] []
+    let baseTabs = [a,"Work";b,"Reading"]
+    let original = {visible=a;tabs=baseTabs;locations=Map.ofList [x,a;y,a;z,b];movable=set [x;y;z]}
+    let windows = [x;y;z] |> List.map(fun h -> {hwnd=h;name=string h;minimized=false;icon=None})
+    let mutable live = original
+    let mutable accept = false
+    let prompts = ResizeArray<string>()
+    let requests = ResizeArray<EditorDesktopChange * (EditorDesktopResult -> unit)>()
+    let cancelRemoval handle text =
+        let host = Control.FromHandle(handle) :?> Form
+        let mutable themed = false
+        let inspect (dialog:SettingsAlertDialog) =
+            let action = tr Strings.GroupEditor.removeDesktop
+            themed <-
+                dialog.Owner=host && not dialog.ShowInTaskbar && dialog.Text=action &&
+                match dialog.AcceptButton,dialog.CancelButton with
+                | (:? SettingsActionButton as ok),(:? SettingsActionButton as cancel) ->
+                    ok.Text=action && cancel.Text=tr Strings.Common.cancel && cancel.Focused
+                | _ -> false
+            dialog.CancelButton.PerformClick()
+        // Queue on the dialog itself, after its Shown handler has focused Cancel.
+        host.BeginInvoke(Action(fun () ->
+            let dialog = Application.OpenForms |> Seq.cast<Form> |> Seq.pick(function :? SettingsAlertDialog as d -> Some d | _ -> None)
+            dialog.BeginInvoke(Action(fun () -> inspect dialog)) |> ignore)) |> ignore
+        let result = EditorDesktopBar.ConfirmRemoval handle text
+        check (themed && not result) "Desktop removal lost the editor's themed dialog, localized actions or safe initial focus"
+        result
+    let management =
+        { confirm=(fun handle text ->
+              check (handle<>IntPtr.Zero) "The desktop confirmation had no owner"
+              prompts.Add text
+              if prompts.Count=1 then cancelRemoval handle text else accept)
+          change=(fun tabs action token complete ->
+              check (tabs=live.tabs && not token.IsCancellationRequested) "The request used labels or a stale desktop order"
+              requests.Add(action,complete)) }
+    let respond expected id visible tabs =
+        let action,complete = requests.[requests.Count-1]
+        check (action=expected) "The request targeted another desktop"
+        let actual = EditorDesktopChange.verify live action id visible tabs
+        actual |> Option.iter(fun update -> live <- update)
+        complete (match actual with Some update -> DesktopUpdated update | None -> DesktopChangeFailed)
+    let create() = GroupEditorForm(before,[],windows,None,desktops=live,manageDesktops=management,previews=false)
+    let plus (editor:GroupEditorForm) = (Form.FromHandle editor.Handle).Controls.Find("AddDesktop",true).[0] :?> Button
+    let arrows (editor:GroupEditorForm) =
+        let find name = (Form.FromHandle editor.Handle).Controls.Find(name,true).[0] :?> Button
+        find "PreviousDesktops",find "NextDesktops"
+    let remove (editor:GroupEditorForm) id =
+        editor.DesktopMenu id |> List.pick(function CmiRegular item when item.text=tr Strings.GroupEditor.removeDesktop -> Some item | _ -> None)
+    let disabled editor id = (remove editor id).flags.list |> List.contains MenuFlags.MF_GRAYED
+    let undo (editor:GroupEditorForm) = editor.Press(Keys.Control ||| Keys.Z)
+    let editor = create()
+    try
+        editor.Show()
+        Application.DoEvents()
+        let host = Form.FromHandle editor.Handle
+        let add = plus editor
+        let left,right = arrows editor
+        check (not left.Visible && not right.Visible) "All desktop tabs fit but scrolling arrows were visible"
+        let bounds = editor.Bounds
+        check (add.Visible && add.Enabled && add.AccessibleName=tr Strings.GroupEditor.addDesktop &&
+               editor.DesktopTabs |> List.forall(fun (_,r) -> r.Right<add.Left+add.Parent.Left))
+              "The new desktop button was missing or obscured the last desktop tab"
+        (remove editor b).click()
+        check (requests.Count=0 && prompts.Count=1 && prompts.[0].Contains("Reading") && prompts.[0].Contains("Work") &&
+               prompts.[0].IndexOf("Reading") < prompts.[0].IndexOf('\n') && prompts.[0].IndexOf('\n') < prompts.[0].IndexOf("Work"))
+              "Declining removal wrote to Windows or did not identify both desktops"
+        editor.TakeOut x
+        let edited = editor.Draft
+        check (not (disabled editor b)) "A draft edit disabled removal on another desktop"
+        (remove editor b).click()
+        check (requests.Count=0 && prompts.Count=2 && editor.Draft=edited) "Cancelling removal lost a pending edit"
+        accept <- true
+        add.PerformClick()
+        add.PerformClick()
+        editor.Press(Keys.Control ||| Keys.S)
+        check (requests.Count=1 && not host.Enabled && not editor.IsClosed && editor.DesktopTabs.Length=2)
+              "Creation repeated, closed the editor or published a speculative desktop"
+        let three = baseTabs@[c,""]
+        respond AddDesktop c a three
+        check (host.Enabled && editor.DesktopTabs.Length=3 && editor.Bounds=bounds && editor.Draft=edited &&
+               editor.ActiveDesktop=a && editor.SystemDesktop=a) "Adding a desktop lost the pending draft or switched away"
+        undo editor
+        check (editor.Draft.groups=[first] && editor.DesktopTabs.Length=3 && not (disabled editor b))
+              "Undo removed an actual desktop or left removal disabled"
+        editor.Press(Keys.Control ||| Keys.Y)
+        check (editor.Draft=edited && editor.DesktopTabs.Length=3) "Redo lost the new desktop"
+        undo editor
+        (remove editor a).click()
+        respond (RemoveDesktop(a,b,RemovalConfirmed)) a b [b,"Reading";c,""]
+        check (prompts.Count=3) "A desktop containing a group was removed without asking"
+        let merged = {before with groups=[second;first]}
+        check (editor.SystemDesktop=b && editor.ActiveDesktop=b && editor.Draft=merged &&
+               editor.DesktopTabs.Length=2 && editor.Bounds=bounds && DesktopPlan.isEmpty editor.Plan)
+              "Deleting the current desktop lost a group, reordered its tabs or edited membership"
+        editor.Press(Keys.Control ||| Keys.Y)
+        check (editor.Draft.groups=second::edited.groups && editor.DesktopTabs.Length=2)
+              "Redo lost the edit or resurrected a deleted desktop"
+        undo editor
+        let destination = editor.DesktopTabs |> List.find(fst >> (=) c) |> snd
+        let r = editor.Layout.rows.[1].band
+        let point = Point(destination.Left+Dpi.scale 8,destination.Top+Dpi.scale 8)
+        editor.MouseDown(Point(r.Right-Dpi.scale 6,r.Bottom-Dpi.scale 4))
+        editor.MouseMove point
+        editor.MouseUp point
+        check (editor.DesktopMoves=[{strip=first.group;members=[x;y];origin=b;destination=c}])
+              "The editor attempted a subsequent move from a deleted desktop"
+        undo editor
+        (remove editor c).click()
+        respond (RemoveDesktop(c,b,OnlyIfEmpty editor.Handle)) c b [b,"Reading"]
+        check (prompts.Count=3) "Removing an empty background desktop asked for confirmation"
+        check (disabled editor b && add.Enabled && editor.DesktopTabs.Length=1 && editor.Draft=merged)
+              "The last desktop could be deleted or another could no longer be created"
+        (remove editor b).click()
+        check (requests.Count=3) "Removal reached the shell without a fallback"
+        add.PerformClick()
+        respond AddDesktop d b [b,"Reading";d,"";a,"Unexpected"]
+        check (editor.DesktopTabs.Length=1 && host.Enabled && editor.Draft=merged)
+              "An unverified change left a phantom desktop or discarded the draft"
+    finally editor.Close()
+
+    let fresh = create()
+    try
+        fresh.Show()
+        Application.DoEvents()
+        check (fresh.DesktopTabs.Length=1 && (plus fresh).Visible) "A single supported desktop had no way to create a second"
+        (plus fresh).PerformClick()
+        respond AddDesktop d b [b,"Reading";d,""]
+        check (fresh.DesktopTabs.Length=2 && fresh.Draft=before && not (disabled fresh d))
+              "Creation from a single desktop did not enable desktop editing"
+        fresh.TakeOut x
+        let adjusted = fresh.Draft
+        fresh.Press(Keys.Control ||| Keys.Tab)
+        check (fresh.Draft.groups.IsEmpty && not (disabled fresh d)) "An edit elsewhere blocked an empty desktop"
+        (remove fresh d).click()
+        respond (RemoveDesktop(d,b,OnlyIfEmpty fresh.Handle)) d b [b,"Reading"]
+        check (prompts.Count=3) "An unrelated edit brought back the empty desktop prompt"
+        check (fresh.ActiveDesktop=b && fresh.Draft=adjusted && fresh.DesktopTabs.Length=1)
+              "Removing the empty desktop lost an edit on the remaining page"
+        undo fresh
+        check (fresh.Draft=before && fresh.DesktopTabs.Length=1) "Undo restored the removed desktop"
+        fresh.Press(Keys.Control ||| Keys.Y)
+        check (fresh.Draft=adjusted && fresh.DesktopTabs.Length=1) "Redo lost the remaining page's changes"
+        (plus fresh).PerformClick()
+        respond AddDesktop d b [b,"Reading";d,""]
+        let appeared() =
+            let count = requests.Count
+            (remove fresh d).click()
+            let query,complete = requests.[count]
+            check (query=RemoveDesktop(d,b,OnlyIfEmpty fresh.Handle)) "An empty page bypassed the live Windows check"
+            complete DesktopNeedsConfirmation
+        accept <- false
+        let start = requests.Count
+        appeared()
+        check (prompts.Count=4 && requests.Count=start+1 && fresh.DesktopTabs.Length=2 &&
+               fresh.Draft=adjusted && (Form.FromHandle fresh.Handle).Enabled)
+              "A window that appeared after opening the editor was moved despite cancelling"
+        accept <- true
+        appeared()
+        check (prompts.Count=5 && requests.Count=start+3) "An occupied desktop did not require exactly one confirmation"
+        respond (RemoveDesktop(d,b,RemovalConfirmed)) d b [b,"Reading"]
+        check (fresh.DesktopTabs.Length=1 && fresh.Draft=adjusted) "Confirmed removal lost the draft"
+    finally fresh.Close()
+    let many = baseTabs @ [for i in 3..32 -> Guid.NewGuid(),string i]
+    let overflow = GroupEditorForm(before,[],windows,None,desktops={original with tabs=many},manageDesktops=management,previews=false)
+    try
+        overflow.Show()
+        Application.DoEvents()
+        let left,right = arrows overflow
+        let layout() = overflow.DesktopTabs |> List.map snd,(plus overflow).Bounds
+        let fixedBounds = layout()
+        check (not left.Visible && right.Visible && right.Width=Dpi.scale 32 && right.Height=right.Width)
+              "The start of the desktop list showed a dead arrow or a small scroll target"
+        right.PerformClick()
+        check (left.Visible && right.Visible && layout()=fixedBounds && fst overflow.DesktopTabs.Head=b)
+              "Scrolling away from the start moved the controls or lost a direction"
+        for _ in many do if right.Visible then right.PerformClick()
+        check (left.Visible && not right.Visible && layout()=fixedBounds &&
+               fst (List.last overflow.DesktopTabs)=fst (List.last many))
+              "The end of the desktop list showed a dead arrow or lost the final desktop"
+        for _ in many do if left.Visible then left.PerformClick()
+        check (not left.Visible && right.Visible && layout()=fixedBounds && fst overflow.DesktopTabs.Head=a &&
+               overflow.ActiveDesktop=a && overflow.SystemDesktop=a) "Scrolling back changed the active desktop or left a dead arrow"
+        let form = Form.FromHandle overflow.Handle
+        let bar = right.Parent :?> EditorDesktopBar
+        let tab (id:Guid) = form.Controls.Find("Desktop-"+id.ToString("N"),true).[0]
+        let wheel (control:Control) (point:Point) (delta:int) =
+            let p = form.PointToScreen point
+            let xy = IntPtr((p.Y <<< 16) ||| (p.X &&& 0xffff))
+            WinUserApi.SendMessage(control.Handle,WindowMessages.WM_MOUSEWHEEL,IntPtr(delta <<< 16),xy) |> ignore
+        let slot = snd overflow.DesktopTabs.[1]
+        let over = Point(slot.Left+slot.Width/2,slot.Top+slot.Height/2)
+        wheel (tab b) over -60
+        check (fst overflow.DesktopTabs.Head=a) "A partial wheel turn moved a desktop tab"
+        wheel form over -60
+        check (fst overflow.DesktopTabs.Head=b && left.Visible) "Wheel turns over a desktop button did not reach the bar"
+        wheel bar over -240
+        check (fst overflow.DesktopTabs.Head=fst many.[3]) "A fast wheel turn lost steps or scrolled twice"
+        let row = overflow.Layout.rows.Head.band
+        let origin = Point(row.Right-Dpi.scale 6,row.Bottom-Dpi.scale 5)
+        wheel (tab b) origin 120
+        check (fst overflow.DesktopTabs.Head=fst many.[3]) "A focused button scrolled desktops while the pointer was over the rows"
+        wheel form over 600
+        check (not left.Visible && fst overflow.DesktopTabs.Head=a && overflow.ActiveDesktop=a &&
+               overflow.SystemDesktop=a && overflow.DesktopMoves.IsEmpty) "The wheel wrapped, selected a desktop or changed a draft"
+        overflow.MouseDown origin
+        overflow.MouseMove over
+        check (bar.Target |> Option.exists(fun target -> target.desktopId=b)) "No initial desktop drag target"
+        wheel form over -120
+        let third = fst many.[2]
+        check (bar.Target |> Option.exists(fun target -> target.desktopId=third)) "Wheel scrolling left a stale drag highlight"
+        overflow.MouseUp over
+        check (overflow.DesktopMoves=[{strip=first.group;members=first.tabs;origin=a;destination=third}])
+              "Dropping without another mouse move used the previous desktop"
+    finally overflow.Close()
+    let loose = IntPtr 9177
+    let tabs = {original with tabs=baseTabs@[c,"Third"];locations=original.locations.Add(loose,c);movable=original.movable.Add loose}
+    let draft = {before with loose=[loose];manual=Map.ofList [first.group.Value,501]}
+    let here,book = EditorPages.split tabs draft
+    let here,book = EditorPages.transfer 0 b here book
+    check (here.groups.IsEmpty && not (EditorPages.emptyForRemoval a here book) &&
+           not (EditorPages.emptyForRemoval c here book))
+          "An unsaved outbound move or a loose window was treated as an empty desktop"
+    let there,book = EditorPages.select b here book
+    let there,book = EditorPages.transfer 0 c there book
+    let third,book = EditorPages.select c there book
+    let third,book = EditorPages.transferTab draft loose b third book
+    let remaining,book = EditorPages.remove b a book third book
+    let outbound = {strip=second.group;members=[z];origin=a;destination=c}
+    let inbound = {strip=None;members=[loose];origin=c;destination=a}
+    check (book.active=c && remaining.groups=[second] && book.others.[a].groups=[first] &&
+           book.others.[a].manual=draft.manual && book.others.[a].loose=[loose] &&
+           book.sources.[z]=(second.group,a) && set book.moves=set [outbound;inbound])
+          "Removal did not rebase the move source, destination and now-redundant transfer"
+    check ((EditorDesktopChange.verify original (RemoveDesktop(b,a,RemovalConfirmed)) b a [c,"Work"]).IsNone &&
+           (EditorDesktopChange.verify original AddDesktop c a [b,"Reading";a,"Work";c,""]).IsNone &&
+           (EditorDesktopChange.verify original AddDesktop c d (baseTabs@[c,""])).IsNone &&
+           not (EditorDesktopChange.valid (RemoveDesktop(a,c,OnlyIfEmpty x)) (baseTabs@[c,""])))
+          "A changed desktop order, wrong fallback, missing current desktop or reused name passed verification"
+    printfn "PASS: desktop creation, cancellation, guarded removal, fallback, history and stale shell results."
+
 /// The full order can alternate between two apps even though the strip has just two stops.
 let checkInlineStacks() =
     let browser = [for i in 1..6 -> IntPtr i]
@@ -311,7 +1511,7 @@ let checkInlineStacks() =
     check (plan.groups.Head.reorder && plan.groups.Head.tabs=after.tabs && snd plan.groups.Head.stackChange.Value=after.stackState)
         "Saving a cross-stack insert changed the staged order or copied the editor's disclosure state"
 
-    // Exercise the actual toolbar and the independent capsule hit area in multi-select mode.
+    // Exercise keyboard reordering, Ctrl-selection and the independent stack capsule.
     let native = GroupEditorForm(original,[{group=row.group;frame=Rect(Pt(),Sz(1280,800));active=n}],windows,None,
                                  previews=false,stackMode="Accordion",appKey=app,stackFront=[n;browser.[1];b])
     let effects = TabReveal.forced
@@ -320,14 +1520,11 @@ let checkInlineStacks() =
         native.Show()
         let host = Control.FromHandle(native.Handle)
         host.ClientSize <- Size(Dpi.scale 720,Dpi.scale 568)
-        let controls = host.Controls |> Seq.cast<Control> |> Seq.collect(fun c -> c.Controls |> Seq.cast<Control>)
-        let button name = controls |> Seq.find(fun c -> c.AccessibleName=tr name) :?> Button
-        let left,right = button Strings.GroupEditor.moveLeft,button Strings.GroupEditor.moveRight
-        let stack,multi = button Strings.TabMenu.stack,button Strings.GroupEditor.multiSelect
         let top() = native.Layout.rows.Head
         let click p = native.MouseDown p; native.MouseUp p
+        let mark p = native.MouseDown(p,Keys.Control); native.MouseUp p
         let clicked i = click (point (top()).blocks.[i].capsule)
-        let pick h = click (point (snd ((top()).tabs |> List.find(fst >> (=) h))))
+        let pick h = mark (point (snd ((top()).tabs |> List.find(fst >> (=) h))))
         let settled() = pumpUntil "The stack transition never settled" (fun () -> not native.Morphing)
         let folded = (top()).tabs
         check ((top()).blocks.Head.angle= -90) "An accordion stack did not start with a right arrow"
@@ -373,25 +1570,24 @@ let checkInlineStacks() =
         TabReveal.forced <- Some true
         clicked 0
         settled()
-        check (not left.Enabled && right.Enabled && stack.Enabled) "Toolbar did not recognize the first stack"
+        native.Press(Keys.Alt ||| Keys.Left)
+        check (native.Draft=original) "Alt+Left moved the first stack past the beginning"
         host.Refresh()
         use rendered = new Bitmap(host.Width,host.Height)
         host.DrawToBitmap(rendered,Rectangle(Point.Empty,rendered.Size))
         rendered.Save(Path.Combine(__SOURCE_DIRECTORY__,"Debug","group-editor-inline-window.png"))
-        right.PerformClick()
-        check (left.Enabled && not right.Enabled && (top()).blocks.Head.members=editor) "The move button lost the selection or moved individual members"
-        left.PerformClick()
+        native.Press(Keys.Alt ||| Keys.Right)
+        check ((top()).blocks.Head.members=editor) "Alt+Right lost the selection or moved individual members"
+        native.Press(Keys.Alt ||| Keys.Left)
         check ((top()).blocks.Head.members=browser) "Moving a stack back did not restore the first visible position"
-        multi.PerformClick()
         pick b
         let bounds = (top()).blocks.[1].bounds
-        click (Point(bounds.Left+Dpi.scale 32,(point bounds).Y))
+        mark (Point(bounds.Left+Dpi.scale 32,(point bounds).Y))
         pick n
-        check (native.MarkedTabs=[b;n] && stack.Enabled && not left.Enabled && not right.Enabled)
+        check (native.MarkedTabs=[b;n])
             "Switching stacks during multi-select discarded the first member"
-        stack.PerformClick()
-        check native.MenuOpen "The toolbar did not open a stack menu for a mixed selection"
-        native.DismissMenu()
+        check (native.TabMenu b |> List.exists(function CmiDeferred(title,_) -> title=tr Strings.TabMenu.stack | _ -> false))
+              "The context menu lost stack operations for selected tabs in different stacks"
         native.ButtonDown(MouseButtons.Right,point (top()).blocks.[1].capsule)
         check native.MenuOpen "The stack header had no context menu"
         let menu = OS().windowsInZorder.list |> List.pick(fun window ->
@@ -704,11 +1900,8 @@ let main() =
             let historyButton name = children |> Seq.find(fun c -> c.AccessibleName=tr name) :?> Button
             let undo = historyButton Strings.GroupEditor.undo
             let redo = historyButton Strings.GroupEditor.redo
-            let left,right = historyButton Strings.GroupEditor.moveLeft,historyButton Strings.GroupEditor.moveRight
-            let stack,multi = historyButton Strings.TabMenu.stack,historyButton Strings.GroupEditor.multiSelect
-            check (not left.Enabled && not right.Enabled && not stack.Enabled && multi.Enabled &&
-                   ([redo;left;right;stack;multi;button] |> List.filter(fun b -> b.Visible) |> List.pairwise |> List.forall(fun (a,b) -> a.Right<=b.Left)))
-                  "Stack actions had no selection or overlapped an existing toolbar control"
+            let tools = children |> Seq.filter(fun c -> c.Visible && c.Left<button.Left) |> Seq.toList
+            check (tools=[undo :> Control;redo :> Control]) "Extra buttons returned beside Undo and Redo"
             check (not undo.Enabled && not redo.Enabled && redo.Right<button.Left) "The history buttons started active or overlapped Group by app"
             button.PerformClick()
             check (organizer.Draft=organized && not organizer.IsClosed && organizer.Plan=DesktopPlan.make desk organized)
@@ -1309,6 +2502,13 @@ let main() =
             let centre (r:Rectangle) = Point(r.X+r.Width/2,r.Y+r.Height/2)
             let tabIn (row:GroupEditorRowLayout) hwnd = row.tabs |> List.find(fun (each,_) -> each=hwnd) |> snd
             checkInlineStacks()
+            checkDesktopTransfers()
+            checkDesktopSwitch()
+            checkDesktopIcons()
+            checkDesktopRename()
+            checkDesktopPages()
+            checkEditedDesktopRows()
+            checkDesktopManagement()
             do
                 let row = GroupDraft.ofGroup (IntPtr 1) [a;b;c;d;e] Set.empty Single
                 let original = DesktopDraft.ofDesktop [row] [f]
@@ -2286,9 +3486,13 @@ let main() =
             member _.groupShortcuts() = []
             member _.setGroupShortcut _ = true
             member _.shortcutHolder _ = None})
+        let desk = Guid.NewGuid()
+        use combine = new ManualResetEventSlim()
         let desktop = Desktop({new IDesktopNotification with
                                 member _.dragDrop _ = ()
-                                member _.dragEnd _ = ()}, api, InvokerService.invoker :> IDispatcher)
+                                member _.dragEnd _ = ()}, api, InvokerService.invoker :> IDispatcher,
+                              taskbarPlugin=(fun () -> SuperBarPlugin((fun h -> combine.IsSet && Services.get<WindowGroup>().canShareInput h),
+                                  desktopOf=(fun _ -> Some desk),placeDesktop=(fun _ -> true)) :> IPlugin))
         let desktopApi = desktop :> IDesktop
         desktopRef.Value <- Some desktopApi
         let onGroup (info:GroupInfo) action =
@@ -2303,6 +3507,7 @@ let main() =
             OS().windowFromHwnd(form.Handle).showWindow(ShowWindowCommands.SW_SHOWNOACTIVATE)
             form
         let forms = [for x in [60;70;80;90;100;110] -> shown x]
+        let transfers = [for x in [120;130;140;150] -> shown x]
         let w1,w2,w3,w4,w5,loose = forms.[0].Handle,forms.[1].Handle,forms.[2].Handle,forms.[3].Handle,forms.[4].Handle,forms.[5].Handle
         let groupA = desktopApi.createGroup(false) :?> GroupInfo
         let groupB = desktopApi.createGroup(false) :?> GroupInfo
@@ -2311,6 +3516,8 @@ let main() =
             for hwnd in [w4;w5] do (groupB :> IGroup).addWindow(hwnd,false)
             pumpUntil "The fixture groups did not take their windows" (fun () -> order groupA=[w1;w2;w3] && order groupB=[w4;w5])
             pumpUntil "The fixture groups did not settle" (fun () -> onGroup groupA (fun g -> g.isPlacementIdle) && onGroup groupB (fun g -> g.isPlacementIdle))
+            checkGroupDesktopSave groupB w4 w5 loose suspended
+            check (order groupB=[w4;w5]) "Moving a group reordered its tabs"
             // The order set: the windows named first, the rest after as they were.
             (groupA :> IGroup).run(SetTabOrder [w3;w1])
             pumpUntil "SetTabOrder did not put the named windows first" (fun () -> order groupA=[w3;w1;w2])
@@ -2337,6 +3544,8 @@ let main() =
             check (suspended.Value=0) "Tab monitoring was not resumed after the run"
             let result = outcome.Value.Value
             check (result.moved=3 && result.made=1 && result.detached=1 && result.skipped=[]) (sprintf "The outcome is not as expected: %A" result)
+            check (result.movedIncluding (set [w4;w5])=4)
+                  "The save summary counted a window twice when it changed both desktop and group"
             check (detached.Count=1 && detached.[0]=w2) "The window made loose was not detached"
             // The split's tabs keep layout order in the strip, so the pair reads left to right.
             pumpUntil "The first group did not end up with its two windows" (fun () -> List.sort (order groupA)=List.sort [w1;w4])
@@ -2376,6 +3585,38 @@ let main() =
             applyPlan plan |> ignore
             check (onGroup made.Head (fun g -> g.ts.stackGroups=[[Tab loose;Tab w3]] && g.ts.stackStyle(Tab loose)=Some StackDropdown))
                 "A stack-only save missed the live strip or its local style"
+            // A single save can exchange groups across pages. The native strips
+            // keep their own tab state while Explorer changes the desktop IDs.
+            let firstDesk,secondDesk = Guid.NewGuid(),Guid.NewGuid()
+            let splitRow = {strip=Some groupA.hwnd;members=[w1;w4];origin=firstDesk;destination=secondDesk}
+            let stackRow = {strip=Some made.Head.hwnd;members=[loose;w3];origin=secondDesk;destination=firstDesk}
+            let snapshot = DesktopDraft.ofDesktop [GroupDraft.ofGroup groupA.hwnd splitRow.members Set.empty Single;stacked] []
+            let initialDesks = Map.ofList [w1,firstDesk;w4,firstDesk;loose,secondDesk;w3,secondDesk]
+            let mutable desks = initialDesks
+            let desktopOf h = desks.TryFind h
+            let shell =
+                {available=set [secondDesk;firstDesk];location=desktopOf;eligible=(fun _ _ _ -> true)
+                 move=(fun h _ target -> desks <- desks.Add(h,target); true)}
+            let inventory =
+                {desktops={visible=firstDesk;tabs=[firstDesk,"One";secondDesk,"Two"];locations=desks;movable=set (Map.keys desks)}
+                 identities=initialDesks |> Map.map(fun h _ -> EditorDesktopInventory.identity h)}
+            let splitState() = onGroup groupA (fun g -> g.layout,g.lorder.list,g.topWindow,PinnedTabs.contains w1)
+            let stackState() = onGroup made.Head (fun g -> g.ts.stackGroups,g.ts.stackStyle(Tab loose),g.lorder.list,g.topWindow)
+            let groups = Map.ofList [groupA.hwnd,groupA;made.Head.hwnd,made.Head]
+            onGroup groupA (fun g -> g.setTabPinned(w1,true))
+            try
+                let splitBefore,stackBefore = splitState(),stackState()
+                let mutable saved = None
+                EditorDesktopTransfer.applyWith {reported=desktopOf;connect=(fun _ -> Some shell)} inventory groups
+                    (snapshot,snapshot) [splitRow;stackRow] [] VirtualDesktop.forget (fun result -> saved <- Some result)
+                pumpUntil "The two-way desktop save did not finish" (fun () -> saved.IsSome)
+                check (saved=Some MovedToDesktop && suspended.Value=0 &&
+                       desks=Map.ofList [w1,secondDesk;w4,secondDesk;loose,firstDesk;w3,firstDesk] &&
+                       splitState()=splitBefore && stackState()=stackBefore)
+                      "A desktop save lost a pin, split, stack, order or active tab"
+            finally
+                onGroup groupA (fun g -> g.setTabPinned(w1,false))
+                for h in Map.keys initialDesks do VirtualDesktop.forget h
             let inlineEditor = GroupEditorForm(rows stacked,[],[],None,previews=false)
             let centre (r:Rectangle) = Point(r.X+r.Width/2,r.Y+r.Height/2)
             let head = centre inlineEditor.Layout.rows.Head.blocks.Head.bounds
@@ -2433,11 +3674,85 @@ let main() =
             let nothing = ref None
             GroupEditorApply.run {detached=[];releaseManual=Map.empty;groups=[];closing=[]} (fun result -> nothing.Value <- Some result)
             check (nothing.Value.IsSome && nothing.Value.Value.moved=0) "An empty plan did not finish at once"
+            // On the hidden desktop there is no Explorer to release proxy owners.
+            // Make the source eligible to combine just as the first write succeeds.
+            let source = desktopApi.createGroup(true) :?> GroupInfo
+            let handles = transfers |> List.map(fun f -> f.Handle)
+            for h in handles do (source :> IGroup).addWindow(h,false)
+            pumpUntil "The transfer group did not settle" (fun () ->
+                order source=handles && onGroup source (fun g -> g.isPlacementIdle))
+            let one,two = handles.Head,List.last handles
+            let staying = handles.[1..2]
+            let target,other = Guid.NewGuid(),Guid.NewGuid()
+            let mutable positions = handles |> List.map(fun h -> h,desk) |> Map.ofList
+            let info =
+                {desktops={visible=desk;tabs=[desk,"A";target,"B";other,"C"];locations=positions;movable=set handles}
+                 identities=positions |> Map.map(fun h _ -> EditorDesktopInventory.identity h)}
+            let before = DesktopDraft.ofDesktop [snapshot source] []
+            let first,pages = EditorPages.split info.desktops before
+            let next,pages = EditorPages.transferTab before one target first pages
+            let rest,pages = EditorPages.transferTab before two other next pages
+            let after = EditorPages.combine rest pages
+            let location h = positions.TryFind h
+            let shell =
+                {available=set [desk;target;other];location=location;eligible=(fun _ _ _ -> true)
+                 move=(fun h _ toDesk -> positions <- positions.Add(h,toDesk); combine.Set(); true)}
+            let mutable result = None
+            EditorDesktopTransfer.applyWith {reported=location;connect=(fun _ -> Some shell)} info (Map.ofList [source.hwnd,source])
+                (before,after) pages.moves handles VirtualDesktop.forget (fun finished -> result <- Some finished)
+            pumpUntil "A multi-destination tab move did not finish" (fun () -> result.IsSome)
+            check (result=Some MovedToDesktop && suspended.Value=0 && positions=info.desktops.locations.Add(one,target).Add(two,other) &&
+                   not (List.exists TaskbarProxies.ownsWindow handles))
+                  "A source re-adopted a departing window or a single-tab move affected another tab"
+            let saved = applyPlan (DesktopPlan.make before after)
+            check (saved.joined=set [one;two] && saved.movedIncluding (set [one;two])=2 && saved.made=2 && saved.skipped.IsEmpty)
+                  "A tab that changed both desktop and group was missed or counted twice"
+            pumpUntil "The remaining windows did not recombine" (fun () ->
+                order source=staying && List.forall TaskbarProxies.ownsWindow staying)
+            for h in [one;two] do
+                check (not(TaskbarProxies.ownsWindow h) &&
+                       desktopApi.groups.any(fun g -> g.windows.list=[h] && (g :?> GroupInfo).group.isManual))
+                      "A transferred tab did not end up in its own group"
+            // The two singleton strips have no Explorer-owned taskbar buttons.
+            // Merge them across desktops, then send their edited row elsewhere.
+            let singleton h = desktopApi.groups.list |> List.find(fun g -> g.windows.list=[h]) :?> GroupInfo
+            let destination,incoming = singleton two,singleton one
+            let info = {info with desktops={info.desktops with visible=other;locations=positions}}
+            let before = DesktopDraft.ofDesktop [snapshot destination;snapshot incoming] []
+            let local,pages = EditorPages.split info.desktops before
+            let remote,pages = EditorPages.select target local pages
+            let remote,pages = EditorPages.transferTab before one other remote pages
+            let local,pages = EditorPages.select other remote pages
+            let combined = DesktopDraft.moveToGroup one 0 None local
+            let rest,pages = EditorPages.transfer 0 desk combined pages
+            let after = EditorPages.combine rest pages
+            let owners = Map.ofList [destination.hwnd,destination;incoming.hwnd,incoming]
+            let send connection =
+                let mutable outcome = None
+                EditorDesktopTransfer.applyWith {reported=location;connect=(fun _ -> Some connection)}
+                    info owners (before,after) pages.moves handles VirtualDesktop.forget (fun value -> outcome <- Some value)
+                pumpUntil "An edited row did not finish moving" (fun () -> outcome.IsSome)
+                outcome.Value
+            let writes = ResizeArray<IntPtr * Guid * Guid>()
+            let refuse h src dst =
+                writes.Add(h,src,dst)
+                h<>one && shell.move h src dst
+            check (send {shell with move=refuse}=DesktopMoveFailed && positions=info.desktops.locations && suspended.Value=0 &&
+                   List.ofSeq writes=[two,other,desk;one,target,desk;two,desk,other])
+                  "A late refusal left part of the edited row on another desktop"
+            check (send shell=MovedToDesktop && suspended.Value=0 && handles |> List.forall(fun h -> location h=Some desk))
+                  "Saving the merged draft used the wrong desktop or moved only part of the group"
+            let applied = applyPlan (DesktopPlan.make before after)
+            check (applied.skipped.IsEmpty && applied.joined=set [one] && order destination=[two;one] && order source=staying)
+                  "The verified destination lost a window while applying the membership change"
+            printfn "PASS: edited rows across live owners, rollback, retry and save."
+            for h in handles do VirtualDesktop.forget h
+            printfn "PASS: individual desktop moves, taskbar ownership, handoff and remaining membership."
             printfn "PASS: group editor model, plan and apply pipeline."
         finally
             for group in desktopApi.groups.list do group.destroy()
             pumpUntil "Groups did not exit" (fun () -> desktop.retainedGroupCount=0)
-            for form in forms do form.Dispose()
+            for form in forms@transfers do form.Dispose()
     finally Environment.CurrentDirectory <- previousDirectory
 
 TestInit.run main

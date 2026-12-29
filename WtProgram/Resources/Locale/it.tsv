@@ -844,15 +844,33 @@ GroupEditor.noNewWindow	L’app non ha aperto una nuova finestra. Potrebbe suppo
 GroupEditor.temporaryTab	Scheda temporanea. Le regole dell’app restano invariate.
 GroupEditor.undo	Annulla (Ctrl+Z)
 GroupEditor.redo	Ripristina (Ctrl+Y)
-GroupEditor.moveLeft	Sposta a sinistra (Alt+←)
-GroupEditor.moveRight	Sposta a destra (Alt+→)
-GroupEditor.multiSelect	Selezione multipla
+GroupEditor.previousDesktops	Mostra i desktop precedenti
+GroupEditor.nextDesktops	Mostra i desktop successivi
 GroupEditor.groupByApp	Raggruppa per app
 GroupEditor.previews	Mostra anteprime
 GroupEditor.previewSetting.caption	Anteprime delle finestre nell’editor dei gruppi
 GroupEditor.previewSetting.description	Mostra le anteprime nell’editor dei gruppi, disponendole su più righe se necessario.
 GroupEditor.previewSetting.keywords	editor gruppi miniatura anteprima
 GroupEditor.title	Modifica gruppi
+GroupEditor.addDesktop	Nuovo desktop
+GroupEditor.removeDesktop	Rimuovi desktop
+GroupEditor.lastDesktop	Mantieni almeno un desktop.
+GroupEditor.desktopChangeFailed	Impossibile confermare la modifica. Verifica con Win+Tab e riapri l’editor dei gruppi.
+GroupEditor.desktopHint	Fai clic per cambiare desktop. Trascina una scheda o una riga su un desktop e salva per spostarla.
+GroupEditor.compactDesktopHint	Trascina schede per spostarle o righe per unirle. Rilascia sul desktop e salva.
+GroupEditor.switchFailed	Windows non ha potuto cambiare desktop. Puoi ancora vedere e modificare i gruppi qui.
+GroupEditor.saveOnDesktop	Prima di salvare, torna al desktop in cui hai aggiunto le nuove schede.
+GroupEditor.currentDesktop	Desktop Windows corrente
+GroupEditor.emptyDesktop	Vuoto
+GroupEditor.renameDesktop	Rinomina desktop
+GroupEditor.renameDesktopHint	Premi Invio per rinominare subito il desktop di Windows o Esc per annullare.
+GroupEditor.renameDesktopFailed	Impossibile rinominare il desktop. Controlla il nome con Win+Tab e riprova.
+GroupEditor.saveGroupFirst	Salva prima le modifiche alle finestre del gruppo.
+GroupEditor.desktopUnavailable	Windows non può spostare tutte le finestre del gruppo.
+GroupEditor.desktopPending	Salva per applicare le modifiche a tutti i desktop.
+GroupEditor.moveToDesktop	Sposta l’intero gruppo sul desktop
+GroupEditor.desktopFailed	Impossibile salvare. Controlla le finestre e i desktop, poi riprova.
+GroupEditor.desktopIncomplete	Alcune finestre potrebbero trovarsi su un altro desktop. Controlla con Win+Tab prima di modificare di nuovo.
 GroupEditor.save	Salva
 GroupEditor.hint	Trascina le schede lungo la barra o su un riquadro. Il pulsante nell’angolo divide il riquadro. Fai clic destro su una scheda per altre opzioni. Premi Esc per tornare indietro.
 GroupEditor.noGroup	Su questo desktop non ci sono gruppi o finestre da modificare.
