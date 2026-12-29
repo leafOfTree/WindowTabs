@@ -861,6 +861,7 @@ module Strings =
         let customTabColor = loc "Settings.customTabColor"
         let clearTabColor = loc "Settings.clearTabColor"
         let rememberTabColor = loc "Settings.rememberTabColor"
+        let rememberTitleColor = Localization.literal "Remember color for this title" // TODO(l10n)
         let rememberGroupColor = loc "Settings.rememberGroupColor"
         let tabColorNames = [|
             loc "Settings.tabColorNames.0"; loc "Settings.tabColorNames.1"
@@ -1624,11 +1625,15 @@ module Strings =
         let rememberTabColor = { caption=loc "Commands.rememberTabColor.caption"
                                  description=loc "Commands.rememberTabColor.description"
                                  keywords=colorWords }
+        // TODO(l10n): the caption and the description.
+        let rememberTitleColor = { caption=Localization.literal "Remember tab color for this title"
+                                   description=Localization.literal "Use this tab’s color for this app’s windows with the same title, after a restart too. Run the command again to remove the saved color."
+                                   keywords=colorWords }
         let rememberGroupColor = { caption=loc "Commands.rememberGroupColor.caption"
                                    description=loc "Commands.rememberGroupColor.description"
                                    keywords=colorWords }
         let clearTabColor = { caption=loc "Commands.clearTabColor.caption"
-                              description=loc "Commands.clearTabColor.description"
+                              description=loc "Commands.clearTabColor.description" // TODO(l10n): also names the title's colour now.
                               keywords=colorWords }
         let moveTabLeft = { caption=loc "Commands.moveTabLeft.caption"
                             description=loc "Commands.moveTabLeft.description"

@@ -751,6 +751,17 @@ let main() =
         let colors = api.getValue("appTabColors") :?> Map<string,string>
         check (colors.[@"C:\Apps\Editor.exe"]="#1234AB") "App colours did not survive save/reset/reload with their path"
         check (isNull (SettingsCatalog.resetRoot api.root true false).["appTabColors"]) "Clear rules retained app colours"
+        // Colours kept by title are the user's own records too.
+        TabTitleColors.save @"C:\Apps\Editor.exe" "Budget" (Some(PaletteColor 4))
+        api.root <- SettingsCatalog.resetRoot api.root false false
+        check (TabTitleColors.remembered @"D:\Other\editor.exe" "budget") "Title colours did not survive save/reset/reload"
+        check (isNull (SettingsCatalog.resetRoot api.root true false).["tabTitleColors"]) "Clear rules retained title colours"
+        TabTitleColors.chosen "editor.exe" "Budget" (PaletteColor 5)
+        TabTitleColors.chosen "editor.exe" "Other" (PaletteColor 5)
+        let titles = api.getValue("tabTitleColors") :?> TabTitleColor list
+        check (TitleColors.colorOf titles "editor.exe" "Budget"=Some(PaletteColor 5) && titles.Length=1) "Choosing a colour did not follow a remembered title, or remembered another"
+        TabTitleColors.save "editor.exe" "Budget" None
+        check (not (TabTitleColors.remembered "editor.exe" "Budget")) "A title's colour was not forgotten"
         check (Theme.parseTabColor "#notrgb"=None && Theme.parseTabColor "#001122"=Some(CustomColor(System.Drawing.Color.FromArgb(0,17,34)))) "Colour validation accepted malformed input"
         check (Theme.parseTabColor "palette:3"=Some(PaletteColor 3) && Theme.parseTabColor "palette:15"=Some(PaletteColor 15) && Theme.parseTabColor "palette:17"=Some(PaletteColor 17) && Theme.parseTabColor "palette:18"=None && Theme.parseTabColor "palette:-1"=None) "Palette colour validation failed"
         check (Theme.formatTabColor (PaletteColor 3)="palette:3" && Theme.formatTabColor (CustomColor(System.Drawing.Color.FromArgb(0,17,34)))="#001122") "Tab colours did not format for saving"
@@ -883,7 +894,7 @@ let main() =
             check (List.contains (tr Strings.Settings.customTabColor) labels && List.last labels=tr Strings.Settings.clearTabColor) "The tab colour list left out Custom or Clear"
             // Each found by name among the actions too, not only inside Tab color….
             let actions = CommandPalette.actionsPage IntPtr.Zero
-            for caption in [Strings.Commands.customTabColor;Strings.Commands.rememberTabColor;Strings.Commands.clearTabColor] do
+            for caption in [Strings.Commands.customTabColor;Strings.Commands.rememberTabColor;Strings.Commands.rememberTitleColor;Strings.Commands.clearTabColor] do
                 check (actions.entries |> List.exists(fun entry -> entry.title=tr caption.caption && TabSearch.matches "color" entry)) (sprintf "%s is not an action of its own" (tr caption.caption))
         | _ -> failwith "The tab colour command did not list colours"
         // A colour remembered for an app follows the colour chosen for its tabs, and only then.

@@ -415,6 +415,34 @@ let main() =
             observeFilter <- ignore
             check (filterCalls=1) "A changed window was filtered more than once before grouping"
             pumpUntil "The tabbable workspace probe was not grouped" (fun () -> (groupOf hwnd).IsSome)
+            // Name notifications during a resize are coalesced. No second event is required on release.
+            let info = (groupOf hwnd).Value :?> GroupInfo
+            let onGroup action =
+                let mutable result = None
+                info.invokeGroup(fun () ->
+                    let value = action info.group
+                    dispatcher.Post(fun () -> result <- Some value))
+                pumpUntil "No reply from the colour probe" (fun () -> result.IsSome)
+                result.Value
+            let original = probe.Text
+            let after = "Changed while resizing"
+            let rules = api.getValue "tabTitleColors"
+            try
+                TabTitleColors.save path original (Some(PaletteColor 1))
+                TabTitleColors.save path after (Some(PaletteColor 2))
+                let color() = onGroup (fun group -> group.tabColor hwnd)
+                pumpUntil "Initial title colour was not applied" (fun () -> color()=Some(PaletteColor 1))
+                onGroup (fun group -> group.onEnterMoveSize())
+                probe.Text <- after
+                onGroup (fun group -> group.main(hwnd,WinEvent.EVENT_OBJECT_NAMECHANGE))
+                onGroup (fun group -> group.onExitMoveSize())
+                check (color()=Some(PaletteColor 2)) "Releasing the window left its old title colour"
+                probe.Text <- original
+                onGroup (fun group -> group.main(hwnd,WinEvent.EVENT_OBJECT_NAMECHANGE))
+                pumpUntil "A normal name change did not restore the colour" (fun () -> color()=Some(PaletteColor 1))
+            finally
+                probe.Text <- original
+                api.setValue("tabTitleColors",rules)
             let ws = Workspace(name="Ungrouped probe")
             let saved = WorkspaceGroup(name="Probe",independent=true,placement=OS().windowFromHwnd(hwnd).placement)
             saved.addWindow(WorkspaceWindow(name="probe",title=probe.Text,processPath=path,zorder=0,matchType=WorkspaceWindowTitleMatchType.ExactMatch))

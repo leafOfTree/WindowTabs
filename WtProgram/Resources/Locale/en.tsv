@@ -738,7 +738,7 @@ Commands.rememberTabColor.description	Use this tab’s color as the default for 
 Commands.rememberGroupColor.caption	Remember tab color for this group
 Commands.rememberGroupColor.description	Use this tab’s color as the default for a cross-app or manually created group. Run the command again to remove the saved group color.
 Commands.clearTabColor.caption	Clear tab color
-Commands.clearTabColor.description	Clear the active tab’s color and any colors saved for its app and group.
+Commands.clearTabColor.description	Clear the active tab’s color and any colors saved for its app, title and group.
 Commands.moveTabLeft.caption	Move tab left
 Commands.moveTabLeft.description	Move the active tab one place left, or up on a vertical tab bar.
 Commands.moveTabLeft.keywords	reorder up

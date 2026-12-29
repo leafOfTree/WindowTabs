@@ -2213,7 +2213,11 @@ type Program(lifetime:LifetimeScope, ?settings:Settings, ?readMergeDesktop:IntPt
 
         member x.getTabColor(hwnd,peers) =
             let path = windowColors.path hwnd (fun () -> try os.windowFromHwnd(hwnd).pid.processPath with _ -> "")
-            windowColors.resolveIn (this.groupColorOf hwnd peers) hwnd path settingsManager.settings.tabColorMode settingsManager.settings.appTabColors peers
+            // A colour kept for the window's title says more about it than its group's or its app's.
+            let kept =
+                TabTitleColors.matching settingsManager.settings.tabTitleColors path hwnd
+                |> Option.orElseWith(fun () -> this.groupColorOf hwnd peers)
+            windowColors.resolveIn kept hwnd path settingsManager.settings.tabColorMode settingsManager.settings.appTabColors peers
 
         member x.getTabColors(hwnds,peers) = hwnds |> List.map(fun hwnd -> (x :> IProgram).getTabColor(hwnd,peers))
 

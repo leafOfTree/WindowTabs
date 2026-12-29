@@ -1189,6 +1189,52 @@ let main() =
         check (colors.resolveIn None c "editor.exe" "ByWindow" Map.empty peers=existing.[2]) "A group without a colour changed the automatic colours"
         colors.setOverride a (Some red)
         check (colors.resolveIn group a @"C:\Apps\EDITOR.EXE" "ByWindow" remembered peers=Some red) "A group's colour overrode the colour chosen for the tab"
+        // Colours kept by window title: for the app's own windows of that name, wherever it is installed.
+        let titled title color : TabTitleColor = { processPath = @"C:\Apps\Editor.exe"; title=title; matchType=TitleColors.exact; color=color }
+        let titles = [titled "Budget" "#112233";titled "Notes" "palette:3"]
+        let budget = Some(CustomColor(Color.FromArgb(17,34,51)))
+        check (TitleColors.colorOf titles @"D:\Moved\EDITOR.EXE" "budget"=budget) "A title's colour depended on case or on the app's directory"
+        check (TitleColors.colorOf titles "editor.exe" "Notes"=Some(PaletteColor 3)) "A title did not keep a palette colour"
+        check (TitleColors.colorOf titles "other.exe" "Budget"=None) "A title's colour reached another app"
+        check (TitleColors.colorOf titles "editor.exe" "Budget 2027"=None && TitleColors.colorOf titles "editor.exe" ""=None) "An exact title matched part of one, or none"
+        let patterns = [{ titled "Budget" "palette:1" with matchType=1 };{ titled "(" "palette:2" with matchType=4 };titled "Budget 2027" "palette:4"]
+        check (TitleColors.colorOf patterns "editor.exe" "Budget 2026"=Some(PaletteColor 1)) "The start of a title did not match, or an unusable pattern stopped the others"
+        check (TitleColors.colorOf patterns "editor.exe" "Budget 2027"=Some(PaletteColor 4)) "An exact title did not come before a pattern"
+        let another = { titled "Budget" "palette:5" with processPath="other.exe" }
+        check (TitleColors.colorOf (another::titles) "editor.exe" "Budget"=budget && TitleColors.colorOf (another::titles) "other.exe" "Budget"=Some(PaletteColor 5)) "Two apps could not keep a colour for the same title"
+        // Kept, changed and forgotten one title at a time.
+        let changed = TitleColors.set titles @"D:\Moved\editor.exe" "BUDGET" (Some(PaletteColor 6))
+        check (changed.Length=2 && TitleColors.colorOf changed "editor.exe" "Budget"=Some(PaletteColor 6)) "Remembering a title again added a second colour for it"
+        check (TitleColors.set titles "editor.exe" "Budget" None=[titles.[1]]) "Forgetting a title's colour took another's"
+        check (not (TitleColors.remembers patterns "editor.exe" "Budget")) "A pattern counted as the colour remembered for its text"
+        check (TitleColors.kept titles "editor.exe" "budget"=budget && TitleColors.kept patterns "editor.exe" "Budget 2026"=None) "The colour kept for a title was not that title's own"
+        // The settings file: what cannot be used is left out and the rest stays.
+        let root = Bemo.Json.JObject()
+        root.["tabTitleColors"] <- TitleColors.write (titles @ patterns)
+        check (TitleColors.read root=titles @ [patterns.[0];patterns.[2]]) "Title colours did not survive being saved"
+        let mixed = Bemo.Json.JObject.Parse "{\"tabTitleColors\":[5,{\"title\":\"A\"},{\"processPath\":\"a.exe\",\"title\":\"A\",\"color\":\"#nothex\"},{\"processPath\":\"a.exe\",\"title\":\"A\",\"color\":\"#010203\"}]}"
+        check ((TitleColors.read mixed).Length=1) "One unusable title colour took the others with it"
+        check ((TitleColors.read (Bemo.Json.JObject())).IsEmpty) "Settings from before title colours could not be read"
+        // The display caption is shortened. Two native titles may differ only past that point.
+        do
+            let prefix = String('x',4096)
+            use a = new Form(Text=prefix+"A")
+            use b = new Form(Text=prefix+"B")
+            let key = TabTitleColors.titleOf a.Handle
+            root.["tabTitleColors"] <- TitleColors.write [titled key "palette:4"]
+            let saved = TitleColors.read root
+            check (key=a.Text && TitleColors.colorOf saved "editor.exe" a.Text=Some(PaletteColor 4) &&
+                   TitleColors.colorOf saved "editor.exe" (TabTitleColors.titleOf b.Handle)=None)
+                  "Distinct long titles collided or the full saved title was lost"
+        let unrelated = [{titled "^(a+)+$" "palette:1" with matchType=4}]
+        check ((TitleColors.forApp unrelated "other.exe").IsNone) "An unrelated app would run another app's regex"
+        // A long list costs each title no more than a short one.
+        let many = [for n in 1..5000 -> titled (sprintf "Window %d" n) "palette:1"]
+        let lookup = (TitleColors.forApp many "editor.exe").Value
+        lookup "Window 1" |> ignore
+        let watch = Diagnostics.Stopwatch.StartNew()
+        for n in 1..20000 do lookup (sprintf "Window %d" n) |> ignore
+        check (watch.ElapsedMilliseconds<2000L) (sprintf "20000 title lookups among 5000 took %dms" watch.ElapsedMilliseconds)
         // Close tabs to the right: the tabs after one along the strip; none after the last, or for a tab not on it.
         check (TabOrder.after [1;2;3;4] 2=[3;4] && TabOrder.after [1;2;3] 3=[] && TabOrder.after [1;2;3] 9=[]) "The tabs after one are not the rest of the strip"
         // A Store app's frame never owns the strip, which took no clicks while it did; any other
