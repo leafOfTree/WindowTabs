@@ -863,6 +863,26 @@ module Strings =
         let rememberTabColor = loc "Settings.rememberTabColor"
         let rememberTitleColor = loc "Settings.rememberTitleColor"
         let rememberTitlePartColor = loc "Settings.rememberTitlePartColor"
+        /// The ellipsis in each language marks the place for the saved part of the title.
+        let titlePartColorLabel (part:string option) =
+            match part with
+            | None -> rememberTitlePartColor
+            | Some value ->
+                let text = value.Replace("\t"," ").Replace("\r"," ").Replace("\n"," ")
+                let elements = System.Globalization.StringInfo(text)
+                let short = if elements.LengthInTextElements>28 then elements.SubstringByTextElements(0,27)+"…" else text
+                LocalizedText.dynamic (fun code ->
+                    let quoted =
+                        match code with
+                        | "zh" | "th" -> "“"+short+"”"
+                        | "zh-Hant" | "ja" -> "「"+short+"」"
+                        | "de" | "pl" -> "„"+short+"“"
+                        | "fr" -> "« "+short+" »"
+                        | "ru" | "uk" | "es" -> "«"+short+"»"
+                        | _ -> "“"+short+"”"
+                    let label = rememberTitlePartColor.forLanguage code
+                    let gap = if label.EndsWith("…") && code<>"th" then " " else ""
+                    label.Replace("…",gap+quoted))
         let titleContains = loc "Settings.titleContains"
         let titlePartHint = loc "Settings.titlePartHint"
         let rememberGroupColor = loc "Settings.rememberGroupColor"

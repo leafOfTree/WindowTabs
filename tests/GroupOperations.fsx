@@ -3081,13 +3081,30 @@ let main() =
                 // Remember color for this group sits in the colour menu after the app's: greyed with
                 // nothing to keep, ticked while the group keeps a colour, and chosen again forgets it.
                 let colorItems hwnd = popupItems Strings.Settings.tabColors hwnd
-                // A colour, or remembering one, keeps the menu up so the other can follow; the rest close it.
+                // The picker and title prompt need the menu out of the way. Inline choices keep it open.
                 let stays (item:CmiRegular) = List.contains MenuItemFlags.staysOpen item.flags.list
-                check (colorItems handles.Head |> List.forall(fun item ->
-                           stays item = not (List.contains item.text [Localization.tr Strings.Settings.customTabColor;Localization.tr Strings.Settings.clearTabColor])))
-                      "Choosing a colour, or remembering one, closes the tab menu, or Custom… or Clear color keeps it up"
+                let closes = [tr Strings.Settings.customTabColor; tr Strings.Settings.rememberTitlePartColor; tr Strings.Settings.clearTabColor]
+                for item in colorItems handles.Head do
+                    check (stays item <> List.contains item.text closes) (sprintf "Unexpected menu lifetime for %s" item.text)
                 let groupColorItem hwnd = colorItems hwnd |> List.find(fun item -> item.text=Localization.tr Strings.Settings.rememberGroupColor)
                 let ticked (item:CmiRegular) = item.flags.list |> List.exists(fun flag -> flag &&& MenuFlags.MF_CHECKED<>0)
+                let previousTitle = onHelper(fun () -> forms.Head.Text)
+                let previousRules = api.getValue "tabTitleColors"
+                try
+                    onHelper(fun () -> forms.Head.Text <- "Draft - R&D - Editor")
+                    let path = OS().windowFromHwnd(handles.Head).pid.processPath
+                    let rules = TitleColors.setPart [] path "R&D" (Some(PaletteColor 2))
+                    api.setValue("tabTitleColors",box rules)
+                    let saved = colorItems handles.Head |> List.find(fun item -> item.text.Contains "R&&D")
+                    check (ticked saved && stays saved && not (saved.text.Contains "Draft"))
+                          "The checked menu item should show the saved text and keep the menu open when unchecked"
+                    onGroup(fun _ -> saved.click())
+                    check (colorItems handles.Head |> List.exists(fun item ->
+                               item.text=tr Strings.Settings.rememberTitlePartColor && not (ticked item) && not (stays item)))
+                          "Forgetting a partial title did not restore the prompt action"
+                finally
+                    api.setValue("tabTitleColors",previousRules)
+                    onHelper(fun () -> forms.Head.Text <- previousTitle)
                 let texts = colorItems handles.Head |> List.map(fun item -> item.text)
                 check (List.findIndex ((=) (Localization.tr Strings.Settings.rememberGroupColor)) texts = List.findIndex ((=) (Localization.tr Strings.Settings.rememberTabColor)) texts+1)
                       "Remember color for this group does not follow Remember color for this app"

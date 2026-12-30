@@ -879,7 +879,7 @@ module Commands =
                   yield keyed "remember-title-color" (choice (tr Strings.Settings.rememberTitleColor) (if titleColorRemembered hwnd then "✓" else "") (fun () -> rememberTitleColor hwnd))
               match TabTitleColors.partChoice hwnd path title current with
               | Some(part,run) ->
-                  yield keyed "remember-title-part-color" (choice (tr Strings.Settings.rememberTitlePartColor) (if part.IsSome then "✓" else "") run)
+                  yield keyed "remember-title-part-color" (choice (tr (Strings.Settings.titlePartColorLabel part)) (if part.IsSome then "✓" else "") run)
               | None -> ()
               if canRememberTabColor hwnd then
                   yield keyed "remember-tab-color" (choice (tr Strings.Settings.rememberTabColor) (if remembered then "✓" else "") (fun () -> rememberTabColor hwnd))

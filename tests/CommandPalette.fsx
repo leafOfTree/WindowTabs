@@ -444,7 +444,7 @@ let main() =
             let part = title.Substring(1).ToUpperInvariant()
             let rules() = api.getValue "tabTitleColors" :?> TabTitleColor list
             let original = rules()
-            let option() = choicesOf "tab-color" active |> List.find(fun item -> item.label=tr Strings.Settings.rememberTitlePartColor)
+            let option() = choicesOf "tab-color" active |> List.find(fun item -> item.shortcutKey=Some "remember-title-part-color")
             let prompt() =
                 pump 50
                 let form = Application.OpenForms |> Seq.cast<Form> |> Seq.find(fun f -> f.Name="title-color-prompt")
@@ -461,11 +461,14 @@ let main() =
                 note (not (form.AcceptButton :?> Control).Enabled) "The prompt accepted text outside this title"
                 form.CancelButton.PerformClick()
                 note (form.IsDisposed && rules()=original) "Cancel kept the title prompt or changed the rules"
+                note ((option()).label=tr Strings.Settings.rememberTitlePartColor) "An unsaved partial title showed a value"
                 (option()).run() |> ignore
                 let form,editor = prompt()
                 editor.Text <- part
                 form.AcceptButton.PerformClick()
-                note (form.IsDisposed && (option()).detail="✓") "The partial title was not checked after saving"
+                let saved = option()
+                note (form.IsDisposed && saved.detail="✓" && saved.label.Contains part && not (saved.label.Contains title))
+                     "The palette did not show the saved part of the title beside its check mark"
                 let expected = Some(PaletteColor Theme.tabColorOrder.Head)
                 note (TitleColors.colorOf (rules()) path ("New "+title)=expected && not (TabTitleColors.remembered path title))
                      "A partial title was saved as an exact one"

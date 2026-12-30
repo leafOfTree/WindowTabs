@@ -972,10 +972,11 @@ type TabStripDecorator(group:WindowGroup) as this =
                     CmiRegular({text=tr Strings.Settings.rememberTitleColor;image=None
                                 flags=(checkedFlag titleRemembered).appendList staysOpen |> fun flags -> if String.IsNullOrWhiteSpace title || (not titleRemembered && currentColor.IsNone) then flags.append(MenuFlags.MF_GRAYED) else flags
                                 click=fun() -> TabTitleColors.save processPath title (if titleRemembered then None else currentColor)})
-                    CmiRegular({text=tr Strings.Settings.rememberTitlePartColor;image=None
-                                flags=match partChoice with
-                                      | None -> List2([MenuFlags.MF_GRAYED])
-                                      | Some(part,_) -> checkedFlag part.IsSome
+                    // Opening the prompt closes the menu. Forgetting a match just refreshes its tick.
+                    let part = partChoice |> Option.bind fst
+                    let label = tr (Strings.Settings.titlePartColorLabel part)
+                    CmiRegular({text=label.Replace("&","&&");image=None
+                                flags=if part.IsSome then (checkedFlag true).appendList staysOpen else grayed partChoice.IsNone
                                 click=fun () -> partChoice |> Option.iter(fun (_,run) -> run())})
                     CmiRegular({text=tr Strings.Settings.rememberTabColor;image=None
                                 flags=(checkedFlag remembered).appendList staysOpen |> fun flags -> if not remembered && currentColor.IsNone then flags.append(MenuFlags.MF_GRAYED) else flags
