@@ -1524,11 +1524,14 @@ type TabSprite<'id> = {
         match this.frameMaterial with
         | Some(Decorative motif) ->
             let cardLayout =
-                if motif<>TabMotif.MagicCards || this.onlyIcon then 0,0.f,0 else
-                let iconRight = if this.displayInfo.stack.IsSome then 0 else this.iconLocation.x+this.iconSize.width
-                let bounds = Rect(this.textLocation,this.textSize).Rectangle
-                let title = TabTitle.visibleSize g this.displayInfo.text this.displayInfo.textFont bounds
-                iconRight,float32 bounds.Left+title.Width,this.closeButtonLocation.x
+                if motif<>TabMotif.MagicCards then TabDecorations.CompactCard,None else
+                let detail = TabDecorations.cardDetail this.appearance.tabHeight
+                if detail=TabDecorations.CompactCard || not this.isTop || this.onlyIcon then detail,None else
+                // Follow the trailing control, never the measured title.
+                let x =
+                    if this.showCloseButton || this.displayInfo.isPinned then this.closeButtonLocation.x - Dpi.scale 12
+                    else this.size.width - this.edgeWidth - Dpi.scale 10
+                detail,(if x >= this.textLocation.x+Dpi.scale 9 then Some x else None)
             TabDecorations.paint g path motif this.fillColor this.textColor this.appearance.tabBorderColor
                                  this.indicatorSource this.isTop this.inColumn this.straightEdgeAtStart
                                  this.displayInfo.icon cardLayout
@@ -2589,7 +2592,6 @@ type TabStripSprite<'id> when 'id : equality = {
                 | fill -> fill,tab.barColor
             let slot =
                 { tab with size=bounds.Size.Sz; isTop=false; roundLeft=false; roundRight=true
-                           onlyIcon=match fill with MaterialFill(Decorative TabMotif.MagicCards,_) -> true | _ -> tab.onlyIcon
                            displayInfo={tab.displayInfo with tint=(if not this.isVertical && tab.filled then tab.displayInfo.tint else None); bgColor=None; activeIndicator="Off"}
                            appearance={tab.appearance with tabNormalBgColor=bar; tabEffects={tab.appearance.tabEffects with fill=fill;stroke=None;inactiveEdgeAccent=false}}
                            showLeftSeparator=afterTab && not this.isSpaced && this.isPlain last

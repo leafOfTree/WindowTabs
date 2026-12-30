@@ -211,47 +211,67 @@ module internal TabDecorations =
             let first,second = MagicCardStyle.frameColors image
             MagicCardStyle.mute first,MagicCardStyle.mute second)
 
-    /// Keep the stamp between the caption and the close target. Icon-only
-    /// slots and long titles retain the weave without the ornament.
-    let private cardBack (g:Graphics) (panel:RectangleF) fill ink dark titleRight closeLeft =
-        let foil = Color.FromRGB (if dark then 0xF0D8A3 else 0x865121)
-        let tint = TextContrast.readableBackground ink (Theme.blend 0.5 foil fill)
-        use weave = new HatchBrush(HatchStyle.DiagonalCross,alpha 43 tint,Color.Transparent)
-        use grain = new HatchBrush(HatchStyle.Percent20,white 13,black 5)
-        g.FillRectangle(weave,panel)
-        g.FillRectangle(grain,panel)
-        let right = closeLeft-1.f
-        let room = right-titleRight-1.f
-        let r = min (min 12.f (panel.Height*0.39f)) (room/5.4f)
-        if titleRight>panel.Left && r>=4.f then
-            let cx = right-2.7f*r
-            let cy = panel.Top+panel.Height/2.f
-            let opacity = min 170 (int (room*5.f))
-            use stamp = new GraphicsPath()
-            let circle size =
-                let d = r*size
-                stamp.AddEllipse(cx-d,cy-d,d*2.f,d*2.f)
-            circle 0.81f
-            circle 1.f
-            for sx in [-1.f;1.f] do
-                for sy in [-1.f;1.f] do
-                    let p u v = PointF(cx+sx*r*u,cy+sy*r*v)
-                    stamp.StartFigure()
-                    stamp.AddBezier(p 0.f 1.f,p 1.f 1.f,p 0.98f 0.f,p 2.25f 0.f)
-                    stamp.AddBezier(p 2.25f 0.f,p 1.65f 0.f,p 1.52f 0.95f,p 1.04f 0.95f)
-                    stamp.AddBezier(p 1.04f 0.95f,p 1.93f 0.95f,p 2.09f 0.28f,p 2.7f 0.f)
-                    stamp.StartFigure()
-                    stamp.AddLine(p 0.f 0.73f,p 0.19f 0.19f)
-                    stamp.AddLine(p 0.19f 0.19f,p 0.73f 0.f)
-            let state = g.Save()
-            g.TranslateTransform(0.f,0.65f)
-            stroke g stamp (if dark then black (opacity/2) else white (opacity*3/4)) 0.9f
-            g.Restore state
-            stroke g stamp (alpha opacity tint) 0.8f
-            use jewel = new SolidBrush(alpha opacity tint)
-            g.FillEllipse(jewel,cx-r*0.13f,cy-r*0.13f,r*0.26f,r*0.26f)
+    /// The paper and the foil use the same fixed flecks. Share pixels only,
+    /// as different strips can paint at the same time.
+    let private patina = lazy (
+        let rng = Random(73)
+        let noise = Array.init (64*32) (fun _ -> rng.Next(-32,33))
+        Array.init noise.Length (fun i ->
+            let n = noise.[i]+noise.[i/128*128+i%64/2*2]+noise.[i/256*256+i%64/4*4]
+            (if n<0 then black (-n) else alpha n (Color.FromRGB 0xFFF1BE)).ToArgb()))
 
-    let private draw (g:Graphics) motif (path:GraphicsPath) (box:RectangleF) fill ink border accent active column atStart icon (iconRight,titleRight,closeLeft) =
+    let private patinaBrush() =
+        use tile = new Bitmap(64,32,Imaging.PixelFormat.Format32bppArgb)
+        let data = tile.LockBits(Rectangle(Point.Empty,tile.Size),Imaging.ImageLockMode.WriteOnly,tile.PixelFormat)
+        try Runtime.InteropServices.Marshal.Copy(patina.Value,0,data.Scan0,patina.Value.Length)
+        finally tile.UnlockBits(data)
+        new TextureBrush(tile,WrapMode.Tile)
+
+    /// Use the scaled row height before the floating gap, folder inset or
+    /// hover lift is applied. All tabs in a row keep the same level of detail.
+    type CardDetail = CompactCard | RegularCard | FullCard
+
+    let cardDetail height =
+        if height<=Dpi.scale 22 then CompactCard
+        elif height<Dpi.scale 32 then RegularCard
+        else FullCard
+
+    /// Let the oval fade into the paper before reaching the icon or Close.
+    let private cardLight (g:Graphics) (panel:RectangleF) (paper:GraphicsPath) (highlight:Color) =
+        use oval = new GraphicsPath()
+        oval.AddEllipse(RectangleF.Inflate(panel,0.f,panel.Height*0.20f))
+        use glow = new PathGradientBrush(oval)
+        glow.CenterColor <- highlight
+        glow.SurroundColors <- [|alpha 0 highlight|]
+        g.FillPath(glow,paper)
+
+    /// The title is printed over the stones, so every facet must also work
+    /// as a background for the current ink, including in edited themes.
+    let private cardGems (g:Graphics) (panel:RectangleF) fill ink x =
+        let orbit = min 6.4f (panel.Height*0.305f)
+        let y = panel.Top+panel.Height/2.f
+        let r = orbit*0.445f
+        let dark = Theme.darkBar fill
+        let facet color = TextContrast.readableBackground ink color |> Theme.blend 0.035 fill
+        use edge = new Pen(facet (Color.FromRGB 0x17131A),0.8f)
+        use glint = new SolidBrush(facet Color.White)
+        let stone u v rgb =
+            let cx,cy = x+orbit*u,y+orbit*v
+            let box = RectangleF(cx-r,cy-r,r*2.f,r*2.f)
+            let c = Color.FromRGB rgb
+            let top = facet (Theme.blend (if dark then 0.08 else 0.30) Color.White c)
+            let bottom = facet (Theme.blend 0.24 Color.Black c)
+            use glass = new LinearGradientBrush(box,top,bottom,65.f)
+            g.FillEllipse(glass,box)
+            g.DrawEllipse(edge,box)
+            g.FillEllipse(glint,cx-0.58f*r,cy-0.64f*r,0.65f*r,0.62f*r)
+        stone 0.f -1.f 0xFFFCED
+        stone 0.95f -0.31f 0x00BEFF
+        stone 0.59f 0.81f 0x292238
+        stone -0.59f 0.81f 0xFF3D24
+        stone -0.95f -0.31f 0x00CF65
+
+    let private draw (g:Graphics) motif (path:GraphicsPath) (box:RectangleF) fill ink border accent active column atStart icon (detail,gemCenter) =
         let w,h = box.Width,box.Height
         let shade amount color = Theme.blend amount color fill |> TextContrast.readableBackground ink
         let tone a b = wash g path box (shade a Color.White) (shade b Color.Black) 90.f
@@ -369,49 +389,35 @@ module internal TabDecorations =
             if w>16.f then screws g box true shell
         | TabMotif.MagicCards ->
             let first,second = cardFrame icon
-            let rim = min 4.4f (min w h*0.145f)
-            // The maximized row still needs the full icon height. Keep the
-            // coloured shoulders and narrow just the top and bottom rails.
-            let rail = min rim (max 1.5f ((h-14.f)*0.34f))
+            let compact = detail=CompactCard
+            let full = detail=FullCard
             let dark = Theme.darkBar fill
-            let light = if dark then accent else MagicCardStyle.cyan
-            use frame = MagicCardStyle.tint box first second
+            let rim = min (w*0.18f) (if full then 3.8f elif compact then 2.45f else 3.f)
+            let rail = min (h*0.14f) (if full then 2.8f elif compact then 1.15f else 1.8f)
+            let bronze c = Theme.blend (if active then 0.23 else 0.31) (Color.FromRGB 0x89734A) c
+            use frame = MagicCardStyle.tint box (bronze first) (bronze second)
             g.FillPath(frame,path)
-            outline border (if active then 4.f else 2.6f)
-            use bevel = MagicCardStyle.bevel box
-            use lip = new Pen(bevel,0.9f)
-            use cut = DrawingPaths.rounded (inset 1.4f) 4.6f
-            g.DrawPath(lip,cut)
+            if full then
+                use grain = patinaBrush()
+                g.FillPath(grain,path)
+                use lip = DrawingPaths.rounded (inset 1.55f) 4.45f
+                stroke g lip (alpha (if active then 130 else 65) (Color.FromRGB 0xE9DAB0)) 0.7f
             let panel = RectangleF.Inflate(box,-rim,-rail)
-            use paper = DrawingPaths.rounded panel (max 1.5f (6.f-rim))
-            wash g paper panel (shade (if dark then 0.065 else 0.16) Color.White) (shade 0.09 Color.Black) 90.f
-            let state = g.Save()
-            g.SetClip(paper,CombineMode.Intersect)
-            cardBack g panel fill ink dark titleRight closeLeft
-            // The icon sits on its own shield. Follow the actual icon edge so
-            // the point stops in the gap before the title at any tab height.
-            if iconRight>panel.Left && iconRight+6.f<panel.Right then
-                let tip = iconRight+3.2f
-                let shoulder = tip-min 3.2f (panel.Height*0.18f)
-                let top,bottom = panel.Top,panel.Bottom
-                use shield = polygon [|PointF(0.f,top);PointF(shoulder,top);PointF(tip,h/2.f)
-                                       PointF(shoulder,bottom);PointF(0.f,bottom)|]
-                if dark then
-                    wash g shield panel (Theme.blend 0.48 first (Color.FromRGB 0x364059))
-                         (Theme.blend 0.24 second (Color.FromRGB 0x0C0D1C)) 90.f
-                else
-                    wash g shield panel (Theme.blend 0.22 first Color.White) (Theme.blend 0.48 second fill) 90.f
-                stroke g shield (black 195) 2.6f
-                stroke g shield (if active then light else Color.FromRGB 0xE5CD99) 1.f
-            g.Restore state
-            stroke g paper (black 200) 0.95f
-            if rail>2.6f then
-                use inside = DrawingPaths.rounded (RectangleF.Inflate(panel,-0.7f,-0.7f)) (max 1.f (5.3f-rim))
-                stroke g inside (alpha (if dark then 72 else 130) (Color.FromRGB 0xFFF0C8)) 0.75f
+            use paper = DrawingPaths.rounded panel (6.f-rim)
+            let top = shade (if dark then 0.035 else 0.10) Color.White
+            wash g paper panel top (shade (if active then 0.065 else 0.04) Color.Black) 90.f
+            if not compact && active then
+                cardLight g panel paper (shade (if dark then 0.105 else 0.24) Color.White)
+                use bevel = MagicCardStyle.bevel panel
+                use edge = new Pen(bevel,(if full then 0.95f else 0.65f))
+                g.DrawPath(edge,paper)
+            use fibres = new HatchBrush(HatchStyle.SmallConfetti,white (if full && active then 10 else 6),black 2)
+            g.FillPath(fibres,paper)
             if active then
-                outline (alpha 95 (if dark then light else accent)) (min 5.f (rail*2.f))
-                outline light (min 2.9f (rail*1.55f))
-                outline (Theme.blend 0.65 Color.White light) 0.95f
+                gemCenter |> Option.iter (cardGems g panel fill ink)
+                let light = if dark then accent else MagicCardStyle.cyan
+                outline light (if full then 2.45f else 1.95f)
+            else outline border (if full then 2.2f else 1.35f)
         | TabMotif.Neon ->
             let light = if active then accent else border
             for width,opacity in [16.f,18;12.f,32;9.f,49;7.f,78;5.f,125] do
@@ -428,8 +434,7 @@ module internal TabDecorations =
             g.SetClip((bar:GraphicsPath),CombineMode.Intersect)
             match motif with
             | TabMotif.MagicCards when active ->
-                for width,opacity in [9.f,30;5.f,70;2.f,120] do
-                    stroke g path (alpha opacity MagicCardStyle.cyan) (width*u)
+                stroke g path (alpha 46 MagicCardStyle.cyan) (4.f*u)
             | TabMotif.Neon ->
                 let light = if active then accent else border
                 for width,opacity in [10.f,37;6.f,59;3.f,100] do
@@ -443,7 +448,7 @@ module internal TabDecorations =
 
     /// Work in logical pixels even for a swatch. Tiny animated slots keep the
     /// base fill until there is enough room for a frame.
-    let paint (g:Graphics) (path:GraphicsPath) motif fill ink border accent active column atStart icon (iconRight,titleRight,closeLeft) =
+    let paint (g:Graphics) (path:GraphicsPath) motif fill ink border accent active column atStart icon (detail,gemCenter) =
         let bounds = path.GetBounds()
         let u = unitSize()
         if bounds.Width>=10.f*u && bounds.Height>=10.f*u then
@@ -458,6 +463,6 @@ module internal TabDecorations =
                 use transform = new Matrix(1.f/u,0.f,0.f,1.f/u,-bounds.Left/u,-bounds.Top/u)
                 local.Transform(transform)
                 let box = RectangleF(0.f,0.f,bounds.Width/u,bounds.Height/u)
-                let localX x = (x-bounds.Left)/u
-                draw g motif local box fill ink border accent active column atStart icon (localX (float32 iconRight),localX titleRight,localX (float32 closeLeft))
+                let localX x = (float32 x-bounds.Left)/u
+                draw g motif local box fill ink border accent active column atStart icon (detail,Option.map localX gemCenter)
             finally g.Restore state

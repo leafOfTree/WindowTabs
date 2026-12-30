@@ -497,8 +497,8 @@ copies stay in **My themes**, including gradients with just one variant.
 | `cassette` | dark | `#FFF7E4` | `#D8CFBA` | `#FFF0B8` | `#242426` | `#282426` | `#111114` | `#282426` | `#CE3112` | Cassette, Off |
 | `neon` | light | `#FFF1FB` | `#F9FBFF` | `#E1F4FF` | `#0080F4` | `#142545` | `#39082F` | `#142545` | `#CB009E` | Neon, Off |
 | `neon` | dark | `#290C2A` | `#071128` | `#143059` | `#18DCFF` | `#DCF8FF` | `#FFFFFF` | `#DCF8FF` | `#FF20CE` | Neon, Off |
-| `magic-cards` | light | `#F4EAD2` | `#E3D5B9` | `#FFF3D7` | `#282628` | `#2A231C` | `#211C18` | `#393029` | `#00586B` | Magic cards, Off |
-| `magic-cards` | dark | `#303442` | `#1C202B` | `#403C3B` | `#101116` | `#F4EAD2` | `#FFF6DF` | `#E4D9C1` | `#40ECFF` | Magic cards, Off |
+| `magic-cards` | light | `#F1CFA3` | `#DCB893` | `#FFE3BB` | `#161519` | `#2A231C` | `#211C18` | `#393029` | `#00586B` | Magic cards, Off |
+| `magic-cards` | dark | `#503A30` | `#302421` | `#614536` | `#101116` | `#F4EAD2` | `#FFF6DF` | `#E4D9C1` | `#40ECFF` | Magic cards, Off |
 | `celadon-gradient` | light | `#147964` | `#E3F1EB` | `#397B6D` | `#B1CEC2` | `#183E34` | `#FAFFFB` | `#2C5347` | `#E6EFED` | Gradient `#08463F` at 90° |
 | `celadon-gradient` | dark | `#D0F7E4` | `#162E2C` | `#80B6A7` | `#395550` | `#E0F5EC` | `#0A2D25` | `#BCD9CF` | `#377062` | Gradient `#58C4A6` at 90° |
 | `black-gold` | light | `#E3B158` | `#F0ECE4` | `#EED19B` | `#C9BFA9` | `#332A1A` | `#2B1D08` | `#544B38` | `#63440F` | Brushed Metal |

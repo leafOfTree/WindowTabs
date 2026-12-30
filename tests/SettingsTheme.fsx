@@ -406,28 +406,57 @@ let verifyThemeRendering() =
                     use hovered = render target
                     use pressed = render {target with captured=Some part}
                     check (rim hovered=rim pressed) "Pressing a Magic tab flashed a different frame"
-            // Leave the lettering out of the sample so it measures the printed artwork.
-            let surface text =
-                let t = {card with onlyIcon=false; size=Sz(Dpi.scale 180,Dpi.scale 28)
-                                   displayInfo={card.displayInfo with text=text}}
+            // Compare the paper before the caption is printed over the watermark.
+            let surface height active dock onlyIcon text close pinned =
+                let side = dock=TabDockLeft || dock=TabDockRight
+                let style = if side then FloatingTabs else FolderTabs
+                let a = {card.appearance.scaled with tabHeight=Dpi.scale height; tabStyle=style}
+                let t = {card with onlyIcon=onlyIcon; size=Sz(Dpi.scale 180,a.tabHeight)
+                                   appearance=a; dock=dock; isTop=active
+                                   displayInfo={card.displayInfo with text=text;closeButton=close;isPinned=pinned}}
                 let image = new Bitmap(t.size.width,t.size.height)
                 use g = Graphics.FromImage(image)
                 t.drawSurface g
                 image
-            use shortTitle = surface "A"
-            use longTitle = surface (String.replicate 50 "W")
-            let imprint (image:Bitmap) =
-                let y = image.Height/2
-                [for x in image.Width/2..image.Width-Dpi.scale 12 -> image.GetPixel(x,y)]
-            let detail = imprint shortTitle
-            let faded = imprint longTitle
-            check (detail<>faded && (faded |> List.forall(fun c -> TextContrast.ratio card.textColor c>=TextContrast.minimum)))
-                  "The Magic card stamp did not fade under a long title"
-            let close = shortTitle.Width - Dpi.scale 24
-            check ([close..shortTitle.Width-1] |> List.forall(fun x ->
-                       [0..shortTitle.Height-1] |> List.forall(fun y ->
-                           same (shortTitle.GetPixel(x,y)) (longTitle.GetPixel(x,y)))))
-                  "The Magic card stamp reached the close button"
+            let long = String.replicate 50 "W"
+            let savedDpi = Dpi.value()
+            try
+                for dpi in [96;120;144] do
+                    Dpi.set dpi
+                    for dock,height in [TabDockTop,22;TabDockBottom,23;TabDockTop,25;TabDockLeft,32;TabDockRight,32] do
+                        for active in [true;false] do
+                            use short = surface height active dock false "A" "Active" false
+                            use full = surface height active dock false long "Active" false
+                            use plain = surface height active dock true "" "Active" false
+                            use pinned = surface height active dock false long "Never" true
+                            use free = surface height active dock false long "Never" false
+                            let mutable shifted = false
+                            let gems = ResizeArray<Color>()
+                            for x in 0..short.Width-1 do
+                                for y in 0..short.Height-1 do
+                                    let c = full.GetPixel(x,y)
+                                    check (same c (short.GetPixel(x,y))) "A changing title moved the Magic watermark"
+                                    check (same c (pinned.GetPixel(x,y))) "Magic gems overlapped the pin"
+                                    if not (same (free.GetPixel(x,y)) (plain.GetPixel(x,y))) then
+                                        shifted <- true
+                                        let distance = free.Width-x
+                                        check (distance>=Dpi.scale 9 && distance<=Dpi.scale 31)
+                                              "Magic gems did not use the free space when Close was hidden"
+                                    if not (same c (plain.GetPixel(x,y))) then
+                                        gems.Add(c)
+                                        let distance = short.Width-x
+                                        check (distance>=Dpi.scale 27 && distance<=Dpi.scale 49)
+                                              "The Magic watermark moved away from the right or overlapped Close"
+                                        check (TextContrast.ratio card.textColor c>=TextContrast.minimum)
+                                              "A Magic gem made an overlapping title unreadable"
+                            if gems.Count>0 then
+                                let vivid channel = gems |> Seq.exists(fun c -> channel c>=85)
+                                check (vivid (fun c -> int c.R-int c.G) && vivid (fun c -> int c.G-int c.R) &&
+                                       vivid (fun c -> int c.B-int c.R))
+                                      "The active Magic gems faded into the paper"
+                            check ((gems.Count>0)=(active && height>22) && shifted=(gems.Count>0))
+                                  (sprintf "Wrong Magic gems at %A, %d px, %d DPI, active=%b" dock height dpi active)
+            finally Dpi.set savedDpi
             let compact color =
                 use source = new Bitmap(32,32)
                 do
@@ -435,6 +464,7 @@ let verifyThemeRendering() =
                     g.Clear(color)
                 use icon = GroupIconFile.fromBitmap source
                 render {card with isTop=false; size=Sz(Dpi.scale 148,Dpi.scale 20)
+                                  appearance={card.appearance.scaled with tabHeight=Dpi.scale 20}
                                   displayInfo={card.displayInfo with icon=icon}}
             use red = compact Color.Red
             use blue = compact Color.Blue
