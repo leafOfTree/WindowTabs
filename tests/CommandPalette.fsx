@@ -521,7 +521,13 @@ let main() =
                 let managers() = Application.OpenForms |> Seq.cast<Form> |> Seq.filter(fun f -> f.Name="title-color-rules")
                 use form = managers() |> Seq.exactlyOne
                 let list = form.Controls.[0].Controls.[0] :?> SettingsTreeList
+                let native = OS().windowFromHwnd(form.Handle)
+                note native.isVisible "The rule manager opened an invisible window"
+                native.hide()
+                check (not native.isVisible) "Could not simulate a hidden rule manager"
                 (choicesOf "tab-color" active |> List.last).run() |> ignore
+                pump 50
+                note (native.isVisible && form.Visible) "Opening the rule manager left the existing window hidden"
                 note (Seq.length (managers())=1 && list.Roots.Count=2) "The rule manager opened twice or hid unmatched rules"
                 let added = TitleColors.setPart both "Browser.exe" "Future release" (Some(PaletteColor 3))
                 api.setValue("tabTitleColors",box added)

@@ -54,10 +54,13 @@ module TitleColorRulesWindow =
         form
 
     let show hwnd =
-        if isNull current then
-            current <- create hwnd
-            try current.Show()
-            with _ -> current.Dispose(); reraise()
-        else
-            if current.WindowState=FormWindowState.Minimized then current.WindowState <- FormWindowState.Normal
-            current.Activate()
+        if isNull current then current <- create hwnd
+        let form = current
+        if not form.Visible then
+            try form.Show()
+            with _ -> form.Dispose(); reraise()
+        // A hidden startup can suppress the first native Show while WinForms reports Visible.
+        let native = OS().windowFromHwnd(form.Handle)
+        if not native.isVisible then native.showNoActivate()
+        native.setForegroundOrRestore(true)
+        form.Activate()
