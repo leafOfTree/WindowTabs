@@ -383,6 +383,53 @@ module private TabSearchNative =
     [<DllImport("user32.dll", CharSet=CharSet.Unicode)>]
     extern IntPtr SendMessage(IntPtr hwnd, int msg, IntPtr wParam, string lParam)
 
+/// Keep the original choice indices for shortcuts, preview and undo, even when
+/// the visible rows are grouped and only one variant of each theme is shown.
+module private PaletteThemes =
+    type Sample = {
+        title:string; section:string; order:int; dark:bool; preferred:bool
+        resolve:unit -> TabPalette * TabEffects }
+
+    let samples (options:CommandChoice list) =
+        let key = ChoiceShortcut.key SettingRows.presetId
+        match options |> List.tryHead |> Option.bind(fun option -> option.shortcutKey) with
+        | Some first when first.StartsWith(key "",StringComparison.Ordinal) ->
+            let dark = ThemeService.currentIsDark()
+            let prefs = Services.settings.appearance
+            let current = PaletteEditing.selection dark prefs
+            let selected = defaultArg current ThemePresets.customKey
+            let active = ThemePresets.variantForProfile dark prefs
+            let themes = ThemeRegistry.withCurrent current @ [ThemeDraft.custom prefs]
+            ThemeGallery.groups themes
+            |> List.collect(fun (_,section,items) -> items |> List.map(fun (_,theme) -> section,theme))
+            |> List.indexed
+            |> List.collect(fun (order,(section,theme)) ->
+                let natural = ThemeRegistry.availableSide dark theme
+                let preferred = if theme.id=selected then active else natural
+                ThemeRegistry.choiceKeys theme |> List.map(fun id ->
+                    let side = if id=theme.id then natural else not natural
+                    let resolve() =
+                        let candidate =
+                            if theme.id=selected && side=active then prefs
+                            elif theme.id=ThemePresets.customKey then PaletteEditing.chooseCustomVariant dark side prefs
+                            else PaletteEditing.chooseVariant dark side theme.id prefs
+                        ThemePresets.profile dark candidate
+                    let name = PaletteEditing.presetLabel side prefs theme
+                    key id,{ title=(if side=dark then name else PaletteEditing.variantLabel side name)
+                             section=section; order=order; dark=side; preferred=side=preferred; resolve=resolve }))
+            |> Map.ofList
+        | _ -> Map.empty
+
+    let mode query =
+        let text = SearchText.key query |> fun value -> value.Trim()
+        let mentions label =
+            let name = SearchText.key (tr label)
+            text=name || text.StartsWith(name+" ",StringComparison.CurrentCulture)
+        match mentions Strings.Appearance.dark,mentions Strings.Appearance.light with
+        | true,false -> Some true
+        | false,true -> Some false
+        | _ -> None
+
 /// A search box in the switcher's look: over the tabs, where Enter or a click switches to the
 /// window, or, as the command palette, over pages of commands and the like, where it runs the
 /// command. Type to filter. It remembers the chosen window scope; Tab, or clicking the line
@@ -807,6 +854,19 @@ type TabSearchForm(tabs:TabSearchEntry list, group:IntPtr list, ?settings:ISetti
     let mutable backRows : IntPtr option list = []
     /// Every row a command's choices have had while the box was up, their icons let go with it.
     let choiceItems = ResizeArray<TreeListItem>()
+    let themeRows = Collections.Generic.Dictionary<TreeListItem,PaletteThemes.Sample>()
+    let samples = Collections.Generic.Dictionary<TreeListItem,Bitmap>()
+    let paintTheme item (theme:PaletteThemes.Sample) (g:Graphics) (box:Rectangle) =
+        match samples.TryGetValue item with
+        | true,image when image.Size=box.Size -> g.DrawImageUnscaled(image,box.Location)
+        | _ ->
+            let image = new Bitmap(box.Width,box.Height,Imaging.PixelFormat.Format32bppPArgb)
+            match samples.TryGetValue item with true,old -> old.Dispose() | _ -> ()
+            samples.[item] <- image
+            use surface = Graphics.FromImage image
+            TabThemePreview.swatch surface (Rectangle(Point.Empty,box.Size)) theme.dark (theme.resolve())
+            g.DrawImageUnscaled(image,box.Location)
+    do form.Disposed.Add(fun _ -> for image in samples.Values do image.Dispose())
     /// A setting's values listed: each shown as the choice moves onto it, and whether one has been,
     /// so leaving without choosing puts the ticked value back.
     let mutable previewOptions : CommandChoice list = []
@@ -842,6 +902,17 @@ type TabSearchForm(tabs:TabSearchEntry list, group:IntPtr list, ?settings:ISetti
                         let key = choiceKeyText (choice entry)
                         row,{ entry with keys=if key="" then [] else [key.ToLowerInvariant()] })
                 | _ -> rows
+            let searchable =
+                match searchable with
+                | (first,_)::_ when themeRows.ContainsKey first ->
+                    let mode = PaletteThemes.mode input.Text
+                    searchable |> List.filter(fun (item,entry) ->
+                        let theme = themeRows.[item]
+                        match mode with
+                        | Some dark -> theme.dark=dark
+                        | None -> theme.preferred || (entry.keys |> List.exists(fun key -> key.StartsWith(SearchText.key input.Text))))
+                    |> List.sortBy(fun (item,_) -> themeRows.[item].order)
+                | _ -> searchable
             let ranked = TabSearch.ranked input.Text searchable
             if String.IsNullOrWhiteSpace input.Text then Array.ofList ranked
             else
@@ -1004,11 +1075,22 @@ type TabSearchForm(tabs:TabSearchEntry list, group:IntPtr list, ?settings:ISetti
     /// The choices a command left take the rows' place, under its name, until one is chosen or
     /// Esc goes back.
     let choiceRows (options:CommandChoice list) =
+        let themes = PaletteThemes.samples options
         let rows =
             options |> List.mapi(fun index option ->
                 let paths = option.templateTargets |> List.map(fun item -> item.target) |> String.concat " · "
-                let entry = { TabSearch.create (IntPtr(index+1)) option.label paths option.detail with recency=index }
-                let item = TreeListItem(option.label,Values=[|"";option.detail|],Swatch=option.swatch)
+                let theme = option.shortcutKey |> Option.bind themes.TryFind
+                let title,keywords,detail =
+                    match theme with
+                    | None -> option.label,paths,option.detail
+                    | Some sample ->
+                        let mode = tr (if sample.dark then Strings.Appearance.dark else Strings.Appearance.light)
+                        sample.title,option.label+" "+mode,(if option.detail="✓" then "✓  " else "")+sample.section
+                let entry = { TabSearch.create (IntPtr(index+1)) title keywords detail with recency=index }
+                let item = TreeListItem(title,Values=[|"";detail|],Swatch=option.swatch)
+                theme |> Option.iter(fun sample ->
+                    themeRows.Add(item,sample)
+                    item.Sample <- Some(Size(34,16),paintTheme item sample))
                 let iconOf hwnd =
                     ThemedContextMenu.destinationIcon hwnd (fun () -> ImgHelper.knownWindowIcon (OS().windowFromHwnd hwnd))
                 let icons =

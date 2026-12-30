@@ -4,6 +4,12 @@ Open **Settings → Appearance → Manage themes…** to compare live previews,
 customise a theme or manage files. You can also run **Manage themes…** from the
 command palette or `WindowTabs.exe --command browse-tab-themes`.
 
+To preview themes on your windows, open the command palette (**Ctrl + Alt + P**
+by default), search for **Tab themes** and press Enter. The list opens on
+the current theme with one sample per theme, grouped as in Settings.
+Use ↑ and ↓ to preview, Enter to keep the theme or Esc to restore the previous
+one. To give the list its own shortcut, press **Alt + Enter** on **Tab themes**.
+
 For a quick switch, open the list next to **Manage themes…** on the **Tab
 themes** row. Both controls apply the same theme, including its material,
 gradient and other effects. Each sample shows the active tab on the left
@@ -23,8 +29,10 @@ between columns. Use ↑ and ↓ to preview the choices.
 In **Manage themes**, each theme appears once. **My themes** lists only
 your saved files in name order and disappears when there are none.
 Picking a theme moves the check mark and leaves the rows in place.
-Click the current theme name at the bottom to find its row, even if the
-group is folded. The checked preview shows the exact variant in use.
+Type in **Search themes** at the top to jump to a theme by name, ID or
+author. Click the highlighted current theme name at the bottom to find
+its row, even if the group is folded. The checked preview shows the exact
+variant in use.
 
 Scroll through all themes on one page. Each heading shows the number of
 themes in its group. Click a heading to fold or expand it. The heading
@@ -38,9 +46,9 @@ while browsing. Choosing a different theme opens its group automatically.
 | Group | Themes |
 | --- | --- |
 | My themes | Themes you have created, copied or imported |
-| Materials · 7 | Frosted Glass, Carbon Fiber, Holographic Foil, Celadon Glaze, Brushed Gold, Brushed Metal and Wood Grain |
+| Materials · 8 | Frosted Glass, Carbon Fiber, Holographic Foil, Celadon Glaze, Brushed Gold, Brushed Metal, Wood Grain and Mountain Lake |
 | Gradients · 8 | Sunrise, Sakura, Iris, Lagoon, Lime, Moonlight, Sunset and Aurora |
-| Special styles · 4 | Blueprint, Filmstrip, High Contrast Mono and Retro Terminal |
+| Special styles · 16 | Blueprint, Filmstrip, Sketch, Pixel Art, Sticky Notes, Crystal, Retro LCD, Stitch, Ink Wash, Windows 95, Comic, Cassette, Neon, Magic cards, High Contrast Mono and Retro Terminal |
 | Vivid · 4 | Bright active tabs in green, orange, sky blue and red |
 | Colors · 12 | Default, Windows (all tabs), Windows (active tab), eight colour palettes and Manual colors |
 | Editors · 8 | Palettes inspired by code editors |
@@ -54,9 +62,28 @@ keeping layout changes made while you browsed. Ctrl+Z does the same.
 
 Each row shows the version a click will apply. The three tabs show active,
 hovered and inactive states from left to right. Previews follow your
-interface mode, even if it changes while the gallery is open. All 42
+interface mode, even if it changes while the gallery is open. All 55
 built-in themes have both versions. An imported theme with one version
 uses it in either mode.
+
+**Mountain Lake** shows one continuous sunrise or moonlit panorama across
+the top or bottom row. Left and right docks show a separate landscape
+on each tab. Both pictures travel with each variant when you copy or
+export the theme. Replacing or recropping the panorama, or changing its
+placement, switches that variant back to one picture for all docks.
+
+**Magic cards** picks up the application icon colours from the Alt+Tab
+switcher. The tab theme and switcher style can be selected independently.
+The active tab keeps its cyan rim when pressed or dragged.
+
+Detail follows the row height in logical pixels, before display scaling.
+Up to 22 px, the cards have a fine frame and a subtle paper texture.
+At 23–31 px, the active card gains a soft oval highlight and a bevel.
+Five gems sit to the left of the close button or pin. When neither is
+visible, the gems move closer to the right edge of the card. Long titles
+run over them without moving them or giving up space. At 32 px and above,
+including side rows, the bronze frame gains an aged finish. Inactive and
+icon-only cards omit the gems.
 
 Two themes in **Colors** follow the accent you choose in Windows.
 
@@ -125,7 +152,8 @@ selected and their saved shortcuts still work.
   keep a matched pair together. A separate choice or edit on the other
   side is preserved.
 - For a specific variant, such as dark Aurora tabs in a light interface,
-  choose it in the command palette. Opening the gallery preserves this
+  search for **Dark** or **Light** in the command palette's **Tab themes**
+  list. Opening the gallery preserves this
   choice. Select the theme in its group or the quick list to match the
   interface mode again.
 - Windows High Contrast, automatic **Fill** colour coding and a full-width
@@ -135,9 +163,10 @@ selected and their saved shortcuts still work.
 
 - Move focus with ↑, ↓, Home, End, Page Up and Page Down. Press Enter or
   Space to choose a theme or toggle a heading. Use ← to fold and → to expand.
-- Ctrl+F finds a theme by name, ID or author. It jumps to the match and
+- Ctrl+F focuses **Search themes**. Typing jumps to the match and
   expands its group while keeping the rest of the list available. Use ↑
-  and ↓ to visit other matches. Escape dismisses Find or closes the gallery.
+  and ↓ to visit other matches. Escape clears the search and returns focus
+  to the list. Press Escape again to close the gallery.
 - Ctrl+N starts a theme, Ctrl+O imports a file and F5 reloads the folder.
 - With the table focused, F2 edits a theme, Ctrl+D duplicates it, and
   Shift+F10 opens its menu. Ctrl+C and Ctrl+V copy and paste theme JSON.
@@ -262,8 +291,8 @@ setting and leaves it out of new exports.
 
 ## Materials
 
-The editor offers six textures, including the patterns used by Blueprint
-and Filmstrip under **Special styles**. Choose **Edit →
+The editor offers 18 textures and decorative fills, including the patterns
+under **Special styles**. Choose **Edit →
 Effects → Tab fill** to try any of them with your own colours.
 WindowTabs draws these patterns from the selected colours. To make a gold
 finish, for example, choose **Brushed Metal** and set a warm gold active
@@ -274,11 +303,34 @@ tab colour. For a pattern of your own, choose **Custom image**.
   other tabs a faint sheen.
 - **Blueprint** combines a drafting grid with arcs along the right edge.
 - **Filmstrip** frames the title with two rows of sprocket holes.
+- **Sketch** outlines each tab in dark ink or white chalk. A blue pencil
+  line marks the active tab and diagonal hatching marks the others.
 - **Brushed Metal** adds fine horizontal highlights. **Brushed Gold** uses
   the same texture with a gold active tab.
 - **Wood Grain** adds curved grain and knots in the colours of your theme.
 
-All six textures work offline with Windows transparency turned off.
+These additional fills change the tab outline and surface together.
+On a bottom or side strip the selection marks and stripes follow the window
+edge while the titles and icons stay upright.
+
+| Fill | Appearance |
+| --- | --- |
+| Pixel Art | Stepped corners, a pixelated close button and a checkerboard edge |
+| Sticky Notes | Folded paper corners with a raised mint or green active note |
+| Crystal | Bevelled glass with coloured reflections |
+| Retro LCD | A green grid with a reverse-video active tab |
+| Stitch | Leather grain and a dashed thread around the edge |
+| Ink Wash | Misty ridges, a vermilion brush stroke and a small seal |
+| Windows 95 | Raised grey buttons and a recessed active tab with a dotted outline |
+| Comic | Slanted ink borders, halftone dots and bright contrasting fills |
+| Cassette | A light paper label, corner screws and three coloured stripes |
+| Neon | Blue and pink luminous outlines |
+| Magic cards | Paper and bronze with details that adapt to the row height |
+
+Sticky Notes and Comic use **Border** for the paper colour of every third
+resting tab and **Accent** for the outline. The dark Cassette theme keeps
+the paper label light and uses a dark casing. All these fills work offline
+with Windows transparency turned off.
 
 ### Frosted Glass
 
@@ -364,7 +416,9 @@ defaults.
 Files are limited to 256 KiB. For a picture, use `effects.fill` set to
 `image`, `imageLayout` set to `tile` (default), `strip`, `active` or `tab`, and `imagePng`
 containing a Base64 PNG. The editor scales each crop down to fit within
-2304 × 192 pixels and 88 KiB per variant. A malformed file
+2304 × 192 pixels and 88 KiB per variant. With `strip` placement, an
+optional `imageSidePng` supplies a separate picture for each tab in a
+vertical dock. The two PNGs share that 88 KiB limit. A malformed file
 or a duplicate ID is skipped independently of the other files. Details of
 resolution, overrides and compatibility are in the
 [theme framework design](theme-framework-design.md).

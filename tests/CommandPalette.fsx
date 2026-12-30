@@ -1679,6 +1679,18 @@ let main() =
                                 "frosted-glass",tr Strings.Themes.glass
                                 "carbon-fiber",tr Strings.Themes.carbon; "holographic-foil",tr Strings.Themes.foil
                                 "blueprint",tr Strings.Themes.blueprint; "filmstrip",tr Strings.Themes.film
+                                "sketch",tr Strings.Themes.sketch
+                                "pixel",tr Strings.Themes.pixel
+                                "sticky-notes",tr Strings.Themes.sticky
+                                "crystal",tr Strings.Themes.crystal
+                                "retro-lcd",tr Strings.Themes.lcd
+                                "stitch",tr Strings.Themes.stitch
+                                "ink-wash",tr Strings.Themes.ink
+                                "windows-95",tr Strings.Themes.win95
+                                "comic",tr Strings.Themes.comic
+                                "cassette",tr Strings.Themes.cassette
+                                "neon",tr Strings.Themes.neon
+                                "magic-cards",tr Strings.Appearance.switcherMagic
                                 "celadon-gradient",tr Strings.Themes.celadon; "black-gold",tr Strings.Themes.gold] do
                     let before = api.appearance
                     let row,choices = presets()
@@ -1700,6 +1712,44 @@ let main() =
                 api.updateAppearance(fun s -> {s with mode=LightTheme})
                 let lightRow,lightChoices = presets()
                 let lightBefore = api.appearance
+                note (lightRow.title=tr Strings.Themes.title && TabSearch.matches (tr Strings.Settings.oldTabColorPreset) lightRow)
+                     "The theme command lost the settings heading or its previous name"
+                for dark in [false;true] do
+                    api.updateAppearance(fun s -> PaletteEditing.chooseVariant dark dark "pixel" {s with mode=if dark then DarkTheme else LightTheme})
+                    let initial = api.appearance
+                    let picker = TabSearchForm([],[],settings=api,pages=[CommandPalette.actionsPage active],scope=ActionScope,windows=false)
+                    try
+                        picker.Show()
+                        picker.Query <- tr Strings.Themes.title
+                        picker.Accept()
+                        pump 50
+                        let pixel = tr Strings.Themes.pixel
+                        note (picker.Depth=1 && (picker.Selected |> Option.exists(fun row -> row.title=pixel && row.program.Contains("✓"))))
+                             "The theme list did not open on the current variant"
+                        note (picker.Results.Length=(ThemeRegistry.all()).Length+1 && picker.RowNameLefts |> List.forall(fun x -> x>Dpi.scale 34))
+                             "The theme list duplicated variants or lost the wide samples"
+                        Application.OpenForms |> Seq.cast<Form>
+                        |> Seq.filter(fun form -> form.Visible && form.Controls |> Seq.cast<Control> |> Seq.exists(fun control -> control :? SettingsSearchBox))
+                        |> Seq.tryLast |> Option.iter(fun form ->
+                            use image = new Bitmap(form.Width,form.Height)
+                            form.DrawToBitmap(image,Rectangle(Point.Empty,image.Size))
+                            let mode = if dark then "dark" else "light"
+                            image.Save(Path.Combine(__SOURCE_DIRECTORY__,"Debug",sprintf "command-palette-themes-%s.png" mode)))
+                        picker.Query <- tr Strings.Themes.win95
+                        note ((picker.Results |> List.filter(fun row -> row.title.StartsWith picker.Query)).Length=1)
+                             "A theme name beginning with Win was mistaken for a shortcut"
+                        picker.Query <- pixel
+                        note ((picker.Results |> List.filter(fun row -> row.title.StartsWith pixel)).Length=1) "Filtering repeated a paired theme"
+                        picker.Query <- tr (if dark then Strings.Appearance.light else Strings.Appearance.dark)
+                        let alternate = PaletteEditing.variantLabel (not dark) pixel
+                        note (picker.Results |> List.exists(fun row -> row.title=alternate)) "Explicit variant search lost the opposite theme"
+                        picker.Query <- ""
+                        picker.SelectNext()
+                        note (api.appearance<>initial) "Moving through grouped themes did not preview a new theme"
+                        picker.Back()
+                        note (api.appearance=initial) "Cancelling the theme list kept the preview"
+                    finally picker.Close()
+                api.updateAppearance(fun _ -> lightBefore)
                 for id in ["vivid-green";"vivid-orange";"vivid-sky";"vivid-red";"retro-terminal"
                            "nord";"dracula";"gruvbox";"tokyo-night";"one-dark";"high-contrast-mono"] do
                     let name = tr (ThemeRegistry.tryFind id).Value.name

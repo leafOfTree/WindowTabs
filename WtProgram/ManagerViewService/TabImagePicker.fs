@@ -229,7 +229,8 @@ type TabImagePicker(dark:bool,variant:TabThemeVariant,indicator:string,
     let pasteContent() = loadData false (clipboard()) |> ignore
     let selected preview (bitmap:Bitmap) =
         match initial with
-        | Some image when crop.Selection=Rectangle(Point.Empty,bitmap.Size) -> image
+        | Some image when crop.Selection=Rectangle(Point.Empty,bitmap.Size) ->
+            if mode=AcrossStrip then image else image.WithoutSide()
         | _ -> TabImage.FromRegion(bitmap,crop.Selection,preview)
     do
         this.SuspendLayout()

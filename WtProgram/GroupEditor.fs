@@ -1557,7 +1557,7 @@ type GroupEditorForm(draft:DesktopDraft, rows:GroupEditorRow list, windows:Group
                 if not highContrast then palette.text
                 elif hovered.IsSome then SystemColors.HighlightText else SystemColors.ControlText
             let close : CloseButtonSprite =
-                { size=Sz(side,side); foreColor=ink; rim=None; hover=hotButtonBounds=Some r
+                { size=Sz(side,side); foreColor=ink; rim=None; material=None; hover=hotButtonBounds=Some r
                   captured=pendingButton |> Option.exists(fun (bounds,_) -> bounds=r) }
             use bitmap = (close :> ISprite).image.bitmap
             g.DrawImageUnscaled(bitmap,r.X+(r.Width-side)/2,r.Y+(r.Height-side)/2)

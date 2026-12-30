@@ -91,11 +91,13 @@
     <Compile Include="Shared\Theme.fs" />
     <Compile Include="Shared\TitleColors.fs" />
     <Compile Include="Shared\TabTheme.fs" />
+    <Compile Include="Shared\MagicCardStyle.fs" />
     <Compile Include="Shared\TabThemeBuiltins.fs" />
     <Compile Include="Shared\ThemePresets.fs" />
     <Compile Include="Shared\ThemeService.fs" />
     <Compile Include="Shared\TabGlass.fs" />
     <Compile Include="Shared\TabMaterials.fs" />
+    <Compile Include="Shared\TabDecorations.fs" />
     <Compile Include="Shared\AppearanceEditing.fs" />
     <Compile Include="Shared\TabThemeLibrary.fs" />
     <Compile Include="Shared\SettingsColors.fs" />
@@ -204,6 +206,7 @@
   <ItemGroup>
     <!-- Loaded by file name (GetManifestResourceStream "Bemo.ico"), so keep the bare names. -->
     <EmbeddedResource Include="Resources\EmojiAnnotations.zip" LogicalName="EmojiAnnotations.zip" />
+    <EmbeddedResource Include="Resources\MountainLake*.png" LogicalName="%(Filename)%(Extension)" />
     <EmbeddedResource Include="Resources\*.ico" LogicalName="%(Filename)%(Extension)" />
     <LocaleFile Include="Resources\Locale\*.tsv" />
   </ItemGroup>

@@ -496,6 +496,43 @@ let main() =
                   "The outline jumped to the final slot while the released tab was still sliding"
             TabReveal.forced <- Some false
         finally centred.destroy()
+        for dock in [TabDockTop;TabDockBottom;TabDockLeft;TabDockRight] do
+            let strip = new TabStrip(dragMonitor)
+            let vertical = dock=TabDockLeft || dock=TabDockRight
+            let flags = BindingFlags.NonPublic ||| BindingFlags.Instance
+            let frame() = typeof<TabStrip>.GetProperty("paintedStrip",flags).GetValue(strip) :?> TabStripSprite<Tab>
+            let step ms = typeof<TabStrip>.GetMethod("stepReorder",flags).Invoke(strip,[|box ms|]) |> ignore
+            let timer = typeof<TabStrip>.GetField("reorderTimer",flags).GetValue(strip) :?> Timer
+            try
+                strip.setTabAppearance a
+                strip.dock <- dock
+                strip.addButtonMode <- "Always"
+                let first,second,third,last = Tab 701n,Tab 702n,Tab 703n,Tab 704n
+                for id in [first;second;third;last] do strip.addTab id
+                let size = if vertical then Sz(Dpi.scale 210,strip.columnContentHeight) else Sz(Dpi.scale 600,a.tabHeight)
+                strip.setPlacement({bounds=Rect(Pt(-20000,-20000),size);showInside=false})
+                strip.visible <- true
+                let start = (frame()).tabBounds third
+                TabReveal.forced <- Some true
+                strip.removeTab second
+                check (timer.Enabled && (frame()).tabBounds third=start && not (strip.tabs.contains second))
+                      (sprintf "Closing a tab on %A skipped the first animation frame" dock)
+                step (TabReveal.duration/3.0)
+                let middle = (frame()).tabBounds third
+                let point = Pt(middle.Left+middle.Width/2,middle.Top+middle.Height/2)
+                check (strip.tryHit point |> Option.exists(fun (id,_) -> id=third))
+                      (sprintf "A moving tab on %A lost its hit target" dock)
+                step TabReveal.duration
+                let finish = (frame()).tabBounds third
+                let axis (rect:Rectangle) = if vertical then rect.Top else rect.Left
+                check (not timer.Enabled && axis start>axis middle && axis middle>axis finish)
+                      (sprintf "Closing a tab on %A did not slide its neighbour smoothly into place" dock)
+                TabReveal.forced <- Some false
+                strip.removeTab first
+                check (not timer.Enabled) "Tab close ignored the system animation setting"
+            finally
+                TabReveal.forced <- Some false
+                strip.destroy()
         // The group can hear about a move before the strip. Neither callback
         // should upload the full bitmap again.
         for dpi,w,h in [96,1600,900;192,3840,2160] do
@@ -2032,6 +2069,11 @@ let main() =
                     let dim = pixels()
                     check (dim.Length=bright.Length && Array.forall2(fun (a:Color) (b:Color) -> a.A=b.A) dim bright) "Inactive group became transparent"
                     check (Array.exists2(fun (a:Color) (b:Color) -> a.ToArgb()<>b.ToArgb()) dim bright) "Inactive group was not dimmed"
+                    let revealed = typeof<TabStrip>.GetProperty("pointerRevealed",BindingFlags.Instance ||| BindingFlags.NonPublic)
+                    revealed.SetValue(strip,box true)
+                    check (pixels()=bright) "The pointer-revealed row washed out before finishing auto-hide"
+                    revealed.SetValue(strip,box false)
+                    check (pixels()=dim) "Leaving auto-hide lost normal inactive-group dimming"
                 check (dimmedSprite.fillColor.A=255uy) "Inactive group became transparent"
                 check (dimmedSprite.fillColor=originalFill) "Group dimming was applied twice instead of to the finished surface"
                 strip.dimmed <- false
@@ -2200,6 +2242,35 @@ let main() =
                 send WindowMessages.WM_RBUTTONUP outside
                 let mouse,_,hit,released,_,_ = clicks.[clicks.Count-1]
                 check (mouse=MouseRight && hit=TabNew && released=MouseUp) "The extended surface lost the add button click"
+                let pointer = typeof<TabStrip>.GetProperty("pointer",BindingFlags.Instance ||| BindingFlags.NonPublic ||| BindingFlags.Public)
+                let mutable cursor = (strip.toScreen outside).Point
+                pointer.SetValue(strip,box(fun () -> cursor))
+                let oldOrder = strip.zorder
+                let incoming = Tab 706n
+                let first = clicks.Count
+                send WindowMessages.WM_LBUTTONDOWN outside
+                send WindowMessages.WM_LBUTTONUP outside
+                send WindowMessages.WM_MOUSELEAVE Pt.empty
+                check (buttons()=[TabNew,outside] && strip.isMouseOver.value)
+                      "A stale leave removed the extended plus immediately after a click"
+                strip.addTab incoming
+                strip.zorder <- List2(incoming::oldOrder.list)
+                send WindowMessages.WM_MOUSELEAVE Pt.empty
+                check (buttons()=[TabNew,outside] && strip.tryHit outside=Some(incoming,TabNew))
+                      "Opening a new tab lost the extended plus under the stationary pointer"
+                send WindowMessages.WM_LBUTTONDBLCLK outside
+                send WindowMessages.WM_LBUTTONUP outside
+                let additions = clicks |> Seq.skip first |> Seq.choose(function MouseLeft,tab,TabNew,MouseUp,_,_ -> Some tab | _ -> None)
+                check (List.ofSeq additions=[oldOrder.head;incoming]) "A second click on the plus did not open another tab"
+                cursor <- Point(-30000,-30000)
+                let clock = Diagnostics.Stopwatch.StartNew()
+                while not (buttons()).IsEmpty && clock.ElapsedMilliseconds<300L do
+                    Application.DoEvents()
+                    Threading.Thread.Sleep 5
+                check (buttons().IsEmpty && not strip.isMouseOver.value) "The extended plus stayed after the pointer moved away"
+                pointer.SetValue(strip,box(fun () -> Cursor.Position))
+                strip.removeTab incoming
+                strip.zorder <- oldOrder
                 send WindowMessages.WM_MOUSELEAVE Pt.empty
                 check (strip.bounds.size=packed) "The floating surface stayed after hover ended"
                 // Inside a title bar the strip ends where the caption-button margin begins.

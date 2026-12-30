@@ -31,9 +31,18 @@ let pairedGradients =
 
 let verifyThemeDefinitions() =
     let all = ThemeRegistry.all()
-    check (all.Length=42 && (all |> List.forall ThemeRegistry.paired) &&
+    check (all.Length=55 && (all |> List.forall ThemeRegistry.paired) &&
            (ThemeRegistry.forProfile false).Length=all.Length && (ThemeRegistry.forProfile true).Length=all.Length)
           "Every selectable built-in must have both variants"
+    let lake = (ThemeRegistry.tryFind "mountain-lake").Value
+    match lake.light.Value.fill,lake.dark.Value.fill with
+    | ImageSpec(day,AcrossStrip),ImageSpec(night,AcrossStrip) ->
+        check (day.Png<>night.Png && day.Side<>night.Side) "Mountain Lake lost its day or night artwork"
+        for image in [day;night] do
+            check (image.Size.Width>image.Size.Height*20 && image.Side.IsSome &&
+                   image.Side.Value.Size.Width<image.Side.Value.Size.Height*8)
+                  "The row panorama or the per-tab landscape has the wrong aspect ratio"
+    | _ -> failwith "The mountain lake must use editable image fills"
     for id in ["underline";"minimal-outline"] do
         check (all |> List.forall (fun theme -> theme.id<>id)) ("Retired theme is still in the picker: "+id)
         check (ThemeRegistry.paired (ThemeRegistry.tryFind id).Value) ("Lost a saved preset: "+id)
@@ -315,14 +324,200 @@ let verifyThemeRendering() =
                                 check (not (same (frame.GetPixel(width+Dpi.scale 2,16)) state.fillColor))
                                       ("The theme frame hid the side bar for "+theme.id)
                 let flash = withInfo back (fun info -> {info with bgColor=Some a.tabFlashBgColor})
+                // An icon-only photo samples its centre. The palette underneath
+                // is not the colour the user sees there.
+                let background (state:TabSprite<int>) =
+                    match a.tabEffects.fill with
+                    | ImageFill _ ->
+                        use image = render state
+                        image.GetPixel(state.size.width/2,state.size.height/2)
+                    | _ -> state.fillColor
                 for state in [active;back;{back with hover=Some TabBackground};{back with captured=Some TabBackground};flash;fill active;fill back] do
-                    check (TextContrast.ratio state.textColor state.fillColor>=TextContrast.minimum)
+                    check (TextContrast.ratio state.textColor (background state)>=TextContrast.minimum)
                           ("Unreadable tab state for "+theme.id)
+                let title (state:TabSprite<int>) ink =
+                    match a.tabEffects.fill with
+                    | ImageFill _ ->
+                        let named = {state with onlyIcon=false;displayInfo={state.displayInfo with text="Mountain Lake"}}
+                        same named.textColor ink
+                    | _ -> same state.textColor (TextContrast.readable ink state.fillColor)
                 let expected = defaultArg a.tabEffects.activeTextColor a.tabTextColor
-                check (same active.textColor (TextContrast.readable expected active.fillColor)) ("Active text ignored for "+theme.id)
+                check (title active expected) ("Active text ignored for "+theme.id)
                 a.tabEffects.inactiveTextColor |> Option.iter(fun ink ->
-                    check (same back.textColor (TextContrast.readable ink back.fillColor)) ("Inactive text ignored for "+theme.id))
+                    check (title back ink) ("Inactive text ignored for "+theme.id))
                 if theme.id="retro-terminal" then check (a.tabEffects.font=MonospaceFont) "Terminal font missing"
+        for dark in [false;true] do
+            let motifs =
+                TabTheme.materials |> List.choose(function Decorative kind,key,_ -> Some(kind,key) | _ -> None)
+            check (motifs.Length=11) "Missing decorative tab materials"
+            for kind,key in motifs do
+                let a = appearance dark key
+                check (a.tabEffects.fill=MaterialFill(Decorative kind,Point.Empty)) ("Wrong motif for "+key)
+                for dock,dir in [TabDockTop,TabUp; TabDockTop,TabDown; TabDockBottom,TabDown; TabDockLeft,TabUp; TabDockRight,TabUp] do
+                    let side = dock=TabDockLeft || dock=TabDockRight
+                    let styles = if side then [FloatingTabs] else [JoinedTabs;FolderTabs;FloatingTabs]
+                    for shape,(w,h) in List.allPairs styles [180,32;32,22] do
+                        let t = {tab a.scaled with dock=dock; direction=dir; size=Sz(Dpi.scale w,Dpi.scale h)}
+                        let t = {t with appearance={t.appearance with tabStyle=shape;tabHeight=t.size.height}}
+                        for state in [t;{t with isTop=false}] do
+                            use image = render state
+                            let centre = image.GetPixel(image.Width/2,image.Height/2)
+                            check (centre.A=255uy && TextContrast.ratio state.textColor centre>=TextContrast.minimum)
+                                  (sprintf "Unreadable %s at %A %A, dark=%b, active=%b: %A" key dock shape dark state.isTop centre)
+                            let decorated =
+                                [0..image.Height-1] |> List.exists(fun y ->
+                                    let c = image.GetPixel(image.Width/2,y)
+                                    c.A>200uy && not (same c state.fillColor))
+                            check decorated (sprintf "Missing %s decoration at %A" key dock)
+                            if kind=TabMotif.Cassette && not side then
+                                let stripes =
+                                    [for y in 0..image.Height-1 do
+                                         let c = image.GetPixel(image.Width/2,y)
+                                         if int c.R-int c.B>120 then yield y,int c.G]
+                                check (stripes.Length>=3 && fst stripes.Head>image.Height/2 &&
+                                       snd stripes.Head > snd (List.last stripes))
+                                      (sprintf "Cassette bands were missing or inverted on %A %A %A" dock dir shape)
+                            if side && w=180 && state.isTop then
+                                // Sample the unlabelled surface just before the icon and close target.
+                                let clearAt distance y =
+                                    let x = Dpi.scale distance
+                                    let middle = image.GetPixel(image.Width/2,y)
+                                    same (image.GetPixel(x,y)) middle && same (image.GetPixel(image.Width-1-x,y)) middle
+                                match kind with
+                                | TabMotif.Pixel | TabMotif.Cassette ->
+                                    check ([Dpi.scale 11..Dpi.scale 21] |> List.forall (clearAt 9))
+                                          (sprintf "The %s side band crowded the controls at %A" key dock)
+                                | TabMotif.Ink ->
+                                    check ([Dpi.scale 6..Dpi.scale 10] |> List.forall (clearAt 11))
+                                          (sprintf "The ink seal crowded the controls at %A" dock)
+                                | _ -> ()
+                        let custom = fill t
+                        use plain = render custom
+                        check (same (plain.GetPixel(plain.Width/2,plain.Height/2)) custom.fillColor)
+                              ("A motif overrode a custom fill for "+key)
+            let card = tab (appearance dark "magic-cards")
+            use resting = render card
+            let rim (image:Bitmap) = [for y in 0..image.Height-1 -> image.GetPixel(image.Width/2,y)]
+            check (rim resting |> List.exists(fun c -> c.A>180uy && int c.B-int c.R>60 && c.G>160uy))
+                  "Magic cards lost the cyan selection"
+            for part in [TabBackground;TabIcon] do
+                for active in [true;false] do
+                    let target = {card with isTop=active;hover=Some part}
+                    use hovered = render target
+                    use pressed = render {target with captured=Some part}
+                    check (rim hovered=rim pressed) "Pressing a Magic tab flashed a different frame"
+            // Compare the paper before the caption is printed over the watermark.
+            let surface height active dock onlyIcon text close pinned =
+                let side = dock=TabDockLeft || dock=TabDockRight
+                let style = if side then FloatingTabs else FolderTabs
+                let a = {card.appearance.scaled with tabHeight=Dpi.scale height; tabStyle=style}
+                let t = {card with onlyIcon=onlyIcon; size=Sz(Dpi.scale 180,a.tabHeight)
+                                   appearance=a; dock=dock; isTop=active
+                                   displayInfo={card.displayInfo with text=text;closeButton=close;isPinned=pinned}}
+                let image = new Bitmap(t.size.width,t.size.height)
+                use g = Graphics.FromImage(image)
+                t.drawSurface g
+                image
+            let long = String.replicate 50 "W"
+            let savedDpi = Dpi.value()
+            try
+                for dpi in [96;120;144] do
+                    Dpi.set dpi
+                    for dock,height in [TabDockTop,22;TabDockBottom,23;TabDockTop,25;TabDockLeft,32;TabDockRight,32] do
+                        for active in [true;false] do
+                            use short = surface height active dock false "A" "Active" false
+                            use full = surface height active dock false long "Active" false
+                            use plain = surface height active dock true "" "Active" false
+                            use pinned = surface height active dock false long "Never" true
+                            use free = surface height active dock false long "Never" false
+                            let mutable shifted = false
+                            let gems = ResizeArray<Color>()
+                            for x in 0..short.Width-1 do
+                                for y in 0..short.Height-1 do
+                                    let c = full.GetPixel(x,y)
+                                    check (same c (short.GetPixel(x,y))) "A changing title moved the Magic watermark"
+                                    check (same c (pinned.GetPixel(x,y))) "Magic gems overlapped the pin"
+                                    if not (same (free.GetPixel(x,y)) (plain.GetPixel(x,y))) then
+                                        shifted <- true
+                                        let distance = free.Width-x
+                                        check (distance>=Dpi.scale 9 && distance<=Dpi.scale 31)
+                                              "Magic gems did not use the free space when Close was hidden"
+                                    if not (same c (plain.GetPixel(x,y))) then
+                                        gems.Add(c)
+                                        let distance = short.Width-x
+                                        check (distance>=Dpi.scale 27 && distance<=Dpi.scale 49)
+                                              "The Magic watermark moved away from the right or overlapped Close"
+                                        check (TextContrast.ratio card.textColor c>=TextContrast.minimum)
+                                              "A Magic gem made an overlapping title unreadable"
+                            if gems.Count>0 then
+                                let vivid channel = gems |> Seq.exists(fun c -> channel c>=85)
+                                check (vivid (fun c -> int c.R-int c.G) && vivid (fun c -> int c.G-int c.R) &&
+                                       vivid (fun c -> int c.B-int c.R))
+                                      "The active Magic gems faded into the paper"
+                            check ((gems.Count>0)=(active && height>22) && shifted=(gems.Count>0))
+                                  (sprintf "Wrong Magic gems at %A, %d px, %d DPI, active=%b" dock height dpi active)
+            finally Dpi.set savedDpi
+            let compact color =
+                use source = new Bitmap(32,32)
+                do
+                    use g = Graphics.FromImage(source)
+                    g.Clear(color)
+                use icon = GroupIconFile.fromBitmap source
+                render {card with isTop=false; size=Sz(Dpi.scale 148,Dpi.scale 20)
+                                  appearance={card.appearance.scaled with tabHeight=Dpi.scale 20}
+                                  displayInfo={card.displayInfo with icon=icon}}
+            use red = compact Color.Red
+            use blue = compact Color.Blue
+            let mid = red.Height/2
+            check ([0..Dpi.scale 7] |> List.exists(fun x ->
+                        let r,b = red.GetPixel(x,mid),blue.GetPixel(x,mid)
+                        int r.R-int r.B>40 && int b.B-int b.R>40))
+                  "A compact Magic card lost the application icon's frame colour"
+        for dark in [false;true] do
+            let a = appearance dark "sketch"
+            check (a.tabEffects.fill=MaterialFill(Sketch,Point.Empty)) "Sketch lost its ink"
+            let saved = Dpi.value()
+            try
+                for dpi in [96;144;192] do
+                    Dpi.set dpi
+                    for direction in [TabUp;TabDown] do
+                        let t = {tab a.scaled with direction=direction; size=Sz(Dpi.scale 180,Dpi.scale 30)}
+                        use active = render t
+                        use idle = render {t with isTop=false}
+                        use again = render {t with isTop=false}
+                        let pixel (image:Bitmap) x y =
+                            image.GetPixel(x,if direction=TabUp then image.Height-y-1 else y)
+                        let xs = [Dpi.scale 15..Dpi.scale 165]
+                        let blue (c:Color) = int c.B-int c.R>100
+                        check (xs |> List.forall(fun x -> [0..Dpi.scale 6] |> List.exists(fun y -> blue (pixel active x y))))
+                              "Sketch lost the blue pencil mark on the attached edge"
+                        let row = xs |> List.map(fun x -> pixel idle x (Dpi.scale 1))
+                        check (row |> List.exists(fun c -> TextContrast.ratio c a.tabNormalBgColor>1.5))
+                              "Sketch lost the diagonal hatching"
+                        check (xs |> List.forall(fun x ->
+                            same (pixel idle x (Dpi.scale 1)) (pixel again x (Dpi.scale 1)) &&
+                            same (pixel idle x (Dpi.scale 15)) a.tabNormalBgColor))
+                              "Sketch moved on repaint or drew ink behind the title"
+                        for dock in [TabDockLeft;TabDockRight] do
+                            let column =
+                                { t with dock=dock; size=Sz(Dpi.scale 180,Dpi.scale 32)
+                                         appearance={t.appearance with tabStyle=FloatingTabs;tabHeight=Dpi.scale 32} }
+                            use front = render column
+                            use back = render {column with isTop=false}
+                            let nearLeft = (dock=TabDockRight) = (direction=TabUp)
+                            let side near x = if near=nearLeft then x else front.Width-1-x
+                            let marked near y =
+                                [Dpi.scale 6..Dpi.scale 10] |> List.exists(fun x -> blue (front.GetPixel(side near x,y)))
+                            check (marked true (Dpi.scale 16) && not (marked false (Dpi.scale 16)) && not (marked true (Dpi.scale 5)))
+                                  "Sketch's side pencil mark should face the window and stop before the corners"
+                            let hatches near =
+                                [for y in Dpi.scale 7..Dpi.scale 25 ->
+                                    TextContrast.ratio (back.GetPixel(side near (Dpi.scale 8),y)) a.tabNormalBgColor]
+                            let count near =
+                                hatches near |> List.pairwise |> List.filter(fun (a,b) -> a<1.25 && b>=1.25) |> List.length
+                            check (count true=4 && count false=0)
+                                  (sprintf "Expected four Sketch hatches on the attached side at %d DPI, %A %A" dpi dock direction)
+            finally Dpi.set saved
         for id in ["sunset-gradient";"aurora-gradient"] do
             let a = appearance true id
             let changed =
@@ -366,6 +561,7 @@ let verifyThemeRendering() =
                     for dpi in [96;120;144;192] do
                         Dpi.set dpi
                         match kind with
+                        | Sketch | Decorative _ -> failwith "A framed theme was included in the grain tests"
                         | HolographicFoil | Filmstrip ->
                             // Reflections and sprockets fit the individual tab.
                             for w,h in [32,22; 93,25; 210,36] do

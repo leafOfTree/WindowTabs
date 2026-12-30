@@ -4171,7 +4171,8 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
             //into another chrome group, need to exit the move/size and restore windows on screen in this case
             if inMoveSize.value then
                 this.onExitMoveSize()
-            this.ts.removeTab(Tab(hwnd))
+            if chooseNext then this.ts.removeTab(Tab(hwnd))
+            else this.ts.removeDraggedTab(Tab(hwnd))
             tabColors <- tabColors.Remove hwnd
             titleMatchers <- titleMatchers.Remove hwnd
             titleColors <- titleColors.Remove hwnd

@@ -51,6 +51,7 @@ module ThemeRegistry =
         match theme.id with
         | "Accent" -> [theme.name; Strings.Appearance.windowsAccent]
         | "adaptive-accent" -> [theme.name; Strings.Themes.adaptiveAccent]
+        | "mountain-lake" -> [theme.name; Strings.TabMenu.customImage]
         | _ -> [theme.name]
     let searchNames (theme:TabThemeDefinition) =
         theme.id :: (searchLabels theme |> List.collect Localization.all)

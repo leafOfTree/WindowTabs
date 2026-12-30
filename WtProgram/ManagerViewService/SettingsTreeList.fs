@@ -56,6 +56,8 @@ type TreeListItem(text:string) =
     member val HintKey = "" with get,set
     /// Drawn but not owned by the list.
     member val Icon : Image = null with get,set
+    /// A wide sample in the icon slot, painted only when the row is visible.
+    member val Sample : (Size * (Graphics -> Rectangle -> unit)) option = None with get,set
     /// Further icons after Icon, side by side, such as the other apps of a group. Not owned either.
     member val MoreIcons : Image list = [] with get,set
     /// Drawn when Icon is null.
@@ -435,10 +437,14 @@ type SettingsTreeList(columns:TreeListColumn list) as this =
         let left = cell.X+this.textLeft level
         let right = cell.Right-Dpi.scale (this.CellGap/2)
         let iconLeft = if this.IconsAfterName then right-this.iconStripWidth else left
-        let iconBox = Rectangle(iconLeft,top+(this.rowHeight-size)/2+Dpi.scale this.IconOffsetY,size,size)
+        let width,height =
+            match item.Sample with
+            | Some(dimensions,_) -> Dpi.scale dimensions.Width,Dpi.scale dimensions.Height
+            | None -> size,size
+        let iconBox = Rectangle(iconLeft,top+(this.rowHeight-height)/2+Dpi.scale this.IconOffsetY,width,height)
         // Names line up with the widest strip of icons in the visible rows.
-        let hasIcon = not (isNull item.Icon) || item.Glyph<>NoGlyph || item.Swatch.IsSome
-        let x = if hasIcon && not this.IconsAfterName then left+this.iconStripWidth+Dpi.scale 8 else left
+        let hasIcon = item.Sample.IsSome || not (isNull item.Icon) || item.Glyph<>NoGlyph || item.Swatch.IsSome
+        let x = if hasIcon && not this.IconsAfterName then left+max width this.iconStripWidth+Dpi.scale 8 else left
         let edge = if this.IconsAfterName then iconLeft-Dpi.scale 8 else right
         iconBox,Rectangle(x,top,max 1 (edge-x),this.rowHeight)
 
@@ -1022,7 +1028,10 @@ type SettingsTreeList(columns:TreeListColumn list) as this =
                     let iconBox,bounds = this.nameLayout(item,level,top)
                     let editing = rowEditor |> Option.exists(fun (row,_,_) -> Object.ReferenceEquals(row,item))
                     let hidesIcon = rowEditor |> Option.exists(fun (row,_,includeIcon) -> includeIcon && Object.ReferenceEquals(row,item))
-                    if not hidesIcon && not (isNull item.Icon) then
+                    if not hidesIcon && item.Sample.IsSome then
+                        let _,paint = item.Sample.Value
+                        paint g iconBox
+                    elif not hidesIcon && not (isNull item.Icon) then
                         g.InterpolationMode <- InterpolationMode.HighQualityBicubic
                         g.DrawImage(item.Icon,iconBox)
                         item.MoreIcons |> List.iteri(fun index icon ->
