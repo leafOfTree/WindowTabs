@@ -490,7 +490,8 @@ Settings.rememberTabColor	تذكّر اللون لهذا التطبيق
 Settings.rememberTitleColor	تذكّر اللون لهذا العنوان
 Settings.rememberTitlePartColor	تذكّر اللون إذا احتوى العنوان على…
 Settings.titleContains	يحتوي العنوان على
-Settings.titlePartHint	أبقِ الجزء الثابت من العنوان. سيُستخدم هذا اللون لنوافذ التطبيق نفسه التي تحتوي عناوينها على هذا النص.
+Settings.titlePartHint	استخدم هذا اللون في أي تطبيق عندما يحتوي العنوان على هذا النص.
+Settings.titleExactHint	استخدم هذا اللون للعنوان الكامل نفسه في أي تطبيق. كرر الإجراء لإزالة القاعدة.
 Settings.titlePartNoMatch	لا يحتوي العنوان الحالي على هذا النص. يمكنك حفظ القاعدة لتطبيقها على النوافذ المطابقة.
 Settings.manageTitleColors	إدارة الألوان المحفوظة حسب العنوان…
 Settings.savedTitleColors	الألوان المحفوظة حسب العنوان

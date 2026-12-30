@@ -1933,7 +1933,7 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
         match rules with
         | [] -> ()
         | _ ->
-            this.appPathOf hwnd |> Option.bind (TitleColors.forApp rules)
+            TitleColors.forApp rules (this.appPathOf hwnd |> Option.defaultValue "")
             |> Option.iter(fun lookup -> titleMatchers <- titleMatchers.Add(hwnd,lookup))
 
     member private this.titleColorOf hwnd =

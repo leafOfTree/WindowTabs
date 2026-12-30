@@ -26,14 +26,14 @@ Automatic stacking is off by default. In Settings, use **Appearance → Tab bar 
 
 Right-click a tab and choose a color under **Tab color**. The menu stays open so you can decide where to reuse it.
 
-- **Remember color for this title** applies to windows of the same app with the same full title.
-- **Remember color if title contains…** lets you keep just the part that stays the same. For example, shorten `Notes.txt – Project A` to `Project A` and press Enter. Other windows of that app with `Project A` in the title will use this color too. Matching ignores case.
+- **Remember color for this title** applies to the same full title in any app.
+- **Remember color if title contains…** matches part of the title across apps. For example, enter `Project A` to give an editor, browser and terminal the same color when their titles contain `Project A`. Both title options ignore case.
 - **Remember color for this app** sets the default for that app.
 - **Remember color for this group** is available for groups you create manually or with a cross-app rule.
 
 You can also enter text for a window you plan to open later. If the current title doesn’t contain it, an info icon appears beside the hint. Press Enter to save anyway.
 
-Choose **Tab color → Manage colors saved by title…** or search for **Manage colors saved by title** in the command palette. The list shows the app, title condition and color for every rule, even when no matching windows are open. A rule for `brave.exe` with the condition *Title contains “Brave”* only applies to Brave windows. Click the trash icon beside a rule or select it and press Delete to remove it immediately.
+Choose **Tab color → Manage colors saved by title…** or search for **Manage colors saved by title** in the command palette. The list shows the scope, title condition and color for every rule, even when no matching windows are open. Exact and partial title rules show **All apps**, including rules saved in earlier versions. Click the trash icon beside a rule or select it and press Delete to remove it immediately.
 
 If you rename a tab, both title options use your custom name. WindowTabs checks that name first and falls back to the original window title only if no rule matches. For example, a rule for `Project` in the custom name `Project Notes` wins even if the original window title has an exact match.
 

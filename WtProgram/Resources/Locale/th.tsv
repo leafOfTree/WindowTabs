@@ -490,7 +490,8 @@ Settings.rememberTabColor	จดจำสีแท็บสำหรับแอ
 Settings.rememberTitleColor	จำสีสำหรับชื่อนี้
 Settings.rememberTitlePartColor	จำสีเมื่อชื่อหน้าต่างมี…
 Settings.titleContains	ชื่อหน้าต่างมีข้อความ
-Settings.titlePartHint	เหลือเฉพาะส่วนของชื่อที่เหมือนกันในหน้าต่างของแอปนี้ที่ต้องการให้ใช้สีนี้
+Settings.titlePartHint	ใช้สีนี้ในทุกแอปเมื่อชื่อหน้าต่างมีข้อความนี้
+Settings.titleExactHint	ใช้สีนี้ในทุกแอปเมื่อชื่อหน้าต่างตรงกันทั้งหมด ทำซ้ำเพื่อลบกฎ
 Settings.titlePartNoMatch	ชื่อหน้าต่างปัจจุบันไม่มีข้อความนี้ คุณยังบันทึกกฎไว้ใช้กับหน้าต่างที่ตรงกันได้
 Settings.manageTitleColors	จัดการสีที่บันทึกตามชื่อหน้าต่าง…
 Settings.savedTitleColors	สีที่บันทึกตามชื่อหน้าต่าง

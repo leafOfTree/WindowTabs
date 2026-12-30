@@ -428,8 +428,8 @@ let main() =
             let after = "Changed while resizing"
             let rules = api.getValue "tabTitleColors"
             try
-                TabTitleColors.save path original (Some(PaletteColor 1))
-                TabTitleColors.save path after (Some(PaletteColor 2))
+                TabTitleColors.save original (Some(PaletteColor 1))
+                TabTitleColors.save after (Some(PaletteColor 2))
                 let color() = onGroup (fun group -> group.tabColor hwnd)
                 pumpUntil "Initial title colour was not applied" (fun () -> color()=Some(PaletteColor 1))
                 onGroup (fun group -> group.onEnterMoveSize())
@@ -443,10 +443,10 @@ let main() =
 
                 let custom = "Project Notes"
                 let current = api.getValue "tabTitleColors" :?> TabTitleColor list
-                api.setValue("tabTitleColors",box (TitleColors.setPart current path "Project" (Some(PaletteColor 3))))
+                api.setValue("tabTitleColors",box (TitleColors.setPart current "Project" (Some(PaletteColor 3))))
                 onGroup (fun group -> group.setTabName(hwnd,Some custom))
                 pumpUntil "A partial custom name lost to the exact window title" (fun () -> color()=Some(PaletteColor 3))
-                TabTitleColors.save path custom (Some(PaletteColor 4))
+                TabTitleColors.save custom (Some(PaletteColor 4))
                 pumpUntil "The exact custom name did not win" (fun () -> color()=Some(PaletteColor 4))
                 programApi.setWindowNameOverride(hwnd,Some "Unmatched name")
                 onGroup (fun group -> group.refreshTabName hwnd)

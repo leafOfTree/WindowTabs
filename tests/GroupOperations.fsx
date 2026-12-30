@@ -3093,8 +3093,7 @@ let main() =
                 let previousRules = api.getValue "tabTitleColors"
                 try
                     onHelper(fun () -> forms.Head.Text <- "Draft - R&D - Editor")
-                    let path = OS().windowFromHwnd(handles.Head).pid.processPath
-                    let rules = TitleColors.setPart [] path "R&D" (Some(PaletteColor 2))
+                    let rules = TitleColors.setPart [] "R&D" (Some(PaletteColor 2))
                     api.setValue("tabTitleColors",box rules)
                     let saved = colorItems handles.Head |> List.find(fun item -> item.text.Contains "R&&D")
                     check (ticked saved && stays saved && not (saved.text.Contains "Draft"))

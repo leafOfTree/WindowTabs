@@ -490,7 +490,8 @@ Settings.rememberTabColor	Ingat warna tab untuk aplikasi ini
 Settings.rememberTitleColor	Ingat warna untuk judul ini
 Settings.rememberTitlePartColor	Ingat warna jika judul berisi…
 Settings.titleContains	Judul berisi
-Settings.titlePartHint	Sisakan bagian judul yang sama pada jendela aplikasi ini yang akan menggunakan warna ini.
+Settings.titlePartHint	Gunakan warna ini di semua aplikasi jika judul memuat teks ini.
+Settings.titleExactHint	Gunakan warna ini untuk judul yang sama persis di semua aplikasi. Ulangi untuk menghapus aturan.
 Settings.titlePartNoMatch	Judul saat ini tidak memuat teks ini. Anda tetap dapat menyimpan aturan untuk jendela yang cocok.
 Settings.manageTitleColors	Kelola warna berdasarkan judul…
 Settings.savedTitleColors	Warna tersimpan berdasarkan judul

@@ -752,24 +752,26 @@ let main() =
         check (colors.[@"C:\Apps\Editor.exe"]="#1234AB") "App colours did not survive save/reset/reload with their path"
         check (isNull (SettingsCatalog.resetRoot api.root true false).["appTabColors"]) "Clear rules retained app colours"
         // Colours kept by title are the user's own records too.
-        let partial = TitleColors.setPart [] @"C:\Apps\Editor.exe" "Budget" (Some(PaletteColor 1))
+        let partial = TitleColors.setPart [] "Budget" (Some(PaletteColor 1))
         api.setValue("tabTitleColors",box partial)
-        TabTitleColors.save @"C:\Apps\Editor.exe" "Budget" (Some(PaletteColor 4))
+        TabTitleColors.save "Budget" (Some(PaletteColor 4))
         api.root <- SettingsCatalog.resetRoot api.root false false
-        check (TabTitleColors.remembered @"D:\Other\editor.exe" "budget") "Title colours did not survive save/reset/reload"
+        check (TabTitleColors.remembered "budget") "Title colours did not survive save/reset/reload"
         check (isNull (SettingsCatalog.resetRoot api.root true false).["tabTitleColors"]) "Clear rules retained title colours"
         let reloaded = api.getValue "tabTitleColors" :?> TabTitleColor list
         check (TitleColors.colorOf reloaded "editor.exe" "BUDGET"=Some(PaletteColor 4) &&
                TitleColors.colorOf reloaded "editor.exe" "Budget 2027"=Some(PaletteColor 1) &&
-               TitleColors.colorOf reloaded "other.exe" "Budget 2027"=None)
-              "A partial title lost its app scope, exact precedence or colour on reload"
-        api.setValue("tabTitleColors",box (TitleColors.setPart reloaded "editor.exe" "budget" None))
-        TabTitleColors.chosen "editor.exe" "Budget" (PaletteColor 5)
-        TabTitleColors.chosen "editor.exe" "Other" (PaletteColor 5)
+               TitleColors.colorOf reloaded "other.exe" "Budget 2027"=Some(PaletteColor 1) &&
+               TitleColors.colorOf reloaded "other.exe" "Budget"=Some(PaletteColor 4) &&
+               TitleColors.colorOf reloaded "" "Budget"=Some(PaletteColor 4))
+              "A saved colour lost its cross-app match or exact priority on reload"
+        api.setValue("tabTitleColors",box (TitleColors.setPart reloaded "budget" None))
+        TabTitleColors.chosen "Budget" (PaletteColor 5)
+        TabTitleColors.chosen "Other" (PaletteColor 5)
         let titles = api.getValue("tabTitleColors") :?> TabTitleColor list
         check (TitleColors.colorOf titles "editor.exe" "Budget"=Some(PaletteColor 5) && titles.Length=1) "Choosing a colour did not follow a remembered title, or remembered another"
-        TabTitleColors.save "editor.exe" "Budget" None
-        check (not (TabTitleColors.remembered "editor.exe" "Budget")) "A title's colour was not forgotten"
+        TabTitleColors.save "Budget" None
+        check (not (TabTitleColors.remembered "Budget")) "A title's colour was not forgotten"
         check (Theme.parseTabColor "#notrgb"=None && Theme.parseTabColor "#001122"=Some(CustomColor(System.Drawing.Color.FromArgb(0,17,34)))) "Colour validation accepted malformed input"
         check (Theme.parseTabColor "palette:3"=Some(PaletteColor 3) && Theme.parseTabColor "palette:15"=Some(PaletteColor 15) && Theme.parseTabColor "palette:17"=Some(PaletteColor 17) && Theme.parseTabColor "palette:18"=None && Theme.parseTabColor "palette:-1"=None) "Palette colour validation failed"
         check (Theme.formatTabColor (PaletteColor 3)="palette:3" && Theme.formatTabColor (CustomColor(System.Drawing.Color.FromArgb(0,17,34)))="#001122") "Tab colours did not format for saving"

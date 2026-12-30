@@ -419,14 +419,14 @@ let main() =
             // The colour a title remembers follows the key and comes back with it.
             let title = TabTitleColors.titleOf active
             let before = PaletteColor Theme.tabColorOrder.Head
-            TabTitleColors.save path title (Some before)
+            TabTitleColors.save title (Some before)
             next.run active |> ignore
             settle active
-            note (TabTitleColors.colorOf path title=Some(PaletteColor Theme.tabColorOrder.[1])) "A colour key did not change the title's remembered colour"
+            note (TabTitleColors.colorOf title=Some(PaletteColor Theme.tabColorOrder.[1])) "A colour key did not change the title's remembered colour"
             next.run active |> ignore
             settle active
-            note (TabTitleColors.colorOf path title=Some before) "A repeated colour key did not restore the title's remembered colour"
-            TabTitleColors.save path title None)
+            note (TabTitleColors.colorOf title=Some before) "A repeated colour key did not restore the title's remembered colour"
+            TabTitleColors.save title None)
         attempt "remember-tab-color" (fun () ->
             note ((Commands.find "remember-tab-color").Value.enabled active) "Remember tab color is dimmed on a coloured tab"
             runDone "remember-tab-color" active
@@ -437,9 +437,9 @@ let main() =
             let title = TabTitleColors.titleOf active
             note (title<>"" && (Commands.find "remember-title-color").Value.enabled active) "Remember tab color for this title is dimmed on a coloured tab"
             runDone "remember-title-color" active
-            note (TabTitleColors.remembered path title) "Remember tab color for this title did not remember it"
+            note (TabTitleColors.remembered title) "Remember tab color for this title did not remember it"
             runDone "remember-title-color" active
-            note (not (TabTitleColors.remembered path title)) "Remember tab color for this title run again did not forget it")
+            note (not (TabTitleColors.remembered title)) "Remember tab color for this title run again did not forget it")
         let saveForm (form:Form) name =
             use image = new Bitmap(form.Width,form.Height)
             form.DrawToBitmap(image,Rectangle(Point.Empty,image.Size))
@@ -471,7 +471,7 @@ let main() =
                 note ((option()).label=tr Strings.Settings.rememberTitlePartColor) "An unsaved partial title showed a value"
                 let custom = "Project Notes"
                 Services.program.setWindowNameOverride(active,Some custom)
-                TabTitleColors.save path title (Some(PaletteColor 2))
+                TabTitleColors.save title (Some(PaletteColor 2))
                 (option()).run() |> ignore
                 let form,editor = prompt custom
                 let expected = Some(PaletteColor Theme.tabColorOrder.Head)
@@ -487,7 +487,7 @@ let main() =
                 note (editor.AccessibleDescription=tr Strings.Settings.titlePartHint && hint.Padding.Left=0) "The original title was ignored on a renamed tab"
                 editor.Text <- future
                 form.AcceptButton.PerformClick()
-                note (form.IsDisposed && TitleColors.colorOf (rules()) path ("New "+future)=expected && TitleColors.matchingPart (rules()) path custom=None)
+                note (form.IsDisposed && TitleColors.colorOf (rules()) "AnotherApp.exe" ("New "+future)=expected && TitleColors.matchingPart (rules()) custom=None)
                      "An unmatched rule was lost or applied to the current name"
                 (option()).run() |> ignore
                 let form,editor = prompt custom
@@ -498,22 +498,22 @@ let main() =
                 let saved = option()
                 note (form.IsDisposed && saved.detail="✓" && saved.label.Contains part && not (saved.label.Contains custom))
                      "The palette did not show the saved part of the title beside its check mark"
-                note (TitleColors.colorOf (rules()) path ("New "+custom)=expected && not (TabTitleColors.remembered path custom))
+                note (TitleColors.colorOf (rules()) path ("New "+custom)=expected && not (TabTitleColors.remembered custom))
                      "A partial title was saved as an exact one"
                 runDone "remember-title-color" active
                 runDone "remember-title-part-color" active
-                note (TabTitleColors.remembered path custom && TitleColors.matchingPart (rules()) path custom=None)
+                note (TabTitleColors.remembered custom && TitleColors.matchingPart (rules()) custom=None)
                      "Removing a partial title changed the exact rule or left the partial rule"
                 runDone "remember-title-color" active
-                note (not (TabTitleColors.remembered path custom) && TabTitleColors.colorOf path title=Some(PaletteColor 2))
+                note (not (TabTitleColors.remembered custom) && TabTitleColors.colorOf title=Some(PaletteColor 2))
                      "Forgetting a custom name changed the original title rule"
             finally
                 Services.program.setWindowNameOverride(active,None)
                 api.setValue("tabTitleColors",box original))
         attempt "manage-title-colors" (fun () ->
             let original = TabTitleColors.rules()
-            let exact = TitleColors.set [] "Editor.exe" "Future release" (Some(PaletteColor 1))
-            let both = TitleColors.setPart exact "Editor.exe" "Future release" (Some(PaletteColor 2))
+            let exact = TitleColors.set [] "Future release" (Some(PaletteColor 1))
+            let both = TitleColors.setPart exact "Future release" (Some(PaletteColor 2))
             try
                 api.setValue("tabTitleColors",box both)
                 runDone "manage-title-colors" IntPtr.Zero
@@ -529,14 +529,14 @@ let main() =
                 pump 50
                 note (native.isVisible && form.Visible) "Opening the rule manager left the existing window hidden"
                 note (Seq.length (managers())=1 && list.Roots.Count=2) "The rule manager opened twice or hid unmatched rules"
-                let added = TitleColors.setPart both "Browser.exe" "Future release" (Some(PaletteColor 3))
+                let added = TitleColors.setPart both "Another project" (Some(PaletteColor 3))
                 api.setValue("tabTitleColors",box added)
                 let row = list.Roots.[1]
-                note (form.Text=tr Strings.Settings.savedTitleColors && list.Roots.Count=3 && row.Text="Editor.exe" &&
-                      list.Roots.[2].Text="Browser.exe" && row.value 1=tr (Strings.Settings.titleColorCondition 3 "Future release") &&
+                note (form.Text=tr Strings.Settings.savedTitleColors && list.Roots.Count=3 && row.Text=tr Strings.MouseGestures.allApps &&
+                      list.Roots.[2].Text=tr Strings.MouseGestures.allApps && row.value 1=tr (Strings.Settings.titleColorCondition 3 "Future release") &&
                       list.Roots.[0].value 1=tr (Strings.Settings.titleColorCondition 0 "Future release") &&
                       row.value 2=tr Strings.Settings.tabColorNames.[2] && row.ValueSwatch.IsSome)
-                     "A saved colour lost its app, title condition or colour"
+                     "A title colour did not show its global scope, condition or colour"
                 note ((Strings.Settings.titleColorCondition 3 "Brave").zh="标题包含「Brave」" &&
                       (Strings.Settings.titleColorCondition 0 "WindowTabs").zh="标题等于「WindowTabs」")
                      "The condition did not say which text the title must match"
@@ -547,7 +547,7 @@ let main() =
                 let flags = Reflection.BindingFlags.Instance ||| Reflection.BindingFlags.NonPublic
                 typeof<Control>.GetMethod("OnMouseDown",flags).Invoke(list,[|box click|]) |> ignore
                 note (TabTitleColors.rules()=[exact.Head;List.last added] && list.Roots.Count=2)
-                     "Deleting a future rule changed another match method or app"
+                     "Deleting a future rule changed another match method or title"
                 list.SelectedItem <- list.Roots.[0]
                 typeof<Control>.GetMethod("OnKeyDown",flags).Invoke(form,[|box (KeyEventArgs(Keys.Delete))|]) |> ignore
                 note (TabTitleColors.rules()=[List.last added]) "Delete did not remove only the selected title rule"
@@ -565,10 +565,10 @@ let main() =
             runDone "remember-tab-color" active
             runDone "remember-title-color" active
             runDone "remember-group-color" active
-            note (AppTabColors.remembered path && TabTitleColors.remembered path (TabTitleColors.titleOf active) && groupColor.Value.IsSome) "No remembered colours to clear"
+            note (AppTabColors.remembered path && TabTitleColors.remembered (TabTitleColors.titleOf active) && groupColor.Value.IsSome) "No remembered colours to clear"
             runDone "clear-tab-color" active
             settle active
-            note (not (AppTabColors.remembered path) && not (TabTitleColors.remembered path (TabTitleColors.titleOf active)) && groupColor.Value.IsNone) "Clear tab color left an app, title or group colour"
+            note (not (AppTabColors.remembered path) && not (TabTitleColors.remembered (TabTitleColors.titleOf active)) && groupColor.Value.IsNone) "Clear tab color left an app, title or group colour"
             let help = Strings.Commands.clearTabColor.description.en
             note (help.Contains "app" && help.Contains "group") "Clear tab color must mention both remembered colours"
             note (not (tabColors.ContainsKey active)) "Clear tab color left the colour")
@@ -2509,7 +2509,7 @@ let main() =
                 try
                     let title = TabTitleColors.titleOf follower
                     Services.program.setWindowNameOverride(follower,Some "Unmatched name")
-                    TabTitleColors.save path title (Some(PaletteColor 2))
+                    TabTitleColors.save title (Some(PaletteColor 2))
                     let option = (choicesOf "tab-color" active).[1]
                     option.preview.Value()
                     settle active

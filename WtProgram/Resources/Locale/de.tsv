@@ -490,7 +490,8 @@ Settings.rememberTabColor	Tabfarbe für diese App merken
 Settings.rememberTitleColor	Farbe für diesen Titel merken
 Settings.rememberTitlePartColor	Farbe merken, wenn der Titel … enthält
 Settings.titleContains	Titel enthält
-Settings.titlePartHint	Lassen Sie den Teil des Titels stehen, den alle Fenster dieser App mit dieser Farbe gemeinsam haben.
+Settings.titlePartHint	Diese Farbe in allen Apps verwenden, wenn der Titel diesen Text enthält.
+Settings.titleExactHint	Diese Farbe in allen Apps für denselben vollständigen Titel verwenden. Erneut ausführen, um die Regel zu entfernen.
 Settings.titlePartNoMatch	Der aktuelle Titel enthält diesen Text nicht. Sie können die Regel für passende Fenster speichern.
 Settings.manageTitleColors	Nach Titel gespeicherte Farben verwalten…
 Settings.savedTitleColors	Nach Titel gespeicherte Farben

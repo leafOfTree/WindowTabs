@@ -64,16 +64,19 @@ its installation directory. App Rules and the application picker merge same-name
 executables into one entry. Only running apps are listed; a saved rule for an app
 that is not running still applies when it runs. Full paths remain in settings to
 locate executables and icons, while tabbing, grouping, number-shortcut and
-remembered-colour rules match through `AppIdentity`.
+app-colour rules match through `AppIdentity`.
 
-`tabTitleColors` keeps colours by window title: `processPath`, `title`, `color`, and an
-optional `matchType` as in the app rules (0 exact, the default; 1 starts with, 2 ends with,
-3 contains, 4 regular expression; case is ignored). The tab menu and palette offer separate
-actions for exact titles and **Contains** rules. On a renamed tab, both actions save
-rules for the custom name. Matching tries that name first, then the original window
+`tabTitleColors` stores a title and colour in `title` and `color`. Exact titles
+(`matchType` 0, the default) and **Contains** rules (3) apply across applications.
+Both ignore case and any `processPath` saved by older versions. Old entries keep
+their order and app metadata on disk. If two have the same condition, the first
+wins and removing it reveals the next. Handwritten prefix (1), suffix (2) and
+regular expression (4) rules retain their `processPath` scope.
+
+On a renamed tab, both menu actions use the custom name. Matching tries that name first, then the original window
 title if no rule matched. For each name, exact matches take priority, followed by
 patterns in file order. Unchecking the partial title action removes the first matching
-**Contains** rule for that app. Clearing a tab's colour leaves shared patterns in place.
+**Contains** rule. Clearing a tab's colour leaves shared patterns in place.
 **Manage colors saved by title…** lists the stored rules in file order, including rules
 without an open window. The list follows changes to `tabTitleColors` on the main STA.
 Deleting a row removes only that entry and preserves the order of the others.

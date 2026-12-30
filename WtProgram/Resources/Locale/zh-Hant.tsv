@@ -490,7 +490,8 @@ Settings.rememberTabColor	記住此應用程式的分頁顏色
 Settings.rememberTitleColor	記住此標題的顏色
 Settings.rememberTitlePartColor	標題包含…時記住顏色
 Settings.titleContains	標題包含
-Settings.titlePartHint	保留標題中不變的部分。同一應用程式中標題含有這段文字的視窗都會使用此顏色。
+Settings.titlePartHint	所有應用程式中，標題包含這段文字的分頁都會使用此顏色。
+Settings.titleExactHint	所有應用程式中，標題相同的分頁都會使用此顏色。再次執行可取消記憶。
 Settings.titlePartNoMatch	目前的標題不包含這段文字，規則將在符合時生效。
 Settings.manageTitleColors	管理依標題記住的顏色…
 Settings.savedTitleColors	依標題記住的顏色

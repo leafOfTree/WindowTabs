@@ -490,7 +490,8 @@ Settings.rememberTabColor	इस ऐप के लिए टैब का रं
 Settings.rememberTitleColor	इस शीर्षक के लिए रंग याद रखें
 Settings.rememberTitlePartColor	शीर्षक में … होने पर रंग याद रखें
 Settings.titleContains	शीर्षक में यह टेक्स्ट है
-Settings.titlePartHint	शीर्षक का वह हिस्सा रखें जो इस ऐप की उन सभी विंडो में एक जैसा है जिनके लिए आप यह रंग चाहते हैं।
+Settings.titlePartHint	किसी भी ऐप में शीर्षक में यह टेक्स्ट होने पर इस रंग का उपयोग करें।
+Settings.titleExactHint	सभी ऐप में पूरा शीर्षक समान होने पर इस रंग का उपयोग करें। नियम हटाने के लिए फिर से चलाएँ।
 Settings.titlePartNoMatch	मौजूदा शीर्षक में यह टेक्स्ट नहीं है। आप मेल खाने वाली विंडो के लिए नियम सहेज सकते हैं।
 Settings.manageTitleColors	शीर्षक के अनुसार सहेजे गए रंग प्रबंधित करें…
 Settings.savedTitleColors	शीर्षक के अनुसार सहेजे गए रंग

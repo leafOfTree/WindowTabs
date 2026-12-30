@@ -490,7 +490,8 @@ Settings.rememberTabColor	Remember color for this app
 Settings.rememberTitleColor	Remember color for this title
 Settings.rememberTitlePartColor	Remember color if title contains…
 Settings.titleContains	Title contains
-Settings.titlePartHint	Keep the part of the title shared by windows of this app that should use this color.
+Settings.titlePartHint	Use this color in any app when the title contains this text.
+Settings.titleExactHint	Use this color for the same full title in any app. Run again to forget it.
 Settings.titlePartNoMatch	The current title doesn’t contain this text. You can still save the rule for matching windows.
 Settings.manageTitleColors	Manage colors saved by title…
 Settings.savedTitleColors	Colors saved by title

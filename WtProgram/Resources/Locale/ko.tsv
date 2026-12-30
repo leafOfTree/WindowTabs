@@ -490,7 +490,8 @@ Settings.rememberTabColor	이 앱의 색 기억
 Settings.rememberTitleColor	이 제목의 색상 기억
 Settings.rememberTitlePartColor	제목에 …이 포함되면 색상 기억
 Settings.titleContains	제목에 포함된 텍스트
-Settings.titlePartHint	제목에서 바뀌지 않는 부분만 남기세요. 같은 앱에서 제목에 이 텍스트가 포함된 창에 이 색상을 사용합니다.
+Settings.titlePartHint	모든 앱에서 제목에 이 텍스트가 포함된 탭에 이 색상을 사용합니다.
+Settings.titleExactHint	모든 앱에서 전체 제목이 같은 탭에 이 색상을 사용합니다. 다시 실행하면 규칙이 삭제됩니다.
 Settings.titlePartNoMatch	현재 제목에 이 텍스트가 없습니다. 규칙을 저장하면 일치하는 창에 적용됩니다.
 Settings.manageTitleColors	제목별 저장 색상 관리…
 Settings.savedTitleColors	제목별 저장 색상

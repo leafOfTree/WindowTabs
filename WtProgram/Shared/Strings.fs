@@ -1683,9 +1683,8 @@ module Strings =
         let rememberTabColor = { caption=loc "Commands.rememberTabColor.caption"
                                  description=loc "Commands.rememberTabColor.description"
                                  keywords=colorWords }
-        // TODO(l10n): the caption and the description.
-        let rememberTitleColor = { caption=Localization.literal "Remember tab color for this title"
-                                   description=Localization.literal "Use this tab’s color for this app’s windows with the same title, after a restart too. Run the command again to remove the saved color."
+        let rememberTitleColor = { caption=Settings.rememberTitleColor
+                                   description=loc "Settings.titleExactHint"
                                    keywords=colorWords }
         let rememberTitlePartColor = { caption=Settings.rememberTitlePartColor
                                        description=Settings.titlePartHint

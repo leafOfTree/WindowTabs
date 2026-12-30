@@ -253,21 +253,20 @@ module TabTitleColors =
         customName hwnd |> Option.bind lookup |> Option.orElseWith(fun () -> lookup (titleOf hwnd))
     let matching rules path hwnd =
         TitleColors.forApp rules path |> Option.bind (tryMatch hwnd)
-    let remembered path title = TitleColors.remembers (rules()) path title
+    let remembered title = TitleColors.remembers (rules()) title
     /// The colour kept for exactly this title, whatever a pattern gives it.
-    let colorOf path title = TitleColors.kept (rules()) path title
-    let save path title color =
+    let colorOf title = TitleColors.kept (rules()) title
+    let save title color =
         // Nothing to forget: leave the settings file alone.
-        if Option.isSome color || remembered path title then
-            Services.settings.setValue("tabTitleColors",box (TitleColors.set (rules()) path title color))
+        if Option.isSome color || remembered title then
+            Services.settings.setValue("tabTitleColors",box (TitleColors.set (rules()) title color))
     /// Like the colour picker, the themed prompt is installed at startup.
     let mutable promptPart : Rectangle -> string -> (string -> bool) -> (string -> unit) -> unit = fun _ _ _ _ -> ()
     /// Both menu and palette target the title and colour visible when the choice was opened.
-    let partChoice hwnd path title color =
-        if String.IsNullOrWhiteSpace path then None else
+    let partChoice hwnd title color =
         let savePart part value =
-            Services.settings.setValue("tabTitleColors",box (TitleColors.setPart (rules()) path part value))
-        match TitleColors.matchingPart (rules()) path title,color with
+            Services.settings.setValue("tabTitleColors",box (TitleColors.setPart (rules()) part value))
+        match TitleColors.matchingPart (rules()) title,color with
         | Some part,_ -> Some(Some part,fun () -> savePart part None)
         | None,Some _ ->
             Some(None,fun () ->
@@ -280,7 +279,7 @@ module TabTitleColors =
         | _ -> None
 
     /// A colour chosen for a tab: its title's own too, while the title remembers one.
-    let chosen path title color = if remembered path title then save path title (Some color)
+    let chosen title color = if remembered title then save title (Some color)
 
 /// Where an app's tabs were dragged to along their row, in `appTabPositions` by its program's
 /// path as a share of the width left beside them: a new group of the app starts there.

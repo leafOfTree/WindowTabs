@@ -490,7 +490,8 @@ Settings.rememberTabColor	Bu uygulama için sekme rengini hatırla
 Settings.rememberTitleColor	Bu başlık için rengi hatırla
 Settings.rememberTitlePartColor	Başlık … içeriyorsa rengi hatırla
 Settings.titleContains	Başlık şunu içerir
-Settings.titlePartHint	Bu uygulamada bu rengi kullanacak pencerelerin başlıklarındaki ortak kısmı bırakın.
+Settings.titlePartHint	Başlık bu metni içeriyorsa tüm uygulamalarda bu rengi kullanın.
+Settings.titleExactHint	Başlık tam olarak eşleştiğinde tüm uygulamalarda bu rengi kullanın. Kuralı kaldırmak için yeniden çalıştırın.
 Settings.titlePartNoMatch	Geçerli başlık bu metni içermiyor. Kuralı eşleşen pencereler için kaydedebilirsiniz.
 Settings.manageTitleColors	Başlığa göre kaydedilen renkleri yönet…
 Settings.savedTitleColors	Başlığa göre kaydedilen renkler

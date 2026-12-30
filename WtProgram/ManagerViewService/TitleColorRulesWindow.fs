@@ -29,7 +29,9 @@ module TitleColorRulesWindow =
             let dark = ThemeService.currentIsDark()
             list.Roots.Clear()
             for rule in TabTitleColors.rules() do
-                let app = try IO.Path.GetFileName rule.processPath with :? ArgumentException -> rule.processPath
+                let app =
+                    if TitleColors.allApps rule then tr Strings.MouseGestures.allApps
+                    else try IO.Path.GetFileName rule.processPath with :? ArgumentException -> rule.processPath
                 let condition = tr (Strings.Settings.titleColorCondition rule.matchType rule.title)
                 let color = Theme.parseTabColor rule.color
                 let colorName =
