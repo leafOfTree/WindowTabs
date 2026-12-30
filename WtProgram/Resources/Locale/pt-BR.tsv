@@ -492,8 +492,11 @@ Settings.rememberTitlePartColor	Lembrar a cor se o título contiver…
 Settings.titleContains	O título contém
 Settings.titlePartHint	Mantenha a parte do título que as janelas deste aplicativo que devem usar esta cor têm em comum.
 Settings.titlePartNoMatch	O título atual não contém este texto. Você pode salvar a regra para as janelas correspondentes.
-Settings.manageTitleColors	Gerenciar regras de cor por título…
-Settings.noTitleColors	Nenhuma regra de cor por título foi salva.
+Settings.manageTitleColors	Gerenciar cores por título…
+Settings.savedTitleColors	Cores salvas por título
+Settings.titleColorApp	Aplicativo
+Settings.titleCondition	Condição do título
+Settings.noTitleColors	Nenhuma cor salva por título.
 Settings.rememberGroupColor	Lembrar a cor da aba para este grupo
 Settings.tabColorNames.0	Cinza
 Settings.tabColorNames.1	Azul

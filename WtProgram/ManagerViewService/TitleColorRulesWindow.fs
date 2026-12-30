@@ -11,18 +11,18 @@ module TitleColorRulesWindow =
     let private create (hwnd:IntPtr) =
         let px = Dpi.scale
         let work = (if hwnd=IntPtr.Zero then Screen.FromPoint(Cursor.Position) else Screen.FromHandle(hwnd)).WorkingArea
-        let caption = (tr Strings.Settings.manageTitleColors).TrimEnd('…')
+        let caption = tr Strings.Settings.savedTitleColors
         let form = new Form(Name="title-color-rules",Text=caption,Font=SettingsUi.bodyFont(),ShowIcon=false,
                             StartPosition=FormStartPosition.Manual,Padding=Padding(px 12),KeyPreview=true,
                             MinimumSize=Size(min work.Width (px 560),min work.Height (px 200)),
                             Size=Size(min work.Width (px 700),min work.Height (px 360)))
         form.Location <- Point(work.Left+(work.Width-form.Width)/2,work.Top+(work.Height-form.Height)/2)
         let columns =
-            [ TreeListColumn(tr Strings.Common.title,0,TextColumn)
-              TreeListColumn(tr Strings.AppRules.application,154,TextColumn)
-              TreeListColumn(tr Strings.Workspaces.matchMethod,146,TextColumn)
+            [ TreeListColumn(tr Strings.Settings.titleColorApp,154,TextColumn)
+              TreeListColumn(tr Strings.Settings.titleCondition,0,TextColumn)
+              TreeListColumn(tr Strings.TabMenu.borderPalette,130,TextColumn)
               TreeListColumn("",32,ActionColumn) ]
-        let list = new SettingsTreeList(columns,AccessibleName=caption,ShowExpanders=false,RowHeight=36,
+        let list = new SettingsTreeList(columns,AccessibleName=caption,ShowExpanders=false,RowHeight=36,TruncatedValueTipColumn=Some 1,
                                         RowActions=[DeleteGlyph],EmptyText=tr Strings.Settings.noTitleColors)
         form.Controls.Add(new SettingsListCard(list,Dock=DockStyle.Fill))
         let refresh() =
@@ -30,14 +30,14 @@ module TitleColorRulesWindow =
             list.Roots.Clear()
             for rule in TabTitleColors.rules() do
                 let app = try IO.Path.GetFileName rule.processPath with :? ArgumentException -> rule.processPath
-                let methodName = tr WindowTitleMatcher.labels.[rule.matchType]
+                let condition = tr (Strings.Settings.titleColorCondition rule.matchType rule.title)
                 let color = Theme.parseTabColor rule.color
                 let colorName =
                     match color with
                     | Some(PaletteColor index) -> tr Strings.Settings.tabColorNames.[index]
                     | _ -> rule.color
-                list.Roots.Add(TreeListItem(rule.title,Tag=rule,Values=[|"";app;methodName|],AlwaysShowActions=true,
-                                            Swatch=Option.map (Theme.tabColor dark) color,IconTip=colorName))
+                list.Roots.Add(TreeListItem(app,Tag=rule,Values=[|"";condition;colorName|],AlwaysShowActions=true,
+                                            ValueSwatch=Option.map (Theme.tabColor dark) color))
             list.Rebuild()
         let remove (item:TreeListItem) = TabTitleColors.remove (item.Tag :?> TabTitleColor)
         list.ActionInvoked.Add(fun (item,_) -> remove item)

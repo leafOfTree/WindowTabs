@@ -492,8 +492,11 @@ Settings.rememberTitlePartColor	タイトルに…を含む場合に色を記憶
 Settings.titleContains	タイトルに含まれる文字列
 Settings.titlePartHint	タイトルの変わらない部分を残してください。同じアプリでこの文字列を含むタイトルのウィンドウにこの色を使います。
 Settings.titlePartNoMatch	現在のタイトルにこの文字列は含まれていません。ルールは一致するウィンドウに適用されます。
-Settings.manageTitleColors	タイトルの色ルールを管理…
-Settings.noTitleColors	タイトルの色ルールは保存されていません。
+Settings.manageTitleColors	タイトル別の保存色を管理…
+Settings.savedTitleColors	タイトル別の保存色
+Settings.titleColorApp	対象アプリ
+Settings.titleCondition	タイトルの条件
+Settings.noTitleColors	タイトル別に保存された色はありません。
 Settings.rememberGroupColor	このグループの色を記憶
 Settings.tabColorNames.0	グレー
 Settings.tabColorNames.1	青

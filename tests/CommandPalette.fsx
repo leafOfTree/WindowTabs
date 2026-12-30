@@ -532,8 +532,14 @@ let main() =
                 let added = TitleColors.setPart both "Browser.exe" "Future release" (Some(PaletteColor 3))
                 api.setValue("tabTitleColors",box added)
                 let row = list.Roots.[1]
-                note (list.Roots.Count=3 && row.Text="Future release" && row.value 1="Editor.exe" &&
-                      row.value 2=tr Strings.Workspaces.contains && row.Swatch.IsSome) "A title rule lost its app, match method or colour"
+                note (form.Text=tr Strings.Settings.savedTitleColors && list.Roots.Count=3 && row.Text="Editor.exe" &&
+                      list.Roots.[2].Text="Browser.exe" && row.value 1=tr (Strings.Settings.titleColorCondition 3 "Future release") &&
+                      list.Roots.[0].value 1=tr (Strings.Settings.titleColorCondition 0 "Future release") &&
+                      row.value 2=tr Strings.Settings.tabColorNames.[2] && row.ValueSwatch.IsSome)
+                     "A saved colour lost its app, title condition or colour"
+                note ((Strings.Settings.titleColorCondition 3 "Brave").zh="标题包含「Brave」" &&
+                      (Strings.Settings.titleColorCondition 0 "WindowTabs").zh="标题等于「WindowTabs」")
+                     "The condition did not say which text the title must match"
                 saveForm form "title-color-rules.png"
                 let bounds = (list.RowBounds row).Value
                 let x = fst (Array.last list.ColumnSpans) + Dpi.scale 12

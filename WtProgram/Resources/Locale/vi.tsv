@@ -492,8 +492,11 @@ Settings.rememberTitlePartColor	Nhớ màu nếu tiêu đề chứa…
 Settings.titleContains	Tiêu đề chứa
 Settings.titlePartHint	Giữ lại phần tiêu đề chung của các cửa sổ trong ứng dụng này mà bạn muốn dùng màu này.
 Settings.titlePartNoMatch	Tiêu đề hiện tại không chứa văn bản này. Bạn vẫn có thể lưu quy tắc cho các cửa sổ phù hợp.
-Settings.manageTitleColors	Quản lý quy tắc màu theo tiêu đề…
-Settings.noTitleColors	Chưa lưu quy tắc màu nào theo tiêu đề.
+Settings.manageTitleColors	Quản lý màu đã lưu theo tiêu đề…
+Settings.savedTitleColors	Màu đã lưu theo tiêu đề
+Settings.titleColorApp	Ứng dụng áp dụng
+Settings.titleCondition	Điều kiện tiêu đề
+Settings.noTitleColors	Chưa có màu nào được lưu theo tiêu đề.
 Settings.rememberGroupColor	Ghi nhớ màu thẻ cho nhóm này
 Settings.tabColorNames.0	Xám
 Settings.tabColorNames.1	Xanh dương

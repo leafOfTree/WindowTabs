@@ -492,8 +492,11 @@ Settings.rememberTitlePartColor	Başlık … içeriyorsa rengi hatırla
 Settings.titleContains	Başlık şunu içerir
 Settings.titlePartHint	Bu uygulamada bu rengi kullanacak pencerelerin başlıklarındaki ortak kısmı bırakın.
 Settings.titlePartNoMatch	Geçerli başlık bu metni içermiyor. Kuralı eşleşen pencereler için kaydedebilirsiniz.
-Settings.manageTitleColors	Başlığa göre renk kurallarını yönet…
-Settings.noTitleColors	Başlığa göre kaydedilmiş renk kuralı yok.
+Settings.manageTitleColors	Başlığa göre kaydedilen renkleri yönet…
+Settings.savedTitleColors	Başlığa göre kaydedilen renkler
+Settings.titleColorApp	Uygulama
+Settings.titleCondition	Başlık koşulu
+Settings.noTitleColors	Başlığa göre kaydedilmiş renk yok.
 Settings.rememberGroupColor	Bu grup için sekme rengini hatırla
 Settings.tabColorNames.0	Gri
 Settings.tabColorNames.1	Mavi

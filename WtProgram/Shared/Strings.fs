@@ -887,7 +887,39 @@ module Strings =
         let titlePartHint = loc "Settings.titlePartHint"
         let titlePartNoMatch = loc "Settings.titlePartNoMatch"
         let manageTitleColors = loc "Settings.manageTitleColors"
+        let savedTitleColors = loc "Settings.savedTitleColors"
+        let titleColorApp = loc "Settings.titleColorApp"
+        let titleCondition = loc "Settings.titleCondition"
         let noTitleColors = loc "Settings.noTitleColors"
+        /// The condition includes its subject so the match cannot be mistaken for an app filter.
+        let titleColorCondition kind (pattern:string) =
+            LocalizedText.dynamic (fun code ->
+                let choose exact starts ends contains regex =
+                    match kind with
+                    | 0 -> exact | 1 -> starts | 2 -> ends | 3 -> contains | _ -> regex
+                let format =
+                    match code with
+                    | "zh" -> choose "标题等于「{0}」" "标题以「{0}」开头" "标题以「{0}」结尾" "标题包含「{0}」" "标题匹配正则表达式「{0}」"
+                    | "zh-Hant" -> choose "標題等於「{0}」" "標題以「{0}」開頭" "標題以「{0}」結尾" "標題包含「{0}」" "標題符合規則運算式「{0}」"
+                    | "ja" -> choose "タイトルが「{0}」と一致" "タイトルが「{0}」で始まる" "タイトルが「{0}」で終わる" "タイトルに「{0}」を含む" "タイトルが正規表現「{0}」に一致"
+                    | "ko" -> choose "제목이 ‘{0}’와 일치" "제목이 ‘{0}’로 시작" "제목이 ‘{0}’로 끝남" "제목에 ‘{0}’ 포함" "제목이 정규식 ‘{0}’와 일치"
+                    | "ar" -> choose "العنوان يساوي «{0}»" "العنوان يبدأ بـ «{0}»" "العنوان ينتهي بـ «{0}»" "العنوان يحتوي على «{0}»" "العنوان يطابق التعبير النمطي «{0}»"
+                    | "de" -> choose "Titel ist „{0}“" "Titel beginnt mit „{0}“" "Titel endet mit „{0}“" "Titel enthält „{0}“" "Titel entspricht dem regulären Ausdruck „{0}“"
+                    | "es" -> choose "El título es «{0}»" "El título empieza por «{0}»" "El título termina en «{0}»" "El título contiene «{0}»" "El título coincide con la expresión regular «{0}»"
+                    | "fr" -> choose "Le titre est « {0} »" "Le titre commence par « {0} »" "Le titre finit par « {0} »" "Le titre contient « {0} »" "Le titre correspond à l’expression régulière « {0} »"
+                    | "it" -> choose "Il titolo è «{0}»" "Il titolo inizia con «{0}»" "Il titolo finisce con «{0}»" "Il titolo contiene «{0}»" "Il titolo corrisponde all’espressione regolare «{0}»"
+                    | "nl" -> choose "Titel is ‘{0}’" "Titel begint met ‘{0}’" "Titel eindigt op ‘{0}’" "Titel bevat ‘{0}’" "Titel komt overeen met de reguliere expressie ‘{0}’"
+                    | "pl" -> choose "Tytuł to „{0}”" "Tytuł zaczyna się od „{0}”" "Tytuł kończy się na „{0}”" "Tytuł zawiera „{0}”" "Tytuł pasuje do wyrażenia regularnego „{0}”"
+                    | "pt-BR" -> choose "O título é “{0}”" "O título começa com “{0}”" "O título termina com “{0}”" "O título contém “{0}”" "O título corresponde à expressão regular “{0}”"
+                    | "ru" -> choose "Заголовок равен «{0}»" "Заголовок начинается с «{0}»" "Заголовок заканчивается на «{0}»" "Заголовок содержит «{0}»" "Заголовок соответствует регулярному выражению «{0}»"
+                    | "uk" -> choose "Заголовок дорівнює «{0}»" "Заголовок починається з «{0}»" "Заголовок закінчується на «{0}»" "Заголовок містить «{0}»" "Заголовок відповідає регулярному виразу «{0}»"
+                    | "tr" -> choose "Başlık “{0}” ile aynı" "Başlık “{0}” ile başlar" "Başlık “{0}” ile biter" "Başlık “{0}” içerir" "Başlık “{0}” normal ifadesiyle eşleşir"
+                    | "vi" -> choose "Tiêu đề là “{0}”" "Tiêu đề bắt đầu bằng “{0}”" "Tiêu đề kết thúc bằng “{0}”" "Tiêu đề chứa “{0}”" "Tiêu đề khớp với biểu thức chính quy “{0}”"
+                    | "id" -> choose "Judul sama dengan “{0}”" "Judul diawali “{0}”" "Judul diakhiri “{0}”" "Judul memuat “{0}”" "Judul cocok dengan ekspresi reguler “{0}”"
+                    | "hi" -> choose "शीर्षक “{0}” है" "शीर्षक “{0}” से शुरू होता है" "शीर्षक “{0}” पर समाप्त होता है" "शीर्षक में “{0}” है" "शीर्षक रेगुलर एक्सप्रेशन “{0}” से मेल खाता है"
+                    | "th" -> choose "ชื่อหน้าต่างตรงกับ “{0}”" "ชื่อหน้าต่างขึ้นต้นด้วย “{0}”" "ชื่อหน้าต่างลงท้ายด้วย “{0}”" "ชื่อหน้าต่างมี “{0}”" "ชื่อหน้าต่างตรงกับนิพจน์ทั่วไป “{0}”"
+                    | _ -> choose "Title equals “{0}”" "Title starts with “{0}”" "Title ends with “{0}”" "Title contains “{0}”" "Title matches regex “{0}”"
+                System.String.Format(format,pattern))
         let rememberGroupColor = loc "Settings.rememberGroupColor"
         let tabColorNames = [|
             loc "Settings.tabColorNames.0"; loc "Settings.tabColorNames.1"

@@ -492,8 +492,11 @@ Settings.rememberTitlePartColor	Ingat warna jika judul berisi…
 Settings.titleContains	Judul berisi
 Settings.titlePartHint	Sisakan bagian judul yang sama pada jendela aplikasi ini yang akan menggunakan warna ini.
 Settings.titlePartNoMatch	Judul saat ini tidak memuat teks ini. Anda tetap dapat menyimpan aturan untuk jendela yang cocok.
-Settings.manageTitleColors	Kelola aturan warna berdasarkan judul…
-Settings.noTitleColors	Belum ada aturan warna berdasarkan judul yang disimpan.
+Settings.manageTitleColors	Kelola warna berdasarkan judul…
+Settings.savedTitleColors	Warna tersimpan berdasarkan judul
+Settings.titleColorApp	Aplikasi
+Settings.titleCondition	Kondisi judul
+Settings.noTitleColors	Belum ada warna yang disimpan berdasarkan judul.
 Settings.rememberGroupColor	Ingat warna tab untuk grup ini
 Settings.tabColorNames.0	Abu-abu
 Settings.tabColorNames.1	Biru

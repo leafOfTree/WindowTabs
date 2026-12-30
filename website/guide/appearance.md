@@ -33,7 +33,7 @@ Right-click a tab and choose a color under **Tab color**. The menu stays open so
 
 You can also enter text for a window you plan to open later. If the current title doesn’t contain it, an info icon appears beside the hint. Press Enter to save anyway.
 
-Choose **Tab color → Manage title color rules…** or search for **Manage title color rules** in the command palette to see all saved rules, even when no matching windows are open. Click the trash icon beside a rule or select it and press Delete to remove it immediately.
+Choose **Tab color → Manage colors saved by title…** or search for **Manage colors saved by title** in the command palette. The list shows the app, title condition and color for every rule, even when no matching windows are open. A rule for `brave.exe` with the condition *Title contains “Brave”* only applies to Brave windows. Click the trash icon beside a rule or select it and press Delete to remove it immediately.
 
 If you rename a tab, both title options use your custom name. WindowTabs checks that name first and falls back to the original window title only if no rule matches. For example, a rule for `Project` in the custom name `Project Notes` wins even if the original window title has an exact match.
 
