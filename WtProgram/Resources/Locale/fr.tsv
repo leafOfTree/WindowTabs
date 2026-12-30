@@ -492,6 +492,8 @@ Settings.rememberTitlePartColor	Mémoriser la couleur si le titre contient…
 Settings.titleContains	Le titre contient
 Settings.titlePartHint	Gardez la partie du titre commune aux fenêtres de cette application qui doivent utiliser cette couleur.
 Settings.titlePartNoMatch	Le titre actuel ne contient pas ce texte. Vous pouvez enregistrer la règle pour les fenêtres correspondantes.
+Settings.manageTitleColors	Gérer les règles de couleur par titre…
+Settings.noTitleColors	Aucune règle de couleur par titre enregistrée.
 Settings.rememberGroupColor	Mémoriser la couleur de l’onglet pour ce groupe
 Settings.tabColorNames.0	Gris
 Settings.tabColorNames.1	Bleu

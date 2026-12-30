@@ -899,10 +899,11 @@ let main() =
         match (Commands.find "tab-color").Value.run IntPtr.Zero with
         | Choose options ->
             let labels = options |> List.map(fun option -> option.label)
-            check (List.contains (tr Strings.Settings.customTabColor) labels && List.last labels=tr Strings.Settings.clearTabColor) "The tab colour list left out Custom or Clear"
+            check (List.contains (tr Strings.Settings.customTabColor) labels && List.contains (tr Strings.Settings.clearTabColor) labels &&
+                   List.last labels=tr Strings.Settings.manageTitleColors) "The tab colour list left out Custom, Clear or the title rule manager"
             // Each found by name among the actions too, not only inside Tab color….
             let actions = CommandPalette.actionsPage IntPtr.Zero
-            for caption in [Strings.Commands.customTabColor;Strings.Commands.rememberTabColor;Strings.Commands.rememberTitleColor;Strings.Commands.rememberTitlePartColor;Strings.Commands.clearTabColor] do
+            for caption in [Strings.Commands.customTabColor;Strings.Commands.rememberTabColor;Strings.Commands.rememberTitleColor;Strings.Commands.rememberTitlePartColor;Strings.Commands.clearTabColor;Strings.Commands.manageTitleColors] do
                 check (actions.entries |> List.exists(fun entry -> entry.title=tr caption.caption && TabSearch.matches "color" entry)) (sprintf "%s is not an action of its own" (tr caption.caption))
         | _ -> failwith "The tab colour command did not list colours"
         // A colour remembered for an app follows the colour chosen for its tabs, and only then.

@@ -74,6 +74,9 @@ rules for the custom name. Matching tries that name first, then the original win
 title if no rule matched. For each name, exact matches take priority, followed by
 patterns in file order. Unchecking the partial title action removes the first matching
 **Contains** rule for that app. Clearing a tab's colour leaves shared patterns in place.
+**Manage title color rules…** lists the stored rules in file order, including rules
+without an open window. The list follows changes to `tabTitleColors` on the main STA.
+Deleting a row removes only that entry and preserves the order of the others.
 
 A tab's own colour comes first, then its title's, its group's, its app's and the automatic
 one. Each group remembers what its tabs' titles matched, so a changed title asks the main

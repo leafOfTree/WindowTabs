@@ -71,6 +71,7 @@ let main() =
     try
         BorderEditor.showGlobal <- BorderEditorPopup.showGlobal
         TabTitleColors.promptPart <- TitleColorPrompt.show
+        TabTitleColors.manage <- TitleColorRulesWindow.show
         use settings = new Settings(true)
         let api = settings :> ISettings
         api.setValue("enableCtrlNumberHotKey",box false)
@@ -280,11 +281,11 @@ let main() =
         let needsSplit = set ["split-focus-left";"split-focus-right";"split-focus-up";"split-focus-down";"split-focus-other";"split-swap";"split-equalize";"split-turn";"split-close-pane";"split-end"]
         let needsTab = set [TabCommands;GroupCommands;SplitCommands]
         // Listed with the tab and group commands, but open a box wherever the user is.
-        let anywhere = set ["open-window-switcher";"close-windows";"search-tabs";"switch-groups";"command-palette";"edit-groups";"new-group"]
+        let anywhere = set ["open-window-switcher";"close-windows";"search-tabs";"switch-groups";"command-palette";"edit-groups";"new-group";"manage-title-colors"]
         // Dimmed while there is no workspace or group template to choose.
         let needsWorkspace = set ["restore-workspace-named";"delete-workspace";"new-group-from-template";"manage-group-templates"]
         // Open a system dialog and wait on the user: listed, but not run unattended.
-        let interactive = set ["custom-tab-color";"change-group-icon";"change-tab-icon";"new-group";"open-system-screenshot"]
+        let interactive = set ["custom-tab-color";"change-group-icon";"change-tab-icon";"new-group";"open-system-screenshot";"manage-title-colors"]
         for command in Commands.all do
             let withTab = command.enabled active
             let withNone = command.enabled IntPtr.Zero
@@ -439,6 +440,10 @@ let main() =
             note (TabTitleColors.remembered path title) "Remember tab color for this title did not remember it"
             runDone "remember-title-color" active
             note (not (TabTitleColors.remembered path title)) "Remember tab color for this title run again did not forget it")
+        let saveForm (form:Form) name =
+            use image = new Bitmap(form.Width,form.Height)
+            form.DrawToBitmap(image,Rectangle(Point.Empty,image.Size))
+            image.Save(Path.Combine(__SOURCE_DIRECTORY__,"Debug",name))
         attempt "remember-title-part-color" (fun () ->
             let title = TabTitleColors.titleOf active
             let rules() = api.getValue "tabTitleColors" :?> TabTitleColor list
@@ -473,12 +478,13 @@ let main() =
                 let future = "Future release"
                 editor.Text <- future
                 let message = tr Strings.Settings.titlePartNoMatch
-                let visibleHint = form.Controls |> Seq.cast<Control> |> Seq.collect(fun c -> c.Controls |> Seq.cast<Control>)
-                                  |> Seq.exists(fun c -> c.Visible && c.Text=message)
-                note ((form.AcceptButton :?> Control).Enabled && visibleHint)
+                let hint = form.Controls |> Seq.cast<Control> |> Seq.collect(fun c -> c.Controls |> Seq.cast<Control>)
+                           |> Seq.find(fun c -> c.Visible && c.Text=message)
+                saveForm form "title-color-hint.png"
+                note ((form.AcceptButton :?> Control).Enabled && hint.Padding.Left>0)
                      "A renamed tab did not offer to save a future match"
                 editor.Text <- title
-                note (editor.AccessibleDescription=tr Strings.Settings.titlePartHint) "The original title was ignored on a renamed tab"
+                note (editor.AccessibleDescription=tr Strings.Settings.titlePartHint && hint.Padding.Left=0) "The original title was ignored on a renamed tab"
                 editor.Text <- future
                 form.AcceptButton.PerformClick()
                 note (form.IsDisposed && TitleColors.colorOf (rules()) path ("New "+future)=expected && TitleColors.matchingPart (rules()) path custom=None)
@@ -504,6 +510,39 @@ let main() =
             finally
                 Services.program.setWindowNameOverride(active,None)
                 api.setValue("tabTitleColors",box original))
+        attempt "manage-title-colors" (fun () ->
+            let original = TabTitleColors.rules()
+            let exact = TitleColors.set [] "Editor.exe" "Future release" (Some(PaletteColor 1))
+            let both = TitleColors.setPart exact "Editor.exe" "Future release" (Some(PaletteColor 2))
+            try
+                api.setValue("tabTitleColors",box both)
+                runDone "manage-title-colors" IntPtr.Zero
+                pump 50
+                let managers() = Application.OpenForms |> Seq.cast<Form> |> Seq.filter(fun f -> f.Name="title-color-rules")
+                use form = managers() |> Seq.exactlyOne
+                let list = form.Controls.[0].Controls.[0] :?> SettingsTreeList
+                (choicesOf "tab-color" active |> List.last).run() |> ignore
+                note (Seq.length (managers())=1 && list.Roots.Count=2) "The rule manager opened twice or hid unmatched rules"
+                let added = TitleColors.setPart both "Browser.exe" "Future release" (Some(PaletteColor 3))
+                api.setValue("tabTitleColors",box added)
+                let row = list.Roots.[1]
+                note (list.Roots.Count=3 && row.Text="Future release" && row.value 1="Editor.exe" &&
+                      row.value 2=tr Strings.Workspaces.contains && row.Swatch.IsSome) "A title rule lost its app, match method or colour"
+                saveForm form "title-color-rules.png"
+                let bounds = (list.RowBounds row).Value
+                let x = fst (Array.last list.ColumnSpans) + Dpi.scale 12
+                let click = MouseEventArgs(MouseButtons.Left,1,x,bounds.Top+bounds.Height/2,0)
+                let flags = Reflection.BindingFlags.Instance ||| Reflection.BindingFlags.NonPublic
+                typeof<Control>.GetMethod("OnMouseDown",flags).Invoke(list,[|box click|]) |> ignore
+                note (TabTitleColors.rules()=[exact.Head;List.last added] && list.Roots.Count=2)
+                     "Deleting a future rule changed another match method or app"
+                list.SelectedItem <- list.Roots.[0]
+                typeof<Control>.GetMethod("OnKeyDown",flags).Invoke(form,[|box (KeyEventArgs(Keys.Delete))|]) |> ignore
+                note (TabTitleColors.rules()=[List.last added]) "Delete did not remove only the selected title rule"
+                api.setValue("tabTitleColors",box ([]:TabTitleColor list))
+                note (list.Roots.Count=0 && list.EmptyText<>"") "The last rule left no empty state"
+                form.Close()
+            finally api.setValue("tabTitleColors",box original))
         attempt "remember-group-color" (fun () ->
             note ((Commands.find "remember-group-color").Value.enabled active) "Remember tab color for this group is dimmed on a coloured tab"
             runDone "remember-group-color" active

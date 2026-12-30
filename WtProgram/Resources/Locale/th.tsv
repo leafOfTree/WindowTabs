@@ -492,6 +492,8 @@ Settings.rememberTitlePartColor	จำสีเมื่อชื่อหน้
 Settings.titleContains	ชื่อหน้าต่างมีข้อความ
 Settings.titlePartHint	เหลือเฉพาะส่วนของชื่อที่เหมือนกันในหน้าต่างของแอปนี้ที่ต้องการให้ใช้สีนี้
 Settings.titlePartNoMatch	ชื่อหน้าต่างปัจจุบันไม่มีข้อความนี้ คุณยังบันทึกกฎไว้ใช้กับหน้าต่างที่ตรงกันได้
+Settings.manageTitleColors	จัดการกฎสีตามชื่อหน้าต่าง…
+Settings.noTitleColors	ยังไม่มีกฎสีตามชื่อหน้าต่างที่บันทึกไว้
 Settings.rememberGroupColor	จดจำสีแท็บสำหรับกลุ่มนี้
 Settings.tabColorNames.0	เทา
 Settings.tabColorNames.1	น้ำเงิน

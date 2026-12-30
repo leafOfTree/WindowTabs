@@ -492,6 +492,8 @@ Settings.rememberTitlePartColor	Zapamiętaj kolor, gdy tytuł zawiera…
 Settings.titleContains	Tytuł zawiera
 Settings.titlePartHint	Zostaw wspólny fragment tytułu okien tej aplikacji, które mają używać tego koloru.
 Settings.titlePartNoMatch	Bieżący tytuł nie zawiera tego tekstu. Możesz zapisać regułę dla pasujących okien.
+Settings.manageTitleColors	Zarządzaj regułami kolorów według tytułu…
+Settings.noTitleColors	Brak zapisanych reguł kolorów według tytułu.
 Settings.rememberGroupColor	Zapamiętaj kolor karty dla tej grupy
 Settings.tabColorNames.0	Szary
 Settings.tabColorNames.1	Niebieski

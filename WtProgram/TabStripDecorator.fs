@@ -989,7 +989,10 @@ type TabStripDecorator(group:WindowGroup) as this =
                         saveAppColor None
                         TabTitleColors.save processPath title None
                         Services.program.setGroupColor(hwnd,None)
-                    setColor None})])
+                    setColor None})
+                CmiSeparator
+                CmiRegular({text=tr Strings.Settings.manageTitleColors;image=None;flags=List2()
+                            click=fun () -> TabTitleColors.manage hwnd})])
         let restoreTabNameItem =
             CmiRegular({
                 text = tr Strings.TabMenu.restoreTabName

@@ -168,6 +168,7 @@
     <Compile Include="ManagerViewService\TabThemeEditor.fs" />
     <Compile Include="ManagerViewService\TabThemeGallery.fs" />
     <Compile Include="ManagerViewService\SettingsListPage.fs" />
+    <Compile Include="ManagerViewService\TitleColorRulesWindow.fs" />
     <Compile Include="ManagerViewService\Views\GeneralView.fs" />
     <Compile Include="ManagerViewService\Views\AppGroupingRulesView.fs" />
     <Compile Include="ManagerViewService\Views\AppearanceView.fs" />

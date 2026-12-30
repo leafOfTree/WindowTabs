@@ -884,7 +884,8 @@ module Commands =
                   yield keyed "remember-tab-color" (choice (tr Strings.Settings.rememberTabColor) (if remembered then "✓" else "") (fun () -> rememberTabColor hwnd))
               if canRememberGroupColor hwnd then
                   yield keyed "remember-group-color" (choice (tr Strings.Settings.rememberGroupColor) (if (Services.program.getGroupColor hwnd).IsSome then "✓" else "") (fun () -> rememberGroupColor hwnd))
-              yield keyed "clear-tab-color" (choice (tr Strings.Settings.clearTabColor) "" (fun () -> clearTabColor hwnd)) ])
+              yield keyed "clear-tab-color" (choice (tr Strings.Settings.clearTabColor) "" (fun () -> clearTabColor hwnd))
+              yield keyed "manage-title-colors" (choice (tr Strings.Settings.manageTitleColors) "" (fun () -> TabTitleColors.manage hwnd)) ])
         { choosing "tab-icon" Strings.Commands.tabIcon TabCommands hasGroup (fun hwnd ->
             let target = groupOf hwnd
             let tabs =
@@ -907,6 +908,7 @@ module Commands =
         plain "remember-tab-color" Strings.Commands.rememberTabColor TabCommands canRememberTabColor rememberTabColor
         plain "remember-group-color" Strings.Commands.rememberGroupColor TabCommands canRememberGroupColor rememberGroupColor
         plain "clear-tab-color" Strings.Commands.clearTabColor TabCommands hasGroup clearTabColor
+        { plain "manage-title-colors" Strings.Commands.manageTitleColors TabCommands always (fun hwnd -> TabTitleColors.manage hwnd) with scope=Everywhere }
         plain "move-tab-left" Strings.Commands.moveTabLeft TabCommands hasOtherVisibleTabs (onTab(fun g hwnd -> g.run(MoveTab(hwnd,-1))))
         plain "move-tab-right" Strings.Commands.moveTabRight TabCommands hasOtherVisibleTabs (onTab(fun g hwnd -> g.run(MoveTab(hwnd,1))))
         { plain "new-group" { caption=Strings.GroupEditor.newGroup; description=Strings.Commands.newGroupDescription; keywords=Strings.Commands.addExisting.keywords } GroupCommands always (fun owner ->

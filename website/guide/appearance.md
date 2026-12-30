@@ -31,7 +31,9 @@ Right-click a tab and choose a color under **Tab color**. The menu stays open so
 - **Remember color for this app** sets the default for that app.
 - **Remember color for this group** is available for groups you create manually or with a cross-app rule.
 
-You can also enter text for a window you plan to open later. If the current title doesn’t contain it, a hint appears and you can still press Enter to save. To remove the rule, uncheck it on a tab whose title contains that text.
+You can also enter text for a window you plan to open later. If the current title doesn’t contain it, an info icon appears beside the hint. Press Enter to save anyway.
+
+Choose **Tab color → Manage title color rules…** or search for **Manage title color rules** in the command palette to see all saved rules, even when no matching windows are open. Click the trash icon beside a rule or select it and press Delete to remove it immediately.
 
 If you rename a tab, both title options use your custom name. WindowTabs checks that name first and falls back to the original window title only if no rule matches. For example, a rule for `Project` in the custom name `Project Notes` wins even if the original window title has an exact match.
 

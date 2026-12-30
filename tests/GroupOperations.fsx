@@ -3083,7 +3083,8 @@ let main() =
                 let colorItems hwnd = popupItems Strings.Settings.tabColors hwnd
                 // The picker and title prompt need the menu out of the way. Inline choices keep it open.
                 let stays (item:CmiRegular) = List.contains MenuItemFlags.staysOpen item.flags.list
-                let closes = [tr Strings.Settings.customTabColor; tr Strings.Settings.rememberTitlePartColor; tr Strings.Settings.clearTabColor]
+                let closes = [tr Strings.Settings.customTabColor; tr Strings.Settings.rememberTitlePartColor; tr Strings.Settings.clearTabColor; tr Strings.Settings.manageTitleColors]
+                check ((colorItems handles.Head |> List.last).text=tr Strings.Settings.manageTitleColors) "Missing rule manager at the bottom of Tab color"
                 for item in colorItems handles.Head do
                     check (stays item <> List.contains item.text closes) (sprintf "Unexpected menu lifetime for %s" item.text)
                 let groupColorItem hwnd = colorItems hwnd |> List.find(fun item -> item.text=Localization.tr Strings.Settings.rememberGroupColor)

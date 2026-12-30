@@ -886,6 +886,8 @@ module Strings =
         let titleContains = loc "Settings.titleContains"
         let titlePartHint = loc "Settings.titlePartHint"
         let titlePartNoMatch = loc "Settings.titlePartNoMatch"
+        let manageTitleColors = loc "Settings.manageTitleColors"
+        let noTitleColors = loc "Settings.noTitleColors"
         let rememberGroupColor = loc "Settings.rememberGroupColor"
         let tabColorNames = [|
             loc "Settings.tabColorNames.0"; loc "Settings.tabColorNames.1"
@@ -1656,6 +1658,7 @@ module Strings =
         let rememberTitlePartColor = { caption=Settings.rememberTitlePartColor
                                        description=Settings.titlePartHint
                                        keywords=colorWords }
+        let manageTitleColors = { caption=Settings.manageTitleColors; description=none; keywords=colorWords }
         let rememberGroupColor = { caption=loc "Commands.rememberGroupColor.caption"
                                    description=loc "Commands.rememberGroupColor.description"
                                    keywords=colorWords }

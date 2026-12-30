@@ -33,10 +33,21 @@ module TitleColorPrompt =
         form.AcceptButton <- ok
         form.CancelButton <- cancel
         // Keep the buttons still when the two hints wrap to different heights.
-        let height text =
+        let infoPadding = Padding(px 22,0,0,0)
+        let showNote text =
+            note.Padding <- if text=noMatch then infoPadding else Padding.Empty
             note.Text <- text
+            input.AccessibleDescription <- text
+        let height text =
+            showNote text
             note.GetPreferredSize(Size(width,0)).Height
         note.MinimumSize <- Size(0,max (height noMatch) (height hint))
+        note.Paint.Add(fun e ->
+            if note.Text=noMatch then
+                let side = px 16
+                let box = Rectangle(0,max 0 ((note.Font.Height-side)/2),side,side)
+                if not (UiFace.glyph e.Graphics 0xE946 (RectangleF.op_Implicit box) note.ForeColor) then
+                    TextRenderer.DrawText(e.Graphics,"ⓘ",note.Font,box,note.ForeColor,TextFormatFlags.NoPadding))
         let validate() =
             let part = input.Text
             let valid = TitleColors.validPart part
@@ -45,8 +56,7 @@ module TitleColorPrompt =
                 if valid then (if matches part then hint else noMatch)
                 elif String.IsNullOrWhiteSpace part then hint
                 else tr Strings.Workspaces.titleInvalid
-            note.Text <- message
-            input.AccessibleDescription <- message
+            showNote message
         input.TextChanged.Add(fun _ -> validate())
         validate()
         cancel.Click.Add(fun _ -> form.Close())

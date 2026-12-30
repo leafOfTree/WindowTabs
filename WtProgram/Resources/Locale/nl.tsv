@@ -492,6 +492,8 @@ Settings.rememberTitlePartColor	Kleur onthouden als de titel … bevat
 Settings.titleContains	Titel bevat
 Settings.titlePartHint	Laat het deel van de titel staan dat de vensters van deze app die deze kleur moeten krijgen gemeen hebben.
 Settings.titlePartNoMatch	De huidige titel bevat deze tekst niet. Je kunt de regel opslaan voor vensters die wel overeenkomen.
+Settings.manageTitleColors	Kleurregels voor titels beheren…
+Settings.noTitleColors	Er zijn geen kleurregels voor titels opgeslagen.
 Settings.rememberGroupColor	Tabbladkleur voor deze groep onthouden
 Settings.tabColorNames.0	Grijs
 Settings.tabColorNames.1	Blauw

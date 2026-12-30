@@ -229,7 +229,12 @@ module AppTabColors =
 
 /// A colour remembered for a window title, as `AppTabColors` does for an app.
 module TabTitleColors =
-    let private rules() = Services.settings.getValue("tabTitleColors") :?> TabTitleColor list
+    let rules() = Services.settings.getValue("tabTitleColors") :?> TabTitleColor list
+    let mutable manage : IntPtr -> unit = ignore
+    let remove rule =
+        let current = rules()
+        current |> List.tryFindIndex ((=) rule) |> Option.iter(fun index ->
+            Services.settings.setValue("tabTitleColors",box (List.removeAt index current)))
     /// The short caption used for display would make titles with a long common prefix collide.
     let titleOf (hwnd:IntPtr) =
         let rec read (capacity:int) =

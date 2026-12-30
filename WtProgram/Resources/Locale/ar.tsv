@@ -492,6 +492,8 @@ Settings.rememberTitlePartColor	تذكّر اللون إذا احتوى العن
 Settings.titleContains	يحتوي العنوان على
 Settings.titlePartHint	أبقِ الجزء الثابت من العنوان. سيُستخدم هذا اللون لنوافذ التطبيق نفسه التي تحتوي عناوينها على هذا النص.
 Settings.titlePartNoMatch	لا يحتوي العنوان الحالي على هذا النص. يمكنك حفظ القاعدة لتطبيقها على النوافذ المطابقة.
+Settings.manageTitleColors	إدارة قواعد الألوان حسب العنوان…
+Settings.noTitleColors	لا توجد قواعد ألوان محفوظة حسب العنوان.
 Settings.rememberGroupColor	تذكّر اللون لهذه المجموعة
 Settings.tabColorNames.0	رمادي
 Settings.tabColorNames.1	أزرق

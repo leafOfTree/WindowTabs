@@ -2460,6 +2460,7 @@ type Program(lifetime:LifetimeScope, ?settings:Settings, ?readMergeDesktop:IntPt
         Services.register(DispatchedProgram(this, dispatcher) :> IProgram)
         Services.register(DispatchedFilterService(FilterService(), dispatcher) :> IFilterService)
         Services.register(DispatchedManagerView(ManagerViewService(), dispatcher) :> IManagerView)
+        TabTitleColors.manage <- fun hwnd -> dispatcher.Post(fun () -> TitleColorRulesWindow.show hwnd)
         Services.register<ITabThemeActions>(
             { new ITabThemeActions with
                 member _.Run action =

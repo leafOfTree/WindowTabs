@@ -492,6 +492,8 @@ Settings.rememberTitlePartColor	標題包含…時記住顏色
 Settings.titleContains	標題包含
 Settings.titlePartHint	保留標題中不變的部分。同一應用程式中標題含有這段文字的視窗都會使用此顏色。
 Settings.titlePartNoMatch	目前的標題不包含這段文字，規則將在符合時生效。
+Settings.manageTitleColors	管理標題顏色規則…
+Settings.noTitleColors	尚未儲存標題顏色規則。
 Settings.rememberGroupColor	記住此群組的分頁顏色
 Settings.tabColorNames.0	灰色
 Settings.tabColorNames.1	藍色
