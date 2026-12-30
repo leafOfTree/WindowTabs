@@ -121,8 +121,14 @@ without overriding an application AppID. Explorer-only groups have no badge time
   still applies when that preview ends.
 - [Tab strips](../WtProgram/TabStrip.fs) recheck a suspect pointer leave every
   30 ms until capture ends and, for vertical strips, the pointer moves outside.
+  A leave over a horizontal hover-only plus also uses this check until the
+  strip can track the pointer again, the pointer leaves or the strip hides.
+  After a click, a new window can cover the button for up to one second
+  without dismissing it.
   A 15 ms repaint timer slides tabs into place on entry, reordering and release.
   It stops when the strip hides, the tab leaves or the 180 ms transition ends.
+  When a visible tab closes, the same timer moves the remaining tabs into place
+  for up to 150 ms. Hiding, dragging or changing the layout ends it early.
   The same timer animates stack toggles in rows and columns for up to 150 ms. A second
   click reverses the motion. A changed layout, hiding or disposal ends it early.
 - [Edit groups](../WtProgram/GroupEditor.fs) reuses its 15 ms tab slide timer

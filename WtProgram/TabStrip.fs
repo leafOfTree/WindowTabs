@@ -26,6 +26,34 @@ type private CaptionDrag = {
 
 type private StripTipTarget = TabTitle of Tab | AddTabHint
 
+/// Keep only the surviving slots. The closed window and its icon may already be gone.
+type private CloseMotion = {
+    order: Tab list
+    dock: TabDock
+    width: int
+    spans: (int * int) array
+    removed: int
+    scroll: int
+} with
+    member this.frame progress (strip:TabStripSprite<Tab>) (column:StackColumn option) =
+        let between a b = a + int(Math.Round(progress * float(b-a)))
+        if strip.isVertical then
+            // A zero-row reveal holds just the shrinking gap, with no hit target.
+            let gap = {first=this.removed;count=0;pixels=between strip.rowStep 0}
+            let frame = {strip with columnReveal=Some gap}
+            let height = frame.columnContentHeight + (if frame.reserveAddButton then frame.rowStep else 0)
+            let size = column |> Option.map(fun room -> (room.bounds height).size) |> Option.defaultValue strip.size
+            let frame = {frame with size=size}
+            {frame with scrollOffset=min frame.scrollMaximum (between this.scroll strip.scrollOffset)}
+        else
+            let spans =
+                this.order |> List.mapi(fun i tab ->
+                    let left,right = this.spans.[i]
+                    let target = strip.tabBounds tab
+                    between left target.Left,between right target.Right) |> List.toArray
+            let row = {spans=spans; foldedLayout=strip.layout; foldedSpan=strip.rowSpan; dragSlot=None}
+            {strip with expandedRow=Some row}
+
 type TabStrip(monitor:ITabStripMonitor, ?appKey:Tab -> string) as this =
     let Cell = CellScope(false, true)
     let _os = OS()
@@ -144,7 +172,8 @@ type TabStrip(monitor:ITabStripMonitor, ?appKey:Tab -> string) as this =
     let reorderClock = Diagnostics.Stopwatch()
     let mutable reorderOffsets : Map<Tab,Pt> = Map.empty
     let mutable stackMotion : StackMotion option = None
-    let mutable stackProgress = 0.0
+    let mutable closing : CloseMotion option = None
+    let mutable motionProgress = 0.0
     // The outline follows the same frame as the tab bitmap, even if rendering takes a while.
     let mutable paintedReorder = 0.0
     let reorderPosition remaining tab (point:Pt) =
@@ -221,6 +250,7 @@ type TabStrip(monitor:ITabStripMonitor, ?appKey:Tab -> string) as this =
     let revealTimer = new Timer(Interval=15)
     /// Waits out a press that handed the capture to the drag check, see WM_MOUSELEAVE.
     let captureWatch = new Timer(Interval=30)
+    let addClick = Diagnostics.Stopwatch()
     let mutable pointerSource : unit -> Point = fun () -> Cursor.Position
     /// A cut-short title shows in full once the pointer rests on its tab, see pointTitle.
     let titleTimer = new Timer(Interval=500)
@@ -329,7 +359,7 @@ type TabStrip(monitor:ITabStripMonitor, ?appKey:Tab -> string) as this =
             if this.isVertical && WinUserApi.GetCapture()=IntPtr.Zero then
                 this.refreshHover(trackLeave=false)
                 if not this.pointerInside then captureWatch.Stop()
-            elif WinUserApi.GetCapture()=IntPtr.Zero then
+            elif WinUserApi.GetCapture()=IntPtr.Zero && not (this.waitForAddButton(true)) then
                 captureWatch.Stop()
                 this.refreshHover())
 
@@ -617,7 +647,7 @@ type TabStrip(monitor:ITabStripMonitor, ?appKey:Tab -> string) as this =
                         match current.transition with
                         | ColumnTransition(_,_,scroll) -> scrollOffsetCell.set(scroll)
                         | _ -> ()
-                        stackProgress
+                        motionProgress
                     | _ -> if opening then 0.0 else 1.0
                 let before =
                     if this.visible && reveal>=1.0 && TabReveal.enabled() then Some this.ts else None
@@ -628,7 +658,8 @@ type TabStrip(monitor:ITabStripMonitor, ?appKey:Tab -> string) as this =
                     {state with expanded=if opening then opened.Add key else opened.Remove key})
                 stackMotion <- before |> Option.bind(fun oldRow ->
                     TabStacks.motion key first start opening (view,oldRow) (this.stackLayout,this.ts))
-                stackProgress <- start
+                motionProgress <- start
+                closing <- None
                 reorderOffsets <- Map.empty
                 reorderClock.Restart()
                 reorderTimer.Enabled <- stackMotion.IsSome)
@@ -806,20 +837,31 @@ type TabStrip(monitor:ITabStripMonitor, ?appKey:Tab -> string) as this =
 
     /// Mouse input follows the last painted frame. Commands and taskbar previews see the final layout.
     member private this.paintedStrip =
+        let alignButton (frame:TabStripSprite<Tab>) =
+            let shift = this.columnShift frame
+            if shift=0 then frame else
+            {frame with buttonScreen=frame.buttonScreen |> Option.map(fun r -> Rectangle(r.X,r.Y-shift,r.Width,r.Height))}
         match stackMotion with
         | Some motion when reveal>=1.0 && motion.dock=this.dock &&
                            (if this.isVertical then this.size.width=motion.size.width else this.size=motion.size) &&
                            this.direction=motion.direction && motion.target.sameRow this.stackLayout ->
             let strip = this.stripFor this.direction motion.opened
-            let frame = motion.frame stackProgress strip columnAnchor
-            let shift = this.columnShift frame
-            if shift=0 then frame else
-            {frame with buttonScreen=frame.buttonScreen |> Option.map(fun r -> Rectangle(r.X,r.Y-shift,r.Width,r.Height))}
+            motion.frame motionProgress strip columnAnchor |> alignButton
         | Some _ ->
             stackMotion <- None
             reorderTimer.Stop()
             this.ts
-        | None -> this.ts
+        | None ->
+            let strip = this.ts
+            match closing with
+            | Some motion when reveal>=1.0 && strip.dock=motion.dock && strip.size.width=motion.width &&
+                               strip.lorder.list=motion.order && strip.slide.IsNone ->
+                motion.frame motionProgress strip columnAnchor |> alignButton
+            | Some _ ->
+                closing <- None
+                reorderTimer.Stop()
+                strip
+            | None -> strip
         
     /// The layered window follows the revealed height, while the owner keeps its final layout.
     member private this.columnShift (frame:TabStripSprite<Tab>) =
@@ -852,6 +894,7 @@ type TabStrip(monitor:ITabStripMonitor, ?appKey:Tab -> string) as this =
                 if this.window.hasCapture.not && defaultArg trackLeave true then
                     this.window.trackMouseLeave()
                 let hit = if over then None else this.hitAt pt
+                match hit with Some(_,TabNew) -> () | _ -> addClick.Reset()
                 hoverCell.set(hit)
                 Cursor.Current <-
                     if this.isColumnResizeEdge(pt) then Cursors.SizeWE
@@ -863,7 +906,7 @@ type TabStrip(monitor:ITabStripMonitor, ?appKey:Tab -> string) as this =
                     elif part.isAddButton then Some AddTabHint
                     else Some(TabTitle tab)))
                 let enableHoverActivate = Services.settings.getValue("enableHoverActivate").cast<bool>()
-                if enableHoverActivate && stackMotion.IsNone then
+                if enableHoverActivate && stackMotion.IsNone && closing.IsNone then
                     tabHit.iter <| fun(hitTab, hitPart) ->
                         if hitPart<>TabStack && not (hitPart=TabClose && this.hasStacks) then
                             monitor.tabActivate(hitTab)
@@ -875,8 +918,8 @@ type TabStrip(monitor:ITabStripMonitor, ?appKey:Tab -> string) as this =
                     // Windows sends DBLCLK in place of the second down, even if Ctrl was
                     // first held after the plain click that activated the tab.
                     let action =
-                        if action=MouseDblClick && btn=MouseLeft && (hitPart=TabStack ||
-                           (keys<>Keys.None && not hitPart.isAddButton && hitPart<>TabClose && hitPart<>TabSplit)) then MouseDown
+                        if action=MouseDblClick && btn=MouseLeft && (hitPart=TabStack || hitPart.isAddButton ||
+                           (keys<>Keys.None && hitPart<>TabClose && hitPart<>TabSplit)) then MouseDown
                         else action
                     match action with
                     | MouseDown ->
@@ -909,12 +952,14 @@ type TabStrip(monitor:ITabStripMonitor, ?appKey:Tab -> string) as this =
                                     | Some(_,first::_) -> Some(pt,first)
                                     | _ -> None
                     elif action<>MouseUp || captured=Some(hitTab,hitPart) || (not addPress && not hitPart.isAddButton) then
+                        if action=MouseUp && btn=MouseLeft && hitPart.isAddButton then addClick.Restart()
                         monitor.tabClick(btn,hitTab,hitPart,action,pt,keys)
                 if action=MouseUp then capturedCell.set(None)
                 if pointerOverCell.value then
                     hoverCell.set(this.hitAt pt)
                     if this.overStackButton then Cursor.Current <- Cursors.Hand
             | MouseLeave ->
+                addClick.Reset()
                 stackHotSpot <- None
                 scrollHover <- false
                 scrollCollapseAt <- DateTime.UtcNow.AddMilliseconds(600.0)
@@ -1253,7 +1298,7 @@ type TabStrip(monitor:ITabStripMonitor, ?appKey:Tab -> string) as this =
                 // Expanding a layered column can deliver a stale leave at its attached edge.
                 this.refreshHover(trackLeave=false)
                 captureWatch.Start()
-            elif WinUserApi.GetCapture()<>IntPtr.Zero && this.pointerInside then captureWatch.Start()
+            elif this.waitForAddButton(false) || (WinUserApi.GetCapture()<>IntPtr.Zero && this.pointerInside) then captureWatch.Start()
             else this.processMouse(MouseLeave)
             msg.def()
         | _ ->
@@ -1347,11 +1392,14 @@ type TabStrip(monitor:ITabStripMonitor, ?appKey:Tab -> string) as this =
     member private this.stepReorder(elapsed:float) =
         match stackMotion with
         | Some motion ->
-            stackProgress <- motion.progress elapsed
-            if stackProgress=motion.finish || not this.visible then stackMotion <- None
+            motionProgress <- motion.progress elapsed
+            if motionProgress=motion.finish || not this.visible then stackMotion <- None
+        | None when closing.IsSome ->
+            motionProgress <- TabReveal.ease (min 1.0 (elapsed/TabReveal.duration))
+            if elapsed>=TabReveal.duration || not this.visible then closing <- None
         | None ->
             if reorderRemaining()<=0.0 || not this.visible then reorderOffsets <- Map.empty
-        if stackMotion.IsNone && reorderOffsets.IsEmpty then reorderTimer.Stop()
+        if stackMotion.IsNone && closing.IsNone && reorderOffsets.IsEmpty then reorderTimer.Stop()
         if this.visible then this.paint()
 
     member private this.stepReveal(elapsed:float) =
@@ -1400,8 +1448,8 @@ type TabStrip(monitor:ITabStripMonitor, ?appKey:Tab -> string) as this =
                 else TabReveal.frame full.bitmap collapsed.bitmap reveal this.direction
         try
             renderedShift <-
-                if this.isVertical && stackMotion.IsSome then this.frameOffset this.paintedStrip
-                elif this.showsAddButton then this.ts.renderBounds.Location.Pt
+                if this.isVertical && (stackMotion.IsSome || closing.IsSome) then this.frameOffset this.paintedStrip
+                elif this.showsAddButton then this.paintedStrip.renderBounds.Location.Pt
                 elif this.isVertical then Pt(offset,0) else Pt(0,offset)
             renderedFrames <- renderedFrames+1L
             // Zero makes a layered window pass the pointer through. Keep the edge hittable.
@@ -1562,7 +1610,14 @@ type TabStrip(monitor:ITabStripMonitor, ?appKey:Tab -> string) as this =
     
     member this.addTab tab = this.addTabSlide tab None
 
-    member this.removeTab tab =
+    member this.removeTab tab = this.removeTabCore(tab,true)
+    member internal this.removeDraggedTab tab = this.removeTabCore(tab,false)
+
+    member private this.removeTabCore(tab,animate) =
+        let before =
+            if animate && this.visible && reveal>=1.0 && this.slide.IsNone && stackMotion.IsNone &&
+               not this.batchCovered && this.tabs.count>1 && TabReveal.enabled() then Some this.paintedStrip
+            else None
         Cell.beginUpdate()
         lorderCell.map(fun l -> l.where((<>) tab))
         zorderCell.map(fun z -> z.where((<>) tab))
@@ -1575,6 +1630,20 @@ type TabStrip(monitor:ITabStripMonitor, ?appKey:Tab -> string) as this =
         captionColors.map(Map.remove tab)
         tabBgColor.map(fun m -> m.remove tab)
         this.ensureSelectedVisible()
+        before |> Option.iter(fun row ->
+            let order = this.visibleTabs
+            match List.tryFindIndex ((=) tab) row.lorder.list with
+            | Some index when not order.IsEmpty && List.removeAt index row.lorder.list=order ->
+                let spans =
+                    if row.isVertical then [||] else
+                    order |> List.map(fun id -> let box = row.tabBounds id in box.Left,box.Right) |> List.toArray
+                closing <- Some { order=order; dock=row.dock; width=row.size.width; spans=spans
+                                  removed=index; scroll=row.scrollOffset }
+                reorderOffsets <- Map.empty
+                motionProgress <- 0.0
+                reorderClock.Restart()
+                reorderTimer.Start()
+            | _ -> ())
         Cell.endUpdate()
         dockChangedEvent.Trigger()
 
@@ -1911,6 +1980,21 @@ type TabStrip(monitor:ITabStripMonitor, ?appKey:Tab -> string) as this =
         let cursor = pointerSource()
         let point = Pt(cursor.X,cursor.Y)
         this.pointerBounds.containsPoint(point) && this.pointerUncovered(point)
+
+    /// A new window can briefly cover the plus and send a leave without a move.
+    /// Test the painted slot, including the part beyond a full row's viewport.
+    member private this.waitForAddButton(recheck:bool) =
+        if this.isVertical || not this.visible || not this.showsAddButton || addButtonModeCell.value<>"Hover" ||
+           not (hoverCell.value |> Option.exists(fun (_,part) -> part.isAddButton)) then false
+        else
+            let cursor = pointerSource()
+            let point = Pt(cursor.X,cursor.Y)
+            let over = this.paintedStrip.buttonPlacement |> Option.exists(fun (_,slot) ->
+                slot.Contains(cursor.X-location.x,cursor.Y-location.y))
+            // As soon as the native button is back, resume normal leave tracking.
+            over && not (recheck && WinUserApi.WindowFromPoint(point.POINT)=this.hwnd) &&
+                    ((addClick.IsRunning && addClick.ElapsedMilliseconds<1000L) ||
+                     this.pointerUncovered(point,allowGaps=true))
 
     /// A leave may already have removed the hover-only plus. Include its former
     /// slot, but keep the extra space out of hit testing and initial reveal.
@@ -2433,6 +2517,7 @@ type TabStrip(monitor:ITabStripMonitor, ?appKey:Tab -> string) as this =
     /// The grabbed tab follows the pointer until release, then slides into its final slot.
     member private this.animateReorder(before:TabStripSprite<Tab>,after:TabStripSprite<Tab>) =
         stackMotion <- None
+        closing <- None
         let remaining = reorderRemaining()
         reorderOffsets <-
             if not (TabReveal.enabled()) then Map.empty else
@@ -2470,6 +2555,7 @@ type TabStrip(monitor:ITabStripMonitor, ?appKey:Tab -> string) as this =
                 this.animateReorder(before,{before with slide=None;expandedRow=None}.anchorStacks())
             | _ ->
                 stackMotion <- None
+                closing <- None
                 reorderTimer.Stop()
                 reorderOffsets <- Map.empty
             slideCell.set(value)

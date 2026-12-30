@@ -1839,7 +1839,7 @@ type TabStripDecorator(group:WindowGroup) as this =
                 | Some(dragInfo) ->
                     let tab = dragInfo.tab
                     if this.ts.tabs.contains(tab) then
-                        this.ts.removeTab(tab)
+                        this.ts.removeDraggedTab(tab)
                         dragInfoCell.set(None)       
                         let (Tab(hwnd)) = tab
                         let window = os.windowFromHwnd(hwnd)

@@ -492,7 +492,7 @@ let main () =
                     {ts with size=Dpi.scaleSize(Sz(480,28)); lorder=List2([1;2;3])
                              appearance={joined.appearance with tabEffects=effects; tabNormalBgColor=palette.tabNormalBgColor}
                              tabs=Map2(List2([1,clear;2,clear;3,clear]))}
-                for theme in ["sticky-notes";"comic";"cassette";"stitch"] do
+                for theme in ["sticky-notes";"comic";"cassette";"stitch";"pixel";"magic-cards"] do
                     let palette,effects = ThemeRegistry.resolveVariant true theme |> Option.get
                     let profile = TabPalette.composeWith (TabGeometry.fromAppearance joined.appearance) palette effects
                     let strip =
@@ -503,6 +503,23 @@ let main () =
                     use panel = (last :> ISprite).image.bitmap
                     let backing (image:Bitmap) = image.GetPixel(Dpi.scale 2,image.Height/2)
                     check (backing cap=backing panel) ("Add button broke the floating strip's backing for "+theme)
+                    // Check the surface without the glyph. A plain end cap or an
+                    // empty hover row would show only the strip colour.
+                    for dock in [TabDockTop;TabDockBottom;TabDockLeft;TabDockRight] do
+                        let column = dock=TabDockLeft || dock=TabDockRight
+                        let sample =
+                            { strip with dock=dock; reserveAddButton=false
+                                         size=if column then Dpi.scaleSize(Sz(180,240)) else strip.size }
+                        let button = sample.sprite.children.list |> List.pick(fun (_,child) ->
+                            match child with :? AddButtonSprite as add -> Some add | _ -> None)
+                        use surface = new Bitmap(button.size.width,button.size.height)
+                        use g = Graphics.FromImage(surface)
+                        button.drawSurface g
+                        let colors =
+                            [for y in 0..surface.Height-1 do
+                                let pixel = surface.GetPixel(surface.Width/2,y)
+                                if pixel.A=255uy then yield pixel.ToArgb()] |> List.distinct
+                        check (colors.Length>1) (sprintf "Missing %s add button frame on %A at %d DPI" theme dock dpi)
                 for order in [[1;2;3];[2;1;3];[3;1;2]] do
                     let row = {outlined with zorder=List2(order)}
                     use pixels = row.render.bitmap

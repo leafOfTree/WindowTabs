@@ -1023,6 +1023,11 @@ type TabSprite<'id> = {
             height - min (Dpi.scale 3) (max 0 (height-TabMetrics.iconSide this.appearance.tabHeight-Dpi.scale 2))
         else height
 
+    /// Centre the plus inside the resting frame, clear of the cassette bands.
+    member internal this.addButtonCenterY =
+        let top = if this.direction=TabUp || this.tapeLabel then this.drop else 0
+        this.contentTop + top + (this.contentHeight-this.drop)/2
+
     /// Rounding in proportion to the raised shape, as for the strip's ends, so a short tab is not
     /// all corner; capped so a tall one does not turn into a lozenge.
     member private this.raisedRadius (height:int) (cap:int) =
@@ -1065,6 +1070,9 @@ type TabSprite<'id> = {
             // Give side marks their own space without moving the icon, title or close target.
             let side =
                 match this.frameMaterial with
+                | Some _ when this.size.width<=Dpi.scale 22 ->
+                    // Leave a full face for the narrow add button.
+                    float32 (min sideGap (Dpi.scale 3))
                 | Some(Decorative (TabMotif.Pixel | TabMotif.Ink | TabMotif.Cassette)) when this.inColumn ->
                     float32 (min sideGap (Dpi.scale 3))
                 | _ -> float32 sideGap
@@ -1750,6 +1758,7 @@ module TabAddButton =
 
 type AddButtonSprite = {
     drawSurface: Graphics -> unit
+    frameCenterY: int option
     size: Sz
     inColumn: bool
     background: Color
@@ -1768,12 +1777,18 @@ type AddButtonSprite = {
             g.SmoothingMode <- SmoothingMode.AntiAlias
             this.drawSurface g
             let available = min this.size.width this.size.height
-            let length = max 1 (min (Dpi.scale 12) (available*2/3))
+            let length =
+                if this.frameCenterY.IsSome then max 1 (min (Dpi.scale 9) (available*2/5))
+                else max 1 (min (Dpi.scale 12) (available*2/3))
             let stroke = min length (Dpi.scale 2)
             // Matching parity puts both strokes on whole pixels with equally long arms.
             let arm = (length-stroke)/2
             let side = 2*arm+stroke
-            let x,y = (this.size.width-side)/2,(this.size.height-side)/2
+            let x = (this.size.width-side)/2
+            let y =
+                match this.frameCenterY with
+                | Some center -> max 0 (min (this.size.height-side) (center-side/2))
+                | None -> (this.size.height-side)/2
             let background = if this.photoBacking.IsEmpty then this.background else this.photoBacking
             use ink = new SolidBrush(TextContrast.readable this.foreground background)
             // In a column the whole row already highlights. Only outline the strokes on photos.
@@ -1803,7 +1818,7 @@ type ExpandedRow = {
     dragSlot: (int * int) option
 }
 
-/// Only the extra rows below the head are revealed. The following rows move as one.
+/// The following rows move as one. With count zero only a closing gap remains.
 type ColumnReveal = {
     first: int
     count: int
@@ -2384,6 +2399,7 @@ type TabStripSprite<'id> when 'id : equality = {
             let y =
                 match this.columnReveal with
                 | Some frame when y+gap/2>=frame.first*this.rowStep+frame.pixels -> y+frame.hidden this.rowStep
+                | Some frame when frame.count=0 && y+gap/2>=frame.first*this.rowStep -> -this.rowStep
                 | _ -> y
             let row = int(floor(float(y+gap/2)/float this.rowStep))
             let row =
@@ -2583,17 +2599,21 @@ type TabStripSprite<'id> when 'id : equality = {
             let last = List.last this.lorder.list
             let tab = this.tabSpriteOf last
             let afterTab = not this.isVertical && edge=DockStyle.Right
-            // A narrow end cap cannot fit a miniature frame around the button.
-            let fill,bar =
+            // A motif belongs to the theme. The last window may override its
+            // own colour, but its tint and icon do not belong to the plus.
+            let themed =
                 match tab.appearance.tabEffects.fill with
-                | MaterialFill(Decorative motif,_) when not this.isVertical && tab.decorated ->
-                    SolidFill,TabMaterials.motifBar motif tab.appearance
-                | fill when this.isVertical -> fill,fst (this.columnColor SystemInformation.HighContrast)
-                | fill -> fill,tab.barColor
+                | MaterialFill((Sketch | Decorative _),_) -> not SystemInformation.HighContrast
+                | _ -> false
+            let bar =
+                if themed then this.appearance.tabNormalBgColor
+                elif this.isVertical then fst (this.columnColor SystemInformation.HighContrast)
+                else tab.barColor
+            let tint = if not themed && not this.isVertical && tab.filled then tab.displayInfo.tint else None
             let slot =
                 { tab with size=bounds.Size.Sz; isTop=false; roundLeft=false; roundRight=true
-                           displayInfo={tab.displayInfo with tint=(if not this.isVertical && tab.filled then tab.displayInfo.tint else None); bgColor=None; activeIndicator="Off"}
-                           appearance={tab.appearance with tabNormalBgColor=bar; tabEffects={tab.appearance.tabEffects with fill=fill;stroke=None;inactiveEdgeAccent=false}}
+                           displayInfo={tab.displayInfo with tint=tint; icon=null; bgColor=None; activeIndicator="Off"}
+                           appearance={tab.appearance with tabNormalBgColor=bar; tabEffects={tab.appearance.tabEffects with stroke=None;inactiveEdgeAccent=false}}
                            showLeftSeparator=afterTab && not this.isSpaced && this.isPlain last
                            hover=(if this.isVertical && edge=DockStyle.Fill && hovered then Some TabNew else None)
                            captured=(if this.isVertical && edge=DockStyle.Fill && pressed then Some TabNew else None) }
@@ -2620,14 +2640,14 @@ type TabStripSprite<'id> when 'id : equality = {
                     g.PixelOffsetMode <- PixelOffsetMode.Half
                     g.FillPath(fill,outline)
                     g.Restore(state)
-                    if hovered || pressed then
+                    if themed || hovered || pressed then
                         let shift = Pt((this.tabLocation last).x,(bounds.Height-tab.size.height)/2)
                         let row = { slot with size=tab.size }.atOffset shift
                         let state = g.Save()
                         g.TranslateTransform(float32 shift.x,float32 shift.y)
                         row.drawSurface g
                         g.Restore(state)
-                elif edge=DockStyle.Left || (edge=DockStyle.Right && (this.isVertical || this.windowRight |> Option.exists(fun right -> bounds.Right>right))) then
+                elif not themed && (edge=DockStyle.Left || (edge=DockStyle.Right && (this.isVertical || this.windowRight |> Option.exists(fun right -> bounds.Right>right)))) then
                     let w,h = float32 bounds.Width,float32 bounds.Height
                     let r = min (float32 (Dpi.scale 8)) (min w h / 2.0f)
                     // Extend the rounded path across the joined edge so only the free end curves.
@@ -2645,6 +2665,7 @@ type TabStripSprite<'id> when 'id : equality = {
                     g.Clear(Color.FromArgb(1,0,0,0))
                     slot.drawSurface g
             [bounds.Location.Pt,({drawSurface=drawSurface; size=slot.size; background=slot.fillColor; foreground=ink
+                                  frameCenterY=(if themed && edge<>DockStyle.Fill then Some slot.addButtonCenterY else None)
                                   inColumn=this.isVertical; photoBacking=backing; hover=hovered; captured=pressed} :> ISprite)]
         | _ -> []
 
