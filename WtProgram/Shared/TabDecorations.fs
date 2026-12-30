@@ -211,7 +211,47 @@ module internal TabDecorations =
             let first,second = MagicCardStyle.frameColors image
             MagicCardStyle.mute first,MagicCardStyle.mute second)
 
-    let private draw (g:Graphics) motif (path:GraphicsPath) (box:RectangleF) fill ink border accent active column atStart icon pressed =
+    /// Keep the stamp between the caption and the close target. Icon-only
+    /// slots and long titles retain the weave without the ornament.
+    let private cardBack (g:Graphics) (panel:RectangleF) fill ink dark titleRight closeLeft =
+        let foil = Color.FromRGB (if dark then 0xF0D8A3 else 0x865121)
+        let tint = TextContrast.readableBackground ink (Theme.blend 0.5 foil fill)
+        use weave = new HatchBrush(HatchStyle.DiagonalCross,alpha 43 tint,Color.Transparent)
+        use grain = new HatchBrush(HatchStyle.Percent20,white 13,black 5)
+        g.FillRectangle(weave,panel)
+        g.FillRectangle(grain,panel)
+        let right = closeLeft-1.f
+        let room = right-titleRight-1.f
+        let r = min (min 12.f (panel.Height*0.39f)) (room/5.4f)
+        if titleRight>panel.Left && r>=4.f then
+            let cx = right-2.7f*r
+            let cy = panel.Top+panel.Height/2.f
+            let opacity = min 170 (int (room*5.f))
+            use stamp = new GraphicsPath()
+            let circle size =
+                let d = r*size
+                stamp.AddEllipse(cx-d,cy-d,d*2.f,d*2.f)
+            circle 0.81f
+            circle 1.f
+            for sx in [-1.f;1.f] do
+                for sy in [-1.f;1.f] do
+                    let p u v = PointF(cx+sx*r*u,cy+sy*r*v)
+                    stamp.StartFigure()
+                    stamp.AddBezier(p 0.f 1.f,p 1.f 1.f,p 0.98f 0.f,p 2.25f 0.f)
+                    stamp.AddBezier(p 2.25f 0.f,p 1.65f 0.f,p 1.52f 0.95f,p 1.04f 0.95f)
+                    stamp.AddBezier(p 1.04f 0.95f,p 1.93f 0.95f,p 2.09f 0.28f,p 2.7f 0.f)
+                    stamp.StartFigure()
+                    stamp.AddLine(p 0.f 0.73f,p 0.19f 0.19f)
+                    stamp.AddLine(p 0.19f 0.19f,p 0.73f 0.f)
+            let state = g.Save()
+            g.TranslateTransform(0.f,0.65f)
+            stroke g stamp (if dark then black (opacity/2) else white (opacity*3/4)) 0.9f
+            g.Restore state
+            stroke g stamp (alpha opacity tint) 0.8f
+            use jewel = new SolidBrush(alpha opacity tint)
+            g.FillEllipse(jewel,cx-r*0.13f,cy-r*0.13f,r*0.26f,r*0.26f)
+
+    let private draw (g:Graphics) motif (path:GraphicsPath) (box:RectangleF) fill ink border accent active column atStart icon (iconRight,titleRight,closeLeft) =
         let w,h = box.Width,box.Height
         let shade amount color = Theme.blend amount color fill |> TextContrast.readableBackground ink
         let tone a b = wash g path box (shade a Color.White) (shade b Color.Black) 90.f
@@ -334,11 +374,10 @@ module internal TabDecorations =
             // coloured shoulders and narrow just the top and bottom rails.
             let rail = min rim (max 1.5f ((h-14.f)*0.34f))
             let dark = Theme.darkBar fill
-            let light = if pressed then MagicCardStyle.gold elif dark then accent else MagicCardStyle.cyan
-            let lit = active || pressed
+            let light = if dark then accent else MagicCardStyle.cyan
             use frame = MagicCardStyle.tint box first second
             g.FillPath(frame,path)
-            outline border (if lit then 4.f else 2.6f)
+            outline border (if active then 4.f else 2.6f)
             use bevel = MagicCardStyle.bevel box
             use lip = new Pen(bevel,0.9f)
             use cut = DrawingPaths.rounded (inset 1.4f) 4.6f
@@ -346,12 +385,31 @@ module internal TabDecorations =
             let panel = RectangleF.Inflate(box,-rim,-rail)
             use paper = DrawingPaths.rounded panel (max 1.5f (6.f-rim))
             wash g paper panel (shade (if dark then 0.065 else 0.16) Color.White) (shade 0.09 Color.Black) 90.f
+            let state = g.Save()
+            g.SetClip(paper,CombineMode.Intersect)
+            cardBack g panel fill ink dark titleRight closeLeft
+            // The icon sits on its own shield. Follow the actual icon edge so
+            // the point stops in the gap before the title at any tab height.
+            if iconRight>panel.Left && iconRight+6.f<panel.Right then
+                let tip = iconRight+3.2f
+                let shoulder = tip-min 3.2f (panel.Height*0.18f)
+                let top,bottom = panel.Top,panel.Bottom
+                use shield = polygon [|PointF(0.f,top);PointF(shoulder,top);PointF(tip,h/2.f)
+                                       PointF(shoulder,bottom);PointF(0.f,bottom)|]
+                if dark then
+                    wash g shield panel (Theme.blend 0.48 first (Color.FromRGB 0x364059))
+                         (Theme.blend 0.24 second (Color.FromRGB 0x0C0D1C)) 90.f
+                else
+                    wash g shield panel (Theme.blend 0.22 first Color.White) (Theme.blend 0.48 second fill) 90.f
+                stroke g shield (black 195) 2.6f
+                stroke g shield (if active then light else Color.FromRGB 0xE5CD99) 1.f
+            g.Restore state
             stroke g paper (black 200) 0.95f
             if rail>2.6f then
                 use inside = DrawingPaths.rounded (RectangleF.Inflate(panel,-0.7f,-0.7f)) (max 1.f (5.3f-rim))
                 stroke g inside (alpha (if dark then 72 else 130) (Color.FromRGB 0xFFF0C8)) 0.75f
-            if lit then
-                outline (alpha 95 (if dark || pressed then light else accent)) (min 5.f (rail*2.f))
+            if active then
+                outline (alpha 95 (if dark then light else accent)) (min 5.f (rail*2.f))
                 outline light (min 2.9f (rail*1.55f))
                 outline (Theme.blend 0.65 Color.White light) 0.95f
         | TabMotif.Neon ->
@@ -385,7 +443,7 @@ module internal TabDecorations =
 
     /// Work in logical pixels even for a swatch. Tiny animated slots keep the
     /// base fill until there is enough room for a frame.
-    let paint (g:Graphics) (path:GraphicsPath) motif fill ink border accent active column atStart icon pressed =
+    let paint (g:Graphics) (path:GraphicsPath) motif fill ink border accent active column atStart icon (iconRight,titleRight,closeLeft) =
         let bounds = path.GetBounds()
         let u = unitSize()
         if bounds.Width>=10.f*u && bounds.Height>=10.f*u then
@@ -400,5 +458,6 @@ module internal TabDecorations =
                 use transform = new Matrix(1.f/u,0.f,0.f,1.f/u,-bounds.Left/u,-bounds.Top/u)
                 local.Transform(transform)
                 let box = RectangleF(0.f,0.f,bounds.Width/u,bounds.Height/u)
-                draw g motif local box fill ink border accent active column atStart icon pressed
+                let localX x = (x-bounds.Left)/u
+                draw g motif local box fill ink border accent active column atStart icon (localX (float32 iconRight),localX titleRight,localX (float32 closeLeft))
             finally g.Restore state

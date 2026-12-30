@@ -397,14 +397,37 @@ let verifyThemeRendering() =
                               ("A motif overrode a custom fill for "+key)
             let card = tab (appearance dark "magic-cards")
             use resting = render card
-            use pressed = render {card with captured=Some TabBackground}
-            let hasRim (image:Bitmap) test =
-                [0..image.Height-1] |> List.exists(fun y ->
-                    let c = image.GetPixel(image.Width/2,y)
-                    c.A>180uy && test c)
-            check (hasRim resting (fun c -> int c.B-int c.R>60 && c.G>160uy) &&
-                   hasRim pressed (fun c -> int c.R-int c.B>85 && c.G>110uy))
-                  "Magic cards lost the cyan selection or gold press rim"
+            let rim (image:Bitmap) = [for y in 0..image.Height-1 -> image.GetPixel(image.Width/2,y)]
+            check (rim resting |> List.exists(fun c -> c.A>180uy && int c.B-int c.R>60 && c.G>160uy))
+                  "Magic cards lost the cyan selection"
+            for part in [TabBackground;TabIcon] do
+                for active in [true;false] do
+                    let target = {card with isTop=active;hover=Some part}
+                    use hovered = render target
+                    use pressed = render {target with captured=Some part}
+                    check (rim hovered=rim pressed) "Pressing a Magic tab flashed a different frame"
+            // Leave the lettering out of the sample so it measures the printed artwork.
+            let surface text =
+                let t = {card with onlyIcon=false; size=Sz(Dpi.scale 180,Dpi.scale 28)
+                                   displayInfo={card.displayInfo with text=text}}
+                let image = new Bitmap(t.size.width,t.size.height)
+                use g = Graphics.FromImage(image)
+                t.drawSurface g
+                image
+            use shortTitle = surface "A"
+            use longTitle = surface (String.replicate 50 "W")
+            let imprint (image:Bitmap) =
+                let y = image.Height/2
+                [for x in image.Width/2..image.Width-Dpi.scale 12 -> image.GetPixel(x,y)]
+            let detail = imprint shortTitle
+            let faded = imprint longTitle
+            check (detail<>faded && (faded |> List.forall(fun c -> TextContrast.ratio card.textColor c>=TextContrast.minimum)))
+                  "The Magic card stamp did not fade under a long title"
+            let close = shortTitle.Width - Dpi.scale 24
+            check ([close..shortTitle.Width-1] |> List.forall(fun x ->
+                       [0..shortTitle.Height-1] |> List.forall(fun y ->
+                           same (shortTitle.GetPixel(x,y)) (longTitle.GetPixel(x,y)))))
+                  "The Magic card stamp reached the close button"
             let compact color =
                 use source = new Bitmap(32,32)
                 do

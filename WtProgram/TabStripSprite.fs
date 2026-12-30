@@ -1523,9 +1523,15 @@ type TabSprite<'id> = {
         this.paintFill g path None
         match this.frameMaterial with
         | Some(Decorative motif) ->
+            let cardLayout =
+                if motif<>TabMotif.MagicCards || this.onlyIcon then 0,0.f,0 else
+                let iconRight = if this.displayInfo.stack.IsSome then 0 else this.iconLocation.x+this.iconSize.width
+                let bounds = Rect(this.textLocation,this.textSize).Rectangle
+                let title = TabTitle.visibleSize g this.displayInfo.text this.displayInfo.textFont bounds
+                iconRight,float32 bounds.Left+title.Width,this.closeButtonLocation.x
             TabDecorations.paint g path motif this.fillColor this.textColor this.appearance.tabBorderColor
                                  this.indicatorSource this.isTop this.inColumn this.straightEdgeAtStart
-                                 this.displayInfo.icon (this.captured=Some TabBackground || this.captured=Some TabIcon)
+                                 this.displayInfo.icon cardLayout
         | _ -> ()
         match stroke with
         | None when this.sketch ->
@@ -2583,6 +2589,7 @@ type TabStripSprite<'id> when 'id : equality = {
                 | fill -> fill,tab.barColor
             let slot =
                 { tab with size=bounds.Size.Sz; isTop=false; roundLeft=false; roundRight=true
+                           onlyIcon=match fill with MaterialFill(Decorative TabMotif.MagicCards,_) -> true | _ -> tab.onlyIcon
                            displayInfo={tab.displayInfo with tint=(if not this.isVertical && tab.filled then tab.displayInfo.tint else None); bgColor=None; activeIndicator="Off"}
                            appearance={tab.appearance with tabNormalBgColor=bar; tabEffects={tab.appearance.tabEffects with fill=fill;stroke=None;inactiveEdgeAccent=false}}
                            showLeftSeparator=afterTab && not this.isSpaced && this.isPlain last

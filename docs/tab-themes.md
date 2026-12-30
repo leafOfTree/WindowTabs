@@ -66,8 +66,9 @@ on each tab. Both pictures travel with each variant when you copy or
 export the theme. Replacing or recropping the panorama, or changing its
 placement, switches that variant back to one picture for all docks.
 
-**Magic cards** matches the Alt+Tab switcher's icon-coloured frames. The
-active tab has a cyan rim that turns gold when you press the tab. Select
+**Magic cards** pairs the Alt+Tab switcher's icon-coloured frames with a
+woven card texture and a foil stamp that shrinks to fit beside the title. The
+active tab keeps its cyan rim while you press or drag it. Select
 the switcher style and the tab theme independently to use either or both.
 
 Two themes in **Colors** follow the accent you choose in Windows.
@@ -309,7 +310,7 @@ edge while the titles and icons stay upright.
 | Comic | Slanted ink borders, halftone dots and bright contrasting fills |
 | Cassette | A light paper label, corner screws and three coloured stripes |
 | Neon | Blue and pink luminous outlines |
-| Magic cards | Bevelled frames tinted by the application icon, with a paper or dark inset |
+| Magic cards | Icon-tinted frames, woven card stock and a stamped star with fine scrollwork |
 
 Sticky Notes and Comic use **Border** for the paper colour of every third
 resting tab and **Accent** for the outline. The dark Cassette theme keeps
