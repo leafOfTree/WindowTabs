@@ -256,18 +256,22 @@ module TabTitleColors =
         if Option.isSome color || remembered path title then
             Services.settings.setValue("tabTitleColors",box (TitleColors.set (rules()) path title color))
     /// Like the colour picker, the themed prompt is installed at startup.
-    let mutable promptPart : Rectangle -> string -> (string -> unit) -> unit = fun _ _ _ -> ()
+    let mutable promptPart : Rectangle -> string -> (string -> bool) -> (string -> unit) -> unit = fun _ _ _ _ -> ()
     /// Both menu and palette target the title and colour visible when the choice was opened.
     let partChoice hwnd path title color =
-        if String.IsNullOrWhiteSpace title || String.IsNullOrWhiteSpace path then None else
+        if String.IsNullOrWhiteSpace path then None else
         let savePart part value =
             Services.settings.setValue("tabTitleColors",box (TitleColors.setPart (rules()) path part value))
         match TitleColors.matchingPart (rules()) path title,color with
         | Some part,_ -> Some(Some part,fun () -> savePart part None)
         | None,Some _ ->
             Some(None,fun () ->
-                promptPart (Win32Helper.GetVisibleWindowRectangle hwnd) title (fun part ->
-                    if TitleColors.validPart title part then savePart part color))
+                // Read the fallback once, without querying another window on every keystroke.
+                let original = customName hwnd |> Option.map(fun _ -> titleOf hwnd)
+                let matches part =
+                    TitleColors.containsPart title part || (original |> Option.exists(fun name -> TitleColors.containsPart name part))
+                promptPart (Win32Helper.GetVisibleWindowRectangle hwnd) title matches (fun part ->
+                    if TitleColors.validPart part then savePart part color))
         | _ -> None
 
     /// A colour chosen for a tab: its title's own too, while the title remembers one.

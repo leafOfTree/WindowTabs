@@ -92,14 +92,14 @@ module TitleColors =
     let kept rules path title = rules |> List.tryFind(isFor exact path title) |> Option.bind(fun rule -> Theme.parseTabColor rule.color)
     let remembers rules path title = rules |> List.exists(isFor exact path title)
 
-    /// Only offer text from the current title so the rule can be removed from the same tab.
-    let validPart (title:string) (part:string) =
-        not (String.IsNullOrWhiteSpace part) && part.Length<=4096 && title.IndexOf(part,StringComparison.OrdinalIgnoreCase)>=0
+    /// A rule can be saved before a matching window is open.
+    let validPart (part:string) = not (String.IsNullOrWhiteSpace part) && part.Length<=4096
+    let containsPart (title:string) (part:string) = title.IndexOf(part,StringComparison.OrdinalIgnoreCase)>=0
 
     /// The first matching Contains rule, even when an exact title temporarily takes precedence.
     let matchingPart (rules:TabTitleColor list) path title =
         rules |> List.tryPick(fun rule ->
-            if rule.matchType=contains && AppIdentity.same rule.processPath path && validPart title rule.title then Some rule.title else None)
+            if rule.matchType=contains && AppIdentity.same rule.processPath path && validPart rule.title && containsPart title rule.title then Some rule.title else None)
 
     let private update kind (rules:TabTitleColor list) path title (color:TabColorChoice option) =
         let others = rules |> List.filter(isFor kind path title >> not)

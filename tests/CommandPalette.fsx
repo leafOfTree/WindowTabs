@@ -456,8 +456,11 @@ let main() =
                 let form,editor = prompt title
                 editor.Text <- "   "
                 note (not (form.AcceptButton :?> Control).Enabled) "A blank title pattern could be saved"
+                editor.Text <- String('x',4097)
+                note (not (form.AcceptButton :?> Control).Enabled) "The prompt accepted an overlong rule"
                 editor.Text <- "unrelated text"
-                note (not (form.AcceptButton :?> Control).Enabled) "The prompt accepted text outside this title"
+                note ((form.AcceptButton :?> Control).Enabled && editor.AccessibleDescription=tr Strings.Settings.titlePartNoMatch)
+                     "An unmatched rule was blocked or lacked a hint"
                 form.CancelButton.PerformClick()
                 note (form.IsDisposed && rules()=original) "Cancel kept the title prompt or changed the rules"
                 note ((option()).label=tr Strings.Settings.rememberTitlePartColor) "An unsaved partial title showed a value"
@@ -466,13 +469,29 @@ let main() =
                 TabTitleColors.save path title (Some(PaletteColor 2))
                 (option()).run() |> ignore
                 let form,editor = prompt custom
+                let expected = Some(PaletteColor Theme.tabColorOrder.Head)
+                let future = "Future release"
+                editor.Text <- future
+                let message = tr Strings.Settings.titlePartNoMatch
+                let visibleHint = form.Controls |> Seq.cast<Control> |> Seq.collect(fun c -> c.Controls |> Seq.cast<Control>)
+                                  |> Seq.exists(fun c -> c.Visible && c.Text=message)
+                note ((form.AcceptButton :?> Control).Enabled && visibleHint)
+                     "A renamed tab did not offer to save a future match"
+                editor.Text <- title
+                note (editor.AccessibleDescription=tr Strings.Settings.titlePartHint) "The original title was ignored on a renamed tab"
+                editor.Text <- future
+                form.AcceptButton.PerformClick()
+                note (form.IsDisposed && TitleColors.colorOf (rules()) path ("New "+future)=expected && TitleColors.matchingPart (rules()) path custom=None)
+                     "An unmatched rule was lost or applied to the current name"
+                (option()).run() |> ignore
+                let form,editor = prompt custom
                 let part = "PROJECT"
                 editor.Text <- part
+                note (editor.AccessibleDescription=tr Strings.Settings.titlePartHint) "A partial custom name showed a mismatch"
                 form.AcceptButton.PerformClick()
                 let saved = option()
                 note (form.IsDisposed && saved.detail="✓" && saved.label.Contains part && not (saved.label.Contains custom))
                      "The palette did not show the saved part of the title beside its check mark"
-                let expected = Some(PaletteColor Theme.tabColorOrder.Head)
                 note (TitleColors.colorOf (rules()) path ("New "+custom)=expected && not (TabTitleColors.remembered path custom))
                      "A partial title was saved as an exact one"
                 runDone "remember-title-color" active

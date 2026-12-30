@@ -491,6 +491,7 @@ Settings.rememberTitleColor	Запомнить цвет для этого заг
 Settings.rememberTitlePartColor	Запомнить цвет, если заголовок содержит…
 Settings.titleContains	Заголовок содержит
 Settings.titlePartHint	Оставьте общую часть заголовков тех окон этого приложения, для которых нужно использовать этот цвет.
+Settings.titlePartNoMatch	В текущем заголовке нет этого текста. Правило можно сохранить для окон с подходящим заголовком.
 Settings.rememberGroupColor	Запомнить цвет вкладки для этой группы
 Settings.tabColorNames.0	Серый
 Settings.tabColorNames.1	Синий

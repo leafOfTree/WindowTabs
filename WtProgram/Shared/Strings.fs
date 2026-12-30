@@ -885,6 +885,7 @@ module Strings =
                     label.Replace("…",gap+quoted))
         let titleContains = loc "Settings.titleContains"
         let titlePartHint = loc "Settings.titlePartHint"
+        let titlePartNoMatch = loc "Settings.titlePartNoMatch"
         let rememberGroupColor = loc "Settings.rememberGroupColor"
         let tabColorNames = [|
             loc "Settings.tabColorNames.0"; loc "Settings.tabColorNames.1"

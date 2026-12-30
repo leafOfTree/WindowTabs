@@ -491,6 +491,7 @@ Settings.rememberTitleColor	Запам’ятати колір для цього
 Settings.rememberTitlePartColor	Запам’ятати колір, якщо заголовок містить…
 Settings.titleContains	Заголовок містить
 Settings.titlePartHint	Залиште спільну частину заголовків тих вікон цієї програми, для яких слід використовувати цей колір.
+Settings.titlePartNoMatch	Поточний заголовок не містить цього тексту. Ви можете зберегти правило для вікон із відповідним заголовком.
 Settings.rememberGroupColor	Запам’ятати колір вкладки для цієї групи
 Settings.tabColorNames.0	Сірий
 Settings.tabColorNames.1	Синій
