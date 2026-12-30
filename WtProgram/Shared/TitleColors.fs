@@ -44,9 +44,16 @@ module TitleColors =
             if rule.matchType<>exact then item.Add("matchType",JValue(rule.matchType))
             item))
 
+    type private Pattern = {
+        scope: string
+        part: string
+        test: string -> bool
+        color: TabColorChoice
+    }
+
     type private Index = {
         titles: Dictionary<string,TabColorChoice>
-        patterns: (string * (string -> bool) * TabColorChoice) list
+        patterns: Pattern list
     }
 
     let private build (rules:TabTitleColor list) =
@@ -60,7 +67,10 @@ module TitleColors =
             | Some choice ->
                 let app = if allApps rule then "" else AppIdentity.key rule.processPath
                 if app<>"" || allApps rule then
-                    try patterns.Add(app,WindowTitleMatcher.compileIgnoringCase rule.matchType rule.title,choice)
+                    try
+                        let test = WindowTitleMatcher.compileIgnoringCase rule.matchType rule.title
+                        let part = if rule.matchType=contains then rule.title else ""
+                        patterns.Add { scope=app; part=part; test=test; color=choice }
                     with :? ArgumentException -> ()
             | None -> ()
         { titles=titles; patterns=List.ofSeq patterns }
@@ -68,20 +78,33 @@ module TitleColors =
     /// All groups share the compiled rules. Filter scoped patterns once per tab, before any title changes.
     let private indexes = Runtime.CompilerServices.ConditionalWeakTable<TabTitleColor list,Index>()
 
+    let private indexOf rules = indexes.GetValue(rules,fun items -> build items)
+
+    /// Keep the first match on ties. Only a longer Contains rule can displace a matching part.
+    let private bestPattern (patterns:Pattern list) title =
+        let rec find best length remaining =
+            match remaining with
+            | [] -> best
+            | (rule:Pattern)::rest ->
+                let matches =
+                    rule.part.Length>length &&
+                    (try rule.test title with :? Text.RegularExpressions.RegexMatchTimeoutException -> false)
+                if not matches then find best length rest
+                elif rule.part="" then Some rule // A handwritten pattern matched first.
+                else find (Some rule) rule.part.Length rest
+        find None -1 patterns
+
     let forApp (rules:TabTitleColor list) path =
         if rules.IsEmpty then None else
-        let index = indexes.GetValue(rules,fun items -> build items)
+        let index = indexOf rules
         let app = AppIdentity.key path
-        let patterns = index.patterns |> List.filter(fun (scope,_,_) -> scope="" || scope=app)
+        let patterns = index.patterns |> List.filter(fun rule -> rule.scope="" || rule.scope=app)
         if index.titles.Count=0 && patterns.IsEmpty then None else
         Some(fun title ->
             if String.IsNullOrWhiteSpace title then None else
             match index.titles.TryGetValue title with
             | true,choice -> Some choice
-            | _ ->
-                patterns |> List.tryPick(fun (_,test,choice) ->
-                    try if test title then Some choice else None
-                    with :? Text.RegularExpressions.RegexMatchTimeoutException -> None))
+            | _ -> bestPattern patterns title |> Option.map(fun rule -> rule.color))
 
     let colorOf rules path title = forApp rules path |> Option.bind(fun lookup -> lookup title)
 
@@ -94,10 +117,11 @@ module TitleColors =
     let validPart (part:string) = not (String.IsNullOrWhiteSpace part) && part.Length<=4096
     let containsPart (title:string) (part:string) = title.IndexOf(part,StringComparison.OrdinalIgnoreCase)>=0
 
-    /// The first matching Contains rule, even when an exact title temporarily takes precedence.
+    /// The menu can forget a matching part even while an exact title takes precedence.
     let matchingPart (rules:TabTitleColor list) title =
-        rules |> List.tryPick(fun rule ->
-            if rule.matchType=contains && validPart rule.title && containsPart title rule.title then Some rule.title else None)
+        if rules.IsEmpty then None else
+        let parts = (indexOf rules).patterns |> List.filter(fun rule -> validPart rule.part)
+        bestPattern parts title |> Option.map(fun rule -> rule.part)
 
     let private update kind (rules:TabTitleColor list) title (color:TabColorChoice option) =
         match rules |> List.tryFindIndex(isFor kind title),color with
@@ -106,7 +130,7 @@ module TitleColors =
         | None,Some value -> rules @ [{ processPath=""; title=title; matchType=kind; color=Theme.formatTabColor value }]
         | None,None -> rules
 
-    /// Editing in place preserves which pattern wins. A legacy duplicate can still be recoloured.
+    /// Editing in place preserves the order for ties. A legacy duplicate can still be recoloured.
     let edit (rules:TabTitleColor list) original (next:TabTitleColor) =
         let sameCondition (rule:TabTitleColor) =
             isFor next.matchType next.title rule && (allApps next || AppIdentity.same next.processPath rule.processPath)

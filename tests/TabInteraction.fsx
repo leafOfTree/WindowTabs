@@ -1200,6 +1200,21 @@ let main() =
         check (TitleColors.colorOf contains "other.exe" "Monthly budget"=Some(PaletteColor 3) &&
                TitleColors.matchingPart contains "Monthly budget"=Some "Budget" &&
                TitleColors.setPart contains "budget" None=[]) "A legacy Contains rule did not follow its title across apps"
+        let overlap = TitleColors.setPart contains "Monthly" (Some(PaletteColor 4))
+        let tied = TitleColors.setPart overlap "Reports" (Some(PaletteColor 5))
+        let title = "Reports - monthly budget"
+        let checkPart rules part color =
+            check (TitleColors.colorOf rules "other.exe" title=Some(PaletteColor color) &&
+                   TitleColors.matchingPart rules title=Some part)
+                  ("Tab and menu should both use the longest matching part, then list order: "+part)
+        checkPart overlap "Monthly" 4
+        checkPart tied "Monthly" 4
+        checkPart (List.rev tied) "Reports" 5
+        checkPart (TitleColors.setPart tied "Monthly" None) "Reports" 5
+        let withExact = TitleColors.set tied title (Some(PaletteColor 6))
+        check (TitleColors.colorOf withExact "other.exe" title=Some(PaletteColor 6) &&
+               TitleColors.matchingPart withExact title=Some "Monthly")
+              "An exact title should override the colour but leave the longest part available to forget"
         check (TitleColors.colorOf titles "editor.exe" "Budget 2027"=None && TitleColors.colorOf titles "editor.exe" ""=None) "An exact title matched part of one, or none"
         let patterns = [{ titled "Budget" "palette:1" with matchType=1 };{ titled "(" "palette:2" with matchType=4 };titled "Budget 2027" "palette:4"]
         check (TitleColors.colorOf patterns "editor.exe" "Budget 2026"=Some(PaletteColor 1)) "The start of a title did not match, or an unusable pattern stopped the others"

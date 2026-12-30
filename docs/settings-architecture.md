@@ -74,9 +74,11 @@ wins and removing it reveals the next. Handwritten prefix (1), suffix (2) and
 regular expression (4) rules retain their `processPath` scope.
 
 On a renamed tab, both menu actions use the custom name. Matching tries that name first, then the original window
-title if no rule matched. For each name, exact matches take priority, followed by
-patterns in file order. Unchecking the partial title action removes the first matching
-**Contains** rule. Clearing a tab's colour leaves shared patterns in place.
+title if no rule matched. For each name, an exact match takes priority. If the first
+matching pattern is a **Contains** rule, the longest matching **Contains** text wins.
+Equal lengths keep file order. A handwritten pattern that matches first keeps priority.
+Unchecking the partial title action removes the longest matching **Contains** rule,
+using the same tie-break. Clearing a tab's colour leaves shared patterns in place.
 **Manage colors saved by title…** lists the stored rules in file order, including rules
 without an open window. The list follows changes to `tabTitleColors` on the main STA.
 The editor appends new rules and replaces edited rules in place. It checks for

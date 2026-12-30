@@ -41,7 +41,9 @@ Choose **Tab color → Manage colors saved by title…** or search for **Manage 
 
 If you rename a tab, both title options use your custom name. WindowTabs checks that name first and falls back to the original window title only if no rule matches. For example, a rule for `Project` in the custom name `Project Notes` wins even if the original window title has an exact match.
 
-A color picked directly on a tab takes priority over title, group and app colors. For each name, an exact match wins over a partial match. Uncheck a **Remember** option to forget just that choice. **Clear color** removes the saved colors for the exact title, group and app. It leaves partial matches in place.
+A color picked directly on a tab takes priority over title, group and app colors. For each name, an exact match wins over a partial match. If several **Contains** rules match, the longest text wins. For example, `Project A` takes priority over `Project`. For equal lengths, the first rule in the list wins.
+
+Uncheck a **Remember** option to forget just that choice. **Clear color** removes the saved colors for the exact title, group and app. It leaves partial matches in place.
 
 <GuideDiagram kind="colors" caption="The same two tab colors shown as fills and as stripes." />
 
