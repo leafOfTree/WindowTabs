@@ -79,7 +79,9 @@ patterns in file order. Unchecking the partial title action removes the first ma
 **Contains** rule. Clearing a tab's colour leaves shared patterns in place.
 **Manage colors saved by title…** lists the stored rules in file order, including rules
 without an open window. The list follows changes to `tabTitleColors` on the main STA.
-Deleting a row removes only that entry and preserves the order of the others.
+The editor appends new rules and replaces edited rules in place. It checks for
+duplicate conditions ignoring case and rechecks the original rule on save, so
+another change cannot silently overwrite it. Deleting a row removes only that entry.
 
 A tab's own colour comes first, then its title's, its group's, its app's and the automatic
 one. Each group remembers what its tabs' titles matched, so a changed title asks the main

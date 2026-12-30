@@ -218,7 +218,6 @@ type SettingsTreeList(columns:TreeListColumn list) as this =
         and set value = scroll.Width <- value; this.PerformLayout(); this.Invalidate()
     member val ShowHeader = true with get,set
     member val ShowTruncatedNameTip = true with get,set
-    member val TruncatedValueTipColumn : int option = None with get,set
     member val ShowExpanders = true with get,set
     /// When false, double-clicking a row raises ItemActivated instead of expanding it; the
     /// arrow and the Left/Right keys still expand.
@@ -909,13 +908,6 @@ type SettingsTreeList(columns:TreeListColumn list) as this =
             | None,Some(index,(item,level)) when this.ShowTruncatedNameTip && e.X < (this.columnBounds).[0].Right ->
                 let _,bounds = this.nameLayout(item,level,this.rowTop index)
                 (if TextRenderer.MeasureText(item.Text,this.Font).Width > bounds.Width then item.Text else ""),bounds
-            | None,Some(index,(item,_)) when this.TruncatedValueTipColumn.IsSome ->
-                let i = this.TruncatedValueTipColumn.Value
-                let cell = this.columnBounds.[i]
-                let bounds = Rectangle(cell.X,this.rowTop index,cell.Width,this.rowHeight)
-                let value = item.value i
-                if bounds.Contains(e.Location) && TextRenderer.MeasureText(value,this.Font).Width>cell.Width-Dpi.scale this.CellGap then value,bounds
-                else "",around
             | _ -> "",around
         let text = if chipDragging && chipPress.IsSome then "" else text
         if text<>tooltipText || (rowChanged && text<>"") then

@@ -495,7 +495,10 @@ Settings.titleExactHint	सभी ऐप में पूरा शीर्ष�
 Settings.titlePartNoMatch	मौजूदा शीर्षक में यह टेक्स्ट नहीं है। आप मेल खाने वाली विंडो के लिए नियम सहेज सकते हैं।
 Settings.manageTitleColors	शीर्षक के अनुसार सहेजे गए रंग प्रबंधित करें…
 Settings.savedTitleColors	शीर्षक के अनुसार सहेजे गए रंग
-Settings.titleColorApp	संबंधित ऐप
+Settings.addTitleColor	जोड़ें
+Settings.titleColorText	मिलान का टेक्स्ट
+Settings.titleColorDuplicate	शीर्षक की यह शर्त पहले से मौजूद है। मौजूदा नियम में बदलाव करें।
+Settings.titleColorChanged	नियम बदला या हटाया गया है। संपादक फिर से खोलें।
 Settings.titleCondition	शीर्षक की शर्त
 Settings.noTitleColors	शीर्षक के अनुसार कोई रंग नहीं सहेजा गया है।
 Settings.rememberGroupColor	इस समूह के लिए टैब का रंग याद रखें

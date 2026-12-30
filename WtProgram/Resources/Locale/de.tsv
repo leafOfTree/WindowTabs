@@ -495,7 +495,10 @@ Settings.titleExactHint	Diese Farbe in allen Apps für denselben vollständigen 
 Settings.titlePartNoMatch	Der aktuelle Titel enthält diesen Text nicht. Sie können die Regel für passende Fenster speichern.
 Settings.manageTitleColors	Nach Titel gespeicherte Farben verwalten…
 Settings.savedTitleColors	Nach Titel gespeicherte Farben
-Settings.titleColorApp	Gilt für die App
+Settings.addTitleColor	Hinzufügen
+Settings.titleColorText	Suchtext
+Settings.titleColorDuplicate	Diese Titelbedingung gibt es bereits. Bearbeiten Sie die vorhandene Regel.
+Settings.titleColorChanged	Die Regel wurde geändert oder gelöscht. Öffnen Sie den Editor erneut.
 Settings.titleCondition	Titelbedingung
 Settings.noTitleColors	Noch keine Farben nach Titel gespeichert.
 Settings.rememberGroupColor	Tabfarbe für diese Gruppe merken

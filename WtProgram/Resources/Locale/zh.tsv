@@ -495,7 +495,10 @@ Settings.titleExactHint	所有应用中，标题与当前标题相同的标签�
 Settings.titlePartNoMatch	当前标题不包含此文本，规则将在匹配时生效。
 Settings.manageTitleColors	管理按标题记住的颜色…
 Settings.savedTitleColors	按标题记住的颜色
-Settings.titleColorApp	适用应用
+Settings.addTitleColor	新增
+Settings.titleColorText	匹配文字
+Settings.titleColorDuplicate	已有相同的标题条件，请编辑已有规则。
+Settings.titleColorChanged	这条规则已更改或删除，请重新打开编辑窗口。
 Settings.titleCondition	标题条件
 Settings.noTitleColors	尚未按标题记住任何颜色。
 Settings.rememberGroupColor	为此分组记住颜色

@@ -495,7 +495,10 @@ Settings.titleExactHint	所有應用程式中，標題相同的分頁都會使�
 Settings.titlePartNoMatch	目前的標題不包含這段文字，規則將在符合時生效。
 Settings.manageTitleColors	管理依標題記住的顏色…
 Settings.savedTitleColors	依標題記住的顏色
-Settings.titleColorApp	適用程式
+Settings.addTitleColor	新增
+Settings.titleColorText	比對文字
+Settings.titleColorDuplicate	已有相同的標題條件，請編輯現有規則。
+Settings.titleColorChanged	這條規則已變更或刪除，請重新開啟編輯視窗。
 Settings.titleCondition	標題條件
 Settings.noTitleColors	尚未依標題記住任何顏色。
 Settings.rememberGroupColor	記住此群組的分頁顏色

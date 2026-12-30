@@ -495,7 +495,10 @@ Settings.titleExactHint	すべてのアプリで、タイトルが完全に一�
 Settings.titlePartNoMatch	現在のタイトルにこの文字列は含まれていません。ルールは一致するウィンドウに適用されます。
 Settings.manageTitleColors	タイトル別の保存色を管理…
 Settings.savedTitleColors	タイトル別の保存色
-Settings.titleColorApp	対象アプリ
+Settings.addTitleColor	追加
+Settings.titleColorText	一致させる文字列
+Settings.titleColorDuplicate	同じタイトル条件が既にあります。既存のルールを編集してください。
+Settings.titleColorChanged	ルールが変更または削除されました。編集画面を開き直してください。
 Settings.titleCondition	タイトルの条件
 Settings.noTitleColors	タイトル別に保存された色はありません。
 Settings.rememberGroupColor	このグループの色を記憶

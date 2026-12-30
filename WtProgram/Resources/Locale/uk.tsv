@@ -495,7 +495,10 @@ Settings.titleExactHint	Використовувати цей колір у вс
 Settings.titlePartNoMatch	Поточний заголовок не містить цього тексту. Ви можете зберегти правило для вікон із відповідним заголовком.
 Settings.manageTitleColors	Керувати кольорами за заголовком…
 Settings.savedTitleColors	Кольори за заголовком
-Settings.titleColorApp	Застосунок
+Settings.addTitleColor	Додати
+Settings.titleColorText	Текст для пошуку
+Settings.titleColorDuplicate	Така умова вже є. Змініть наявне правило.
+Settings.titleColorChanged	Правило змінено або видалено. Відкрийте редактор знову.
 Settings.titleCondition	Умова для заголовка
 Settings.noTitleColors	Немає кольорів, збережених за заголовком.
 Settings.rememberGroupColor	Запам’ятати колір вкладки для цієї групи

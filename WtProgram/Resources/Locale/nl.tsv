@@ -495,7 +495,10 @@ Settings.titleExactHint	Gebruik deze kleur in alle apps voor dezelfde volledige 
 Settings.titlePartNoMatch	De huidige titel bevat deze tekst niet. Je kunt de regel opslaan voor vensters die wel overeenkomen.
 Settings.manageTitleColors	Kleuren per titel beheren…
 Settings.savedTitleColors	Opgeslagen kleuren per titel
-Settings.titleColorApp	Geldt voor app
+Settings.addTitleColor	Toevoegen
+Settings.titleColorText	Zoektekst
+Settings.titleColorDuplicate	Deze titelvoorwaarde bestaat al. Bewerk de bestaande regel.
+Settings.titleColorChanged	Deze regel is gewijzigd of verwijderd. Open de editor opnieuw.
 Settings.titleCondition	Titelvoorwaarde
 Settings.noTitleColors	Nog geen kleuren per titel opgeslagen.
 Settings.rememberGroupColor	Tabbladkleur voor deze groep onthouden

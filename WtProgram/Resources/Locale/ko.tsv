@@ -495,7 +495,10 @@ Settings.titleExactHint	모든 앱에서 전체 제목이 같은 탭에 이 색�
 Settings.titlePartNoMatch	현재 제목에 이 텍스트가 없습니다. 규칙을 저장하면 일치하는 창에 적용됩니다.
 Settings.manageTitleColors	제목별 저장 색상 관리…
 Settings.savedTitleColors	제목별 저장 색상
-Settings.titleColorApp	적용 대상 앱
+Settings.addTitleColor	추가
+Settings.titleColorText	일치시킬 텍스트
+Settings.titleColorDuplicate	같은 제목 조건이 이미 있습니다. 기존 규칙을 편집하세요.
+Settings.titleColorChanged	규칙이 변경되거나 삭제되었습니다. 편집 창을 다시 여세요.
 Settings.titleCondition	제목 조건
 Settings.noTitleColors	제목별로 저장된 색상이 없습니다.
 Settings.rememberGroupColor	이 그룹의 색 기억

@@ -495,7 +495,10 @@ Settings.titleExactHint	Use this color for the same full title in any app. Run a
 Settings.titlePartNoMatch	The current title doesn’t contain this text. You can still save the rule for matching windows.
 Settings.manageTitleColors	Manage colors saved by title…
 Settings.savedTitleColors	Colors saved by title
-Settings.titleColorApp	Applies to app
+Settings.addTitleColor	Add
+Settings.titleColorText	Text to match
+Settings.titleColorDuplicate	This title condition already exists. Edit the existing rule instead.
+Settings.titleColorChanged	This rule changed or was deleted. Reopen the editor.
 Settings.titleCondition	Title condition
 Settings.noTitleColors	No colors saved by title yet.
 Settings.rememberGroupColor	Remember color for this group

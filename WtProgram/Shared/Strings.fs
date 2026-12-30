@@ -888,7 +888,10 @@ module Strings =
         let titlePartNoMatch = loc "Settings.titlePartNoMatch"
         let manageTitleColors = loc "Settings.manageTitleColors"
         let savedTitleColors = loc "Settings.savedTitleColors"
-        let titleColorApp = loc "Settings.titleColorApp"
+        let addTitleColor = loc "Settings.addTitleColor"
+        let titleColorText = loc "Settings.titleColorText"
+        let titleColorDuplicate = loc "Settings.titleColorDuplicate"
+        let titleColorChanged = loc "Settings.titleColorChanged"
         let titleCondition = loc "Settings.titleCondition"
         let noTitleColors = loc "Settings.noTitleColors"
         /// The condition includes its subject so the match cannot be mistaken for an app filter.

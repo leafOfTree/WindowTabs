@@ -520,7 +520,7 @@ let main() =
                 pump 50
                 let managers() = Application.OpenForms |> Seq.cast<Form> |> Seq.filter(fun f -> f.Name="title-color-rules")
                 use form = managers() |> Seq.exactlyOne
-                let list = form.Controls.[0].Controls.[0] :?> SettingsTreeList
+                let list = form.Controls.Find("title-color-list",true).[0] :?> SettingsTreeList
                 let native = OS().windowFromHwnd(form.Handle)
                 note native.isVisible "The rule manager opened an invisible window"
                 native.hide()
@@ -532,20 +532,25 @@ let main() =
                 let added = TitleColors.setPart both "Another project" (Some(PaletteColor 3))
                 api.setValue("tabTitleColors",box added)
                 let row = list.Roots.[1]
-                note (form.Text=tr Strings.Settings.savedTitleColors && list.Roots.Count=3 && row.Text=tr Strings.MouseGestures.allApps &&
-                      list.Roots.[2].Text=tr Strings.MouseGestures.allApps && row.value 1=tr (Strings.Settings.titleColorCondition 3 "Future release") &&
-                      list.Roots.[0].value 1=tr (Strings.Settings.titleColorCondition 0 "Future release") &&
-                      row.value 2=tr Strings.Settings.tabColorNames.[2] && row.ValueSwatch.IsSome)
-                     "A title colour did not show its global scope, condition or colour"
+                note (form.Text=tr Strings.Settings.savedTitleColors && list.Roots.Count=3 && list.ColumnSpans.Length=3 &&
+                      row.Text=tr (Strings.Settings.titleColorCondition 3 "Future release") &&
+                      list.Roots.[0].Text=tr (Strings.Settings.titleColorCondition 0 "Future release") &&
+                      row.value 1=tr Strings.Settings.tabColorNames.[2] && row.ValueSwatch.IsSome)
+                     "A saved colour lost its condition or colour"
                 note ((Strings.Settings.titleColorCondition 3 "Brave").zh="标题包含「Brave」" &&
                       (Strings.Settings.titleColorCondition 0 "WindowTabs").zh="标题等于「WindowTabs」")
                      "The condition did not say which text the title must match"
                 saveForm form "title-color-rules.png"
-                let bounds = (list.RowBounds row).Value
-                let x = fst (Array.last list.ColumnSpans) + Dpi.scale 12
-                let click = MouseEventArgs(MouseButtons.Left,1,x,bounds.Top+bounds.Height/2,0)
                 let flags = Reflection.BindingFlags.Instance ||| Reflection.BindingFlags.NonPublic
-                typeof<Control>.GetMethod("OnMouseDown",flags).Invoke(list,[|box click|]) |> ignore
+                let clickRow index action () =
+                    let bounds = (list.RowBounds list.Roots.[index]).Value
+                    let handler,x =
+                        match action with
+                        | Some i -> "OnMouseDown",fst (Array.last list.ColumnSpans) + Dpi.scale (12+26*i)
+                        | None -> "OnMouseDoubleClick",Dpi.scale 80
+                    let click = MouseEventArgs(MouseButtons.Left,(if action.IsSome then 1 else 2),x,bounds.Top+bounds.Height/2,0)
+                    typeof<Control>.GetMethod(handler,flags).Invoke(list,[|box click|]) |> ignore
+                clickRow 1 (Some 1) ()
                 note (TabTitleColors.rules()=[exact.Head;List.last added] && list.Roots.Count=2)
                      "Deleting a future rule changed another match method or title"
                 list.SelectedItem <- list.Roots.[0]
@@ -553,6 +558,58 @@ let main() =
                 note (TabTitleColors.rules()=[List.last added]) "Delete did not remove only the selected title rule"
                 api.setValue("tabTitleColors",box ([]:TabTitleColor list))
                 note (list.Roots.Count=0 && list.EmptyText<>"") "The last rule left no empty state"
+                let add = form.Controls.Find("title-color-add",true).[0] :?> Button
+                let withEditor openEditor action =
+                    let mutable ran = false
+                    form.BeginInvoke(Action(fun () ->
+                        let dialog = Application.OpenForms |> Seq.cast<Form> |> Seq.find(fun f -> f.Name="title-color-editor")
+                        try
+                            attempt "title colour editor" (fun () ->
+                                pump 30
+                                let field name = dialog.Controls.Find(name,true).[0]
+                                let method = field "title-color-method" :?> SettingsCombo
+                                let input = field "title-color-text" :?> TextBox
+                                let color = field "title-color-palette" :?> SettingsCombo
+                                action dialog method input color (dialog.AcceptButton :?> Button)
+                                ran <- true)
+                        finally
+                            if dialog.Visible then dialog.Close())) |> ignore
+                    openEditor()
+                    pump 30
+                    check ran "The title colour editor did not open"
+                withEditor add.PerformClick (fun dialog method input color save ->
+                    note (method.SelectedIndex=0 && input.Text="" && not save.Enabled) "New rule was not an empty Contains rule"
+                    input.Text <- "Project A"
+                    color.SelectedIndex <- 2
+                    saveForm dialog "title-color-editor.png"
+                    save.PerformClick())
+                let saved = TabTitleColors.rules()
+                check (saved.Length=1 && TitleColors.colorOf saved "Browser.exe" "My Project A"=Some(PaletteColor Theme.tabColorOrder.[2]))
+                      "The editor did not save the chosen colour across apps"
+                withEditor add.PerformClick (fun dialog method input _ save ->
+                    input.Text <- "project a"
+                    note (not save.Enabled && dialog.Controls.Find("title-color-error",true).[0].Visible) "An equivalent condition was accepted"
+                    method.SelectedIndex <- 1
+                    note save.Enabled "Exact and contains could not share text"
+                    dialog.CancelButton.PerformClick())
+                note (TabTitleColors.rules()=saved) "Cancel changed the rules"
+                TabTitleColors.save "Keep" (Some(PaletteColor 4))
+                withEditor (clickRow 0 (Some 0)) (fun dialog method input color save ->
+                    note (input.Text="Project A" && color.SelectedIndex=2 && method.SelectedIndex=0) "Edit did not fill in the rule"
+                    method.SelectedIndex <- 1
+                    input.Text <- "Project B"
+                    color.SelectedIndex <- Theme.tabColorOrder.Length
+                    let custom = dialog.Controls.Find("title-color-custom",true).[0]
+                    let hex = custom.Controls |> Seq.cast<Control> |> Seq.pick(function :? TextBox as field -> Some field | _ -> None)
+                    hex.Text <- "#123456"
+                    save.PerformClick())
+                let edited = TabTitleColors.rules()
+                check (edited.Length=2 && edited.Head.title="Project B" && edited.Head.matchType=0 && edited.Head.color="#123456" &&
+                       edited.[1].title="Keep") "Editing did not replace the rule in place with the custom colour"
+                withEditor (clickRow 0 None) (fun dialog method input color _ ->
+                    note (input.Text="Project B" && method.SelectedIndex=1 && color.SelectedIndex=Theme.tabColorOrder.Length)
+                         "Double-click did not restore the exact rule and custom colour"
+                    dialog.CancelButton.PerformClick())
                 form.Close()
             finally api.setValue("tabTitleColors",box original))
         attempt "remember-group-color" (fun () ->

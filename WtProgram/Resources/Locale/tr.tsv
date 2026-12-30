@@ -495,7 +495,10 @@ Settings.titleExactHint	Başlık tam olarak eşleştiğinde tüm uygulamalarda b
 Settings.titlePartNoMatch	Geçerli başlık bu metni içermiyor. Kuralı eşleşen pencereler için kaydedebilirsiniz.
 Settings.manageTitleColors	Başlığa göre kaydedilen renkleri yönet…
 Settings.savedTitleColors	Başlığa göre kaydedilen renkler
-Settings.titleColorApp	Uygulama
+Settings.addTitleColor	Ekle
+Settings.titleColorText	Eşleşecek metin
+Settings.titleColorDuplicate	Bu başlık koşulu zaten var. Mevcut kuralı düzenleyin.
+Settings.titleColorChanged	Kural değiştirildi veya silindi. Düzenleyiciyi yeniden açın.
 Settings.titleCondition	Başlık koşulu
 Settings.noTitleColors	Başlığa göre kaydedilmiş renk yok.
 Settings.rememberGroupColor	Bu grup için sekme rengini hatırla

@@ -495,7 +495,10 @@ Settings.titleExactHint	Dùng màu này cho các tiêu đề trùng khớp hoàn
 Settings.titlePartNoMatch	Tiêu đề hiện tại không chứa văn bản này. Bạn vẫn có thể lưu quy tắc cho các cửa sổ phù hợp.
 Settings.manageTitleColors	Quản lý màu đã lưu theo tiêu đề…
 Settings.savedTitleColors	Màu đã lưu theo tiêu đề
-Settings.titleColorApp	Ứng dụng áp dụng
+Settings.addTitleColor	Thêm
+Settings.titleColorText	Văn bản cần khớp
+Settings.titleColorDuplicate	Điều kiện tiêu đề này đã tồn tại. Hãy sửa quy tắc hiện có.
+Settings.titleColorChanged	Quy tắc này đã thay đổi hoặc bị xóa. Hãy mở lại trình chỉnh sửa.
 Settings.titleCondition	Điều kiện tiêu đề
 Settings.noTitleColors	Chưa có màu nào được lưu theo tiêu đề.
 Settings.rememberGroupColor	Ghi nhớ màu thẻ cho nhóm này

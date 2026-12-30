@@ -495,7 +495,10 @@ Settings.titleExactHint	Usar este color para el mismo título completo en cualqu
 Settings.titlePartNoMatch	El título actual no contiene este texto. Puedes guardar la regla para las ventanas que coincidan.
 Settings.manageTitleColors	Gestionar colores por título…
 Settings.savedTitleColors	Colores guardados por título
-Settings.titleColorApp	Aplicación
+Settings.addTitleColor	Añadir
+Settings.titleColorText	Texto que buscar
+Settings.titleColorDuplicate	Esta condición de título ya existe. Edita la regla existente.
+Settings.titleColorChanged	La regla cambió o se eliminó. Vuelve a abrir el editor.
 Settings.titleCondition	Condición del título
 Settings.noTitleColors	No hay colores guardados por título.
 Settings.rememberGroupColor	Recordar el color de la pestaña para este grupo

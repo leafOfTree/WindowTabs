@@ -495,7 +495,10 @@ Settings.titleExactHint	ใช้สีนี้ในทุกแอปเม�
 Settings.titlePartNoMatch	ชื่อหน้าต่างปัจจุบันไม่มีข้อความนี้ คุณยังบันทึกกฎไว้ใช้กับหน้าต่างที่ตรงกันได้
 Settings.manageTitleColors	จัดการสีที่บันทึกตามชื่อหน้าต่าง…
 Settings.savedTitleColors	สีที่บันทึกตามชื่อหน้าต่าง
-Settings.titleColorApp	แอปที่ใช้
+Settings.addTitleColor	เพิ่ม
+Settings.titleColorText	ข้อความที่ต้องการจับคู่
+Settings.titleColorDuplicate	มีเงื่อนไขชื่อหน้าต่างนี้อยู่แล้ว โปรดแก้ไขกฎเดิม
+Settings.titleColorChanged	กฎนี้ถูกเปลี่ยนแปลงหรือลบแล้ว โปรดเปิดตัวแก้ไขอีกครั้ง
 Settings.titleCondition	เงื่อนไขชื่อหน้าต่าง
 Settings.noTitleColors	ยังไม่มีสีที่บันทึกตามชื่อหน้าต่าง
 Settings.rememberGroupColor	จดจำสีแท็บสำหรับกลุ่มนี้

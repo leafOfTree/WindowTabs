@@ -106,5 +106,20 @@ module TitleColors =
         | None,Some value -> rules @ [{ processPath=""; title=title; matchType=kind; color=Theme.formatTabColor value }]
         | None,None -> rules
 
+    /// Editing in place preserves which pattern wins. A legacy duplicate can still be recoloured.
+    let edit (rules:TabTitleColor list) original (next:TabTitleColor) =
+        let sameCondition (rule:TabTitleColor) =
+            isFor next.matchType next.title rule && (allApps next || AppIdentity.same next.processPath rule.processPath)
+        if not (isValid next) then Error Strings.Workspaces.titleInvalid
+        elif not (Option.exists sameCondition original) && List.exists sameCondition rules then
+            Error Strings.Settings.titleColorDuplicate
+        else
+            match original with
+            | None -> Ok (rules @ [next])
+            | Some previous ->
+                match List.tryFindIndex ((=) previous) rules with
+                | Some index -> Ok (List.updateAt index next rules)
+                | None -> Error Strings.Settings.titleColorChanged
+
     let set = update exact
     let setPart = update contains

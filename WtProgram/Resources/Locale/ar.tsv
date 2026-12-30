@@ -495,7 +495,10 @@ Settings.titleExactHint	استخدم هذا اللون للعنوان الكام
 Settings.titlePartNoMatch	لا يحتوي العنوان الحالي على هذا النص. يمكنك حفظ القاعدة لتطبيقها على النوافذ المطابقة.
 Settings.manageTitleColors	إدارة الألوان المحفوظة حسب العنوان…
 Settings.savedTitleColors	الألوان المحفوظة حسب العنوان
-Settings.titleColorApp	التطبيق المعني
+Settings.addTitleColor	إضافة
+Settings.titleColorText	النص المطلوب مطابقته
+Settings.titleColorDuplicate	شرط العنوان موجود بالفعل. عدّل القاعدة الحالية.
+Settings.titleColorChanged	تم تغيير القاعدة أو حذفها. أعد فتح المحرر.
 Settings.titleCondition	شرط العنوان
 Settings.noTitleColors	لا توجد ألوان محفوظة حسب العنوان.
 Settings.rememberGroupColor	تذكّر اللون لهذه المجموعة

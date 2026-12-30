@@ -495,7 +495,10 @@ Settings.titleExactHint	Gunakan warna ini untuk judul yang sama persis di semua 
 Settings.titlePartNoMatch	Judul saat ini tidak memuat teks ini. Anda tetap dapat menyimpan aturan untuk jendela yang cocok.
 Settings.manageTitleColors	Kelola warna berdasarkan judul…
 Settings.savedTitleColors	Warna tersimpan berdasarkan judul
-Settings.titleColorApp	Aplikasi
+Settings.addTitleColor	Tambah
+Settings.titleColorText	Teks yang dicocokkan
+Settings.titleColorDuplicate	Kondisi judul ini sudah ada. Edit aturan yang ada.
+Settings.titleColorChanged	Aturan ini telah berubah atau dihapus. Buka kembali editor.
 Settings.titleCondition	Kondisi judul
 Settings.noTitleColors	Belum ada warna yang disimpan berdasarkan judul.
 Settings.rememberGroupColor	Ingat warna tab untuk grup ini
