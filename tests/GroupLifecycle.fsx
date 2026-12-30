@@ -2011,10 +2011,17 @@ let main() =
                 for form in [first;second] do (fixture :> IGroup).addWindow(form.Handle,false)
                 let firstHwnd,secondHwnd = first.Handle,second.Handle
                 pumpUntil "The maximized fixture did not form its group" (fun () -> (nativeOrder fixture).Length=2)
-                OS().windowFromHwnd(firstHwnd).setForeground(false)
-                onGroup fixture (fun group -> group.main(firstHwnd,WinEvent.EVENT_SYSTEM_FOREGROUND))
-                pumpUntil "The maximized fixture did not show its first tab" (fun () ->
-                    onGroup fixture (fun group -> group.topWindow=firstHwnd && group.bounds.value.IsSome) &&
+                // The hidden desktop can leave a tab on top without delivering a foreground
+                // event. A switch preview needs two consecutive members, not just a new z-order.
+                let select (group:WindowGroup) hwnd =
+                    group.tabActivate(Tab hwnd,false)
+                    group.foreground <- hwnd
+                let switchState() = onGroup fixture (fun group ->
+                    sprintf "first=%A second=%A top=%A foreground=%A hidden=%b" firstHwnd secondHwnd
+                            group.topWindow group.foreground group.ts.isShrunk)
+                onGroup fixture (fun group -> select group firstHwnd)
+                pumpUntilShowing "The maximized fixture did not show its first tab" switchState (fun () ->
+                    onGroup fixture (fun group -> group.topWindow=firstHwnd && group.foreground=firstHwnd && group.bounds.value.IsSome) &&
                     OS().windowFromHwnd(secondHwnd).isMaximized)
                 let work = (Mon.fromHwnd(firstHwnd)).Value.workRect
                 let frame,shown = onGroup fixture (fun group -> group.layoutFrame,group.bounds.value)
@@ -2071,10 +2078,12 @@ let main() =
                     staysOpen 550L "The maximized thin strip lost its margin"
                     pointBelow 24
                     pumpUntil "The thin strip stayed open after a sustained leave" hidden
-                    OS().windowFromHwnd(secondHwnd).setForeground(false)
-                    onGroup fixture (fun group -> group.main(secondHwnd,WinEvent.EVENT_SYSTEM_FOREGROUND))
-                    pumpUntil "The tab switch did not reveal the strip" (fun () ->
-                        onGroup fixture (fun group -> group.topWindow=secondHwnd && not group.ts.isShrunk))
+                    onGroup fixture (fun group ->
+                        // The margin checks above pump native events for several seconds.
+                        group.foreground <- firstHwnd
+                        select group secondHwnd)
+                    pumpUntilShowing "The tab switch did not reveal the strip" switchState (fun () ->
+                        onGroup fixture (fun group -> group.topWindow=secondHwnd && group.foreground=secondHwnd && not group.ts.isShrunk))
                     leaveStrip()
                     staysOpen 1450L "The switch preview ended inside the pointer margin"
                     pointBelow 24
