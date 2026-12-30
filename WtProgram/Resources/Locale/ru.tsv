@@ -487,6 +487,20 @@ Settings.tabColors	Цвет вкладки
 Settings.customTabColor	Пользовательский…
 Settings.clearTabColor	Убрать цвет
 Settings.rememberTabColor	Запомнить цвет вкладки для этого приложения
+Settings.rememberTitleColor	Запомнить цвет для этого заголовка
+Settings.rememberTitlePartColor	Запомнить цвет, если заголовок содержит…
+Settings.titleContains	Заголовок содержит
+Settings.titlePartHint	Использовать этот цвет в любом приложении, если заголовок содержит этот текст.
+Settings.titleExactHint	Использовать этот цвет при полном совпадении заголовка в любом приложении. Повторите, чтобы удалить правило.
+Settings.titlePartNoMatch	В текущем заголовке нет этого текста. Правило можно сохранить для окон с подходящим заголовком.
+Settings.manageTitleColors	Управление цветами по заголовку…
+Settings.savedTitleColors	Цвета по заголовку
+Settings.addTitleColor	Добавить
+Settings.titleColorText	Текст для поиска
+Settings.titleColorDuplicate	Такое условие уже есть. Измените существующее правило.
+Settings.titleColorChanged	Правило изменено или удалено. Откройте редактор заново.
+Settings.titleCondition	Условие для заголовка
+Settings.noTitleColors	Нет цветов, сохранённых по заголовку.
 Settings.rememberGroupColor	Запомнить цвет вкладки для этой группы
 Settings.tabColorNames.0	Серый
 Settings.tabColorNames.1	Синий

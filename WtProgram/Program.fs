@@ -2460,6 +2460,7 @@ type Program(lifetime:LifetimeScope, ?settings:Settings, ?readMergeDesktop:IntPt
         Services.register(DispatchedProgram(this, dispatcher) :> IProgram)
         Services.register(DispatchedFilterService(FilterService(), dispatcher) :> IFilterService)
         Services.register(DispatchedManagerView(ManagerViewService(), dispatcher) :> IManagerView)
+        TabTitleColors.manage <- fun hwnd -> dispatcher.Post(fun () -> TitleColorRulesWindow.show hwnd)
         Services.register<ITabThemeActions>(
             { new ITabThemeActions with
                 member _.Run action =
@@ -2598,6 +2599,7 @@ module Bootstrap =
         Dpi.enableWinFormsRescaling()
         ThemeService.moveSystemEventsOffMainThread()
         ColorPicker.show <- ColorPickerPopup.show
+        TabTitleColors.promptPart <- TitleColorPrompt.show
         BorderEditor.show <- BorderEditorPopup.show
         BorderEditor.showGlobal <- BorderEditorPopup.showGlobal
         Application.SetCompatibleTextRenderingDefault(false)

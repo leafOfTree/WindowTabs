@@ -487,6 +487,20 @@ Settings.tabColors	สีแท็บ
 Settings.customTabColor	กำหนดเอง…
 Settings.clearTabColor	ล้างสี
 Settings.rememberTabColor	จดจำสีแท็บสำหรับแอปนี้
+Settings.rememberTitleColor	จำสีสำหรับชื่อนี้
+Settings.rememberTitlePartColor	จำสีเมื่อชื่อหน้าต่างมี…
+Settings.titleContains	ชื่อหน้าต่างมีข้อความ
+Settings.titlePartHint	ใช้สีนี้ในทุกแอปเมื่อชื่อหน้าต่างมีข้อความนี้
+Settings.titleExactHint	ใช้สีนี้ในทุกแอปเมื่อชื่อหน้าต่างตรงกันทั้งหมด ทำซ้ำเพื่อลบกฎ
+Settings.titlePartNoMatch	ชื่อหน้าต่างปัจจุบันไม่มีข้อความนี้ คุณยังบันทึกกฎไว้ใช้กับหน้าต่างที่ตรงกันได้
+Settings.manageTitleColors	จัดการสีที่บันทึกตามชื่อหน้าต่าง…
+Settings.savedTitleColors	สีที่บันทึกตามชื่อหน้าต่าง
+Settings.addTitleColor	เพิ่ม
+Settings.titleColorText	ข้อความที่ต้องการจับคู่
+Settings.titleColorDuplicate	มีเงื่อนไขชื่อหน้าต่างนี้อยู่แล้ว โปรดแก้ไขกฎเดิม
+Settings.titleColorChanged	กฎนี้ถูกเปลี่ยนแปลงหรือลบแล้ว โปรดเปิดตัวแก้ไขอีกครั้ง
+Settings.titleCondition	เงื่อนไขชื่อหน้าต่าง
+Settings.noTitleColors	ยังไม่มีสีที่บันทึกตามชื่อหน้าต่าง
 Settings.rememberGroupColor	จดจำสีแท็บสำหรับกลุ่มนี้
 Settings.tabColorNames.0	เทา
 Settings.tabColorNames.1	น้ำเงิน

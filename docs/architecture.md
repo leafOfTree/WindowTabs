@@ -1277,9 +1277,12 @@ App colours keep their path, match it ignoring case and survive settings reset w
 other app rules. Palette colours are stored by index (`palette:N`) so they follow the
 light or dark theme; only custom colours are stored as `#RRGGBB`. A group asks the main
 STA for a tab's colour when the tab appears, a colour setting changes or a new title
-changes the matched colour. The group caches each window's app-specific matcher when it
-joins or the rules change. Only that app's patterns run, and an exact title wins before any
-pattern runs. During a move or resize the group records affected windows and checks each
+changes the matched colour. Each group caches the matcher for a window when it joins or
+the rules change. Exact and contains rules apply across apps. The matcher filters out
+other apps' handwritten patterns before checking titles. A tab rename triggers the same
+check as a window title change. The matcher tries the custom name first and only reads
+the full window title if needed. For each name it checks exact matches before patterns.
+During a move or resize the group records affected windows and checks each
 once on release. The main STA caches each window's process path.
 The rendering priority is attention, window override, title colour, group colour, app colour,
 automatic colour.

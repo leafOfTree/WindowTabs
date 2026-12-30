@@ -428,8 +428,8 @@ let main() =
             let after = "Changed while resizing"
             let rules = api.getValue "tabTitleColors"
             try
-                TabTitleColors.save path original (Some(PaletteColor 1))
-                TabTitleColors.save path after (Some(PaletteColor 2))
+                TabTitleColors.save original (Some(PaletteColor 1))
+                TabTitleColors.save after (Some(PaletteColor 2))
                 let color() = onGroup (fun group -> group.tabColor hwnd)
                 pumpUntil "Initial title colour was not applied" (fun () -> color()=Some(PaletteColor 1))
                 onGroup (fun group -> group.onEnterMoveSize())
@@ -440,6 +440,24 @@ let main() =
                 probe.Text <- original
                 onGroup (fun group -> group.main(hwnd,WinEvent.EVENT_OBJECT_NAMECHANGE))
                 pumpUntil "A normal name change did not restore the colour" (fun () -> color()=Some(PaletteColor 1))
+
+                let custom = "Project Notes"
+                let current = api.getValue "tabTitleColors" :?> TabTitleColor list
+                api.setValue("tabTitleColors",box (TitleColors.setPart current "Project" (Some(PaletteColor 3))))
+                onGroup (fun group -> group.setTabName(hwnd,Some custom))
+                pumpUntil "A partial custom name lost to the exact window title" (fun () -> color()=Some(PaletteColor 3))
+                TabTitleColors.save custom (Some(PaletteColor 4))
+                pumpUntil "The exact custom name did not win" (fun () -> color()=Some(PaletteColor 4))
+                programApi.setWindowNameOverride(hwnd,Some "Unmatched name")
+                onGroup (fun group -> group.refreshTabName hwnd)
+                check (color()=Some(PaletteColor 1)) "An unmatched custom name hid the window title"
+                probe.Text <- after
+                onGroup (fun group -> group.main(hwnd,WinEvent.EVENT_OBJECT_NAMECHANGE))
+                check (color()=Some(PaletteColor 2)) "A renamed tab stopped following its window title"
+                onGroup (fun group -> group.setTabName(hwnd,Some custom))
+                check (color()=Some(PaletteColor 4)) "Renaming did not restore the saved custom colour"
+                onGroup (fun group -> group.setTabName(hwnd,None))
+                check (color()=Some(PaletteColor 2)) "Resetting the name left the custom colour"
             finally
                 probe.Text <- original
                 api.setValue("tabTitleColors",rules)

@@ -487,6 +487,20 @@ Settings.tabColors	Колір вкладки
 Settings.customTabColor	Власний…
 Settings.clearTabColor	Прибрати колір
 Settings.rememberTabColor	Запам’ятати колір вкладки для цієї програми
+Settings.rememberTitleColor	Запам’ятати колір для цього заголовка
+Settings.rememberTitlePartColor	Запам’ятати колір, якщо заголовок містить…
+Settings.titleContains	Заголовок містить
+Settings.titlePartHint	Використовувати цей колір у будь-якому застосунку, якщо заголовок містить цей текст.
+Settings.titleExactHint	Використовувати цей колір у всіх застосунках за повного збігу заголовка. Повторіть, щоб видалити правило.
+Settings.titlePartNoMatch	Поточний заголовок не містить цього тексту. Ви можете зберегти правило для вікон із відповідним заголовком.
+Settings.manageTitleColors	Керувати кольорами за заголовком…
+Settings.savedTitleColors	Кольори за заголовком
+Settings.addTitleColor	Додати
+Settings.titleColorText	Текст для пошуку
+Settings.titleColorDuplicate	Така умова вже є. Змініть наявне правило.
+Settings.titleColorChanged	Правило змінено або видалено. Відкрийте редактор знову.
+Settings.titleCondition	Умова для заголовка
+Settings.noTitleColors	Немає кольорів, збережених за заголовком.
 Settings.rememberGroupColor	Запам’ятати колір вкладки для цієї групи
 Settings.tabColorNames.0	Сірий
 Settings.tabColorNames.1	Синій

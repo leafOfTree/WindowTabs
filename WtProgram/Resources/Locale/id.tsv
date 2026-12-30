@@ -487,6 +487,20 @@ Settings.tabColors	Warna tab
 Settings.customTabColor	Kustom…
 Settings.clearTabColor	Hapus warna
 Settings.rememberTabColor	Ingat warna tab untuk aplikasi ini
+Settings.rememberTitleColor	Ingat warna untuk judul ini
+Settings.rememberTitlePartColor	Ingat warna jika judul berisi…
+Settings.titleContains	Judul berisi
+Settings.titlePartHint	Gunakan warna ini di semua aplikasi jika judul memuat teks ini.
+Settings.titleExactHint	Gunakan warna ini untuk judul yang sama persis di semua aplikasi. Ulangi untuk menghapus aturan.
+Settings.titlePartNoMatch	Judul saat ini tidak memuat teks ini. Anda tetap dapat menyimpan aturan untuk jendela yang cocok.
+Settings.manageTitleColors	Kelola warna berdasarkan judul…
+Settings.savedTitleColors	Warna tersimpan berdasarkan judul
+Settings.addTitleColor	Tambah
+Settings.titleColorText	Teks yang dicocokkan
+Settings.titleColorDuplicate	Kondisi judul ini sudah ada. Edit aturan yang ada.
+Settings.titleColorChanged	Aturan ini telah berubah atau dihapus. Buka kembali editor.
+Settings.titleCondition	Kondisi judul
+Settings.noTitleColors	Belum ada warna yang disimpan berdasarkan judul.
 Settings.rememberGroupColor	Ingat warna tab untuk grup ini
 Settings.tabColorNames.0	Abu-abu
 Settings.tabColorNames.1	Biru

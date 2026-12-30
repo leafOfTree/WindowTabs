@@ -64,14 +64,30 @@ its installation directory. App Rules and the application picker merge same-name
 executables into one entry. Only running apps are listed; a saved rule for an app
 that is not running still applies when it runs. Full paths remain in settings to
 locate executables and icons, while tabbing, grouping, number-shortcut and
-remembered-colour rules match through `AppIdentity`.
+app-colour rules match through `AppIdentity`.
 
-`tabTitleColors` keeps colours by window title: `processPath`, `title`, `color`, and an
-optional `matchType` as in the app rules (0 exact, the default; 1 starts with, 2 ends with,
-3 contains, 4 regular expression; case is ignored). The tab menu and the palette write exact
-titles only. A tab's own colour comes first, then its title's, its group's, its app's and the
-automatic one. Each group remembers what its tabs' titles matched, so a changed title asks the
-main thread for a colour only when it matches something else.
+`tabTitleColors` stores a title and colour in `title` and `color`. Exact titles
+(`matchType` 0, the default) and **Contains** rules (3) apply across applications.
+Both ignore case and any `processPath` saved by older versions. Old entries keep
+their order and app metadata on disk. If two have the same condition, the first
+wins and removing it reveals the next. Handwritten prefix (1), suffix (2) and
+regular expression (4) rules retain their `processPath` scope.
+
+On a renamed tab, both menu actions use the custom name. Matching tries that name first, then the original window
+title if no rule matched. For each name, an exact match takes priority. If the first
+matching pattern is a **Contains** rule, the longest matching **Contains** text wins.
+Equal lengths keep file order. A handwritten pattern that matches first keeps priority.
+Unchecking the partial title action removes the longest matching **Contains** rule,
+using the same tie-break. Clearing a tab's colour leaves shared patterns in place.
+**Manage colors saved by title…** lists the stored rules in file order, including rules
+without an open window. The list follows changes to `tabTitleColors` on the main STA.
+The editor appends new rules and replaces edited rules in place. It checks for
+duplicate conditions ignoring case and rechecks the original rule on save, so
+another change cannot silently overwrite it. Deleting a row removes only that entry.
+
+A tab's own colour comes first, then its title's, its group's, its app's and the automatic
+one. Each group remembers what its tabs' titles matched, so a changed title asks the main
+thread for a colour only when it matches something else.
 
 The default applies to newly discovered applications. Discovery records each valid
 app's effective tab choice in `includedPaths` or `excludedPaths`, and changing the

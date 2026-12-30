@@ -487,6 +487,20 @@ Settings.tabColors	Màu thẻ
 Settings.customTabColor	Tùy chỉnh…
 Settings.clearTabColor	Xóa màu
 Settings.rememberTabColor	Ghi nhớ màu thẻ cho ứng dụng này
+Settings.rememberTitleColor	Nhớ màu cho tiêu đề này
+Settings.rememberTitlePartColor	Nhớ màu nếu tiêu đề chứa…
+Settings.titleContains	Tiêu đề chứa
+Settings.titlePartHint	Dùng màu này trong mọi ứng dụng khi tiêu đề chứa văn bản này.
+Settings.titleExactHint	Dùng màu này cho các tiêu đề trùng khớp hoàn toàn trong mọi ứng dụng. Thực hiện lại để xóa quy tắc.
+Settings.titlePartNoMatch	Tiêu đề hiện tại không chứa văn bản này. Bạn vẫn có thể lưu quy tắc cho các cửa sổ phù hợp.
+Settings.manageTitleColors	Quản lý màu đã lưu theo tiêu đề…
+Settings.savedTitleColors	Màu đã lưu theo tiêu đề
+Settings.addTitleColor	Thêm
+Settings.titleColorText	Văn bản cần khớp
+Settings.titleColorDuplicate	Điều kiện tiêu đề này đã tồn tại. Hãy sửa quy tắc hiện có.
+Settings.titleColorChanged	Quy tắc này đã thay đổi hoặc bị xóa. Hãy mở lại trình chỉnh sửa.
+Settings.titleCondition	Điều kiện tiêu đề
+Settings.noTitleColors	Chưa có màu nào được lưu theo tiêu đề.
 Settings.rememberGroupColor	Ghi nhớ màu thẻ cho nhóm này
 Settings.tabColorNames.0	Xám
 Settings.tabColorNames.1	Xanh dương

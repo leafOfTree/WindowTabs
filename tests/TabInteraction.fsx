@@ -1189,29 +1189,56 @@ let main() =
         check (colors.resolveIn None c "editor.exe" "ByWindow" Map.empty peers=existing.[2]) "A group without a colour changed the automatic colours"
         colors.setOverride a (Some red)
         check (colors.resolveIn group a @"C:\Apps\EDITOR.EXE" "ByWindow" remembered peers=Some red) "A group's colour overrode the colour chosen for the tab"
-        // Colours kept by window title: for the app's own windows of that name, wherever it is installed.
+        // Older settings include the originating executable. Both menu rules now span apps.
         let titled title color : TabTitleColor = { processPath = @"C:\Apps\Editor.exe"; title=title; matchType=TitleColors.exact; color=color }
         let titles = [titled "Budget" "#112233";titled "Notes" "palette:3"]
         let budget = Some(CustomColor(Color.FromArgb(17,34,51)))
         check (TitleColors.colorOf titles @"D:\Moved\EDITOR.EXE" "budget"=budget) "A title's colour depended on case or on the app's directory"
         check (TitleColors.colorOf titles "editor.exe" "Notes"=Some(PaletteColor 3)) "A title did not keep a palette colour"
-        check (TitleColors.colorOf titles "other.exe" "Budget"=None) "A title's colour reached another app"
+        check (TitleColors.colorOf titles "other.exe" "Budget"=budget) "A legacy exact title stayed tied to one app"
+        let contains = [{ (titled "Budget" "palette:3") with matchType=TitleColors.contains }]
+        check (TitleColors.colorOf contains "other.exe" "Monthly budget"=Some(PaletteColor 3) &&
+               TitleColors.matchingPart contains "Monthly budget"=Some "Budget" &&
+               TitleColors.setPart contains "budget" None=[]) "A legacy Contains rule did not follow its title across apps"
+        let overlap = TitleColors.setPart contains "Monthly" (Some(PaletteColor 4))
+        let tied = TitleColors.setPart overlap "Reports" (Some(PaletteColor 5))
+        let title = "Reports - monthly budget"
+        let checkPart rules part color =
+            check (TitleColors.colorOf rules "other.exe" title=Some(PaletteColor color) &&
+                   TitleColors.matchingPart rules title=Some part)
+                  ("Tab and menu should both use the longest matching part, then list order: "+part)
+        checkPart overlap "Monthly" 4
+        checkPart tied "Monthly" 4
+        checkPart (List.rev tied) "Reports" 5
+        checkPart (TitleColors.setPart tied "Monthly" None) "Reports" 5
+        let withExact = TitleColors.set tied title (Some(PaletteColor 6))
+        check (TitleColors.colorOf withExact "other.exe" title=Some(PaletteColor 6) &&
+               TitleColors.matchingPart withExact title=Some "Monthly")
+              "An exact title should override the colour but leave the longest part available to forget"
         check (TitleColors.colorOf titles "editor.exe" "Budget 2027"=None && TitleColors.colorOf titles "editor.exe" ""=None) "An exact title matched part of one, or none"
         let patterns = [{ titled "Budget" "palette:1" with matchType=1 };{ titled "(" "palette:2" with matchType=4 };titled "Budget 2027" "palette:4"]
         check (TitleColors.colorOf patterns "editor.exe" "Budget 2026"=Some(PaletteColor 1)) "The start of a title did not match, or an unusable pattern stopped the others"
         check (TitleColors.colorOf patterns "editor.exe" "Budget 2027"=Some(PaletteColor 4)) "An exact title did not come before a pattern"
         let another = { titled "Budget" "palette:5" with processPath="other.exe" }
-        check (TitleColors.colorOf (another::titles) "editor.exe" "Budget"=budget && TitleColors.colorOf (another::titles) "other.exe" "Budget"=Some(PaletteColor 5)) "Two apps could not keep a colour for the same title"
+        let conflicts = another::titles
+        check (TitleColors.colorOf conflicts "editor.exe" "Budget"=Some(PaletteColor 5) &&
+               TitleColors.colorOf conflicts "other.exe" "Budget"=Some(PaletteColor 5) &&
+               TitleColors.set conflicts "Budget" None=titles) "Conflicting old rules did not keep their order"
         // Kept, changed and forgotten one title at a time.
-        let changed = TitleColors.set titles @"D:\Moved\editor.exe" "BUDGET" (Some(PaletteColor 6))
+        let changed = TitleColors.set titles "BUDGET" (Some(PaletteColor 6))
         check (changed.Length=2 && TitleColors.colorOf changed "editor.exe" "Budget"=Some(PaletteColor 6)) "Remembering a title again added a second colour for it"
-        check (TitleColors.set titles "editor.exe" "Budget" None=[titles.[1]]) "Forgetting a title's colour took another's"
-        check (not (TitleColors.remembers patterns "editor.exe" "Budget")) "A pattern counted as the colour remembered for its text"
-        check (TitleColors.kept titles "editor.exe" "budget"=budget && TitleColors.kept patterns "editor.exe" "Budget 2026"=None) "The colour kept for a title was not that title's own"
+        check (TitleColors.set titles "Budget" None=[titles.[1]]) "Forgetting a title's colour took another's"
+        check (not (TitleColors.remembers patterns "Budget")) "A pattern counted as the colour remembered for its text"
+        check (TitleColors.kept titles "budget"=budget && TitleColors.kept patterns "Budget 2026"=None) "The colour kept for a title was not that title's own"
         // The settings file: what cannot be used is left out and the rest stays.
         let root = Bemo.Json.JObject()
         root.["tabTitleColors"] <- TitleColors.write (titles @ patterns)
         check (TitleColors.read root=titles @ [patterns.[0];patterns.[2]]) "Title colours did not survive being saved"
+        root.["tabTitleColors"] <- TitleColors.write conflicts
+        check (TitleColors.read root=conflicts) "Loading old settings discarded a conflicting title rule"
+        let shared = TitleColors.setPart [] "Project" (Some(PaletteColor 2))
+        root.["tabTitleColors"] <- TitleColors.write shared
+        check (TitleColors.read root=shared && shared.Head.processPath="") "New global rules require an executable path"
         let mixed = Bemo.Json.JObject.Parse "{\"tabTitleColors\":[5,{\"title\":\"A\"},{\"processPath\":\"a.exe\",\"title\":\"A\",\"color\":\"#nothex\"},{\"processPath\":\"a.exe\",\"title\":\"A\",\"color\":\"#010203\"}]}"
         check ((TitleColors.read mixed).Length=1) "One unusable title colour took the others with it"
         check ((TitleColors.read (Bemo.Json.JObject())).IsEmpty) "Settings from before title colours could not be read"

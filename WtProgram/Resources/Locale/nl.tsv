@@ -487,6 +487,20 @@ Settings.tabColors	Tabbladkleur
 Settings.customTabColor	Aangepast…
 Settings.clearTabColor	Kleur verwijderen
 Settings.rememberTabColor	Tabbladkleur voor deze app onthouden
+Settings.rememberTitleColor	Kleur voor deze titel onthouden
+Settings.rememberTitlePartColor	Kleur onthouden als de titel … bevat
+Settings.titleContains	Titel bevat
+Settings.titlePartHint	Gebruik deze kleur in alle apps als de titel deze tekst bevat.
+Settings.titleExactHint	Gebruik deze kleur in alle apps voor dezelfde volledige titel. Herhaal om de regel te verwijderen.
+Settings.titlePartNoMatch	De huidige titel bevat deze tekst niet. Je kunt de regel opslaan voor vensters die wel overeenkomen.
+Settings.manageTitleColors	Kleuren per titel beheren…
+Settings.savedTitleColors	Opgeslagen kleuren per titel
+Settings.addTitleColor	Toevoegen
+Settings.titleColorText	Zoektekst
+Settings.titleColorDuplicate	Deze titelvoorwaarde bestaat al. Bewerk de bestaande regel.
+Settings.titleColorChanged	Deze regel is gewijzigd of verwijderd. Open de editor opnieuw.
+Settings.titleCondition	Titelvoorwaarde
+Settings.noTitleColors	Nog geen kleuren per titel opgeslagen.
 Settings.rememberGroupColor	Tabbladkleur voor deze groep onthouden
 Settings.tabColorNames.0	Grijs
 Settings.tabColorNames.1	Blauw

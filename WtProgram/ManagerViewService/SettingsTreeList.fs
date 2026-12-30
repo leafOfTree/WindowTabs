@@ -167,6 +167,7 @@ type SettingsTreeList(columns:TreeListColumn list) as this =
     let mutable tooltipText = ""
     let mutable rowEditor : (TreeListItem * Control * bool) option = None
     let columns = List.toArray columns
+    let lastTextColumn = columns |> Array.tryFindIndexBack(fun column -> column.Kind=TextColumn) |> Option.defaultValue -1
     let smooth = new SmoothScroller((fun () -> offset),
                                     (fun value -> max 0 (min (max 0 (this.rowsHeight-this.viewport)) value)),
                                     (fun value -> offset <- value; this.updateScroll(); this.Invalidate()))
@@ -1189,7 +1190,9 @@ type SettingsTreeList(columns:TreeListColumn list) as this =
                         else 0
                     let half = Dpi.scale (this.CellGap/2)
                     let right = cell.Right - (if columns.[column].RightAligned then Dpi.scale columns.[column].RightPadding else half)
-                    let bounds = Rectangle(cell.X+half,top,max 1 (right-cell.X-half-reserve),rowHeight)
+                    let swatch = column=lastTextColumn && item.ValueSwatch.IsSome
+                    let left = cell.X+half+(if swatch && not columns.[column].RightAligned then Dpi.scale 20 else 0)
+                    let bounds = Rectangle(left,top,max 1 (right-left-reserve),rowHeight)
                     let font =
                         if column=columns.Length-1 && item.SmallValue then SettingsUi.font (SettingsUi.smallTextFamily this.Font.FontFamily.Name) (this.Font.SizeInPoints*0.86f) FontStyle.Regular
                         else this.Font
@@ -1215,7 +1218,7 @@ type SettingsTreeList(columns:TreeListColumn list) as this =
                     else
                         SettingsTreeList.drawMarked(g,item.value column,item.highlights column,bounds,flags,font,color,p)
                     // The colour's dot before its code, with a faint rim, as the settings pages' colour box draws it.
-                    if column=columns.Length-1 && item.ValueSwatch.IsSome then
+                    if swatch then
                         let side = Dpi.scale 16
                         let dot = Rectangle(bounds.Left-side-Dpi.scale 4,top+(rowHeight-side)/2,side,side)
                         use fill = new SolidBrush(item.ValueSwatch.Value)

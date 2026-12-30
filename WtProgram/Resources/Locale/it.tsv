@@ -487,6 +487,20 @@ Settings.tabColors	Colore della scheda
 Settings.customTabColor	Personalizzato…
 Settings.clearTabColor	Rimuovi colore
 Settings.rememberTabColor	Memorizza il colore della scheda per questa app
+Settings.rememberTitleColor	Ricorda il colore per questo titolo
+Settings.rememberTitlePartColor	Ricorda il colore se il titolo contiene…
+Settings.titleContains	Il titolo contiene
+Settings.titlePartHint	Usa questo colore in tutte le app se il titolo contiene questo testo.
+Settings.titleExactHint	Usa questo colore per lo stesso titolo completo in tutte le app. Ripeti per eliminare la regola.
+Settings.titlePartNoMatch	Il titolo attuale non contiene questo testo. Puoi salvare la regola per le finestre corrispondenti.
+Settings.manageTitleColors	Gestisci colori per titolo…
+Settings.savedTitleColors	Colori salvati per titolo
+Settings.addTitleColor	Aggiungi
+Settings.titleColorText	Testo da cercare
+Settings.titleColorDuplicate	Questa condizione esiste già. Modifica la regola esistente.
+Settings.titleColorChanged	La regola è stata modificata o eliminata. Riapri l’editor.
+Settings.titleCondition	Condizione sul titolo
+Settings.noTitleColors	Nessun colore salvato per titolo.
 Settings.rememberGroupColor	Memorizza il colore della scheda per questo gruppo
 Settings.tabColorNames.0	Grigio
 Settings.tabColorNames.1	Blu
