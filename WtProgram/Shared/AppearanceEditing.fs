@@ -239,8 +239,15 @@ module TabTitleColors =
             elif capacity>=32769 then ""
             else read (min 32769 (capacity*2))
         read 256
+    let private customName hwnd =
+        Services.program.getWindowNameOverride hwnd |> Option.filter (String.IsNullOrWhiteSpace >> not)
+    /// Editing a renamed tab leaves rules for its underlying window title intact.
+    let editableTitle hwnd = customName hwnd |> Option.defaultWith(fun () -> titleOf hwnd)
+    /// Even a partial match on the custom name takes priority over the window title.
+    let tryMatch hwnd lookup =
+        customName hwnd |> Option.bind lookup |> Option.orElseWith(fun () -> lookup (titleOf hwnd))
     let matching rules path hwnd =
-        TitleColors.forApp rules path |> Option.bind(fun lookup -> lookup (titleOf hwnd))
+        TitleColors.forApp rules path |> Option.bind (tryMatch hwnd)
     let remembered path title = TitleColors.remembers (rules()) path title
     /// The colour kept for exactly this title, whatever a pattern gives it.
     let colorOf path title = TitleColors.kept (rules()) path title

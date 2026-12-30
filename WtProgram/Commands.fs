@@ -600,7 +600,7 @@ module Commands =
     let private setTabColor hwnd color =
         onTab (fun g hwnd -> g.run(SetTabColor(hwnd,Some color))) hwnd
         AppTabColors.chosen (processPath hwnd) color
-        TabTitleColors.chosen (processPath hwnd) (TabTitleColors.titleOf hwnd) color
+        TabTitleColors.chosen (processPath hwnd) (TabTitleColors.editableTitle hwnd) color
         if (Services.program.getGroupColor hwnd).IsSome then Services.program.setGroupColor(hwnd,Some color)
     /// A colour of one's own, picked in the app's colour picker as the tab menu does: the tab
     /// takes each colour as it is picked, and Cancel or Esc gives it back the one it had.
@@ -620,16 +620,16 @@ module Commands =
     let private rememberTabColor hwnd =
         let path = processPath hwnd
         AppTabColors.save path (if AppTabColors.remembered path then None else currentTabColor hwnd)
-    let private titleColorRemembered hwnd = TabTitleColors.remembered (processPath hwnd) (TabTitleColors.titleOf hwnd)
+    let private titleColorRemembered hwnd = TabTitleColors.remembered (processPath hwnd) (TabTitleColors.editableTitle hwnd)
     /// As for the app, and not for a window without a title.
     let private canRememberTitleColor hwnd =
-        hasGroup hwnd && not (String.IsNullOrWhiteSpace(TabTitleColors.titleOf hwnd)) && (titleColorRemembered hwnd || (currentTabColor hwnd).IsSome)
+        hasGroup hwnd && not (String.IsNullOrWhiteSpace(TabTitleColors.editableTitle hwnd)) && (titleColorRemembered hwnd || (currentTabColor hwnd).IsSome)
     /// Remembers the tab's colour for its title, or forgets the title's.
     let private rememberTitleColor hwnd =
-        TabTitleColors.save (processPath hwnd) (TabTitleColors.titleOf hwnd) (if titleColorRemembered hwnd then None else currentTabColor hwnd)
+        TabTitleColors.save (processPath hwnd) (TabTitleColors.editableTitle hwnd) (if titleColorRemembered hwnd then None else currentTabColor hwnd)
     let private titlePartChoice hwnd =
         if not (hasGroup hwnd) then None else
-        TabTitleColors.partChoice hwnd (processPath hwnd) (TabTitleColors.titleOf hwnd) (currentTabColor hwnd)
+        TabTitleColors.partChoice hwnd (processPath hwnd) (TabTitleColors.editableTitle hwnd) (currentTabColor hwnd)
     /// Something to keep for the group, or forget: a colour on the tab, or one the group keeps.
     let private canRememberGroupColor hwnd =
         hasGroup hwnd && Services.program.canKeepGroupColor hwnd && ((Services.program.getGroupColor hwnd).IsSome || (currentTabColor hwnd).IsSome)
@@ -639,7 +639,7 @@ module Commands =
     /// No colour on the tab, nor for its app, its title or its group.
     let private clearTabColor hwnd =
         AppTabColors.save (processPath hwnd) None
-        TabTitleColors.save (processPath hwnd) (TabTitleColors.titleOf hwnd) None
+        TabTitleColors.save (processPath hwnd) (TabTitleColors.editableTitle hwnd) None
         Services.program.setGroupColor(hwnd,None)
         onTab (fun g hwnd -> g.run(SetTabColor(hwnd,None))) hwnd
     /// Whether an app's own switch is on, for the app of the window in front. `read` reaches the
@@ -833,7 +833,7 @@ module Commands =
             let path = processPath hwnd
             let remembered = AppTabColors.remembered path
             let rules = Services.settings.getValue "tabTitleColors" :?> TabTitleColor list
-            let title = TabTitleColors.titleOf hwnd
+            let title = TabTitleColors.editableTitle hwnd
             let remembersTitle = TitleColors.remembers rules path title
             let targetGroup = if (Services.program.getGroupColor hwnd).IsSome then groupOf hwnd else None
             // Preview only tabs whose winning colour source will change when this choice is saved.
@@ -846,8 +846,7 @@ module Commands =
                     else
                         let matchedTitle =
                             TitleColors.forApp rules otherPath |> Option.bind(fun lookup ->
-                                let name = TabTitleColors.titleOf other
-                                lookup name |> Option.map(fun _ -> name))
+                                TabTitleColors.tryMatch other (fun name -> lookup name |> Option.map(fun _ -> name)))
                         match matchedTitle with
                         | Some name -> remembersTitle && sameApp && String.Equals(title,name,StringComparison.OrdinalIgnoreCase)
                         | None -> sameGroup || (remembered && sameApp && (Services.program.getGroupColor other).IsNone)
@@ -1239,7 +1238,7 @@ module Commands =
             let path = processPath hwnd
             let original = Services.program.getTabColorOverride hwnd
             let remembered = AppTabColors.colorOf path
-            let title = TabTitleColors.titleOf hwnd
+            let title = TabTitleColors.editableTitle hwnd
             let kept = Services.program.getGroupColor hwnd
             let restore (before,appColor,(titleThen,titleColor),groupColor,owner) =
                 if remembered=Some color && Option.isSome appColor then AppTabColors.save path appColor

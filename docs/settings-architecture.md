@@ -69,7 +69,9 @@ remembered-colour rules match through `AppIdentity`.
 `tabTitleColors` keeps colours by window title: `processPath`, `title`, `color`, and an
 optional `matchType` as in the app rules (0 exact, the default; 1 starts with, 2 ends with,
 3 contains, 4 regular expression; case is ignored). The tab menu and palette offer separate
-actions for exact titles and **Contains** rules. Exact matches take priority, followed by
+actions for exact titles and **Contains** rules. On a renamed tab, both actions save
+rules for the custom name. Matching tries that name first, then the original window
+title if no rule matched. For each name, exact matches take priority, followed by
 patterns in file order. Unchecking the partial title action removes the first matching
 **Contains** rule for that app. Clearing a tab's colour leaves shared patterns in place.
 

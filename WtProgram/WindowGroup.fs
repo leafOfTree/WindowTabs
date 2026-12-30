@@ -1937,7 +1937,7 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
             |> Option.iter(fun lookup -> titleMatchers <- titleMatchers.Add(hwnd,lookup))
 
     member private this.titleColorOf hwnd =
-        titleMatchers.TryFind hwnd |> Option.bind(fun lookup -> lookup (TabTitleColors.titleOf hwnd))
+        titleMatchers.TryFind hwnd |> Option.bind (TabTitleColors.tryMatch hwnd)
 
     member private this.noteTitleColor hwnd color =
         titleColors <- match color with Some value -> titleColors.Add(hwnd,value) | None -> titleColors.Remove hwnd
@@ -1979,7 +1979,7 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
         let hwnds = this.windows.items.list
         let peers = order @ (hwnds |> List.filter(fun hwnd -> not(List.contains hwnd order)))
         titleColors <- titleMatchers |> Map.toList |> List.choose(fun (hwnd,lookup) ->
-            lookup (TabTitleColors.titleOf hwnd) |> Option.map(fun color -> hwnd,color)) |> Map.ofList
+            TabTitleColors.tryMatch hwnd lookup |> Option.map(fun color -> hwnd,color)) |> Map.ofList
         let colors = Services.program.getTabColors(hwnds,peers)
         // Keep main-thread colour reads out of the move and resize path.
         let saved = if defaultArg (currentBorder()).visibility bordersEnabled && hwnds.Length>1 then Services.program.getGroupColor hwnds.Head else None
@@ -3588,11 +3588,13 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
             | _ -> this.ts.withUpdate this.refreshTabColors
 
     member this.refreshTabName hwnd =
-        if this.windows.contains hwnd then this.setTabInfo(hwnd)
+        if this.windows.contains hwnd then
+            this.setTabInfo(hwnd)
+            this.followTitleColor hwnd
 
     member this.setTabName(hwnd,name) =
         Services.program.setWindowNameOverride(hwnd, name)
-        this.setTabInfo(hwnd)
+        this.refreshTabName hwnd
 
     /// Pinned, the tab goes after the other pinned ones; unpinned, first after them.
     member this.setTabPinned(hwnd,pinned) = this.setTabsPinned([hwnd],pinned)

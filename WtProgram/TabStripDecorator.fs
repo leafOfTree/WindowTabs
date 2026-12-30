@@ -924,7 +924,7 @@ type TabStripDecorator(group:WindowGroup) as this =
             let currentColor = common group.tabColor
             let dark = Theme.darkBar group.tabAppearance.tabNormalBgColor
             let saveAppColor color = AppTabColors.save processPath color
-            let title = if multiple then "" else TabTitleColors.titleOf hwnd
+            let title = if multiple then "" else TabTitleColors.editableTitle hwnd
             let titleRemembered = not multiple && TabTitleColors.remembered processPath title
             let partChoice = TabTitleColors.partChoice hwnd processPath title currentColor
             // The group's own colour, while it keeps one: a colour chosen goes to the group too.

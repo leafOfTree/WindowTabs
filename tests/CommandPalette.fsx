@@ -441,20 +441,19 @@ let main() =
             note (not (TabTitleColors.remembered path title)) "Remember tab color for this title run again did not forget it")
         attempt "remember-title-part-color" (fun () ->
             let title = TabTitleColors.titleOf active
-            let part = title.Substring(1).ToUpperInvariant()
             let rules() = api.getValue "tabTitleColors" :?> TabTitleColor list
             let original = rules()
             let option() = choicesOf "tab-color" active |> List.find(fun item -> item.shortcutKey=Some "remember-title-part-color")
-            let prompt() =
+            let prompt expected =
                 pump 50
                 let form = Application.OpenForms |> Seq.cast<Form> |> Seq.find(fun f -> f.Name="title-color-prompt")
                 let editor = form.Controls.Find("title-part",true).[0] :?> TextBox
-                note (editor.Text=title && editor.SelectedText=title) "The prompt did not preselect the original window title"
+                note (editor.Text=expected && editor.SelectedText=expected) "The prompt did not preselect the current tab name"
                 form,editor
             try
                 note ((Commands.find "remember-title-part-color").Value.enabled active) "A coloured tab could not remember part of its title"
                 runDone "remember-title-part-color" active
-                let form,editor = prompt()
+                let form,editor = prompt title
                 editor.Text <- "   "
                 note (not (form.AcceptButton :?> Control).Enabled) "A blank title pattern could be saved"
                 editor.Text <- "unrelated text"
@@ -462,21 +461,30 @@ let main() =
                 form.CancelButton.PerformClick()
                 note (form.IsDisposed && rules()=original) "Cancel kept the title prompt or changed the rules"
                 note ((option()).label=tr Strings.Settings.rememberTitlePartColor) "An unsaved partial title showed a value"
+                let custom = "Project Notes"
+                Services.program.setWindowNameOverride(active,Some custom)
+                TabTitleColors.save path title (Some(PaletteColor 2))
                 (option()).run() |> ignore
-                let form,editor = prompt()
+                let form,editor = prompt custom
+                let part = "PROJECT"
                 editor.Text <- part
                 form.AcceptButton.PerformClick()
                 let saved = option()
-                note (form.IsDisposed && saved.detail="✓" && saved.label.Contains part && not (saved.label.Contains title))
+                note (form.IsDisposed && saved.detail="✓" && saved.label.Contains part && not (saved.label.Contains custom))
                      "The palette did not show the saved part of the title beside its check mark"
                 let expected = Some(PaletteColor Theme.tabColorOrder.Head)
-                note (TitleColors.colorOf (rules()) path ("New "+title)=expected && not (TabTitleColors.remembered path title))
+                note (TitleColors.colorOf (rules()) path ("New "+custom)=expected && not (TabTitleColors.remembered path custom))
                      "A partial title was saved as an exact one"
                 runDone "remember-title-color" active
                 runDone "remember-title-part-color" active
-                note (TabTitleColors.remembered path title && TitleColors.matchingPart (rules()) path title=None)
+                note (TabTitleColors.remembered path custom && TitleColors.matchingPart (rules()) path custom=None)
                      "Removing a partial title changed the exact rule or left the partial rule"
-            finally api.setValue("tabTitleColors",box original))
+                runDone "remember-title-color" active
+                note (not (TabTitleColors.remembered path custom) && TabTitleColors.colorOf path title=Some(PaletteColor 2))
+                     "Forgetting a custom name changed the original title rule"
+            finally
+                Services.program.setWindowNameOverride(active,None)
+                api.setValue("tabTitleColors",box original))
         attempt "remember-group-color" (fun () ->
             note ((Commands.find "remember-group-color").Value.enabled active) "Remember tab color for this group is dimmed on a coloured tab"
             runDone "remember-group-color" active
@@ -2430,6 +2438,7 @@ let main() =
                 let previous = api.getValue "tabTitleColors"
                 try
                     let title = TabTitleColors.titleOf follower
+                    Services.program.setWindowNameOverride(follower,Some "Unmatched name")
                     TabTitleColors.save path title (Some(PaletteColor 2))
                     let option = (choicesOf "tab-color" active).[1]
                     option.preview.Value()
@@ -2439,7 +2448,8 @@ let main() =
                     option.undo.Value()
                     settle active
                     // A matching pattern protects its tabs from the same app-wide preview.
-                    let pattern : TabTitleColor = { processPath=path; title=title; matchType=3; color="palette:2" }
+                    Services.program.setWindowNameOverride(follower,Some "Project Notes")
+                    let pattern : TabTitleColor = { processPath=path; title="Project"; matchType=3; color="palette:2" }
                     api.setValue("tabTitleColors",box [pattern])
                     let patterned = (choicesOf "tab-color" active).[1]
                     patterned.preview.Value()
@@ -2448,7 +2458,9 @@ let main() =
                     note ((Services.program.getTabColorOverride follower).IsNone) "App preview overwrote a title pattern"
                     patterned.undo.Value()
                     settle active
-                finally api.setValue("tabTitleColors",previous))
+                finally
+                    Services.program.setWindowNameOverride(follower,None)
+                    api.setValue("tabTitleColors",previous))
             api.setValue("appTabColors",appColorsBefore)
         else issues.Add "No tab of the app without a colour of its own to try the remembered colour on"
         // The second choice used to edit the second command, even on a filtered list.
