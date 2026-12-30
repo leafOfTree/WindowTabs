@@ -89,8 +89,8 @@
     <Compile Include="Shared\RuntimeDiagnostics.fs" />
     <Compile Include="Shared\SystemAccent.fs" />
     <Compile Include="Shared\Theme.fs" />
-    <Compile Include="Shared\MagicCardStyle.fs" />
     <Compile Include="Shared\TabTheme.fs" />
+    <Compile Include="Shared\MagicCardStyle.fs" />
     <Compile Include="Shared\TabThemeBuiltins.fs" />
     <Compile Include="Shared\ThemePresets.fs" />
     <Compile Include="Shared\ThemeService.fs" />
