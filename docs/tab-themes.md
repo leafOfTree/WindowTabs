@@ -23,8 +23,10 @@ between columns. Use ↑ and ↓ to preview the choices.
 In **Manage themes**, each theme appears once. **My themes** lists only
 your saved files in name order and disappears when there are none.
 Picking a theme moves the check mark and leaves the rows in place.
-Click the current theme name at the bottom to find its row, even if the
-group is folded. The checked preview shows the exact variant in use.
+Type in **Search themes** at the top to jump to a theme by name, ID or
+author. Click the highlighted current theme name at the bottom to find
+its row, even if the group is folded. The checked preview shows the exact
+variant in use.
 
 Scroll through all themes on one page. Each heading shows the number of
 themes in its group. Click a heading to fold or expand it. The heading
@@ -38,9 +40,9 @@ while browsing. Choosing a different theme opens its group automatically.
 | Group | Themes |
 | --- | --- |
 | My themes | Themes you have created, copied or imported |
-| Materials · 7 | Frosted Glass, Carbon Fiber, Holographic Foil, Celadon Glaze, Brushed Gold, Brushed Metal and Wood Grain |
+| Materials · 8 | Frosted Glass, Carbon Fiber, Holographic Foil, Celadon Glaze, Brushed Gold, Brushed Metal, Wood Grain and Mountain Lake |
 | Gradients · 8 | Sunrise, Sakura, Iris, Lagoon, Lime, Moonlight, Sunset and Aurora |
-| Special styles · 15 | Blueprint, Filmstrip, Sketch, Pixel Art, Sticky Notes, Crystal, Retro LCD, Stitch, Ink Wash, Windows 95, Comic, Cassette, Neon, High Contrast Mono and Retro Terminal |
+| Special styles · 16 | Blueprint, Filmstrip, Sketch, Pixel Art, Sticky Notes, Crystal, Retro LCD, Stitch, Ink Wash, Windows 95, Comic, Cassette, Neon, Magic cards, High Contrast Mono and Retro Terminal |
 | Vivid · 4 | Bright active tabs in green, orange, sky blue and red |
 | Colors · 12 | Default, Windows (all tabs), Windows (active tab), eight colour palettes and Manual colors |
 | Editors · 8 | Palettes inspired by code editors |
@@ -54,9 +56,19 @@ keeping layout changes made while you browsed. Ctrl+Z does the same.
 
 Each row shows the version a click will apply. The three tabs show active,
 hovered and inactive states from left to right. Previews follow your
-interface mode, even if it changes while the gallery is open. All 53
+interface mode, even if it changes while the gallery is open. All 55
 built-in themes have both versions. An imported theme with one version
 uses it in either mode.
+
+**Mountain Lake** shows one continuous sunrise or moonlit panorama across
+the top or bottom row. Left and right docks show a separate landscape
+on each tab. Both pictures travel with each variant when you copy or
+export the theme. Replacing or recropping the panorama, or changing its
+placement, switches that variant back to one picture for all docks.
+
+**Magic cards** matches the Alt+Tab switcher's icon-coloured frames. The
+active tab has a cyan rim that turns gold when you press the tab. Select
+the switcher style and the tab theme independently to use either or both.
 
 Two themes in **Colors** follow the accent you choose in Windows.
 
@@ -135,9 +147,10 @@ selected and their saved shortcuts still work.
 
 - Move focus with ↑, ↓, Home, End, Page Up and Page Down. Press Enter or
   Space to choose a theme or toggle a heading. Use ← to fold and → to expand.
-- Ctrl+F finds a theme by name, ID or author. It jumps to the match and
+- Ctrl+F focuses **Search themes**. Typing jumps to the match and
   expands its group while keeping the rest of the list available. Use ↑
-  and ↓ to visit other matches. Escape dismisses Find or closes the gallery.
+  and ↓ to visit other matches. Escape clears the search and returns focus
+  to the list. Press Escape again to close the gallery.
 - Ctrl+N starts a theme, Ctrl+O imports a file and F5 reloads the folder.
 - With the table focused, F2 edits a theme, Ctrl+D duplicates it, and
   Shift+F10 opens its menu. Ctrl+C and Ctrl+V copy and paste theme JSON.
@@ -262,7 +275,7 @@ setting and leaves it out of new exports.
 
 ## Materials
 
-The editor offers 17 textures and decorative fills, including the patterns
+The editor offers 18 textures and decorative fills, including the patterns
 under **Special styles**. Choose **Edit →
 Effects → Tab fill** to try any of them with your own colours.
 WindowTabs draws these patterns from the selected colours. To make a gold
@@ -296,6 +309,7 @@ edge while the titles and icons stay upright.
 | Comic | Slanted ink borders, halftone dots and bright contrasting fills |
 | Cassette | A light paper label, corner screws and three coloured stripes |
 | Neon | Blue and pink luminous outlines |
+| Magic cards | Bevelled frames tinted by the application icon, with a paper or dark inset |
 
 Sticky Notes and Comic use **Border** for the paper colour of every third
 resting tab and **Accent** for the outline. The dark Cassette theme keeps
@@ -386,7 +400,9 @@ defaults.
 Files are limited to 256 KiB. For a picture, use `effects.fill` set to
 `image`, `imageLayout` set to `tile` (default), `strip`, `active` or `tab`, and `imagePng`
 containing a Base64 PNG. The editor scales each crop down to fit within
-2304 × 192 pixels and 88 KiB per variant. A malformed file
+2304 × 192 pixels and 88 KiB per variant. With `strip` placement, an
+optional `imageSidePng` supplies a separate picture for each tab in a
+vertical dock. The two PNGs share that 88 KiB limit. A malformed file
 or a duplicate ID is skipped independently of the other files. Details of
 resolution, overrides and compatibility are in the
 [theme framework design](theme-framework-design.md).

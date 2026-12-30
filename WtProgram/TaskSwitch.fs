@@ -1036,37 +1036,7 @@ module MagicCardLayout =
     /// movement back towards the hand without flickering across the boundary.
     let isDrag (offset:Point) = max (abs offset.X) (abs offset.Y)>=Dpi.scale 6
     let playReady armed (offset:Point) = -offset.Y>=Dpi.scale (if armed then 48 else 64)
-    /// Keep the original dominant hue. Neighbouring shades can make up a
-    /// second colour together, including reds on opposite sides of 0 degrees.
-    let frameColors (image:Bitmap) =
-        let buckets = Collections.Generic.Dictionary<int,int * int * int * int>()
-        let mutable opaque,vivid = 0,0
-        for y in 0..2..image.Height-1 do
-            for x in 0..2..image.Width-1 do
-                let c = image.GetPixel(x,y)
-                if c.A>180uy then
-                    opaque <- opaque+1
-                    if c.GetSaturation()>0.28f && c.GetBrightness()>0.12f && c.GetBrightness()<0.9f then
-                        vivid <- vivid+1
-                        let key = int(c.GetHue()/30.0f)
-                        let n,r,g,b = match buckets.TryGetValue key with true,v -> v | _ -> 0,0,0,0
-                        buckets.[key] <- n+1,r+int c.R,g+int c.G,b+int c.B
-        if vivid=0 then Color.SlateGray,Color.SlateGray else
-        let ranked = buckets.Values |> Seq.sortByDescending(fun (n,_,_,_) -> n) |> Seq.toArray
-        let color (n,r,g,b) = Color.FromArgb(r/n,g/n,b/n)
-        let first = color ranked.[0]
-        let distance (a:Color) (b:Color) =
-            let delta = abs(a.GetHue()-b.GetHue())
-            min delta (360.0f-delta)
-        let other = ranked |> Array.filter(fun bucket -> distance first (color bucket)>=55.0f)
-        if other.Length=0 then first,first else
-        let nearby seed =
-            let center = color seed
-            other |> Array.filter(fun bucket -> distance center (color bucket)<=40.0f)
-            |> Array.reduce(fun (n,r,g,b) (m,x,y,z) -> n+m,r+x,g+y,b+z)
-        let n,r,g,b = other |> Array.map nearby |> Array.maxBy(fun (n,_,_,_) -> n)
-        // Ignore small accents on both colourful and mostly neutral icons.
-        if n>=3 && n*6>=vivid && n*8>=opaque then first,color(n,r,g,b) else first,first
+    let frameColors image = MagicCardStyle.frameColors image
     let cycleOffset offset progress = offset*(1.0f-glowAmount progress)
     /// Custom frames can report a standard caption even when their tabs occupy it.
     /// Only use the client area if it starts exactly below a separate system caption.
@@ -1187,13 +1157,13 @@ module private MagicRim =
             g.DrawPath(edge,path)
             use core = new Pen(Color.FromArgb(int(225.0f*amount),Theme.blend 0.88 Color.White color),float32(Dpi.scale 1))
             g.DrawPath(core,path)
-    let cyan = Color.FromArgb(64,236,255)
+    let cyan = MagicCardStyle.cyan
 
 /// A detached, click-through confirmation effect never delays window activation.
 module MagicCardPlay =
     let durationMs = 260.0
     let private zoom = 1.16f
-    let private gold = Color.FromArgb(255,168,38)
+    let private gold = MagicCardStyle.gold
     let rimColor progress =
         let ms = progress*float32 durationMs
         Theme.blend (float (MagicCardLayout.glowAmount (ms/60.0f))) gold MagicRim.cyan
@@ -1783,11 +1753,7 @@ type TaskSwitchIconView(windows:List2<TaskWindowItem>, ?workArea:Rectangle, ?sea
     let cardColor index =
         let icon = iconFor sourceWindows.[index]
         let c1,c2 = colors icon
-        let mute (c:Color) =
-            let gray = (int c.R*3+int c.G*6+int c.B)/10
-            let channel value = (int value*55+gray*10)/100+7
-            Color.FromArgb(channel c.R,channel c.G,channel c.B)
-        c1,mute c1,mute c2
+        c1,MagicCardStyle.mute c1,MagicCardStyle.mute c2
     let panelOutline() =
         let box = RectangleF(float32 header.X,float32 header.Y,float32 header.Width,float32(footer.Bottom-header.Top))
         SettingsShapes.rounded box (float32(Dpi.scale 5))
@@ -1828,17 +1794,11 @@ type TaskSwitchIconView(windows:List2<TaskWindowItem>, ?workArea:Rectangle, ?sea
         use rim = new Pen(rimBrush,float32(Dpi.scale 1))
         cg.DrawPath(rim,shell)
         let inner = Rectangle(Dpi.scale 9,Dpi.scale 9,cell-Dpi.scale 18,cardHeight-Dpi.scale 18)
-        let light c = min 255 (int c+22)
-        let dark c = int c*3/4
-        use tint = new Drawing2D.LinearGradientBrush(inner,Color.FromArgb(light baseColor.R,light baseColor.G,light baseColor.B),Color.FromArgb(dark accent.R,dark accent.G,dark accent.B),45.0f)
-        if baseColor<>accent then
-            let blend = Drawing2D.Blend(4)
-            blend.Positions <- [|0.0f;0.28f;0.72f;1.0f|]
-            blend.Factors <- [|0.0f;0.10f;0.90f;1.0f|]
-            tint.Blend <- blend
+        let innerBox = RectangleF.op_Implicit inner
+        use tint = MagicCardStyle.tint innerBox baseColor accent
         use inset = SettingsShapes.rounded (RectangleF(float32 inner.X,float32 inner.Y,float32 inner.Width,float32 inner.Height)) (float32(Dpi.scale 6))
         cg.FillPath(tint,inset)
-        use bevel = new Drawing2D.LinearGradientBrush(inner,Color.FromArgb(154,255,242,207),Color.FromArgb(155,20,14,13),65.0f)
+        use bevel = MagicCardStyle.bevel innerBox
         use lip = new Pen(bevel,float32(Dpi.scaleF 1.5))
         cg.DrawPath(lip,inset)
         cg.ResetTransform()

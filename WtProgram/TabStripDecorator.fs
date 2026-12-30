@@ -1301,7 +1301,6 @@ type TabStripDecorator(group:WindowGroup) as this =
                 if switched then
                     cbRef := Some(ThreadHelper.cancelablePostBack 1000 <| fun() -> cell.value <- false)
             cell
-        let mutable pointerHeldOpen = false
         let mutable checkMargin = false
         let mutable inMargin = false
         let mutable hideDelay = 0
@@ -1315,6 +1314,7 @@ type TabStripDecorator(group:WindowGroup) as this =
                 if near<>inMargin then armHide near
                 elif not near then
                     hideTimer.Stop()
+                    checkMargin <- false
                     this.ts.isShrunk <- true)
         Cell.listen <| fun() ->
             // Start collapsed before the first window paints, so a new tab never flashes up.
@@ -1326,8 +1326,9 @@ type TabStripDecorator(group:WindowGroup) as this =
             this.ts.hideCollapsedBar <- full
             let revealOnTitle = full && windowCount.value>1 && titleBarHover.value
             let hovering = autoHide && (revealOnTitle || isMouseOver.value)
-            let pointerLeft = pointerHeldOpen && not hovering
-            pointerHeldOpen <- hovering
+            // A second leave notification or the end of a switch preview can
+            // re-evaluate this listener while the pointer is still in the margin.
+            checkMargin <- autoHide && isMaximized.value && windowCount.value>0 && (hovering || checkMargin)
             let shrink =
                 autoHide && not hovering &&
                 isDraggingCell.value.not &&
@@ -1337,24 +1338,23 @@ type TabStripDecorator(group:WindowGroup) as this =
                 numberBadgesCell.value.not &&
                 renamingTabCell.value.not &&
                 (showOnSwitchCell.value.not || isRecentlySwitchedCell.value.not)
-            if not shrink then this.ts.pointerRevealed <- hovering
-            hideTimer.Stop()
-            if shrink && windowCount.value=0 then
+            if not shrink then
+                hideTimer.Stop()
+                this.ts.pointerRevealed <- hovering || checkMargin
+                this.ts.isShrunk <- false
+            elif windowCount.value=0 then
+                hideTimer.Stop()
                 this.ts.isShrunk <- true
-            elif shrink then
+            elif not (checkMargin && hideTimer.Enabled) then
+                hideTimer.Stop()
                 // Give the pointer time to reach the tab without restarting the grace period on leave.
                 let delay =
                     match group.timeSinceMove with
                     | Some ms when full && ms<500L -> max 100 (500-int ms)
                     | _ when full -> 200
                     | _ -> 100
-                // Only a pointer departure gets extra room. Start the grace period
-                // outside it and cancel on re-entry, even during the countdown.
-                checkMargin <- pointerLeft && isMaximized.value
                 hideDelay <- if checkMargin then max 350 delay else delay
                 armHide (checkMargin && this.ts.pointerNearTabs)
-            else
-                this.ts.isShrunk <- false
 
     member private this.beginTabDrag(info:TabDragInfo,ptScreen,selected:Tab list,handle,clicked,?fromList:bool) =
         let tab = info.tab

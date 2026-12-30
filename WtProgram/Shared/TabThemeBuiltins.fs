@@ -35,6 +35,17 @@ module TabThemeBuiltins =
     let private gradient last angle (v:TabThemeVariant) = {v with fill=GradientSpec(colour last,angle)}
     let private glass (v:TabThemeVariant) = {v with fill=GlassSpec GlassOptions.defaults; indicator=Some "Edge"}
     let private material kind (v:TabThemeVariant) = {v with fill=MaterialSpec kind}
+    let private picture resource =
+        use stream = typeof<TabImage>.Assembly.GetManifestResourceStream(resource:string)
+        use buffer = new System.IO.MemoryStream()
+        stream.CopyTo(buffer)
+        TabImage.TryRead(System.Convert.ToBase64String(buffer.ToArray())) |> Option.get
+
+    let private landscape variant (v:TabThemeVariant) =
+        let panorama = picture ("MountainLakePanorama"+variant+".png")
+        let side = picture ("MountainLake"+variant+".png")
+        let image = panorama.TryWithSide(side) |> Option.get
+        {v with fill=ImageSpec(image,AcrossStrip); indicator=Some "Edge"}
     let private decorated motif light dark =
         let kind = Decorative motif
         let _,id,name = TabTheme.materials |> List.find(fun (m,_,_) -> m=kind)
@@ -168,6 +179,9 @@ module TabThemeBuiltins =
         decorated TabMotif.Neon
             (light 0xFFF1FB 0xF9FBFF 0xE1F4FF 0x0080F4 0x142545 0x39082F 0x142545 (colour 0xCB009E))
             (dark 0x290C2A 0x071128 0x143059 0x18DCFF 0xDCF8FF 0xFFFFFF 0xDCF8FF (colour 0xFF20CE))
+        decorated TabMotif.MagicCards
+            (light 0xF4EAD2 0xE3D5B9 0xFFF3D7 0x282628 0x2A231C 0x211C18 0x393029 (colour 0x00586B))
+            (dark 0x303442 0x1C202B 0x403C3B 0x101116 0xF4EAD2 0xFFF6DF 0xE4D9C1 (FixedColor MagicCardStyle.cyan))
         theme StyledTheme "celadon-gradient" Strings.Themes.celadon
             (Some(variant {Theme.lightPalette with tabFlashBgColor=Color.FromRGB 0xFBD096}
                       0x147964 0xE3F1EB 0x397B6D 0xB1CEC2 0x183E34 0xFAFFFB 0x2C5347 (colour 0xE6EFED) |> gradient 0x08463F 90.f))
@@ -184,6 +198,9 @@ module TabThemeBuiltins =
         theme StyledTheme "wood-grain" Strings.Themes.wood
             (Some(light 0xFFE1AC 0xD49F67 0xF0BE85 0xA46F44 0x381C0E 0x381805 0x391C0B (colour 0x884019) |> material WoodGrain))
             (Some(dark 0x7A4222 0x321C14 0x58311F 0x875234 0xFFEFD7 0xFFF5E1 0xF5D7B4 (colour 0xFFBB70) |> material WoodGrain))
+        theme StyledTheme "mountain-lake" Strings.Themes.mountainLake
+            (Some(light 0xFBE4C9 0xB7E2DD 0xFFEFD9 0x427583 0x143746 0xFFFFFF 0xF3FCFF (colour 0x12394D) |> landscape "Light"))
+            (Some(dark 0x314470 0x152441 0x394F73 0x778CB3 0xE5F2FF 0xFFFFFF 0xE5F2FF (colour 0x8FE9FF) |> landscape "Dark"))
         theme StyledTheme "sunrise-gradient" Strings.Appearance.sunriseGradient
             (Some(light 0xFF976E 0xF9EBE0 0xFFDCB9 0xE1C3AE 0x542F1E 0x431F0D 0x7D513D (colour 0x6A3018) |> gradient 0xFFE36F 16.f))
             (Some(dark 0xFF7946 0x281C19 0x463027 0x160F0F 0xFFEAD4 0x341604 0xE0B69B (colour 0x402D14) |> gradient 0xFFD343 16.f))

@@ -1336,6 +1336,7 @@ module Strings =
         let materials = loc "Themes.materials"
         let metal = loc "Themes.metal"
         let wood = loc "Themes.wood"
+        let mountainLake = loc "Themes.mountainLake"
         let carbon = loc "Themes.carbon"
         let foil = loc "Themes.foil"
         let blueprint = loc "Themes.blueprint"

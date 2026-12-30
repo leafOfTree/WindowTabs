@@ -2,8 +2,8 @@
 
 ## 1. Goals and invariants
 
-The registry includes eleven presets in Colors and 42 additional themes.
-All 53 have light and dark variants. Either
+The registry includes eleven presets in Colors and 44 additional themes.
+All 55 have light and dark variants. Either
 interface mode can display any variant, including either Manual colors palette.
 Choose a theme in Appearance or search its name in the command palette.
 The JSON reader and writer support
@@ -79,7 +79,7 @@ All dimensions are stored in logical pixels and scaled at the point of use with
 `Dpi.scale`.
 
 ```fsharp
-type TabMotif = Pixel | Sticky | Crystal | LCD | Stitch | Ink | Win95 | Comic | Cassette | Neon
+type TabMotif = Pixel | Sticky | Crystal | LCD | Stitch | Ink | Win95 | Comic | Cassette | Neon | MagicCards
 type TabMaterial = BrushedMetal | WoodGrain | CarbonFiber | HolographicFoil | Blueprint | Filmstrip | Sketch | Decorative of TabMotif
 type TabImageLayout = RepeatImage | AcrossStrip | ActiveOnlyImage | EachTab
 
@@ -497,6 +497,8 @@ copies stay in **My themes**, including gradients with just one variant.
 | `cassette` | dark | `#FFF7E4` | `#D8CFBA` | `#FFF0B8` | `#242426` | `#282426` | `#111114` | `#282426` | `#CE3112` | Cassette, Off |
 | `neon` | light | `#FFF1FB` | `#F9FBFF` | `#E1F4FF` | `#0080F4` | `#142545` | `#39082F` | `#142545` | `#CB009E` | Neon, Off |
 | `neon` | dark | `#290C2A` | `#071128` | `#143059` | `#18DCFF` | `#DCF8FF` | `#FFFFFF` | `#DCF8FF` | `#FF20CE` | Neon, Off |
+| `magic-cards` | light | `#F4EAD2` | `#E3D5B9` | `#FFF3D7` | `#282628` | `#2A231C` | `#211C18` | `#393029` | `#00586B` | Magic cards, Off |
+| `magic-cards` | dark | `#303442` | `#1C202B` | `#403C3B` | `#101116` | `#F4EAD2` | `#FFF6DF` | `#E4D9C1` | `#40ECFF` | Magic cards, Off |
 | `celadon-gradient` | light | `#147964` | `#E3F1EB` | `#397B6D` | `#B1CEC2` | `#183E34` | `#FAFFFB` | `#2C5347` | `#E6EFED` | Gradient `#08463F` at 90° |
 | `celadon-gradient` | dark | `#D0F7E4` | `#162E2C` | `#80B6A7` | `#395550` | `#E0F5EC` | `#0A2D25` | `#BCD9CF` | `#377062` | Gradient `#58C4A6` at 90° |
 | `black-gold` | light | `#E3B158` | `#F0ECE4` | `#EED19B` | `#C9BFA9` | `#332A1A` | `#2B1D08` | `#544B38` | `#63440F` | Brushed Metal |
@@ -505,6 +507,8 @@ copies stay in **My themes**, including gradients with just one variant.
 | `brushed-metal` | dark | `#AEC3D9` | `#262F3A` | `#8297AF` | `#60758B` | `#E8F1FE` | `#061629` | `#E2ECFA` | `#2C5076` | Brushed Metal |
 | `wood-grain` | light | `#FFE1AC` | `#D49F67` | `#F0BE85` | `#A46F44` | `#381C0E` | `#381805` | `#391C0B` | `#884019` | Wood Grain |
 | `wood-grain` | dark | `#7A4222` | `#321C14` | `#58311F` | `#875234` | `#FFEFD7` | `#FFF5E1` | `#F5D7B4` | `#FFBB70` | Wood Grain |
+| `mountain-lake` | light | `#FBE4C9` | `#B7E2DD` | `#FFEFD9` | `#427583` | `#143746` | `#FFFFFF` | `#F3FCFF` | `#12394D` | Panorama with side image, Edge |
+| `mountain-lake` | dark | `#314470` | `#152441` | `#394F73` | `#778CB3` | `#E5F2FF` | `#FFFFFF` | `#E5F2FF` | `#8FE9FF` | Panorama with side image, Edge |
 | `sunrise-gradient` | light | `#FF976E` | `#F9EBE0` | `#FFDCB9` | `#E1C3AE` | `#542F1E` | `#431F0D` | `#7D513D` | `#6A3018` | `Gradient(#FF976E -> #FFE36F, 16°)` |
 | `sunrise-gradient` | dark | `#FF7946` | `#281C19` | `#463027` | `#160F0F` | `#FFEAD4` | `#341604` | `#E0B69B` | `#402D14` | `Gradient(#FF7946 -> #FFD343, 16°)` |
 | `sakura-gradient` | light | `#FFC6AC` | `#F9E9F1` | `#FFDBE8` | `#E9C2D6` | `#622742` | `#50162D` | `#89506D` | `#9C2F59` | `Gradient(#FFC6AC -> #F994CF, 340°)` |
@@ -539,7 +543,7 @@ or `Theme.darkPalette.tabFlashBgColor`.
 | Modify | `WtProgram/Shared/SettingsCatalog.fs` | Offer Edge, Bar, Side, Outline and Off as defaults for themes without a local indicator |
 | Modify | `WtProgram/Shared/Theme.fs` | Resolve effects in `Theme.resolveWith`, force `TabEffects.plain` in High Contrast and keep the solid `Theme.resolve` entry point |
 | **Add** | `WtProgram/Shared/TabTheme.fs` (after `Theme.fs`) | Declarative types, colour token resolution, JSON v1 read/write and validation |
-| **Add** | `WtProgram/Shared/TabThemeBuiltins.fs` (after `TabTheme.fs`) | Definitions for 53 paired themes and the retired Underline and Minimal Outline presets |
+| **Add** | `WtProgram/Shared/TabThemeBuiltins.fs` (after `TabTheme.fs`) | Definitions for 55 paired themes and the retired Underline and Minimal Outline presets |
 | Modify | `WtProgram/Shared/ThemePresets.fs` | Introduce key-based `ThemeRegistry`, keeping compatibility members and `SystemAccent` logic |
 | Modify | `WtProgram/Shared/ThemeService.fs` | Resolve both `TabPalette` and `TabEffects` via `ThemeRegistry` |
 | Modify | `WtProgram/Shared/AppearanceEditing.fs` | Select themes by ID and pair untouched profiles |
@@ -675,7 +679,7 @@ The manager and the quick picker use one catalogue. Each theme appears
 once. My themes contains only saved files in name order and disappears
 when empty. The checked row previews the applied variant. The current
 theme link in the footer opens its group and focuses that row without
-applying it again. New, More, Expand all and Collapse all stay in the
+applying it again. Search, New, More, Expand all and Collapse all stay in the
 fixed table header as the list scrolls. A mode change refreshes the
 samples without jumping to a different row. Built-in groups follow in the order
 Materials, Gradients, Special styles, Vivid, Colors and Editors. Manual colors
@@ -693,7 +697,9 @@ toggles the same heading again. It cannot select a theme that moved under
 the pointer. Expand all and Collapse all have separate buttons, so a mixed
 list takes one click in either direction. Hovering a heading highlights its
 chevron. The applied theme keeps a filled check mark while keyboard focus
-and Find use an outline. Ctrl+F jumps to a matching row and can open its group.
+and Find use an outline. Ctrl+F focuses the search field. Typing jumps to
+a matching row and can open its group. An exact theme ID takes priority
+over partial names, aliases and authors.
 Folding, scrolling, finding a theme and moving keyboard focus leave the
 applied theme unchanged.
 
@@ -854,6 +860,12 @@ leaving room for Base64, both palettes and metadata within the file limit.
 The v1 `image` fill stores `imagePng` and an `imageLayout` of `tile` (default), `strip`,
 `active` or `tab`. A theme contains no path or link and requires no network
 access at load time. Group threads share immutable premultiplied pixels.
+
+For `strip`, an optional `imageSidePng` pairs a panorama with a per-tab
+image for vertical docks. Both images share the variant's 88 KiB budget.
+The panorama fits the row height. Short rows crop the outer edges and
+wide rows extend the flanks while preserving the centre's aspect ratio.
+The same coordinate mapping samples title contrast and paints the strip.
 
 Tile scales the image uniformly to fit one complete copy inside the row.
 Sampling wraps in both directions from the row's top left. Vertical strips

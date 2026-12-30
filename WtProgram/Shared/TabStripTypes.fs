@@ -97,7 +97,7 @@ module GlassOptions =
 type GlassLayer = { wallpaper:GlassWallpaper; origin:Point }
 
 [<RequireQualifiedAccess>]
-type TabMotif = Pixel | Sticky | Crystal | LCD | Stitch | Ink | Win95 | Comic | Cassette | Neon
+type TabMotif = Pixel | Sticky | Crystal | LCD | Stitch | Ink | Win95 | Comic | Cassette | Neon | MagicCards
 
 type TabMaterial = BrushedMetal | WoodGrain | CarbonFiber | HolographicFoil | Blueprint | Filmstrip | Sketch | Decorative of TabMotif
 

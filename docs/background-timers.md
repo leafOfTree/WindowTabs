@@ -115,8 +115,10 @@ without overriding an application AppID. Explorer-only groups have no badge time
 - [Auto-hide](../WtProgram/TabStripDecorator.fs) checks every 80 ms while the
   pointer rests within 16 logical pixels of a revealed maximized group's tabs
   after leaving them. Beyond that margin the same group timer waits at least
-  350 ms and checks once more before hiding. Returning to the tabs, disabling
-  auto-hide or destroying the group cancels the wait.
+  350 ms and checks once more before hiding. Repeated leave notifications do
+  not reset the wait. Returning to the tabs, disabling auto-hide or destroying
+  the group cancels it. If a switch preview holds the tabs open, the margin
+  still applies when that preview ends.
 - [Tab strips](../WtProgram/TabStrip.fs) recheck a suspect pointer leave every
   30 ms until capture ends and, for vertical strips, the pointer moves outside.
   A 15 ms repaint timer slides tabs into place on entry, reordering and release.

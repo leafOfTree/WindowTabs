@@ -1497,6 +1497,7 @@ let main() =
                                 "comic",tr Strings.Themes.comic
                                 "cassette",tr Strings.Themes.cassette
                                 "neon",tr Strings.Themes.neon
+                                "magic-cards",tr Strings.Appearance.switcherMagic
                                 "celadon-gradient",tr Strings.Themes.celadon; "black-gold",tr Strings.Themes.gold] do
                     let before = api.appearance
                     let row,choices = presets()

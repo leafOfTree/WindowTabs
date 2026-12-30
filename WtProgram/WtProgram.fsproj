@@ -89,6 +89,7 @@
     <Compile Include="Shared\RuntimeDiagnostics.fs" />
     <Compile Include="Shared\SystemAccent.fs" />
     <Compile Include="Shared\Theme.fs" />
+    <Compile Include="Shared\MagicCardStyle.fs" />
     <Compile Include="Shared\TabTheme.fs" />
     <Compile Include="Shared\TabThemeBuiltins.fs" />
     <Compile Include="Shared\ThemePresets.fs" />
@@ -202,6 +203,7 @@
   <ItemGroup>
     <!-- Loaded by file name (GetManifestResourceStream "Bemo.ico"), so keep the bare names. -->
     <EmbeddedResource Include="Resources\EmojiAnnotations.zip" LogicalName="EmojiAnnotations.zip" />
+    <EmbeddedResource Include="Resources\MountainLake*.png" LogicalName="%(Filename)%(Extension)" />
     <EmbeddedResource Include="Resources\*.ico" LogicalName="%(Filename)%(Extension)" />
     <LocaleFile Include="Resources\Locale\*.tsv" />
   </ItemGroup>

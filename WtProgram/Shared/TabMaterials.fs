@@ -227,11 +227,22 @@ module TabMaterials =
         let repeat = layout=RepeatImage
         let scaleX = float sw/max 1.0 (float box.Width)
         let scaleY = float sh/max 1.0 (float box.Height)
-        let scale = if repeat then max scaleX scaleY else min scaleX scaleY
-        let coordinate origin span count =
+        // Fit paired panoramas to the row height. On very wide rows keep the
+        // central subject round and extend only the landscape on either side.
+        let panorama = layout=AcrossStrip && image.Side.IsSome
+        let scale = if panorama then scaleY elif repeat then max scaleX scaleY else min scaleX scaleY
+        let coordinate origin span count extend =
             let offset = if repeat then -0.5 else (float (count-1)-span*scale)*0.5
+            let centre = float (count-1)*0.5
+            let inner = float count*0.1
+            let wing = if extend then (float count*0.5-inner)/(span*scale*0.5-inner) else 1.0
             fun i ->
                 let value = (float i-origin)*scale+offset
+                let value =
+                    if not extend then value
+                    elif value<centre-inner then centre-inner+(value-centre+inner)*wing
+                    elif value>centre+inner then centre+inner+(value-centre-inner)*wing
+                    else value
                 let value =
                     if repeat then
                         let period = count*256
@@ -241,7 +252,8 @@ module TabMaterials =
                 let lo = value >>> 8
                 let hi = if lo+1<count then lo+1 elif repeat then 0 else lo
                 struct (lo,hi,value &&& 255)
-        coordinate (float box.Left) (float box.Width) sw,coordinate (float box.Top) (float box.Height) sh
+        coordinate (float box.Left) (float box.Width) sw (panorama && scaleX<scaleY),
+        coordinate (float box.Top) (float box.Height) sh false
 
     /// An icon has no bold title to help it stand out. Leave more light on its
     /// selected slot. Neutral grey keeps hover between rest and selection on
@@ -445,7 +457,7 @@ module TabMaterials =
     /// The strip and its end cap share a backing even when the sheets alternate.
     let motifBar motif (a:TabAppearanceInfo) =
         match motif with
-        | TabMotif.Cassette -> a.tabBorderColor
+        | TabMotif.Cassette | TabMotif.MagicCards -> a.tabBorderColor
         | TabMotif.Stitch when Theme.darkBar a.tabNormalBgColor -> a.tabBorderColor
         | TabMotif.Sticky | TabMotif.Comic ->
             let active = a.tabActiveBgColor

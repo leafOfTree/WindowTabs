@@ -31,9 +31,18 @@ let pairedGradients =
 
 let verifyThemeDefinitions() =
     let all = ThemeRegistry.all()
-    check (all.Length=53 && (all |> List.forall ThemeRegistry.paired) &&
+    check (all.Length=55 && (all |> List.forall ThemeRegistry.paired) &&
            (ThemeRegistry.forProfile false).Length=all.Length && (ThemeRegistry.forProfile true).Length=all.Length)
           "Every selectable built-in must have both variants"
+    let lake = (ThemeRegistry.tryFind "mountain-lake").Value
+    match lake.light.Value.fill,lake.dark.Value.fill with
+    | ImageSpec(day,AcrossStrip),ImageSpec(night,AcrossStrip) ->
+        check (day.Png<>night.Png && day.Side<>night.Side) "Mountain Lake lost its day or night artwork"
+        for image in [day;night] do
+            check (image.Size.Width>image.Size.Height*20 && image.Side.IsSome &&
+                   image.Side.Value.Size.Width<image.Side.Value.Size.Height*8)
+                  "The row panorama or the per-tab landscape has the wrong aspect ratio"
+    | _ -> failwith "The mountain lake must use editable image fills"
     for id in ["underline";"minimal-outline"] do
         check (all |> List.forall (fun theme -> theme.id<>id)) ("Retired theme is still in the picker: "+id)
         check (ThemeRegistry.paired (ThemeRegistry.tryFind id).Value) ("Lost a saved preset: "+id)
@@ -315,18 +324,32 @@ let verifyThemeRendering() =
                                 check (not (same (frame.GetPixel(width+Dpi.scale 2,16)) state.fillColor))
                                       ("The theme frame hid the side bar for "+theme.id)
                 let flash = withInfo back (fun info -> {info with bgColor=Some a.tabFlashBgColor})
+                // An icon-only photo samples its centre. The palette underneath
+                // is not the colour the user sees there.
+                let background (state:TabSprite<int>) =
+                    match a.tabEffects.fill with
+                    | ImageFill _ ->
+                        use image = render state
+                        image.GetPixel(state.size.width/2,state.size.height/2)
+                    | _ -> state.fillColor
                 for state in [active;back;{back with hover=Some TabBackground};{back with captured=Some TabBackground};flash;fill active;fill back] do
-                    check (TextContrast.ratio state.textColor state.fillColor>=TextContrast.minimum)
+                    check (TextContrast.ratio state.textColor (background state)>=TextContrast.minimum)
                           ("Unreadable tab state for "+theme.id)
+                let title (state:TabSprite<int>) ink =
+                    match a.tabEffects.fill with
+                    | ImageFill _ ->
+                        let named = {state with onlyIcon=false;displayInfo={state.displayInfo with text="Mountain Lake"}}
+                        same named.textColor ink
+                    | _ -> same state.textColor (TextContrast.readable ink state.fillColor)
                 let expected = defaultArg a.tabEffects.activeTextColor a.tabTextColor
-                check (same active.textColor (TextContrast.readable expected active.fillColor)) ("Active text ignored for "+theme.id)
+                check (title active expected) ("Active text ignored for "+theme.id)
                 a.tabEffects.inactiveTextColor |> Option.iter(fun ink ->
-                    check (same back.textColor (TextContrast.readable ink back.fillColor)) ("Inactive text ignored for "+theme.id))
+                    check (title back ink) ("Inactive text ignored for "+theme.id))
                 if theme.id="retro-terminal" then check (a.tabEffects.font=MonospaceFont) "Terminal font missing"
         for dark in [false;true] do
             let motifs =
                 TabTheme.materials |> List.choose(function Decorative kind,key,_ -> Some(kind,key) | _ -> None)
-            check (motifs.Length=10) "Missing decorative tab materials"
+            check (motifs.Length=11) "Missing decorative tab materials"
             for kind,key in motifs do
                 let a = appearance dark key
                 check (a.tabEffects.fill=MaterialFill(Decorative kind,Point.Empty)) ("Wrong motif for "+key)
@@ -372,6 +395,31 @@ let verifyThemeRendering() =
                         use plain = render custom
                         check (same (plain.GetPixel(plain.Width/2,plain.Height/2)) custom.fillColor)
                               ("A motif overrode a custom fill for "+key)
+            let card = tab (appearance dark "magic-cards")
+            use resting = render card
+            use pressed = render {card with captured=Some TabBackground}
+            let hasRim (image:Bitmap) test =
+                [0..image.Height-1] |> List.exists(fun y ->
+                    let c = image.GetPixel(image.Width/2,y)
+                    c.A>180uy && test c)
+            check (hasRim resting (fun c -> int c.B-int c.R>60 && c.G>160uy) &&
+                   hasRim pressed (fun c -> int c.R-int c.B>85 && c.G>110uy))
+                  "Magic cards lost the cyan selection or gold press rim"
+            let compact color =
+                use source = new Bitmap(32,32)
+                do
+                    use g = Graphics.FromImage(source)
+                    g.Clear(color)
+                use icon = GroupIconFile.fromBitmap source
+                render {card with isTop=false; size=Sz(Dpi.scale 148,Dpi.scale 20)
+                                  displayInfo={card.displayInfo with icon=icon}}
+            use red = compact Color.Red
+            use blue = compact Color.Blue
+            let mid = red.Height/2
+            check ([0..Dpi.scale 7] |> List.exists(fun x ->
+                        let r,b = red.GetPixel(x,mid),blue.GetPixel(x,mid)
+                        int r.R-int r.B>40 && int b.B-int b.R>40))
+                  "A compact Magic card lost the application icon's frame colour"
         for dark in [false;true] do
             let a = appearance dark "sketch"
             check (a.tabEffects.fill=MaterialFill(Sketch,Point.Empty)) "Sketch lost its ink"

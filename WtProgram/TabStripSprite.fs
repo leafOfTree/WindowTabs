@@ -1525,6 +1525,7 @@ type TabSprite<'id> = {
         | Some(Decorative motif) ->
             TabDecorations.paint g path motif this.fillColor this.textColor this.appearance.tabBorderColor
                                  this.indicatorSource this.isTop this.inColumn this.straightEdgeAtStart
+                                 this.displayInfo.icon (this.captured=Some TabBackground || this.captured=Some TabIcon)
         | _ -> ()
         match stroke with
         | None when this.sketch ->
@@ -1558,7 +1559,7 @@ type TabSprite<'id> = {
             if this.isRaised || stroke.IsSome || this.decorated then
                 use raised = this.raisedShape -0.5f
                 match this.frameMaterial with
-                | Some(Decorative (TabMotif.Neon | TabMotif.Sticky | TabMotif.Comic as motif)) ->
+                | Some(Decorative (TabMotif.Neon | TabMotif.MagicCards | TabMotif.Sticky | TabMotif.Comic as motif)) ->
                     TabDecorations.underlay g path raised motif this.appearance.tabBorderColor this.indicatorSource this.isTop
                 | _ -> ()
                 this.paintShape(g,raised,stroke)
@@ -1913,6 +1914,9 @@ type TabStripSprite<'id> when 'id : equality = {
     /// the same crop as a left-aligned row with the same number of tabs.
     member private this.framedAppearance =
         match this.appearance.tabEffects.fill with
+        | ImageFill(image,AcrossStrip,_) when this.isVertical && image.Side.IsSome ->
+            let effects = {this.appearance.tabEffects with fill=ImageFill(image.Side.Value,EachTab,Rectangle.Empty)}
+            {this.appearance with tabEffects=effects}
         | ImageFill(_,((AcrossStrip | RepeatImage) as layout),_) ->
             let frame =
                 if this.isVertical then

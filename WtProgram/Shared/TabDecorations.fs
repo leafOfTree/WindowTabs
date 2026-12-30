@@ -20,7 +20,7 @@ module internal TabDecorations =
 
     let private corner motif =
         match motif with
-        | TabMotif.Neon | TabMotif.Stitch -> 6.f
+        | TabMotif.Neon | TabMotif.Stitch | TabMotif.MagicCards -> 6.f
         | TabMotif.Cassette | TabMotif.Ink | TabMotif.LCD -> 4.f
         | _ -> 0.f
 
@@ -56,7 +56,7 @@ module internal TabDecorations =
             let d = if column then d*0.55f else d
             polygon [|point 0.f h; point (d*0.65f) (d*0.7f); point (1.4f*d) 0.f
                       point w 0.f; point (w-0.65f*d) (h-0.7f*d); point (w-1.4f*d) h|]
-        | TabMotif.Stitch | TabMotif.Ink when style=FolderTabs ->
+        | TabMotif.Stitch | TabMotif.Ink | TabMotif.MagicCards when style=FolderTabs ->
             let path = new GraphicsPath()
             let r = min (u*corner motif) (min w h*0.45f)
             path.AddLine(point 0.f h,point 0.f r)
@@ -199,7 +199,19 @@ module internal TabDecorations =
         g.Restore(state)
         if w>16.f then screws g box false shell
 
-    let private draw (g:Graphics) motif (path:GraphicsPath) (box:RectangleF) fill ink border accent active column atStart =
+    // Cache only colours, so repaints do not re-read the icon or keep it alive.
+    let private cardColors = Runtime.CompilerServices.ConditionalWeakTable<Icon,Color * Color>()
+    let private cardFrame (icon:Icon) =
+        if isNull icon then Color.SlateGray,Color.SlateGray else
+        cardColors.GetValue(icon,fun source ->
+            use image = new Bitmap(32,32)
+            do
+                use g = Graphics.FromImage(image)
+                g.DrawIcon(source,Rectangle(Point.Empty,image.Size))
+            let first,second = MagicCardStyle.frameColors image
+            MagicCardStyle.mute first,MagicCardStyle.mute second)
+
+    let private draw (g:Graphics) motif (path:GraphicsPath) (box:RectangleF) fill ink border accent active column atStart icon pressed =
         let w,h = box.Width,box.Height
         let shade amount color = Theme.blend amount color fill |> TextContrast.readableBackground ink
         let tone a b = wash g path box (shade a Color.White) (shade b Color.Black) 90.f
@@ -315,6 +327,33 @@ module internal TabDecorations =
             for i,color in List.indexed [accent;Color.FromRGB 0xFF8617;Color.FromRGB 0xFFCF33] do
                 band color (pitch+0.15f) (1.15f+pitch*(float32 i+0.5f)) margin
             if w>16.f then screws g box true shell
+        | TabMotif.MagicCards ->
+            let first,second = cardFrame icon
+            let rim = min 4.4f (min w h*0.145f)
+            // The maximized row still needs the full icon height. Keep the
+            // coloured shoulders and narrow just the top and bottom rails.
+            let rail = min rim (max 1.5f ((h-14.f)*0.34f))
+            let dark = Theme.darkBar fill
+            let light = if pressed then MagicCardStyle.gold elif dark then accent else MagicCardStyle.cyan
+            let lit = active || pressed
+            use frame = MagicCardStyle.tint box first second
+            g.FillPath(frame,path)
+            outline border (if lit then 4.f else 2.6f)
+            use bevel = MagicCardStyle.bevel box
+            use lip = new Pen(bevel,0.9f)
+            use cut = DrawingPaths.rounded (inset 1.4f) 4.6f
+            g.DrawPath(lip,cut)
+            let panel = RectangleF.Inflate(box,-rim,-rail)
+            use paper = DrawingPaths.rounded panel (max 1.5f (6.f-rim))
+            wash g paper panel (shade (if dark then 0.065 else 0.16) Color.White) (shade 0.09 Color.Black) 90.f
+            stroke g paper (black 200) 0.95f
+            if rail>2.6f then
+                use inside = DrawingPaths.rounded (RectangleF.Inflate(panel,-0.7f,-0.7f)) (max 1.f (5.3f-rim))
+                stroke g inside (alpha (if dark then 72 else 130) (Color.FromRGB 0xFFF0C8)) 0.75f
+            if lit then
+                outline (alpha 95 (if dark || pressed then light else accent)) (min 5.f (rail*2.f))
+                outline light (min 2.9f (rail*1.55f))
+                outline (Theme.blend 0.65 Color.White light) 0.95f
         | TabMotif.Neon ->
             let light = if active then accent else border
             for width,opacity in [16.f,18;12.f,32;9.f,49;7.f,78;5.f,125] do
@@ -330,6 +369,9 @@ module internal TabDecorations =
         try
             g.SetClip((bar:GraphicsPath),CombineMode.Intersect)
             match motif with
+            | TabMotif.MagicCards when active ->
+                for width,opacity in [9.f,30;5.f,70;2.f,120] do
+                    stroke g path (alpha opacity MagicCardStyle.cyan) (width*u)
             | TabMotif.Neon ->
                 let light = if active then accent else border
                 for width,opacity in [10.f,37;6.f,59;3.f,100] do
@@ -343,7 +385,7 @@ module internal TabDecorations =
 
     /// Work in logical pixels even for a swatch. Tiny animated slots keep the
     /// base fill until there is enough room for a frame.
-    let paint (g:Graphics) (path:GraphicsPath) motif fill ink border accent active column atStart =
+    let paint (g:Graphics) (path:GraphicsPath) motif fill ink border accent active column atStart icon pressed =
         let bounds = path.GetBounds()
         let u = unitSize()
         if bounds.Width>=10.f*u && bounds.Height>=10.f*u then
@@ -358,5 +400,5 @@ module internal TabDecorations =
                 use transform = new Matrix(1.f/u,0.f,0.f,1.f/u,-bounds.Left/u,-bounds.Top/u)
                 local.Transform(transform)
                 let box = RectangleF(0.f,0.f,bounds.Width/u,bounds.Height/u)
-                draw g motif local box fill ink border accent active column atStart
+                draw g motif local box fill ink border accent active column atStart icon pressed
             finally g.Restore state
