@@ -4,6 +4,12 @@ Open **Settings → Appearance → Manage themes…** to compare live previews,
 customise a theme or manage files. You can also run **Manage themes…** from the
 command palette or `WindowTabs.exe --command browse-tab-themes`.
 
+To preview themes on your windows, open the command palette (**Ctrl + Alt + P**
+by default), search for **Tab themes** and press Enter. The list opens on
+the current theme with one sample per theme, grouped as in Settings.
+Use ↑ and ↓ to preview, Enter to keep the theme or Esc to restore the previous
+one. To give the list its own shortcut, press **Alt + Enter** on **Tab themes**.
+
 For a quick switch, open the list next to **Manage themes…** on the **Tab
 themes** row. Both controls apply the same theme, including its material,
 gradient and other effects. Each sample shows the active tab on the left
@@ -146,7 +152,8 @@ selected and their saved shortcuts still work.
   keep a matched pair together. A separate choice or edit on the other
   side is preserved.
 - For a specific variant, such as dark Aurora tabs in a light interface,
-  choose it in the command palette. Opening the gallery preserves this
+  search for **Dark** or **Light** in the command palette's **Tab themes**
+  list. Opening the gallery preserves this
   choice. Select the theme in its group or the quick list to match the
   interface mode again.
 - Windows High Contrast, automatic **Fill** colour coding and a full-width

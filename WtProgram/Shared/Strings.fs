@@ -885,9 +885,12 @@ module Strings =
         let tabColorStyle = { caption=loc "Settings.tabColorStyle.caption"
                               description=none
                               keywords=loc "Settings.tabColorStyle.keywords" }
-        let tabColorPreset = { caption=loc "Settings.tabColorPreset.caption"
-                               description=none
-                               keywords=loc "Settings.tabColorPreset.keywords" }
+        let oldTabColorPreset = loc "Settings.tabColorPreset.caption"
+        let tabColorPreset =
+            let keywords = loc "Settings.tabColorPreset.keywords"
+            { caption=loc "Themes.title"
+              description=none
+              keywords=LocalizedText.dynamic (fun code -> oldTabColorPreset.forLanguage code+" "+keywords.forLanguage code) }
         let stripe =loc "Settings.stripe"
         let fill = loc "Settings.fill"
         let numberShortcutMenuHint = loc "Settings.numberShortcutMenuHint"
