@@ -22,7 +22,7 @@ Si votre version de Windows le permet, les onglets des bureaux apparaissent sous
 
 Faites défiler la barre avec la molette pour voir plus d’onglets sans changer de bureau. Cliquez sur **+** pour créer un bureau. Pour en supprimer un, faites un clic droit sur son onglet et choisissez **Supprimer le bureau**. Windows supprime le bureau sans demander de confirmation et déplace les fenêtres ouvertes vers un bureau voisin. Ces actions prennent effet immédiatement dans Windows. Les modifications des groupes non enregistrées sont conservées. Vous ne pouvez pas supprimer le dernier bureau.
 
-Sur les versions compatibles de Windows 11, double-cliquez sur le nom du bureau pour le modifier. Pour le renommer sans y accéder, faites un clic droit sur son onglet et choisissez **Renommer le bureau**. Appuyez sur **Entrée** pour le changer immédiatement dans Windows ou sur **Échap** pour annuler.
+Sur les versions compatibles de Windows 11, double-cliquez sur le nom du bureau pour le modifier. Pour le renommer sans y accéder, faites un clic droit sur son onglet et choisissez **Renommer…**. Appuyez sur **Entrée** pour le changer immédiatement dans Windows ou sur **Échap** pour annuler.
 
 1. Chaque onglet affiche jusqu’à trois icônes d’applications. Les points de suspension indiquent que d’autres applications sont ouvertes. Cliquez pour changer de bureau. Si Windows le permet, l’éditeur reste visible sur tous les bureaux. Appuyez sur **Ctrl+Tab** pour parcourir les pages sans changer de bureau.
 2. Pour déplacer une seule fenêtre, faites glisser son onglet sur celui du bureau de destination. Pour déplacer tout le groupe, faites glisser la ligne par une zone vide. Vous pouvez aussi faire un clic droit sur la ligne et choisir **Déplacer tout le groupe vers un bureau**.

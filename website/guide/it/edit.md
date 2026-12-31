@@ -22,7 +22,7 @@ Nelle versioni di Windows supportate, sotto la barra degli strumenti appaiono le
 
 Usa la rotellina sulla barra per vedere altre schede senza cambiare desktop. Fai clic su **+** per creare un desktop. Per rimuoverlo, fai clic con il pulsante destro sulla scheda e scegli **Rimuovi desktop**. Windows rimuove il desktop senza chiedere conferma e sposta le finestre aperte su un desktop adiacente. Le due operazioni hanno effetto immediato in Windows e mantengono le modifiche ai gruppi non ancora salvate. Non puoi rimuovere l’ultimo desktop.
 
-Nelle versioni compatibili di Windows 11, fai doppio clic sul nome del desktop per modificarlo. Per rinominare un desktop senza passare a quel desktop, fai clic con il pulsante destro sulla scheda e scegli **Rinomina desktop**. Premi **Invio** per cambiarlo subito in Windows o **Esc** per annullare.
+Nelle versioni compatibili di Windows 11, fai doppio clic sul nome del desktop per modificarlo. Per rinominare un desktop senza passare a quel desktop, fai clic con il pulsante destro sulla scheda e scegli **Rinomina…**. Premi **Invio** per cambiarlo subito in Windows o **Esc** per annullare.
 
 1. Ogni scheda mostra fino a tre icone delle app. I puntini di sospensione indicano che sono aperte altre app. Fai clic per cambiare desktop. Se Windows lo consente, l’editor resta visibile su tutti i desktop. Premi **Ctrl+Tab** per sfogliare le pagine senza cambiare desktop.
 2. Per spostare una sola finestra, trascina la sua scheda su quella del desktop di destinazione. Per spostare l’intero gruppo, trascina la riga da uno spazio vuoto. Puoi anche fare clic con il pulsante destro sulla riga e scegliere **Sposta l’intero gruppo sul desktop**. Puoi scegliere anche un desktop vuoto.

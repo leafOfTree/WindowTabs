@@ -22,7 +22,7 @@ Nas versões compatíveis do Windows, as guias das áreas de trabalho aparecem a
 
 Use a roda do mouse sobre a barra para ver mais guias sem trocar de área de trabalho. Clique em **+** para criar uma área de trabalho. Para removê-la, clique com o botão direito na guia e escolha **Remover área de trabalho**. O Windows remove a área de trabalho sem pedir confirmação e move as janelas abertas para uma área de trabalho vizinha. As duas ações têm efeito imediato no Windows e mantêm as alterações não salvas nos grupos. Não é possível remover a última área de trabalho.
 
-Nas versões compatíveis do Windows 11, clique duas vezes no nome da área de trabalho para editá-lo. Para renomeá-la sem mudar para ela, clique com o botão direito na guia e escolha **Renomear área de trabalho**. Pressione **Enter** para alterá-lo imediatamente no Windows ou **Esc** para cancelar.
+Nas versões compatíveis do Windows 11, clique duas vezes no nome da área de trabalho para editá-lo. Para renomeá-la sem mudar para ela, clique com o botão direito na guia e escolha **Renomear…**. Pressione **Enter** para alterá-lo imediatamente no Windows ou **Esc** para cancelar.
 
 1. Cada guia mostra até três ícones de aplicativos. As reticências indicam que há mais aplicativos abertos. Clique para mudar de área de trabalho. Se o Windows permitir, o editor continuará visível em todas as áreas de trabalho. Pressione **Ctrl+Tab** para navegar pelas páginas sem mudar de área de trabalho.
 2. Para mover uma janela, arraste a guia dela até a guia da área de trabalho de destino. Para mover o grupo inteiro, arraste a linha por um espaço vazio. Outra opção é clicar com o botão direito na linha e escolher **Mover o grupo inteiro para a área de trabalho**. O destino pode ser uma área de trabalho vazia.

@@ -392,8 +392,19 @@ let checkDesktopRename() =
             match Control.FromHandle(window.hwnd) with
             | :? ThemedContextMenu as m when m.Visible -> Some m
             | _ -> None)
-        check (menu.Items.Count=2 && menu.Items.[0].Text=tr Strings.GroupEditor.renameDesktop &&
-               menu.Items.[1].Text=tr Strings.GroupEditor.removeDesktop) "Rename did not precede Remove in the desktop menu"
+        check (menu.Items.Count=2 && menu.Items.[0].Text=tr Strings.GroupEditor.renameDesktopAction &&
+               menu.Items.[1].Text=tr Strings.GroupEditor.removeDesktop &&
+               menu.Items.[0].Text.EndsWith("…") && not (menu.Items.[1].Text.EndsWith("…")))
+              "The desktop menu did not distinguish editing a name from immediate removal"
+        let glyph (index:int) =
+            let item = menu.Items.[index]
+            check (not (isNull item.Image)) "A desktop action lost its icon"
+            use image = new Bitmap(item.Image)
+            [ for y in 0..image.Height-1 do
+                  for x in 0..image.Width-1 do
+                      if image.GetPixel(x,y).A>0uy then yield x,y ]
+        let pencil,trash = glyph 0,glyph 1
+        check (not pencil.IsEmpty && not trash.IsEmpty && pencil<>trash) "Desktop actions need distinct, visible icons"
         menu.Items.[0].PerformClick()
         if menu.Visible then menu.Close(ToolStripDropDownCloseReason.ItemClicked)
         pumpUntil "Right-click rename did not edit the target inline" (fun () -> field.Visible && field.Focused)
@@ -407,7 +418,7 @@ let checkDesktopRename() =
     finally other.Close()
     let fallback,button,field = create None
     doubleClick (button a)
-    let offered = fallback.DesktopMenu a |> List.exists(function CmiRegular item -> item.text=tr Strings.GroupEditor.renameDesktop | _ -> false)
+    let offered = fallback.DesktopMenu a |> List.exists(function CmiRegular item -> item.text=tr Strings.GroupEditor.renameDesktopAction | _ -> false)
     check (not offered && not field.Visible && (button a).Text="Work (1)") "An unsupported shell offered a local-only rename"
     fallback.Close()
     printfn "PASS: inline desktop editing, duplicate names, shell confirmation, failure and cancellation."

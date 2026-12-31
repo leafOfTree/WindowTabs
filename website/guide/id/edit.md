@@ -22,7 +22,7 @@ Pada versi Windows yang didukung, tab desktop muncul di bawah bilah alat. Garis 
 
 Gulirkan roda mouse di atas bilah untuk melihat tab lain tanpa berpindah desktop. Klik **+** untuk membuat desktop. Untuk menghapusnya, klik kanan tab lalu pilih **Hapus desktop**. Windows menghapus desktop tanpa meminta konfirmasi dan memindahkan jendela yang terbuka ke desktop di sebelahnya. Kedua tindakan ini langsung berlaku di Windows. Perubahan grup yang belum disimpan tetap ada. Desktop terakhir tidak dapat dihapus.
 
-Pada versi Windows 11 yang didukung, klik dua kali nama desktop untuk mengeditnya. Untuk mengganti nama tanpa berpindah desktop, klik kanan tab lalu pilih **Ganti nama desktop**. Tekan **Enter** untuk langsung mengubah nama di Windows atau **Esc** untuk membatalkan.
+Pada versi Windows 11 yang didukung, klik dua kali nama desktop untuk mengeditnya. Untuk mengganti nama tanpa berpindah desktop, klik kanan tab lalu pilih **Ubah nama…**. Tekan **Enter** untuk langsung mengubah nama di Windows atau **Esc** untuk membatalkan.
 
 1. Setiap tab menampilkan hingga tiga ikon aplikasi. Tiga titik menandakan ada aplikasi lain yang terbuka. Klik tab untuk beralih desktop. Jika Windows mendukungnya, editor tetap terlihat di semua desktop. Tekan **Ctrl+Tab** untuk menelusuri halaman tanpa berpindah desktop.
 2. Seret tab jendela ke tab desktop tujuan untuk memindahkan satu jendela. Untuk memindahkan seluruh grup, seret baris dari bagian kosong. Anda juga dapat mengeklik kanan baris dan memilih **Pindahkan seluruh grup ke desktop**. Desktop kosong pun bisa dipilih.

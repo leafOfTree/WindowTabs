@@ -22,7 +22,7 @@ W obsługiwanych wersjach systemu Windows pod paskiem narzędzi pojawiają się 
 
 Obróć kółko myszy nad paskiem, aby zobaczyć więcej kart bez przełączania pulpitów. Kliknij **+**, aby utworzyć pulpit. Aby go usunąć, kliknij jego kartę prawym przyciskiem myszy i wybierz **Usuń pulpit**. Windows usuwa pulpit bez pytania o potwierdzenie i przenosi otwarte okna na sąsiedni pulpit. Obie czynności są wykonywane natychmiast w systemie Windows. Niezapisane zmiany w grupach zostają zachowane. Nie można usunąć ostatniego pulpitu.
 
-W obsługiwanych wersjach Windows 11 kliknij dwukrotnie nazwę pulpitu, aby ją edytować. Aby zmienić nazwę bez przełączania pulpitu, kliknij kartę prawym przyciskiem myszy i wybierz **Zmień nazwę pulpitu**. Naciśnij **Enter**, aby od razu zmienić nazwę w systemie Windows, lub **Esc**, aby anulować.
+W obsługiwanych wersjach Windows 11 kliknij dwukrotnie nazwę pulpitu, aby ją edytować. Aby zmienić nazwę bez przełączania pulpitu, kliknij kartę prawym przyciskiem myszy i wybierz **Zmień nazwę…**. Naciśnij **Enter**, aby od razu zmienić nazwę w systemie Windows, lub **Esc**, aby anulować.
 
 1. Na każdej karcie widać do trzech ikon aplikacji. Wielokropek oznacza, że otwartych jest więcej aplikacji. Kliknij kartę, aby zmienić pulpit. Jeśli system Windows na to pozwala, edytor pozostaje widoczny na wszystkich pulpitach. Naciśnij **Ctrl+Tab**, aby przeglądać strony bez zmiany pulpitu.
 2. Aby przenieść jedno okno, przeciągnij jego kartę na kartę pulpitu docelowego. Aby przenieść całą grupę, przeciągnij wiersz za puste miejsce. Możesz też kliknąć wiersz prawym przyciskiem myszy i wybrać **Przenieś całą grupę na pulpit**. Pulpit docelowy może być pusty.

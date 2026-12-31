@@ -3176,20 +3176,29 @@ type GroupEditorForm(draft:DesktopDraft, rows:GroupEditorRow list, windows:Group
         | _ -> ()
 
     let desktopActions id =
+        clearMenuImages()
         match desktopBar with
         | Some bar when canBrowse() && not switching && not renamingDesktop ->
+            let icon glyph color =
+                let side = scale 16
+                let image = Img(new Bitmap(side,side))
+                menuImages.Add image
+                use g = Graphics.FromImage image.bitmap
+                SettingsTreeList.drawGlyph(g,glyph,Rectangle(0,0,side,side),color)
+                Some image
             [ if renameDesktop.IsSome then
                   let rename() =
                       if canBrowse() then
                           finishName true
                           bar.Edit id
-                  CmiRegular {text=tr Strings.GroupEditor.renameDesktop;image=None;flags=List2();click=rename}
+                  CmiRegular {text=tr Strings.GroupEditor.renameDesktopAction;image=icon EditGlyph palette.text;flags=List2();click=rename}
               if manageDesktops.IsSome then
                   let next = EditorDesktopChange.neighbor id bar.RawTitles
                   let flags = if next.IsNone then List2([MenuFlags.MF_GRAYED]) else List2()
+                  let ink = if next.IsNone then palette.disabledText elif highContrast then palette.text else palette.error
                   let remove() =
                       next |> Option.iter(fun fallback -> changeDesktops (RemoveDesktop(id,fallback)))
-                  CmiRegular {text=tr Strings.GroupEditor.removeDesktop;image=None;flags=flags;click=remove}
+                  CmiRegular {text=tr Strings.GroupEditor.removeDesktop;image=icon DeleteGlyph ink;flags=flags;click=remove}
                   if next.IsNone then CmiNote(tr Strings.GroupEditor.lastDesktop) ]
         | _ -> []
 

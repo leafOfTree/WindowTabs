@@ -31,10 +31,10 @@ should stand alone from ones that should receive a close request.
   by its empty space to move a whole group. Both moves wait for Save.
   Each undo entry includes the other pages and their pending moves.
   Scroll over the bar to reveal more tabs without switching desktops.
-  **+** creates a desktop. Right-click a desktop tab to remove it.
+  **+** creates a desktop. Right-click a desktop tab and choose **Delete desktop**.
   Removal needs no confirmation. Windows moves open windows to a neighboring desktop.
   Both actions take effect immediately and preserve unsaved group edits and their undo history.
-  On supported Windows 11 builds, right-click a tab and choose **Rename desktop**
+  On supported Windows 11 builds, right-click a tab and choose **Rename…**
   to edit the name without switching desktops. Double-click and F2 also
   start an inline edit. Enter renames the Windows desktop
   immediately. Escape or clicking away cancels the name edit.

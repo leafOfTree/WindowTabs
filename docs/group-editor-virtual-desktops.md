@@ -50,7 +50,7 @@ desktop. A drag updates the highlighted destination under the pointer
 immediately, even if the next pointer event is the release.
 
 The **+** button creates a Windows desktop without switching to it. Right-click
-a tab and choose **Remove desktop** to remove it without a confirmation prompt.
+a tab and choose **Delete desktop** (trash can) to remove it without a confirmation prompt.
 Windows keeps the windows open and moves them to the desktop on the left,
 or to the one on the right when removing the first. The last desktop cannot
 be removed. The worker rechecks the desktop IDs, order, names and destination
@@ -63,7 +63,7 @@ the receiving page in the current draft and every undo and redo entry.
 It redirects pending moves and their original locations, dropping moves that
 now end where they start. Undo and Cancel affect only the group edits.
 
-On supported Windows 11 builds, right-click a tab and choose **Rename desktop**
+On supported Windows 11 builds, right-click a tab and choose **Rename…** (pencil)
 to edit its name without switching to it. Double-clicking the name or pressing
 F2 on a focused tab also starts an inline edit. Enter confirms immediately with
 Windows. Escape, an empty field or leaving the field cancels the edit.

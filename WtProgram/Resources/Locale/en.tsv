@@ -867,7 +867,7 @@ GroupEditor.previewSetting.description	Show window previews in the group editor,
 GroupEditor.previewSetting.keywords	group editor thumbnail preview
 GroupEditor.title	Edit groups
 GroupEditor.addDesktop	New desktop
-GroupEditor.removeDesktop	Remove desktop
+GroupEditor.removeDesktop	Delete desktop
 GroupEditor.lastDesktop	Keep at least one desktop.
 GroupEditor.desktopChangeFailed	Couldn’t verify the change. Check Win+Tab and reopen Edit groups.
 GroupEditor.desktopHint	Click a desktop to switch. Drop a tab or row on a desktop and save to move it.

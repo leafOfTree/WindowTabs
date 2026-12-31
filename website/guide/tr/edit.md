@@ -22,7 +22,7 @@ Desteklenen Windows sürümlerinde araç çubuğunun altında masaüstü sekmele
 
 Masaüstünü değiştirmeden diğer sekmeleri görmek için çubuğun üzerinde fare tekerleğini çevirin. Masaüstü oluşturmak için **+** düğmesine tıklayın. Kaldırmak için sekmesine sağ tıklayıp **Masaüstünü kaldır** seçeneğini belirleyin. Windows onay istemeden masaüstünü kaldırır ve açık pencereleri bitişik masaüstüne taşır. Her iki işlem de Windows’ta hemen uygulanır. Gruplarda yaptığınız kaydedilmemiş değişiklikler korunur. Son masaüstünü kaldıramazsınız.
 
-Desteklenen Windows 11 sürümlerinde masaüstü adını düzenlemek için ada çift tıklayın. Masaüstüne geçmeden adını değiştirmek için sekmesine sağ tıklayıp **Masaüstünü yeniden adlandır** seçeneğini belirleyin. Adı Windows’ta hemen değiştirmek için **Enter**, iptal etmek için **Esc** tuşuna basın.
+Desteklenen Windows 11 sürümlerinde masaüstü adını düzenlemek için ada çift tıklayın. Masaüstüne geçmeden adını değiştirmek için sekmesine sağ tıklayıp **Yeniden adlandır…** seçeneğini belirleyin. Adı Windows’ta hemen değiştirmek için **Enter**, iptal etmek için **Esc** tuşuna basın.
 
 1. Her sekmede en fazla üç uygulama simgesi görünür. Üç nokta, açık başka uygulamalar olduğunu gösterir. Masaüstünü değiştirmek için sekmeye tıklayın. Windows destekliyorsa düzenleyici tüm masaüstlerinde görünür kalır. Masaüstünü değiştirmeden sayfaları gezmek için **Ctrl+Tab** tuşlarına basın.
 2. Tek bir pencereyi taşımak için pencerenin sekmesini hedef masaüstü sekmesine sürükleyin. Grubun tamamını taşımak için satırı boş bir yerinden tutup sürükleyin. Satıra sağ tıklayıp **Grubun tamamını masaüstüne taşı** seçeneğini de kullanabilirsiniz. Boş bir masaüstü de seçebilirsiniz.

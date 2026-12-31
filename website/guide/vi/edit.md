@@ -22,7 +22,7 @@ Trên các phiên bản Windows được hỗ trợ, các thẻ màn hình nền
 
 Cuộn con lăn chuột trên thanh để xem thêm thẻ mà không chuyển màn hình nền. Nhấp vào **+** để tạo màn hình nền. Để xóa, nhấp chuột phải vào thẻ rồi chọn **Xóa màn hình nền**. Windows xóa màn hình nền mà không hỏi lại và chuyển các cửa sổ đang mở sang màn hình nền bên cạnh. Cả hai thao tác đều có hiệu lực ngay trong Windows. Những thay đổi chưa lưu đối với nhóm vẫn được giữ lại. Bạn không thể xóa màn hình nền cuối cùng.
 
-Trên các phiên bản Windows 11 được hỗ trợ, hãy nhấp đúp vào tên màn hình nền để chỉnh sửa. Để đổi tên mà không chuyển màn hình nền, nhấp chuột phải vào thẻ rồi chọn **Đổi tên màn hình nền**. Nhấn **Enter** để đổi tên ngay trong Windows hoặc **Esc** để hủy.
+Trên các phiên bản Windows 11 được hỗ trợ, hãy nhấp đúp vào tên màn hình nền để chỉnh sửa. Để đổi tên mà không chuyển màn hình nền, nhấp chuột phải vào thẻ rồi chọn **Đổi tên…**. Nhấn **Enter** để đổi tên ngay trong Windows hoặc **Esc** để hủy.
 
 1. Mỗi thẻ hiển thị tối đa ba biểu tượng ứng dụng. Dấu ba chấm cho biết còn có ứng dụng khác đang mở. Nhấp vào thẻ để chuyển màn hình nền. Nếu Windows hỗ trợ, trình chỉnh sửa vẫn hiển thị trên mọi màn hình nền. Nhấn **Ctrl+Tab** để duyệt các trang mà không chuyển màn hình nền.
 2. Để di chuyển một cửa sổ, hãy kéo thẻ của cửa sổ đó vào thẻ màn hình nền đích. Để di chuyển cả nhóm, hãy kéo hàng từ một khoảng trống. Bạn cũng có thể bấm chuột phải vào hàng và chọn **Di chuyển cả nhóm đến màn hình nền**. Bạn có thể chọn cả màn hình nền trống.

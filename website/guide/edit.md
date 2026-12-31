@@ -20,9 +20,9 @@ If tabs are off for an app, you can still add a window from that app temporarily
 
 On supported versions of Windows, desktop tabs appear below the toolbar. The underline marks your current Windows desktop. The highlighted tab shows the page you're editing. Each tab shows its group count. If it has no groups, it shows the number of ungrouped windows. An empty desktop shows only its name.
 
-Scroll over the bar to see more tabs without switching desktops. Click **+** to create a desktop. To remove one, right-click its tab and choose **Remove desktop**. Windows removes the desktop without asking for confirmation and moves its open windows to a neighboring desktop. Changes take effect immediately in Windows and keep your unsaved group edits. You can’t remove the last desktop.
+Scroll over the bar to see more tabs without switching desktops. Click **+** to create a desktop. To remove one, right-click its tab and choose **Delete desktop**. Windows removes the desktop without asking for confirmation and moves its open windows to a neighboring desktop. Changes take effect immediately in Windows and keep your unsaved group edits. You can’t remove the last desktop.
 
-On supported versions of Windows 11, double-click a desktop name to edit it. To rename a desktop without switching to it, right-click its tab and choose **Rename desktop**. Press **Enter** to rename the desktop in Windows immediately or **Esc** to cancel.
+On supported versions of Windows 11, double-click a desktop name to edit it. To rename a desktop without switching to it, right-click its tab and choose **Rename…**. Press **Enter** to rename the desktop in Windows immediately or **Esc** to cancel.
 
 1. Each tab shows up to three app icons. An ellipsis means more apps are open. Click a tab to switch desktops. The editor stays in place when Windows supports pinning it. Press **Ctrl+Tab** to browse pages without switching desktops.
 2. Drag a window tab onto another desktop tab to move just that window. To move a whole group, drag the row by its empty space. You can also right-click the row and choose **Move entire group to desktop**. Empty desktops work too.

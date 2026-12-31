@@ -1877,6 +1877,7 @@ module Strings =
         let lastDesktop = loc "GroupEditor.lastDesktop"
         let desktopChangeFailed = loc "GroupEditor.desktopChangeFailed"
         let renameDesktop = loc "GroupEditor.renameDesktop"
+        let renameDesktopAction = LocalizedText.dynamic (fun code -> TabMenu.renameTab.forLanguage code + "…")
         let renameDesktopHint = loc "GroupEditor.renameDesktopHint"
         let renameDesktopFailed = loc "GroupEditor.renameDesktopFailed"
         let saveGroupFirst = loc "GroupEditor.saveGroupFirst"

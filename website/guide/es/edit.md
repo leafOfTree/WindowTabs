@@ -22,7 +22,7 @@ Si tu versión de Windows admite esta función, verás las pestañas de los escr
 
 Gira la rueda sobre la barra para ver más pestañas sin cambiar de escritorio. Haz clic en **+** para crear un escritorio. Para eliminarlo, haz clic derecho en su pestaña y elige **Eliminar escritorio**. Windows elimina el escritorio sin pedir confirmación y mueve las ventanas abiertas a un escritorio contiguo. Ambas acciones surten efecto de inmediato en Windows. Se conservan los cambios sin guardar en los grupos. No puedes eliminar el último escritorio.
 
-En las versiones compatibles de Windows 11, haz doble clic en el nombre del escritorio para editarlo. Para cambiarle el nombre sin ir a ese escritorio, haz clic derecho en la pestaña y elige **Cambiar nombre del escritorio**. Pulsa **Enter** para cambiarlo de inmediato en Windows o **Esc** para cancelar.
+En las versiones compatibles de Windows 11, haz doble clic en el nombre del escritorio para editarlo. Para cambiarle el nombre sin ir a ese escritorio, haz clic derecho en la pestaña y elige **Cambiar nombre…**. Pulsa **Enter** para cambiarlo de inmediato en Windows o **Esc** para cancelar.
 
 1. Cada pestaña muestra hasta tres iconos de aplicaciones. Los puntos suspensivos indican que hay más aplicaciones abiertas. Haz clic para cambiar de escritorio. Si Windows lo permite, el editor permanece visible en todos los escritorios. Pulsa **Ctrl+Tab** para recorrer las páginas sin cambiar de escritorio.
 2. Arrastra la pestaña de una ventana a la del escritorio de destino para mover solo esa ventana. Para mover todo el grupo, arrastra la fila desde un espacio vacío. También puedes hacer clic con el botón derecho en la fila y elegir **Mover todo el grupo al escritorio**. El escritorio de destino puede estar vacío.

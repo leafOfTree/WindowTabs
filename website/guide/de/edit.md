@@ -22,7 +22,7 @@ Auf unterstützten Windows-Versionen erscheinen unter der Symbolleiste Desktop-T
 
 Drehen Sie das Mausrad über der Leiste, um weitere Tabs zu sehen, ohne den Desktop zu wechseln. Mit **+** erstellen Sie einen Desktop. Zum Entfernen klicken Sie mit der rechten Maustaste auf seinen Tab und wählen **Desktop entfernen**. Windows entfernt den Desktop ohne Rückfrage und verschiebt die geöffneten Fenster auf einen benachbarten Desktop. Beide Aktionen wirken sich sofort auf Windows aus. Ungespeicherte Gruppenänderungen bleiben erhalten. Der letzte Desktop lässt sich nicht entfernen.
 
-Auf unterstützten Windows-11-Versionen können Sie auf den Desktop-Namen doppelklicken. Zum Umbenennen ohne Desktopwechsel klicken Sie mit der rechten Maustaste auf den Tab und wählen **Desktop umbenennen**. Mit **Enter** ändern Sie ihn sofort in Windows. Mit **Esc** brechen Sie die Eingabe ab.
+Auf unterstützten Windows-11-Versionen können Sie auf den Desktop-Namen doppelklicken. Zum Umbenennen ohne Desktopwechsel klicken Sie mit der rechten Maustaste auf den Tab und wählen **Umbenennen…**. Mit **Enter** ändern Sie ihn sofort in Windows. Mit **Esc** brechen Sie die Eingabe ab.
 
 1. Jeder Tab zeigt bis zu drei App-Symbole. Drei Punkte zeigen an, dass weitere Apps geöffnet sind. Klicke auf einen Tab, um den Desktop zu wechseln. Wenn Windows es unterstützt, bleibt der Editor auf allen Desktops sichtbar. Mit **Ctrl+Tab** blätterst du nur durch die Seiten im Editor.
 2. Ziehe den Tab eines Fensters auf den gewünschten Desktop-Tab, um nur dieses Fenster zu verschieben. Für die ganze Gruppe ziehst du die Zeile an einer freien Stelle. Du kannst auch mit der rechten Maustaste auf die Zeile klicken und **Ganze Gruppe auf Desktop verschieben** wählen. Auch ein leerer Desktop ist möglich.
