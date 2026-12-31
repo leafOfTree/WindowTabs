@@ -18,7 +18,7 @@ Bir uygulama için sekmeler kapalı olsa bile o uygulamanın bir penceresini ge�
 
 ## Bir pencereyi veya grubu başka bir masaüstüne taşıma {#desktops}
 
-Desteklenen Windows sürümlerinde araç çubuğunun altında masaüstü sekmeleri görünür. Alt çizgi geçerli Windows masaüstünü, arka plan rengi ise düzenlediğiniz sayfayı belirtir. Her sekmede grup sayısı görünür. Grup yoksa gruplandırılmamış pencerelerin sayısı görünür. Boş bir masaüstünün sekmesinde yalnızca adı görünür.
+Desteklenen Windows sürümlerinde araç çubuğunun altında masaüstü sekmeleri görünür. Alt çizgi geçerli Windows masaüstünü, arka plan rengi ise düzenlediğiniz sayfayı belirtir. Üst üste iki pencere simgesinin yanında grup sayısı görünür. Yalnızca gruplandırılmamış pencereler varsa bunların sayısı tek pencere simgesinin yanında gösterilir. Boş bir masaüstünün sekmesinde yalnızca adı görünür.
 
 Masaüstünü değiştirmeden diğer sekmeleri görmek için çubuğun üzerinde fare tekerleğini çevirin. Masaüstü oluşturmak için **+** düğmesine tıklayın. Kaldırmak için sekmesine sağ tıklayıp **Masaüstünü kaldır** seçeneğini belirleyin. Windows onay istemeden masaüstünü kaldırır ve açık pencereleri bitişik masaüstüne taşır. Her iki işlem de Windows’ta hemen uygulanır. Gruplarda yaptığınız kaydedilmemiş değişiklikler korunur. Son masaüstünü kaldıramazsınız.
 

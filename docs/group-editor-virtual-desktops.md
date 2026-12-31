@@ -17,9 +17,10 @@ instead of reconstructing their layout from incomplete data.
 desktop GUID. Each row appears once, even if some of its windows have no
 reliable desktop ID. Each undo entry keeps the active draft, the remaining
 pages and the pending moves. Merely selecting a different page creates no
-undo entry. A populated tab shows the group count or, if there are no groups,
-the number of loose windows. An empty tab uses the full width for the desktop
-name and retains its empty state in the accessible description. The title
+undo entry. Overlapping window outlines mark the group count. On a desktop
+with only loose windows, a single outline marks the window count. An empty
+tab uses the full width for the desktop name. The accessible description
+spells out the count and its unit or identifies an empty desktop. The title
 shows both counts for the page. An underline marks the last confirmed Windows
 desktop. Inactive tabs have a neutral background and the selected page has a
 tinted background.

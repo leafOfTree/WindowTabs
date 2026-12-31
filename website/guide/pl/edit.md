@@ -18,7 +18,7 @@ Nawet jeśli karty są wyłączone dla danej aplikacji, możesz tymczasowo doda�
 
 ## Przenoszenie okna lub grupy na inny pulpit {#desktops}
 
-W obsługiwanych wersjach systemu Windows pod paskiem narzędzi pojawiają się karty pulpitów. Podkreślenie oznacza bieżący pulpit Windows, a kolor tła wskazuje edytowaną stronę. Każda karta pokazuje liczbę grup. Gdy nie ma grup, widać liczbę okien bez grupy. Na karcie pustego pulpitu widać tylko jego nazwę.
+W obsługiwanych wersjach systemu Windows pod paskiem narzędzi pojawiają się karty pulpitów. Podkreślenie oznacza bieżący pulpit Windows, a kolor tła wskazuje edytowaną stronę. Liczba obok ikony dwóch nakładających się okien oznacza liczbę grup. Jeśli na pulpicie są tylko okna bez grupy, ich liczba pojawia się obok ikony jednego okna. Na karcie pustego pulpitu widać tylko jego nazwę.
 
 Obróć kółko myszy nad paskiem, aby zobaczyć więcej kart bez przełączania pulpitów. Kliknij **+**, aby utworzyć pulpit. Aby go usunąć, kliknij jego kartę prawym przyciskiem myszy i wybierz **Usuń pulpit**. Windows usuwa pulpit bez pytania o potwierdzenie i przenosi otwarte okna na sąsiedni pulpit. Obie czynności są wykonywane natychmiast w systemie Windows. Niezapisane zmiany w grupach zostają zachowane. Nie można usunąć ostatniego pulpitu.
 

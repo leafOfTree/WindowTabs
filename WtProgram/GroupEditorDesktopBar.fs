@@ -25,17 +25,38 @@ module EditorDesktopIcons =
 /// Show why a desktop cannot accept a drop instead of treating it as empty space.
 type EditorDesktopTarget = { desktopId:Guid; refusal:string option }
 
+type private EditorDesktopBadge = {
+    grouped: bool
+    number: string
+    description: string }
+
 /// Keep the full name available to screen readers even when the label is clipped.
 type private EditorDesktopButton(id:Guid,number:int,original:string,body:Font,hint:Font) as this =
     inherit RadioButton()
     let scale = Dpi.scale
     let mutable over = false
     let mutable drop : EditorDesktopTarget option = None
-    let mutable badge : string option = None
+    let mutable badge : EditorDesktopBadge option = None
     let mutable pickedWithMouse = false
     let mutable applications : Image list * bool = [],false
     let mutable visibleDesktop = false
     let mutable focusing = false
+    /// Two overlapping frames for groups, one window with a title bar for loose windows.
+    let drawCountIcon (g:Graphics) (box:Rectangle) grouped (color:Color) =
+        let stroke = max 1 (scale 1)
+        let x,y = box.Left+stroke/2,box.Top+stroke/2
+        let w,h = box.Width-stroke,box.Height-stroke
+        let d = scale 3
+        let smoothing = g.SmoothingMode
+        g.SmoothingMode <- Drawing2D.SmoothingMode.None
+        use pen = new Pen(color,float32 stroke)
+        if grouped then
+            g.DrawLines(pen,[|Point(x+d,y+d);Point(x+d,y);Point(x+w,y);Point(x+w,y+h-d);Point(x+w-d,y+h-d)|])
+            g.DrawRectangle(pen,x,y+d,w-d,h-d)
+        else
+            g.DrawRectangle(pen,x,y,w,h)
+            g.DrawLine(pen,x,y+d,x+w,y+d)
+        g.SmoothingMode <- smoothing
     do
         this.AutoSize <- false
         this.AutoCheck <- false
@@ -59,7 +80,7 @@ type private EditorDesktopButton(id:Guid,number:int,original:string,body:Font,hi
             if visibleDesktop<>visible || badge<>count then
                 visibleDesktop <- visible
                 badge <- count
-                let description = defaultArg badge (tr Strings.GroupEditor.emptyDesktop)
+                let description = match badge with Some b -> b.description | None -> tr Strings.GroupEditor.emptyDesktop
                 this.AccessibleDescription <- if visible then tr Strings.GroupEditor.currentDesktop + " · " + description else description
             this.Checked <- selected
             this.TabStop <- selected
@@ -123,25 +144,32 @@ type private EditorDesktopButton(id:Guid,number:int,original:string,body:Font,hi
                 match badge with
                 | None -> w-textLeft
                 | Some count ->
-                    let numberWidth = min (w/2) (max (scale 20) (TextRenderer.MeasureText(g,count,hint,Size.Empty,flags).Width+scale 12))
-                    let r = Rectangle(w-numberWidth-scale 9,(h-scale 18)/2,numberWidth,scale 18)
+                    let pad,gap = scale 5,scale 3
+                    let icon = Size(scale 12,scale 10)
+                    let digits = TextRenderer.MeasureText(g,count.number,hint,Size.Empty,flags).Width
+                    let width = min (w/2) (2*pad+icon.Width+gap+digits)
+                    let r = Rectangle(w-width-scale 9,(h-scale 18)/2,width,scale 18)
                     if not contrast then
                         let color = if strong then p.onAccent elif selected then p.accent else p.muted
                         use bubble = SettingsShapes.rounded (RectangleF.op_Implicit r) (float32 r.Height/2.f)
                         use tint = new SolidBrush(Color.FromArgb(26,color))
                         g.FillPath(tint,bubble)
-                    TextRenderer.DrawText(g,count,hint,r,(if strong then p.onAccent elif selected then p.accentText else p.muted),
+                    let ink = if strong then p.onAccent elif selected then p.accentText else p.muted
+                    let glyph = Rectangle(r.X+pad,(h-icon.Height)/2,icon.Width,icon.Height)
+                    drawCountIcon g glyph count.grouped ink
+                    let label = Rectangle.FromLTRB(glyph.Right+gap,r.Top,r.Right-pad,r.Bottom)
+                    TextRenderer.DrawText(g,count.number,hint,label,ink,
                                           flags ||| TextFormatFlags.HorizontalCenter ||| TextFormatFlags.EndEllipsis)
-                    r.Left-scale 7
+                    r.Left-scale 6
             // Keep the name legible as the bar narrows. Drop icons before clipping it.
             let room = contentRight-textLeft
-            let size,pitch = scale 16,scale 19
+            let size,pitch = scale 16,scale 18
             let nameWidth = TextRenderer.MeasureText(g,this.Text,body,Size(Int32.MaxValue,Int32.MaxValue),flags).Width+scale 3
             let icons,more = applications
-            let fit space = min icons.Length (max 0 ((space-min nameWidth (scale 66)-scale 4)/pitch))
-            let extra = if more || fit room<icons.Length then scale 14 else 0
+            let fit space = min icons.Length (max 0 ((space-min nameWidth (scale 66)-scale 4+pitch-size)/pitch))
+            let extra = if more || fit room<icons.Length then scale 13 else 0
             let shown = fit (room-extra)
-            let textWidth = if shown=0 then room else room-shown*pitch-extra-scale 4
+            let textWidth = if shown=0 then room else room-(shown-1)*pitch-size-extra-scale 4
             TextRenderer.DrawText(g,this.Text,body,Rectangle(textLeft,0,max 1 textWidth,h),fg,bg,flags ||| TextFormatFlags.EndEllipsis)
             for i in 0..shown-1 do
                 let x = contentRight-extra-size-(shown-1-i)*pitch
@@ -207,7 +235,7 @@ type EditorDesktopBar(desktops:EditorDesktops,body:Font,hint:Font,canRename:bool
     let mutable capacity = 0
     let mutable wheelRest = 0
     let mutable lastWheel = 0
-    let mutable contents = Map.empty<Guid,DesktopDraft * string option * (Image list * bool)>
+    let mutable contents = Map.empty<Guid,DesktopDraft * EditorDesktopBadge option * (Image list * bool)>
     let mutable target : EditorDesktopTarget option = None
     let labels() =
         let counts = items |> List.countBy(fun (_,b) -> b.Title) |> Map.ofList
@@ -402,7 +430,11 @@ type EditorDesktopBar(desktops:EditorDesktops,body:Font,hint:Font,canRename:bool
             match contents.TryFind key with
             | Some((old,_,_) as cached) when obj.ReferenceEquals(old,page) -> cached
             | _ when page.groups.IsEmpty && page.loose.IsEmpty -> page,None,([],false)
-            | _ -> page,Some(tr (Strings.GroupEditor.desktopCount page.groups.Length page.loose.Length)),collect page)
+            | _ ->
+                let groups,loose = page.groups.Length,page.loose.Length
+                let badge = {grouped=groups>0;number=string (if groups>0 then groups else loose)
+                             description=tr (Strings.GroupEditor.desktopCount groups loose)}
+                page,Some badge,collect page)
         if reveal then this.Arrange(true)
         update()
 

@@ -21,7 +21,9 @@ should stand alone from ones that should receive a close request.
   Alt+Left and Alt+Right move the selection within its row. Right-click a tab
   or stack to edit stacking.
 - On supported systems, [desktop tabs](group-editor-virtual-desktops.md) show
-  up to three app icons and one count. An ellipsis indicates more apps.
+  up to three app icons. Overlapping frames indicate the group count.
+  A single frame indicates the number of ungrouped windows on a desktop
+  with no groups. An ellipsis indicates more apps.
   The fill marks the editor page and
   the underline marks the current Windows desktop. A click displays the new page immediately and requests
   a direct Windows desktop switch. On systems that support window pinning

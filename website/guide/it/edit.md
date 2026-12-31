@@ -18,7 +18,7 @@ Anche se le schede sono disattivate per un’app, puoi aggiungere temporaneament
 
 ## Spostare una finestra o un gruppo su un altro desktop {#desktops}
 
-Nelle versioni di Windows supportate, sotto la barra degli strumenti appaiono le schede dei desktop. La sottolineatura indica il desktop Windows attuale e lo sfondo evidenzia la pagina in modifica. Ogni scheda mostra il numero di gruppi. Se non ci sono gruppi, mostra il numero di finestre non raggruppate. Se il desktop è vuoto, compare solo il suo nome.
+Nelle versioni di Windows supportate, sotto la barra degli strumenti appaiono le schede dei desktop. La sottolineatura indica il desktop Windows attuale e lo sfondo evidenzia la pagina in modifica. L’icona con due finestre sovrapposte indica il numero di gruppi. Se ci sono solo finestre non raggruppate, il loro numero appare accanto all’icona di una singola finestra. Se il desktop è vuoto, compare solo il suo nome.
 
 Usa la rotellina sulla barra per vedere altre schede senza cambiare desktop. Fai clic su **+** per creare un desktop. Per rimuoverlo, fai clic con il pulsante destro sulla scheda e scegli **Rimuovi desktop**. Windows rimuove il desktop senza chiedere conferma e sposta le finestre aperte su un desktop adiacente. Le due operazioni hanno effetto immediato in Windows e mantengono le modifiche ai gruppi non ancora salvate. Non puoi rimuovere l’ultimo desktop.
 

@@ -18,7 +18,7 @@ Ook als tabbladen voor een app uitstaan, kun je een venster van die app tijdelij
 
 ## Een venster of groep naar een ander bureaublad verplaatsen {#desktops}
 
-Op ondersteunde Windows-versies verschijnen er bureaubladtabs onder de werkbalk. De onderstreping markeert het huidige Windows-bureaublad. De achtergrondkleur geeft aan welke pagina je bewerkt. Elke tab toont het aantal groepen. Zonder groepen zie je het aantal losse vensters. Bij een leeg bureaublad zie je alleen de naam.
+Op ondersteunde Windows-versies verschijnen er bureaubladtabs onder de werkbalk. De onderstreping markeert het huidige Windows-bureaublad. De achtergrondkleur geeft aan welke pagina je bewerkt. Naast het pictogram met twee overlappende vensters staat het aantal groepen. Zijn er alleen losse vensters, dan staat hun aantal naast één vensterpictogram. Bij een leeg bureaublad zie je alleen de naam.
 
 Draai het muiswiel boven de balk om meer tabs te zien zonder van bureaublad te wisselen. Klik op **+** om een bureaublad te maken. Klik met de rechtermuisknop op een tab en kies **Bureaublad verwijderen**. Windows verwijdert het bureaublad zonder om bevestiging te vragen en verplaatst de open vensters naar een aangrenzend bureaublad. Beide acties worden direct in Windows uitgevoerd. Niet-opgeslagen wijzigingen in groepen blijven behouden. Je kunt het laatste bureaublad niet verwijderen.
 
