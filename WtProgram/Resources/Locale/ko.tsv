@@ -487,6 +487,20 @@ Settings.tabColors	탭 색
 Settings.customTabColor	사용자 지정…
 Settings.clearTabColor	색 지우기
 Settings.rememberTabColor	이 앱의 색 기억
+Settings.rememberTitleColor	이 제목의 색상 기억
+Settings.rememberTitlePartColor	제목에 …이 포함되면 색상 기억
+Settings.titleContains	제목에 포함된 텍스트
+Settings.titlePartHint	모든 앱에서 제목에 이 텍스트가 포함된 탭에 이 색상을 사용합니다.
+Settings.titleExactHint	모든 앱에서 전체 제목이 같은 탭에 이 색상을 사용합니다. 다시 실행하면 규칙이 삭제됩니다.
+Settings.titlePartNoMatch	현재 제목에 이 텍스트가 없습니다. 규칙을 저장하면 일치하는 창에 적용됩니다.
+Settings.manageTitleColors	제목별 저장 색상 관리…
+Settings.savedTitleColors	제목별 저장 색상
+Settings.addTitleColor	추가
+Settings.titleColorText	일치시킬 텍스트
+Settings.titleColorDuplicate	같은 제목 조건이 이미 있습니다. 기존 규칙을 편집하세요.
+Settings.titleColorChanged	규칙이 변경되거나 삭제되었습니다. 편집 창을 다시 여세요.
+Settings.titleCondition	제목 조건
+Settings.noTitleColors	제목별로 저장된 색상이 없습니다.
 Settings.rememberGroupColor	이 그룹의 색 기억
 Settings.tabColorNames.0	회색
 Settings.tabColorNames.1	파랑
@@ -1523,10 +1537,22 @@ Themes.glass	반투명 유리
 Themes.materials	소재
 Themes.metal	브러시드 메탈
 Themes.wood	나뭇결
+Themes.mountainLake	산과 호수
 Themes.carbon	탄소 섬유
 Themes.foil	홀로그램 포일
 Themes.blueprint	청사진
 Themes.film	영화 필름
+Themes.sketch	손그림
+Themes.pixel	픽셀 아트
+Themes.sticky	스티커 메모
+Themes.crystal	크리스털
+Themes.lcd	레트로 LCD
+Themes.stitch	스티치
+Themes.ink	수묵화
+Themes.win95	Windows 95
+Themes.comic	만화
+Themes.cassette	카세트
+Themes.neon	네온
 Themes.celadon	청자 유약
 Themes.gold	브러시드 골드
 Themes.blurRadius	바탕 화면 배경 흐림

@@ -2016,14 +2016,84 @@ let main() =
                 for form in [first;second] do (fixture :> IGroup).addWindow(form.Handle,false)
                 let firstHwnd,secondHwnd = first.Handle,second.Handle
                 pumpUntil "The maximized fixture did not form its group" (fun () -> (nativeOrder fixture).Length=2)
-                OS().windowFromHwnd(firstHwnd).setForeground(false)
-                onGroup fixture (fun group -> group.main(firstHwnd,WinEvent.EVENT_SYSTEM_FOREGROUND))
-                pumpUntil "The maximized fixture did not show its first tab" (fun () ->
-                    onGroup fixture (fun group -> group.topWindow=firstHwnd && group.bounds.value.IsSome) &&
+                // The hidden desktop can leave a tab on top without delivering a foreground
+                // event. A switch preview needs two consecutive members, not just a new z-order.
+                let select (group:WindowGroup) hwnd =
+                    group.tabActivate(Tab hwnd,false)
+                    group.foreground <- hwnd
+                let switchState() = onGroup fixture (fun group ->
+                    sprintf "first=%A second=%A top=%A foreground=%A hidden=%b" firstHwnd secondHwnd
+                            group.topWindow group.foreground group.ts.isShrunk)
+                onGroup fixture (fun group -> select group firstHwnd)
+                pumpUntilShowing "The maximized fixture did not show its first tab" switchState (fun () ->
+                    onGroup fixture (fun group -> group.topWindow=firstHwnd && group.foreground=firstHwnd && group.bounds.value.IsSome) &&
                     OS().windowFromHwnd(secondHwnd).isMaximized)
                 let work = (Mon.fromHwnd(firstHwnd)).Value.workRect
                 let frame,shown = onGroup fixture (fun group -> group.layoutFrame,group.bounds.value)
                 check (frame=work && shown=Some work) (sprintf "A maximized group's frame is %A, not its work area %A" frame work)
+                let previousStyle = api.getValue "autoHideStyle"
+                try
+                    api.setValue("autoHideStyle",box "Full")
+                    onGroup fixture (fun group -> group.bb.write("autoHideMode","Maximized"))
+                    let hidden() = onGroup fixture (fun group -> group.ts.isShrunk)
+                    let hover value = onGroup fixture (fun group -> group.bb.write("titleBarHover",value))
+                    pumpUntil "Maximized tabs did not auto-hide" (fun () ->
+                        onGroup fixture (fun group -> group.ts.hideCollapsedBar && group.ts.isShrunk))
+                    hover true
+                    check (not (hidden())) "Title hover did not reveal maximized tabs"
+                    let pointBelow distance =
+                        onGroup fixture (fun group ->
+                            let row = group.ts.visibleTabBounds
+                            let point = Drawing.Point(row.left+row.width/2,row.bottom+Dpi.scale distance)
+                            let flags = Reflection.BindingFlags.Instance ||| Reflection.BindingFlags.NonPublic ||| Reflection.BindingFlags.Public
+                            typeof<TabStrip>.GetProperty("pointer",flags).SetValue(group.ts,box(fun () -> point)))
+                    pointBelow 14
+                    hover false
+                    let clock = Diagnostics.Stopwatch.StartNew()
+                    pumpUntil "Waiting inside the expanded margin" (fun () -> clock.ElapsedMilliseconds>=550L)
+                    check (not (hidden())) "A small overshoot hid the maximized tabs"
+                    pointBelow 24
+                    clock.Restart()
+                    pumpUntil "Waiting for a brief pointer overshoot" (fun () -> clock.ElapsedMilliseconds>=245L)
+                    check (not (hidden())) "Maximized tabs collapsed during a brief pointer overshoot"
+                    hover true
+                    pumpUntil "Waiting out the original hide delay" (fun () -> clock.ElapsedMilliseconds>=450L)
+                    check (not (hidden())) "Returning to maximized tabs did not cancel auto-hide"
+                    hover false
+                    pumpUntil "Maximized tabs stayed open after a sustained leave" hidden
+                    api.setValue("autoHideStyle",box "Strip")
+                    pumpUntil "The thin strip did not return" (fun () ->
+                        onGroup fixture (fun group -> not group.ts.hideCollapsedBar && group.ts.isShrunk))
+                    let leaveStrip() =
+                        pointBelow 14
+                        onGroup fixture (fun group ->
+                            let strip = group.ts
+                            let row = strip.rowTab(Tab group.topWindow)
+                            let x = row.x + row.width/2 - strip.bounds.x
+                            let at = IntPtr((2 <<< 16) ||| x)
+                            WinUserApi.SendMessage(strip.hwnd,WindowMessages.WM_MOUSEMOVE,IntPtr.Zero,at) |> ignore
+                            check (strip.isMouseOver.value && not strip.isShrunk) "The maximized strip did not reveal on hover"
+                            WinUserApi.SendMessage(strip.hwnd,WindowMessages.WM_MOUSELEAVE,IntPtr.Zero,IntPtr.Zero) |> ignore
+                            check (not strip.isMouseOver.value) "Pointer leave did not clear hover")
+                    let staysOpen ms message =
+                        clock.Restart()
+                        pumpUntil message (fun () -> hidden() || clock.ElapsedMilliseconds>=ms)
+                        check (not (hidden())) (sprintf "%s after %d ms" message clock.ElapsedMilliseconds)
+                    leaveStrip()
+                    staysOpen 550L "The maximized thin strip lost its margin"
+                    pointBelow 24
+                    pumpUntil "The thin strip stayed open after a sustained leave" hidden
+                    onGroup fixture (fun group ->
+                        // The margin checks above pump native events for several seconds.
+                        group.foreground <- firstHwnd
+                        select group secondHwnd)
+                    pumpUntilShowing "The tab switch did not reveal the strip" switchState (fun () ->
+                        onGroup fixture (fun group -> group.topWindow=secondHwnd && group.foreground=secondHwnd && not group.ts.isShrunk))
+                    leaveStrip()
+                    staysOpen 1450L "The switch preview ended inside the pointer margin"
+                    pointBelow 24
+                    pumpUntil "The switch preview stayed open outside the margin" hidden
+                finally api.setValue("autoHideStyle",previousStyle)
             finally
                 (fixture :> IGroup).destroy()
                 pumpUntil "Maximized fixture did not exit" (fun () -> fixture.isExited)

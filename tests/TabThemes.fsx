@@ -46,7 +46,7 @@ let key window keys =
     Application.DoEvents()
 let locate (window:Form) name =
     let search = find<TextBox> window "theme-search"
-    if not search.Visible then key window (Keys.Control ||| Keys.F)
+    if not search.Focused then key window (Keys.Control ||| Keys.F)
     search.Text <- name
     Application.DoEvents()
 let show (window:Form) =
@@ -945,9 +945,13 @@ let testSections (settings:ISettings) =
     let expand = find<Button> gallery "theme-expand-all"
     let collapse = find<Button> gallery "theme-collapse-all"
     let bar = table.Controls |> Seq.cast<Control> |> Seq.pick (function :? SettingsScrollBar as bar -> Some bar | _ -> None)
-    check (bar.Visible && not (find<TextBox> gallery "theme-search").Visible &&
+    let search = find<TextBox> gallery "theme-search"
+    let status = find<LinkLabel> gallery "theme-status"
+    check (status.LinkArea.Length>0 && status.LinkColor=(SettingsColors.current()).accentText)
+          "The current theme link does not use the link colour"
+    check (bar.Visible && search.Visible && search.Parent.Parent=table &&
            gallery.Controls.Find("theme-category",true).Length=0 && gallery.Controls.Find("theme-apply",true).Length=0)
-          "The gallery still requires a filter or a confirmation"
+          "The gallery should open with search in the table header"
     check (not expand.Enabled && collapse.Enabled && expand.AccessibleName=tr Strings.Themes.expandAll &&
            collapse.AccessibleName=tr Strings.Themes.collapseAll)
           "A new gallery should show every theme and offer Collapse all"
@@ -961,7 +965,7 @@ let testSections (settings:ISettings) =
     press table Keys.Home
     check (table.AccessibleName.StartsWith(tr Strings.Themes.materials)) "An empty personal group still showed the current theme"
     let names = ResizeArray<string>()
-    let order = [Strings.Themes.materials,7; Strings.Themes.gradients,8; Strings.Themes.styled,4
+    let order = [Strings.Themes.materials,8; Strings.Themes.gradients,8; Strings.Themes.styled,16
                  Strings.Themes.vivid,4; Strings.Themes.classic,12; Strings.Themes.editors,8]
     let catalog = ThemeRegistry.all() @ [ThemeDraft.custom initial]
     for label,count in order do
@@ -973,9 +977,10 @@ let testSections (settings:ISettings) =
             check (table.AccessibleDescription="") ("Wrong row count for "+tr label)
             names.Add(table.AccessibleName)
     let first =
-        [ "毛玻璃";"碳纤维";"全息银箔";"青瓷釉";"黑金拉丝";"拉丝金属";"木纹"
+        [ "毛玻璃";"碳纤维";"全息银箔";"青瓷釉";"黑金拉丝";"拉丝金属";"木纹";"山湖风景"
           "晨曦渐变";"樱花渐变";"鸢尾渐变";"海湾渐变";"青柠渐变";"月光渐变";"日落渐变";"极光渐变"
-          "工程蓝图";"电影胶片";"高对比度黑白";"复古终端" ]
+          "工程蓝图";"电影胶片";"手绘";"像素风";"便利贴";"水晶";"复古液晶";"缝线"
+          "水墨";"Windows 95";"漫画";"磁带";"霓虹";"Magic 卡牌";"高对比度黑白";"复古终端" ]
     check (names.Count=catalog.Length && (first |> List.mapi(fun i name -> names.[i]=name+" · 浅色") |> List.forall id) &&
            (catalog |> List.forall(fun theme -> names |> Seq.exists(fun name -> name.StartsWith(tr theme.name+" · ")))))
           "The active theme should appear exactly once in its own group"
@@ -1041,7 +1046,7 @@ let testSections (settings:ISettings) =
         locate gallery query
         check (table.AccessibleName.StartsWith(label)) ("The manager could not find "+query)
     key gallery Keys.Escape
-    check (gallery.Visible && not (find<TextBox> gallery "theme-search").Visible) "Escape did not dismiss Find"
+    check (gallery.Visible && search.Visible && search.TextLength=0 && table.Focused) "Escape did not clear Find"
     click gallery "theme-expand-all"
     let mutable scrolls = 0
     bar.changed.Add(fun _ -> scrolls <- scrolls+1)
@@ -1066,9 +1071,9 @@ let testSections (settings:ISettings) =
     press table Keys.Home
     clickAt table 35 headingY
     clickAt table 35 (headingAt 1)
-    clickAt table (table.Width*2/5) (rowY 2+Dpi.scale 32*2)
-    check (settings.appearance.lightPreset="high-contrast-mono" && not settings.appearance.lightPresetDark &&
-           settings.appearance.mode=LightTheme) "The high-contrast row missed its light variant"
+    clickAt table (table.Width*2/5) (rowY 3+Dpi.scale 32*2)
+    check (settings.appearance.lightPreset="pixel" && not settings.appearance.lightPresetDark &&
+           settings.appearance.mode=LightTheme) "The pixel art row missed its light variant"
     click gallery "theme-restore"
     check (settings.appearance=initial) "Folding a section broke Restore"
     click gallery "theme-close"
@@ -1085,7 +1090,7 @@ let testMatchingPreviews (settings:ISettings) =
         if dark then checkPreview table true "one-dark"
         press table Keys.Home
         for ids in
-            [ ["high-contrast-mono";"retro-terminal";"vivid-orange";"vivid-sky";"vivid-red";"vivid-green"]
+            [ ["sketch";"high-contrast-mono";"retro-terminal";"vivid-orange";"vivid-sky";"vivid-red";"vivid-green"]
               ["Accent";"adaptive-accent"]
               ["nord";"dracula";"gruvbox";"tokyo-night";"one-dark";"github"] ] do
             for id in ids do
@@ -1599,6 +1604,24 @@ let testManagement (settings:ISettings) =
             seq { for i in cx-r..cx+r do for j in y-r..y+r -> image.GetPixel(i,j) }
             |> Seq.exists ((<>) background)
         check ((visible pencilX,visible x)=expected && visible copyX=fst expected) (sprintf "Unexpected row icons at %d" y)
+    let lines = SystemInformation.MouseWheelScrollLines
+    if lines>0 && lines<=10 then
+        // Send a move between wheel frames without pumping the timer. The final
+        // hover must use this new point even if the mouse never moves again.
+        let send name cx y delta =
+            let handler = typeof<Control>.GetMethod(name,Reflection.BindingFlags.Instance ||| Reflection.BindingFlags.NonPublic)
+            handler.Invoke(table,[|box (MouseEventArgs(MouseButtons.None,0,cx,y,delta))|]) |> ignore
+        let delta = 60/lines
+        let travel = delta*lines*Dpi.scale 18/120
+        let y = rowY 1-travel
+        send "OnMouseWheel" (Dpi.scale 55) (rowY 0) -delta
+        send "OnMouseMove" pencilX y 0
+        if SystemInformation.UIEffectsEnabled then
+            checkIcons (rowY 1) (false,false)
+        waitFor "Wheel scrolling did not restore the latest row actions" (fun () -> table.Cursor=Cursors.Hand)
+        checkIcons y (true,true)
+        press table Keys.Home
+        Application.DoEvents()
     let editRow cx y name title =
         let mutable opened = None
         let cancel() =
@@ -1749,6 +1772,8 @@ let testManagement (settings:ISettings) =
         check (table.AccessibleName.StartsWith("Colors")) "The current link should reveal the original group"
         locateCurrent gallery
         check (table.AccessibleName.StartsWith("Default")) "The current link did not reopen a folded group"
+    locate gallery "图片"
+    check (table.AccessibleName.StartsWith("Mountain Lake")) "The image example lost its translated search label"
     locate gallery ThemePresets.customKey
     check (table.AccessibleName.StartsWith("Manual colors")) "The manual palette lost its search key"
     press table Keys.Left
@@ -1928,7 +1953,7 @@ let testAppearance (owner:Settings) =
         finally if editor.Visible then editor.Close())) |> ignore
     gallery.Run SaveThemeAs
     check (edited && gallery.Visible && not gallery.IsDisposed && table.AccessibleName="晚霞 · 深色" &&
-           not (find<TextBox> gallery "theme-search").Visible)
+           (find<TextBox> gallery "theme-search").TextLength=0)
           "Save should keep the manager open with the applied theme selected"
     let file = (TabThemeLibrary.tryFile settings.appearance.lightPreset).Value
     check (preset.Text="晚霞" && browse.AccessibleDescription.StartsWith(PaletteEditing.variantLabel true preset.Text) &&
@@ -2009,7 +2034,9 @@ let testLayout (settings:ISettings) =
                status.Width-status.Padding.Horizontal>=TextRenderer.MeasureText("Current · Carbon Fiber · Dark",status.Font).Width)
               ("Too little room for the current theme in "+language)
         locate gallery "sunset-gradient"
-        check ((find<Control> gallery "theme-table").Top>(find<TextBox> gallery "theme-search").Parent.Bottom) "Find overlapped the table"
+        let box = (find<TextBox> gallery "theme-search").Parent
+        check (box.Visible && box.Bottom<Dpi.scale 37 && box.Right<actions.[0].Parent.Left && box.Left>Dpi.scale 100)
+              ("Find overlapped the header in "+language)
         if language="en" && not SystemInformation.HighContrast then
             (find<TextBox> gallery "theme-search").Text <- "retro-terminal"
             use table = render (find<Control> gallery "theme-table")
@@ -2149,6 +2176,14 @@ let testImageFill() =
     let unbounded = """{"dark":{"effects":{"fill":"image","imagePng":"LOCATION"}}}"""
     let oversized = TabThemeLibrary.validate (unbounded.Replace("LOCATION",String('A',120156)))
     check (oversized=Result.Error(InvalidThemeField "dark.effects.imagePng")) "A theme exceeded its image allocation"
+    let lake = (TabThemeBuiltins.tryFind "mountain-lake").Value
+    let lakeJson = TabThemeJson.share lake
+    let shared = TabThemeLibrary.validate lakeJson |> expect
+    check (lakeJson.Contains("imageSidePng") && shared.light.Value.fill=lake.light.Value.fill &&
+           shared.dark.Value.fill=lake.dark.Value.fill) "Sharing Mountain Lake lost its side images"
+    let invalidSide = lakeJson.Replace("\"imageSidePng\": \"","\"imageSidePng\": \"!")
+    check (TabThemeLibrary.validate invalidSide=Result.Error(InvalidThemeField "light.effects.imageSidePng"))
+          "An invalid side image reached the renderer"
     // The default application icon has different transparent margins across Windows versions.
     use square = new Bitmap(16,16)
     using (Graphics.FromImage square) (fun g -> g.Clear(Color.Red))
@@ -2170,6 +2205,24 @@ let testImageFill() =
          visibleSpan=None; centerShift=0.0; blocked=[]; dock=TabDockTop; scrollOffset=0; scrollExpansion=0.0f
          hover=None; captured=None}
     if not SystemInformation.HighContrast then
+        for dark in [false;true] do
+            let baseRow = strip dark AcrossStrip
+            let palette,effects = ThemeRegistry.resolveVariant dark "mountain-lake" |> Option.get
+            let image = match effects.fill with ImageFill(img,AcrossStrip,_) -> img | _ -> failwith "Missing panorama"
+            let appearance = Theme.resolveWith dark false true Theme.defaultGeometry palette effects
+            for dock in [TabDockTop;TabDockBottom;TabDockLeft;TabDockRight] do
+                let side = dock=TabDockLeft || dock=TabDockRight
+                let row = {baseRow with appearance=appearance;dock=dock
+                                        size=(if side then Sz(192,320) else Sz(1100,22))
+                                        direction=(if dock=TabDockBottom then TabDown else TabUp)}
+                use rendered = row.render.bitmap
+                for _,tab in row.tabSprites.list do
+                    match tab.appearance.tabEffects.fill with
+                    | ImageFill(pic,EachTab,frame) when side ->
+                        check (frame.IsEmpty && Some pic=image.Side) "A column stretched the panorama over its tabs"
+                    | ImageFill(pic,AcrossStrip,frame) when not side ->
+                        check (pic=image && frame.Width>tab.size.width) "The panorama restarted at a tab boundary"
+                    | _ -> failwithf "Wrong Mountain Lake layout on %A" dock
         // A 4:1 tile is 120 px wide at 30 px high. It must continue across
         // the 180 px tab boundary even when the whole row is centred.
         use pattern = new Bitmap(240,60)

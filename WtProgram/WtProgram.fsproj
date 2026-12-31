@@ -90,12 +90,15 @@
     <Compile Include="Shared\RuntimeDiagnostics.fs" />
     <Compile Include="Shared\SystemAccent.fs" />
     <Compile Include="Shared\Theme.fs" />
+    <Compile Include="Shared\TitleColors.fs" />
     <Compile Include="Shared\TabTheme.fs" />
+    <Compile Include="Shared\MagicCardStyle.fs" />
     <Compile Include="Shared\TabThemeBuiltins.fs" />
     <Compile Include="Shared\ThemePresets.fs" />
     <Compile Include="Shared\ThemeService.fs" />
     <Compile Include="Shared\TabGlass.fs" />
     <Compile Include="Shared\TabMaterials.fs" />
+    <Compile Include="Shared\TabDecorations.fs" />
     <Compile Include="Shared\AppearanceEditing.fs" />
     <Compile Include="Shared\TabThemeLibrary.fs" />
     <Compile Include="Shared\SettingsColors.fs" />
@@ -160,6 +163,7 @@
     <Compile Include="ManagerViewService\EmojiPicker.fs" />
     <Compile Include="ManagerViewService\SettingsAlert.fs" />
     <Compile Include="ManagerViewService\ColorPickerWindow.fs" />
+    <Compile Include="ManagerViewService\TitleColorPrompt.fs" />
     <Compile Include="ManagerViewService\SettingsTreeList.fs" />
     <Compile Include="ManagerViewService\SettingsBindings.fs" />
     <Compile Include="ManagerViewService\TabThemePreview.fs" />
@@ -167,6 +171,7 @@
     <Compile Include="ManagerViewService\TabThemeEditor.fs" />
     <Compile Include="ManagerViewService\TabThemeGallery.fs" />
     <Compile Include="ManagerViewService\SettingsListPage.fs" />
+    <Compile Include="ManagerViewService\TitleColorRulesWindow.fs" />
     <Compile Include="ManagerViewService\Views\GeneralView.fs" />
     <Compile Include="ManagerViewService\Views\AppGroupingRulesView.fs" />
     <Compile Include="ManagerViewService\Views\AppearanceView.fs" />
@@ -205,6 +210,7 @@
   <ItemGroup>
     <!-- Loaded by file name (GetManifestResourceStream "Bemo.ico"), so keep the bare names. -->
     <EmbeddedResource Include="Resources\EmojiAnnotations.zip" LogicalName="EmojiAnnotations.zip" />
+    <EmbeddedResource Include="Resources\MountainLake*.png" LogicalName="%(Filename)%(Extension)" />
     <EmbeddedResource Include="Resources\*.ico" LogicalName="%(Filename)%(Extension)" />
     <LocaleFile Include="Resources\Locale\*.tsv" />
   </ItemGroup>

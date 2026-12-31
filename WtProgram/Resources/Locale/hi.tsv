@@ -487,6 +487,20 @@ Settings.tabColors	टैब का रंग
 Settings.customTabColor	कस्टम…
 Settings.clearTabColor	रंग हटाएँ
 Settings.rememberTabColor	इस ऐप के लिए टैब का रंग याद रखें
+Settings.rememberTitleColor	इस शीर्षक के लिए रंग याद रखें
+Settings.rememberTitlePartColor	शीर्षक में … होने पर रंग याद रखें
+Settings.titleContains	शीर्षक में यह टेक्स्ट है
+Settings.titlePartHint	किसी भी ऐप में शीर्षक में यह टेक्स्ट होने पर इस रंग का उपयोग करें।
+Settings.titleExactHint	सभी ऐप में पूरा शीर्षक समान होने पर इस रंग का उपयोग करें। नियम हटाने के लिए फिर से चलाएँ।
+Settings.titlePartNoMatch	मौजूदा शीर्षक में यह टेक्स्ट नहीं है। आप मेल खाने वाली विंडो के लिए नियम सहेज सकते हैं।
+Settings.manageTitleColors	शीर्षक के अनुसार सहेजे गए रंग प्रबंधित करें…
+Settings.savedTitleColors	शीर्षक के अनुसार सहेजे गए रंग
+Settings.addTitleColor	जोड़ें
+Settings.titleColorText	मिलान का टेक्स्ट
+Settings.titleColorDuplicate	शीर्षक की यह शर्त पहले से मौजूद है। मौजूदा नियम में बदलाव करें।
+Settings.titleColorChanged	नियम बदला या हटाया गया है। संपादक फिर से खोलें।
+Settings.titleCondition	शीर्षक की शर्त
+Settings.noTitleColors	शीर्षक के अनुसार कोई रंग नहीं सहेजा गया है।
 Settings.rememberGroupColor	इस समूह के लिए टैब का रंग याद रखें
 Settings.tabColorNames.0	धूसर
 Settings.tabColorNames.1	नीला
@@ -1523,10 +1537,22 @@ Themes.glass	धुँधला काँच
 Themes.materials	सामग्री
 Themes.metal	ब्रश की हुई धातु
 Themes.wood	लकड़ी की बनावट
+Themes.mountainLake	पहाड़ी झील
 Themes.carbon	कार्बन फ़ाइबर
 Themes.foil	होलोग्राफ़िक फ़ॉइल
 Themes.blueprint	ब्लूप्रिंट
 Themes.film	फ़िल्म पट्टी
+Themes.sketch	रेखाचित्र
+Themes.pixel	पिक्सेल कला
+Themes.sticky	स्टिकी नोट्स
+Themes.crystal	क्रिस्टल
+Themes.lcd	रेट्रो LCD
+Themes.stitch	सिलाई
+Themes.ink	स्याही चित्र
+Themes.win95	Windows 95
+Themes.comic	कॉमिक
+Themes.cassette	कैसेट
+Themes.neon	नियॉन
 Themes.celadon	सेलाडॉन ग्लेज़
 Themes.gold	ब्रश किया हुआ सोना
 Themes.blurRadius	वॉलपेपर का धुँधलापन

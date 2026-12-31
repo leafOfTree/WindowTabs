@@ -56,6 +56,8 @@ type TreeListItem(text:string) =
     member val HintKey = "" with get,set
     /// Drawn but not owned by the list.
     member val Icon : Image = null with get,set
+    /// A wide sample in the icon slot, painted only when the row is visible.
+    member val Sample : (Size * (Graphics -> Rectangle -> unit)) option = None with get,set
     /// Further icons after Icon, side by side, such as the other apps of a group. Not owned either.
     member val MoreIcons : Image list = [] with get,set
     /// Drawn when Icon is null.
@@ -167,6 +169,7 @@ type SettingsTreeList(columns:TreeListColumn list) as this =
     let mutable tooltipText = ""
     let mutable rowEditor : (TreeListItem * Control * bool) option = None
     let columns = List.toArray columns
+    let lastTextColumn = columns |> Array.tryFindIndexBack(fun column -> column.Kind=TextColumn) |> Option.defaultValue -1
     let smooth = new SmoothScroller((fun () -> offset),
                                     (fun value -> max 0 (min (max 0 (this.rowsHeight-this.viewport)) value)),
                                     (fun value -> offset <- value; this.updateScroll(); this.Invalidate()))
@@ -434,10 +437,14 @@ type SettingsTreeList(columns:TreeListColumn list) as this =
         let left = cell.X+this.textLeft level
         let right = cell.Right-Dpi.scale (this.CellGap/2)
         let iconLeft = if this.IconsAfterName then right-this.iconStripWidth else left
-        let iconBox = Rectangle(iconLeft,top+(this.rowHeight-size)/2+Dpi.scale this.IconOffsetY,size,size)
+        let width,height =
+            match item.Sample with
+            | Some(dimensions,_) -> Dpi.scale dimensions.Width,Dpi.scale dimensions.Height
+            | None -> size,size
+        let iconBox = Rectangle(iconLeft,top+(this.rowHeight-height)/2+Dpi.scale this.IconOffsetY,width,height)
         // Names line up with the widest strip of icons in the visible rows.
-        let hasIcon = not (isNull item.Icon) || item.Glyph<>NoGlyph || item.Swatch.IsSome
-        let x = if hasIcon && not this.IconsAfterName then left+this.iconStripWidth+Dpi.scale 8 else left
+        let hasIcon = item.Sample.IsSome || not (isNull item.Icon) || item.Glyph<>NoGlyph || item.Swatch.IsSome
+        let x = if hasIcon && not this.IconsAfterName then left+max width this.iconStripWidth+Dpi.scale 8 else left
         let edge = if this.IconsAfterName then iconLeft-Dpi.scale 8 else right
         iconBox,Rectangle(x,top,max 1 (edge-x),this.rowHeight)
 
@@ -1021,7 +1028,10 @@ type SettingsTreeList(columns:TreeListColumn list) as this =
                     let iconBox,bounds = this.nameLayout(item,level,top)
                     let editing = rowEditor |> Option.exists(fun (row,_,_) -> Object.ReferenceEquals(row,item))
                     let hidesIcon = rowEditor |> Option.exists(fun (row,_,includeIcon) -> includeIcon && Object.ReferenceEquals(row,item))
-                    if not hidesIcon && not (isNull item.Icon) then
+                    if not hidesIcon && item.Sample.IsSome then
+                        let _,paint = item.Sample.Value
+                        paint g iconBox
+                    elif not hidesIcon && not (isNull item.Icon) then
                         g.InterpolationMode <- InterpolationMode.HighQualityBicubic
                         g.DrawImage(item.Icon,iconBox)
                         item.MoreIcons |> List.iteri(fun index icon ->
@@ -1189,7 +1199,9 @@ type SettingsTreeList(columns:TreeListColumn list) as this =
                         else 0
                     let half = Dpi.scale (this.CellGap/2)
                     let right = cell.Right - (if columns.[column].RightAligned then Dpi.scale columns.[column].RightPadding else half)
-                    let bounds = Rectangle(cell.X+half,top,max 1 (right-cell.X-half-reserve),rowHeight)
+                    let swatch = column=lastTextColumn && item.ValueSwatch.IsSome
+                    let left = cell.X+half+(if swatch && not columns.[column].RightAligned then Dpi.scale 20 else 0)
+                    let bounds = Rectangle(left,top,max 1 (right-left-reserve),rowHeight)
                     let font =
                         if column=columns.Length-1 && item.SmallValue then SettingsUi.font (SettingsUi.smallTextFamily this.Font.FontFamily.Name) (this.Font.SizeInPoints*0.86f) FontStyle.Regular
                         else this.Font
@@ -1215,7 +1227,7 @@ type SettingsTreeList(columns:TreeListColumn list) as this =
                     else
                         SettingsTreeList.drawMarked(g,item.value column,item.highlights column,bounds,flags,font,color,p)
                     // The colour's dot before its code, with a faint rim, as the settings pages' colour box draws it.
-                    if column=columns.Length-1 && item.ValueSwatch.IsSome then
+                    if swatch then
                         let side = Dpi.scale 16
                         let dot = Rectangle(bounds.Left-side-Dpi.scale 4,top+(rowHeight-side)/2,side,side)
                         use fill = new SolidBrush(item.ValueSwatch.Value)

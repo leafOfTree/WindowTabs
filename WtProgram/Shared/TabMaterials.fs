@@ -6,6 +6,82 @@ open System.Drawing.Drawing2D
 open System.Drawing.Imaging
 open System.Windows.Forms
 
+/// Follow the actual tab curves so the ink also fits floating tabs and narrow stacks.
+module internal TabSketch =
+    let private unitSize() = float32 (Dpi.scaleF 1.0)
+
+    /// Fixed samples keep the strokes still across repaints, hover and drag.
+    let private wobble i =
+        let n = (i*7919+137) % 997
+        float32 ((n*n)%101-50) / 50.f
+
+    /// Side marks share the same span and stay clear of the rounded corners.
+    let columnSpan (box:RectangleF) =
+        let height = min (16.f*unitSize()) (box.Height*0.6f)
+        box.Top+(box.Height-height)/2.f,height
+
+    let frame (g:Graphics) (path:GraphicsPath) (ink:Color) active floating inColumn atStart =
+        let box = path.GetBounds()
+        let u = unitSize()
+        if box.Width>4.f*u && box.Height>4.f*u then
+            let state = g.Save()
+            try
+                g.SmoothingMode <- SmoothingMode.AntiAlias
+                use flat = path.Clone() :?> GraphicsPath
+                flat.Flatten(null,0.32f*u)
+                let points = flat.PathPoints
+                // The two sides of a joined or folder tab end at the window.
+                // Leave that edge open, but close a floating pill all the way round.
+                let line = ResizeArray<PointF>()
+                for i in 1..(if floating then points.Length else points.Length-1) do
+                    let a,b = points.[i-1],points.[i%points.Length]
+                    let dx,dy = b.X-a.X,b.Y-a.Y
+                    let steps = max 1 (int (ceil (max (abs dx) (abs dy)/(6.f*u))))
+                    for j in 0..steps-1 do
+                        let t = float32 j / float32 steps
+                        line.Add(PointF(a.X+dx*t,a.Y+dy*t))
+                line.Add(if floating then points.[0] else Array.last points)
+                let trace seed inset drift width (color:Color) =
+                    let sx,sy = 1.f-2.f*inset/box.Width,1.f-2.f*inset/box.Height
+                    let stroke = Array.init line.Count (fun i ->
+                        let p = line.[i]
+                        PointF(box.Left+inset+(p.X-box.Left)*sx+drift*wobble (seed+i),
+                               box.Top+inset+(p.Y-box.Top)*sy+drift*wobble (seed+i+51)))
+                    use pen = new Pen(color,width,LineJoin=LineJoin.Round)
+                    g.DrawLines(pen,stroke)
+                trace 1 (0.65f*u) (0.38f*u) (1.15f*u) ink
+                trace 38 (1.25f*u) (0.75f*u) (0.72f*u) (Color.FromArgb(172,ink))
+                if not active then
+                    g.SetClip(path,CombineMode.Intersect)
+                    let sign = if atStart then 1.f else -1.f
+                    use pen = new Pen(Color.FromArgb(185,ink),0.85f*u)
+                    if inColumn then
+                        let top,height = columnSpan box
+                        let edge = if atStart then box.Left else box.Right
+                        let x = edge+sign*1.5f*u
+                        for i in 0..3 do
+                            let y = top+height*0.27f*float32 i
+                            g.DrawLine(pen,x,y,x+sign*(3.2f+0.2f*wobble i)*u,y+height*0.19f)
+                    else
+                        let edge = if atStart then box.Top else box.Bottom
+                        let y = edge + sign*(if floating then 1.7f*u else 0.4f*u)
+                        let depth = min (3.6f*u) (box.Height*0.12f)
+                        for i in 0..int (box.Width/(6.f*u))-1 do
+                            let x = box.Left+(1.5f+6.f*float32 i+0.5f*wobble i)*u
+                            g.DrawLine(pen,x,y,x+depth*(1.2f+0.2f*wobble (i+7)),y+sign*depth*(1.f+0.15f*wobble i))
+            finally g.Restore state
+
+    let underline (g:Graphics) (color:Color) (left:float32) (right:float32) (y:float32) =
+        let u = unitSize()
+        if right>left then
+            let span = right-left
+            use pen = new Pen(color,1.65f*u,StartCap=LineCap.Round,EndCap=LineCap.Round)
+            g.DrawBezier(pen,left,y,left+span*0.3f,y-u,left+span*0.7f,y-0.6f*u,right,y+0.4f*u)
+            pen.Width <- 0.85f*u
+            let steps = max 2 (int (span/(2.f*u)))
+            g.DrawLines(pen,Array.init (steps+1) (fun i ->
+                PointF(left+span*float32 i/float32 steps,y+(0.45f+0.55f*wobble i)*u)))
+
 /// A strip shares one grain pattern. Only immutable light levels cross group
 /// threads, never GDI objects, user colours or screen coordinates.
 module TabMaterials =
@@ -128,6 +204,7 @@ module TabMaterials =
 
     let offset x y (a:TabAppearanceInfo) =
         match a.tabEffects.fill with
+        | MaterialFill((Sketch | Decorative _),_) -> a
         | MaterialFill(kind,p) ->
             {a with tabEffects={a.tabEffects with fill=MaterialFill(kind,Point(p.X+x,p.Y+y))}}
         | ImageFill(_,(AcrossStrip | RepeatImage),box) when not box.IsEmpty ->
@@ -150,11 +227,22 @@ module TabMaterials =
         let repeat = layout=RepeatImage
         let scaleX = float sw/max 1.0 (float box.Width)
         let scaleY = float sh/max 1.0 (float box.Height)
-        let scale = if repeat then max scaleX scaleY else min scaleX scaleY
-        let coordinate origin span count =
+        // Fit paired panoramas to the row height. On very wide rows keep the
+        // central subject round and extend only the landscape on either side.
+        let panorama = layout=AcrossStrip && image.Side.IsSome
+        let scale = if panorama then scaleY elif repeat then max scaleX scaleY else min scaleX scaleY
+        let coordinate origin span count extend =
             let offset = if repeat then -0.5 else (float (count-1)-span*scale)*0.5
+            let centre = float (count-1)*0.5
+            let inner = float count*0.1
+            let wing = if extend then (float count*0.5-inner)/(span*scale*0.5-inner) else 1.0
             fun i ->
                 let value = (float i-origin)*scale+offset
+                let value =
+                    if not extend then value
+                    elif value<centre-inner then centre-inner+(value-centre+inner)*wing
+                    elif value>centre+inner then centre+inner+(value-centre-inner)*wing
+                    else value
                 let value =
                     if repeat then
                         let period = count*256
@@ -164,7 +252,8 @@ module TabMaterials =
                 let lo = value >>> 8
                 let hi = if lo+1<count then lo+1 elif repeat then 0 else lo
                 struct (lo,hi,value &&& 255)
-        coordinate (float box.Left) (float box.Width) sw,coordinate (float box.Top) (float box.Height) sh
+        coordinate (float box.Left) (float box.Width) sw (panorama && scaleX<scaleY),
+        coordinate (float box.Top) (float box.Height) sh false
 
     /// An icon has no bold title to help it stand out. Leave more light on its
     /// selected slot. Neutral grey keeps hover between rest and selection on
@@ -294,6 +383,7 @@ module TabMaterials =
             let subtle = active || not (Theme.darkBar (shade 0))
             grain carbon.Value origin (fun i -> shade (if subtle then i/2 else i)) bounds
         | Blueprint -> grid origin shade
+        | Sketch | Decorative _ -> new SolidBrush(shade 0) :> Brush
         | _ when bounds.Width<1.f || bounds.Height<1.f -> new SolidBrush(shade 0) :> Brush
         | HolographicFoil ->
             let tint v = shade (if active then v else v/6)
@@ -364,11 +454,24 @@ module TabMaterials =
             if kind=Blueprint || kind=Filmstrip then details g path bounds kind ink shade
         | _ -> ()
 
+    /// The strip and its end cap share a backing even when the sheets alternate.
+    let motifBar motif (a:TabAppearanceInfo) =
+        match motif with
+        | TabMotif.Cassette | TabMotif.MagicCards -> a.tabBorderColor
+        | TabMotif.Stitch when Theme.darkBar a.tabNormalBgColor -> a.tabBorderColor
+        | TabMotif.Sticky | TabMotif.Comic ->
+            let active = a.tabActiveBgColor
+            if TextContrast.luminance active<0.5 then Theme.blend 0.90 (Color.FromRGB 0x191A1E) active
+            else Theme.blend 0.92 (Color.FromRGB 0xEEECE9) active
+        | _ -> a.tabNormalBgColor
+
     let barBrush (a:TabAppearanceInfo) color (path:GraphicsPath) =
         match a.tabEffects.fill with
         | ImageFill(image,((AcrossStrip | RepeatImage) as layout),frame)
             when not frame.IsEmpty && color=a.tabNormalBgColor && not SystemInformation.HighContrast ->
             photo image layout frame (path.GetBounds()) path color (photoTone false false false)
+        | MaterialFill(Decorative motif,_) when color=a.tabNormalBgColor && not SystemInformation.HighContrast ->
+            new SolidBrush(motifBar motif a) :> Brush
         | MaterialFill(kind,p) when color=a.tabNormalBgColor && not SystemInformation.HighContrast ->
             let ink = defaultArg a.tabEffects.inactiveTextColor (Theme.blend 0.3 color a.tabTextColor)
             surface kind p false (ramp kind (TextContrast.readable ink color) color) (path.GetBounds())

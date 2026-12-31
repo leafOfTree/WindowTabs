@@ -487,6 +487,20 @@ Settings.tabColors	Color de la pestaña
 Settings.customTabColor	Personalizado…
 Settings.clearTabColor	Quitar color
 Settings.rememberTabColor	Recordar el color de la pestaña para esta aplicación
+Settings.rememberTitleColor	Recordar el color de este título
+Settings.rememberTitlePartColor	Recordar el color si el título contiene…
+Settings.titleContains	El título contiene
+Settings.titlePartHint	Usar este color en cualquier aplicación si el título contiene este texto.
+Settings.titleExactHint	Usar este color para el mismo título completo en cualquier aplicación. Repite la acción para quitar la regla.
+Settings.titlePartNoMatch	El título actual no contiene este texto. Puedes guardar la regla para las ventanas que coincidan.
+Settings.manageTitleColors	Gestionar colores por título…
+Settings.savedTitleColors	Colores guardados por título
+Settings.addTitleColor	Añadir
+Settings.titleColorText	Texto que buscar
+Settings.titleColorDuplicate	Esta condición de título ya existe. Edita la regla existente.
+Settings.titleColorChanged	La regla cambió o se eliminó. Vuelve a abrir el editor.
+Settings.titleCondition	Condición del título
+Settings.noTitleColors	No hay colores guardados por título.
 Settings.rememberGroupColor	Recordar el color de la pestaña para este grupo
 Settings.tabColorNames.0	Gris
 Settings.tabColorNames.1	Azul
@@ -1523,10 +1537,22 @@ Themes.glass	Vidrio esmerilado
 Themes.materials	Materiales
 Themes.metal	Metal cepillado
 Themes.wood	Vetas de madera
+Themes.mountainLake	Lago de montaña
 Themes.carbon	Fibra de carbono
 Themes.foil	Lámina holográfica
 Themes.blueprint	Plano técnico
 Themes.film	Tira de película
+Themes.sketch	Boceto
+Themes.pixel	Arte píxel
+Themes.sticky	Notas adhesivas
+Themes.crystal	Cristal
+Themes.lcd	LCD retro
+Themes.stitch	Costura
+Themes.ink	Aguada
+Themes.win95	Windows 95
+Themes.comic	Cómic
+Themes.cassette	Casete
+Themes.neon	Neón
 Themes.celadon	Esmalte celadón
 Themes.gold	Oro cepillado
 Themes.blurRadius	Desenfoque del fondo de escritorio

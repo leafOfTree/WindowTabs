@@ -236,6 +236,7 @@ type Settings(isStandAlone, ?saveDelay:int) as this =
                             settingsJson.getObject("appTabColors").def(JObject()).Properties()
                             |> Seq.choose(fun p -> if p.Value.Type=JTokenType.String then Theme.parseTabColor (p.Value.Value<string>()) |> Option.map(fun color -> p.Name,Theme.formatTabColor color) else None)
                             |> Map.ofSeq
+                        tabTitleColors = TitleColors.read settingsJson
                         appTabPositions =
                             settingsJson.getObject("appTabPositions").def(JObject()).Properties()
                             |> Seq.choose(fun p ->
@@ -388,6 +389,7 @@ type Settings(isStandAlone, ?saveDelay:int) as this =
             for KeyValue(path,color) in settings.appTabColors do
                 Theme.parseTabColor color |> Option.iter(fun parsed -> appColors.[path] <- JValue(Theme.formatTabColor parsed))
             settingsJson.setObject("appTabColors",appColors)
+            settingsJson.["tabTitleColors"] <- TitleColors.write settings.tabTitleColors
             let appPositions = JObject()
             for KeyValue(path,fraction) in settings.appTabPositions do appPositions.[path] <- JValue(fraction)
             settingsJson.setObject("appTabPositions",appPositions)

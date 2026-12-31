@@ -2,8 +2,8 @@
 
 ## 1. Goals and invariants
 
-The registry includes eleven presets in Colors and 31 additional themes.
-All 42 have light and dark variants. Either
+The registry includes eleven presets in Colors and 44 additional themes.
+All 55 have light and dark variants. Either
 interface mode can display any variant, including either Manual colors palette.
 Choose a theme in Appearance or search its name in the command palette.
 The JSON reader and writer support
@@ -79,7 +79,8 @@ All dimensions are stored in logical pixels and scaled at the point of use with
 `Dpi.scale`.
 
 ```fsharp
-type TabMaterial = BrushedMetal | WoodGrain | CarbonFiber | HolographicFoil | Blueprint | Filmstrip
+type TabMotif = Pixel | Sticky | Crystal | LCD | Stitch | Ink | Win95 | Comic | Cassette | Neon | MagicCards
+type TabMaterial = BrushedMetal | WoodGrain | CarbonFiber | HolographicFoil | Blueprint | Filmstrip | Sketch | Decorative of TabMotif
 type TabImageLayout = RepeatImage | AcrossStrip | ActiveOnlyImage | EachTab
 
 type TabFillStyle =
@@ -474,6 +475,30 @@ copies stay in **My themes**, including gradients with just one variant.
 | `blueprint` | dark | `#1255B0` | `#102947` | `#17467B` | `#42739C` | `#E5F8FF` | `#F5FCFF` | `#C9EFFF` | `#82DAFF` | Blueprint |
 | `filmstrip` | light | `#FFBE70` | `#F4E7D8` | `#ECD2B1` | `#CEAF89` | `#452A19` | `#371906` | `#593825` | `#8A3B0E` | Filmstrip |
 | `filmstrip` | dark | `#FFBE70` | `#302622` | `#533526` | `#8E6953` | `#FFEACB` | `#371906` | `#FFE4C7` | `#73441B` | Filmstrip |
+| `sketch` | light | `#FFFEFA` | `#EEEFF1` | `#DFEAF6` | `#212228` | `#222329` | `#16171A` | `#292A2F` | `#0074E0` | Sketch, Edge |
+| `sketch` | dark | `#242529` | `#393A3F` | `#414D5D` | `#F4F3F0` | `#EFEFF1` | `#FFFFFF` | `#F3F3F5` | `#399FFF` | Sketch, Edge |
+| `pixel` | light | `#235BEB` | `#E4E7FF` | `#D3E1FF` | `#171B4D` | `#101538` | `#FFFFFF` | `#101538` | `#BEF6FF` | Pixel Art, Off |
+| `pixel` | dark | `#362181` | `#201944` | `#493B80` | `#937CFF` | `#EAE9FF` | `#FFFFFF` | `#EAE9FF` | `#3FEFFF` | Pixel Art, Off |
+| `sticky-notes` | light | `#C3F1D1` | `#FFE7A2` | `#CEEFFF` | `#FFBFAE` | `#352816` | `#123A24` | `#32220C` | `#783E1A` | Sticky Notes, Off |
+| `sticky-notes` | dark | `#195D48` | `#E8AB53` | `#3D526D` | `#D68568` | `#211607` | `#FFFFFF` | `#211607` | `#FFF1AF` | Sticky Notes, Off |
+| `crystal` | light | `#BFE6FF` | `#E5F0FF` | `#D7DEFF` | `#87A4D6` | `#162949` | `#071D40` | `#243759` | `#1456BD` | Crystal, Off |
+| `crystal` | dark | `#11388A` | `#172952` | `#284578` | `#829DDD` | `#E2ECFF` | `#FFFFFF` | `#E2ECFF` | `#45DFFF` | Crystal, Off |
+| `retro-lcd` | light | `#293B14` | `#C9D78C` | `#52642A` | `#667344` | `#1D2D0B` | `#ECFF91` | `#1D2D0B` | `#DCFC78` | Retro LCD, Off |
+| `retro-lcd` | dark | `#BCF654` | `#1D3313` | `#71943B` | `#83BB48` | `#C9FC75` | `#15250F` | `#C9FC75` | `#304800` | Retro LCD, Off |
+| `stitch` | light | `#955129` | `#EFC78E` | `#AC6739` | `#633917` | `#371F13` | `#FFFFFF` | `#371F13` | `#FFF0C7` | Stitch, Off |
+| `stitch` | dark | `#633923` | `#182E4A` | `#694531` | `#130F0F` | `#FFF3DC` | `#FFFFFF` | `#FFF3DC` | `#FFE3BC` | Stitch, Off |
+| `ink-wash` | light | `#FFF9EC` | `#F3F0E8` | `#FDEAD9` | `#30302F` | `#333436` | `#171815` | `#353433` | `#CC2D21` | Ink Wash, Off |
+| `ink-wash` | dark | `#262728` | `#18191C` | `#414041` | `#E9E5DB` | `#EBE9E4` | `#FFFAF0` | `#EBE9E4` | `#FF5444` | Ink Wash, Off |
+| `windows-95` | light | `#DADADA` | `#C0C0C0` | `#E4E4E4` | `#393939` | `#111111` | `#000000` | `#111111` | `#000080` | Windows 95, Off |
+| `windows-95` | dark | `#555866` | `#393E49` | `#666D7E` | `#101010` | `#F4F4F4` | `#FFFFFF` | `#F4F4F4` | `#D5E6FF` | Windows 95, Off |
+| `comic` | light | `#FFDD21` | `#87DAFF` | `#FFAE45` | `#FF707D` | `#110B1B` | `#110B1B` | `#110B1B` | `#14111B` | Comic, Off |
+| `comic` | dark | `#FF469F` | `#287BFF` | `#FFB847` | `#43E6FF` | `#090B17` | `#100914` | `#080910` | `#090916` | Comic, Off |
+| `cassette` | light | `#FFFBEB` | `#ECE4D3` | `#FFE7B6` | `#978570` | `#322820` | `#171514` | `#322820` | `#D63213` | Cassette, Off |
+| `cassette` | dark | `#FFF7E4` | `#D8CFBA` | `#FFF0B8` | `#242426` | `#282426` | `#111114` | `#282426` | `#CE3112` | Cassette, Off |
+| `neon` | light | `#FFF1FB` | `#F9FBFF` | `#E1F4FF` | `#0080F4` | `#142545` | `#39082F` | `#142545` | `#CB009E` | Neon, Off |
+| `neon` | dark | `#290C2A` | `#071128` | `#143059` | `#18DCFF` | `#DCF8FF` | `#FFFFFF` | `#DCF8FF` | `#FF20CE` | Neon, Off |
+| `magic-cards` | light | `#F1CFA3` | `#DCB893` | `#FFE3BB` | `#161519` | `#2A231C` | `#211C18` | `#393029` | `#00586B` | Magic cards, Off |
+| `magic-cards` | dark | `#503A30` | `#302421` | `#614536` | `#101116` | `#F4EAD2` | `#FFF6DF` | `#E4D9C1` | `#40ECFF` | Magic cards, Off |
 | `celadon-gradient` | light | `#147964` | `#E3F1EB` | `#397B6D` | `#B1CEC2` | `#183E34` | `#FAFFFB` | `#2C5347` | `#E6EFED` | Gradient `#08463F` at 90° |
 | `celadon-gradient` | dark | `#D0F7E4` | `#162E2C` | `#80B6A7` | `#395550` | `#E0F5EC` | `#0A2D25` | `#BCD9CF` | `#377062` | Gradient `#58C4A6` at 90° |
 | `black-gold` | light | `#E3B158` | `#F0ECE4` | `#EED19B` | `#C9BFA9` | `#332A1A` | `#2B1D08` | `#544B38` | `#63440F` | Brushed Metal |
@@ -482,6 +507,8 @@ copies stay in **My themes**, including gradients with just one variant.
 | `brushed-metal` | dark | `#AEC3D9` | `#262F3A` | `#8297AF` | `#60758B` | `#E8F1FE` | `#061629` | `#E2ECFA` | `#2C5076` | Brushed Metal |
 | `wood-grain` | light | `#FFE1AC` | `#D49F67` | `#F0BE85` | `#A46F44` | `#381C0E` | `#381805` | `#391C0B` | `#884019` | Wood Grain |
 | `wood-grain` | dark | `#7A4222` | `#321C14` | `#58311F` | `#875234` | `#FFEFD7` | `#FFF5E1` | `#F5D7B4` | `#FFBB70` | Wood Grain |
+| `mountain-lake` | light | `#FBE4C9` | `#B7E2DD` | `#FFEFD9` | `#427583` | `#143746` | `#FFFFFF` | `#F3FCFF` | `#12394D` | Panorama with side image, Edge |
+| `mountain-lake` | dark | `#314470` | `#152441` | `#394F73` | `#778CB3` | `#E5F2FF` | `#FFFFFF` | `#E5F2FF` | `#8FE9FF` | Panorama with side image, Edge |
 | `sunrise-gradient` | light | `#FF976E` | `#F9EBE0` | `#FFDCB9` | `#E1C3AE` | `#542F1E` | `#431F0D` | `#7D513D` | `#6A3018` | `Gradient(#FF976E -> #FFE36F, 16°)` |
 | `sunrise-gradient` | dark | `#FF7946` | `#281C19` | `#463027` | `#160F0F` | `#FFEAD4` | `#341604` | `#E0B69B` | `#402D14` | `Gradient(#FF7946 -> #FFD343, 16°)` |
 | `sakura-gradient` | light | `#FFC6AC` | `#F9E9F1` | `#FFDBE8` | `#E9C2D6` | `#622742` | `#50162D` | `#89506D` | `#9C2F59` | `Gradient(#FFC6AC -> #F994CF, 340°)` |
@@ -516,7 +543,7 @@ or `Theme.darkPalette.tabFlashBgColor`.
 | Modify | `WtProgram/Shared/SettingsCatalog.fs` | Offer Edge, Bar, Side, Outline and Off as defaults for themes without a local indicator |
 | Modify | `WtProgram/Shared/Theme.fs` | Resolve effects in `Theme.resolveWith`, force `TabEffects.plain` in High Contrast and keep the solid `Theme.resolve` entry point |
 | **Add** | `WtProgram/Shared/TabTheme.fs` (after `Theme.fs`) | Declarative types, colour token resolution, JSON v1 read/write and validation |
-| **Add** | `WtProgram/Shared/TabThemeBuiltins.fs` (after `TabTheme.fs`) | Definitions for 42 paired themes and the retired Underline and Minimal Outline presets |
+| **Add** | `WtProgram/Shared/TabThemeBuiltins.fs` (after `TabTheme.fs`) | Definitions for 55 paired themes and the retired Underline and Minimal Outline presets |
 | Modify | `WtProgram/Shared/ThemePresets.fs` | Introduce key-based `ThemeRegistry`, keeping compatibility members and `SystemAccent` logic |
 | Modify | `WtProgram/Shared/ThemeService.fs` | Resolve both `TabPalette` and `TabEffects` via `ThemeRegistry` |
 | Modify | `WtProgram/Shared/AppearanceEditing.fs` | Select themes by ID and pair untouched profiles |
@@ -652,13 +679,13 @@ The manager and the quick picker use one catalogue. Each theme appears
 once. My themes contains only saved files in name order and disappears
 when empty. The checked row previews the applied variant. The current
 theme link in the footer opens its group and focuses that row without
-applying it again. New, More, Expand all and Collapse all stay in the
+applying it again. Search, New, More, Expand all and Collapse all stay in the
 fixed table header as the list scrolls. A mode change refreshes the
 samples without jumping to a different row. Built-in groups follow in the order
 Materials, Gradients, Special styles, Vivid, Colors and Editors. Manual colors
 keeps the reserved ID `custom` and appears last in Colors. These headings
 describe the visual result. Celadon Glaze belongs to Materials even though it uses a
-gradient. Blueprint and Filmstrip appear in Special styles. The file
+gradient. Blueprint, Filmstrip, Sketch and decorative fills appear in Special styles. The file
 categories stay unchanged and saved copies always appear in My themes.
 All sections start expanded. The gallery opens the active section
 when the applied theme ID changes, including a switch
@@ -670,7 +697,9 @@ toggles the same heading again. It cannot select a theme that moved under
 the pointer. Expand all and Collapse all have separate buttons, so a mixed
 list takes one click in either direction. Hovering a heading highlights its
 chevron. The applied theme keeps a filled check mark while keyboard focus
-and Find use an outline. Ctrl+F jumps to a matching row and can open its group.
+and Find use an outline. Ctrl+F focuses the search field. Typing jumps to
+a matching row and can open its group. An exact theme ID takes priority
+over partial names, aliases and authors.
 Folding, scrolling, finding a theme and moving keyboard focus leave the
 applied theme unchanged.
 
@@ -832,6 +861,12 @@ The v1 `image` fill stores `imagePng` and an `imageLayout` of `tile` (default), 
 `active` or `tab`. A theme contains no path or link and requires no network
 access at load time. Group threads share immutable premultiplied pixels.
 
+For `strip`, an optional `imageSidePng` pairs a panorama with a per-tab
+image for vertical docks. Both images share the variant's 88 KiB budget.
+The panorama fits the row height. Short rows crop the outer edges and
+wide rows extend the flanks while preserving the centre's aspect ratio.
+The same coordinate mapping samples title contrast and paints the strip.
+
 Tile scales the image uniformly to fit one complete copy inside the row.
 Sampling wraps in both directions from the row's top left. Vertical strips
 use one row height for the tile. Other placements scale the image to cover
@@ -854,8 +889,8 @@ high contrast bypass picture sampling.
 
 ### Procedural textures
 
-The v1 `fill` values `metal`, `wood`, `carbon`, `foil`, `blueprint` and
-`film` share a registry with the editor. The file stores the fill key
+The v1 `fill` values `metal`, `wood`, `carbon`, `foil`, `blueprint`, `film`
+`sketch` and the decorative fills share a registry with the editor. The file stores the fill key
 and palette. [TabMaterials.fs](../WtProgram/Shared/TabMaterials.fs)
 bounds the colour ramp against each tab's actual title colour and
 disposes brushes and bitmaps after painting.
@@ -865,7 +900,8 @@ Metal scratches, wood grain and the carbon weave use deterministic
 Blueprint uses a repeating grid with a major line every five cells.
 Its arcs follow the tab edge. Foil uses a diagonal blend with stronger
 reflections on the active tab. Film uses a warm blend and two rows of
-perforations scaled to the tab height. None of these textures require
+perforations scaled to the tab height. Sketch traces the tab path twice
+with fixed offsets, keeping the ink stable between paints. None of these textures require
 a background timer, a screen capture or an external image.
 
 ### Verification

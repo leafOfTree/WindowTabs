@@ -487,6 +487,20 @@ Settings.tabColors	Kolor karty
 Settings.customTabColor	Niestandardowy…
 Settings.clearTabColor	Usuń kolor
 Settings.rememberTabColor	Zapamiętaj kolor karty dla tej aplikacji
+Settings.rememberTitleColor	Zapamiętaj kolor dla tego tytułu
+Settings.rememberTitlePartColor	Zapamiętaj kolor, gdy tytuł zawiera…
+Settings.titleContains	Tytuł zawiera
+Settings.titlePartHint	Użyj tego koloru w każdej aplikacji, gdy tytuł zawiera ten tekst.
+Settings.titleExactHint	Użyj tego koloru dla takiego samego pełnego tytułu we wszystkich aplikacjach. Powtórz, aby usunąć regułę.
+Settings.titlePartNoMatch	Bieżący tytuł nie zawiera tego tekstu. Możesz zapisać regułę dla pasujących okien.
+Settings.manageTitleColors	Zarządzaj kolorami według tytułu…
+Settings.savedTitleColors	Kolory zapisane według tytułu
+Settings.addTitleColor	Dodaj
+Settings.titleColorText	Szukany tekst
+Settings.titleColorDuplicate	Taki warunek tytułu już istnieje. Edytuj istniejącą regułę.
+Settings.titleColorChanged	Reguła została zmieniona lub usunięta. Otwórz edytor ponownie.
+Settings.titleCondition	Warunek tytułu
+Settings.noTitleColors	Brak kolorów zapisanych według tytułu.
 Settings.rememberGroupColor	Zapamiętaj kolor karty dla tej grupy
 Settings.tabColorNames.0	Szary
 Settings.tabColorNames.1	Niebieski
@@ -1523,10 +1537,22 @@ Themes.glass	Matowe szkło
 Themes.materials	Materiały
 Themes.metal	Szczotkowany metal
 Themes.wood	Słoje drewna
+Themes.mountainLake	Górskie jezioro
 Themes.carbon	Włókno węglowe
 Themes.foil	Folia holograficzna
 Themes.blueprint	Plan techniczny
 Themes.film	Taśma filmowa
+Themes.sketch	Szkic
+Themes.pixel	Piksel art
+Themes.sticky	Karteczki
+Themes.crystal	Kryształ
+Themes.lcd	Retro LCD
+Themes.stitch	Przeszycia
+Themes.ink	Malarstwo tuszem
+Themes.win95	Windows 95
+Themes.comic	Komiks
+Themes.cassette	Kaseta
+Themes.neon	Neon
 Themes.celadon	Szkliwo seledynowe
 Themes.gold	Szczotkowane złoto
 Themes.blurRadius	Rozmycie tapety

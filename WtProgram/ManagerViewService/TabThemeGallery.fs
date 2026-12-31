@@ -16,7 +16,7 @@ module internal ThemeGallery =
         | UserTheme when theme.id=ThemePresets.customKey -> Family ClassicTheme
         | StyledTheme ->
             match Option.orElse theme.dark theme.light |> Option.map(fun variant -> variant.fill) with
-            | Some (MaterialSpec (Blueprint | Filmstrip)) -> Family StyledTheme
+            | Some (MaterialSpec (Blueprint | Filmstrip | Sketch | Decorative _)) -> Family StyledTheme
             | Some (GlassSpec _ | MaterialSpec _ | ImageSpec _) -> Materials
             | Some (GradientSpec _) -> if theme.id="celadon-gradient" then Materials else Gradients
             | Some SolidSpec | None -> Family StyledTheme
@@ -113,7 +113,7 @@ type private ThemeRow = {
         member row.Key = row.section,(row.theme |> Option.map(fun theme -> theme.id))
 
 /// The cursor can visit headings and search results without changing the applied theme.
-type private ThemeTable(settings:ISettings,create:SettingsIconButton,more:SettingsCombo) as this =
+type private ThemeTable(settings:ISettings,create:SettingsIconButton,more:SettingsCombo,searchBox:SettingsSearchBox) as this =
     inherit Control()
     let bar = new SettingsScrollBar(TabStop=false)
     let library = new Panel(Name="theme-library-actions",Tag="surface")
@@ -141,6 +141,7 @@ type private ThemeTable(settings:ISettings,create:SettingsIconButton,more:Settin
     let mutable hot = None
     let mutable overAction = None
     let mutable pressedAction = None
+    let mutable wheelPoint : Point option = None
     let header() = Dpi.scale 37
     let layoutActions() =
         let d = Dpi.scale
@@ -149,6 +150,8 @@ type private ThemeTable(settings:ISettings,create:SettingsIconButton,more:Settin
         collapseAll.SetBounds(this.Width-d 8-side,y,side,side)
         expandAll.SetBounds(collapseAll.Left-d 4-side,y,side,side)
         library.SetBounds(expandAll.Left-d 80,y,d 34+side,side)
+        let searchWidth = max (d 138) (min (d 240) (this.Width*28/100))
+        searchBox.SetBounds(library.Left-d 10-searchWidth,y,searchWidth,side)
         create.SetBounds(0,0,side,side)
         more.SetBounds(d 34,0,side,side)
     let rowHeight() = Dpi.scale 47
@@ -177,29 +180,37 @@ type private ThemeTable(settings:ISettings,create:SettingsIconButton,more:Settin
     let clamp value = max 0 (min value (maximum()))
     let headingColor (p:SettingsPalette) =
         if SystemInformation.HighContrast then p.background else Theme.blend 0.2 p.border p.background
+    let clearHover() =
+        hot <- None
+        overAction <- None
+        actionHint.Hide()
+        if this.Cursor<>Cursors.Default then this.Cursor <- Cursors.Default
     let applyOffset value =
         offset <- value
         bar.configure(maximum(),viewport(),offset)
-        hot <- None
-        overAction <- None
+        clearHover()
         pressedAction <- None
-        actionHint.Hide()
         this.Invalidate()
     let smooth = new SmoothScroller((fun () -> offset),clamp,applyOffset)
     let mutable remainder = 0
     let stop() =
         smooth.stop()
+        wheelPoint <- None
         remainder <- 0
     let scroll value =
+        wheelPoint <- None
         remainder <- 0
         smooth.jump value
-    let wheel (e:MouseEventArgs) =
+    let wheel point (e:MouseEventArgs) =
         let lines = SystemInformation.MouseWheelScrollLines
         let notch = if lines<0 then max 1 (viewport()-heading()) else Dpi.scale 18*lines
         // A high-resolution wheel can deliver less than one pixel per message.
         let distance = remainder-e.Delta*notch
         remainder <- distance%120
-        if distance/120<>0 then smooth.by (distance/120)
+        let delta = distance/120
+        if delta<>0 && (smooth.scrolling || clamp (offset+delta)<>offset) then
+            wheelPoint <- point
+            smooth.by delta
         match e with :? HandledMouseEventArgs as handled -> handled.Handled <- true | _ -> ()
 
     let arrange() =
@@ -309,6 +320,24 @@ type private ThemeTable(settings:ISettings,create:SettingsIconButton,more:Settin
         elif (bounds DuplicateTheme).Contains pt then Some DuplicateTheme
         elif (bounds DeleteTheme).Contains pt then row.secondary
         else None
+
+    let updateHover (pt:Point) showHint =
+        let next = hit pt
+        let action = next |> Option.bind(fun i -> actionAt i pt)
+        let clickable = action.IsSome || (next |> Option.exists(fun i -> canActivate i pt.X))
+        let pointer = if clickable then Cursors.Hand else Cursors.Default
+        if this.Cursor<>pointer then this.Cursor <- pointer
+        if next<>hot || overAction<>action then
+            hot <- next
+            overAction <- action
+            // MouseHover fires once for the whole table. Retarget the hint within a row too.
+            match next,action with
+            | Some i,Some command when showHint ->
+                let row = rows.[i]
+                let label = ThemeGallery.rowLabel row.theme.Value command
+                actionHint.Show(label,actionBounds (header()+row.top-offset) command)
+            | _ -> actionHint.Hide()
+            this.Invalidate()
 
     let showRowMenu index point =
         let row = rows.[index]
@@ -454,15 +483,19 @@ type private ThemeTable(settings:ISettings,create:SettingsIconButton,more:Settin
                 menuTarget <- None
                 actionRequested.Trigger(actions.[index-1],theme,side)
             | _ -> ())
-        this.Controls.AddRange([|bar;library;expandAll;collapseAll;rowMenu|])
+        this.Controls.AddRange([|bar;searchBox;library;expandAll;collapseAll;rowMenu|])
         for control in [library :> Control;create;more] do
             control.MouseDown.Add(fun _ -> stop())
-            control.MouseWheel.Add(wheel)
+            control.MouseWheel.Add(wheel None)
         expandAll.Click.Add(fun _ -> foldAll false)
         collapseAll.Click.Add(fun _ -> foldAll true)
         bar.changed.Add(scroll)
         bar.MouseDown.Add(fun _ -> stop())
-        bar.MouseWheel.Add(wheel)
+        bar.MouseWheel.Add(wheel None)
+        smooth.settled.Add(fun () ->
+            let point = wheelPoint
+            wheelPoint <- None
+            point |> Option.iter(fun pt -> updateHover pt (Control.MouseButtons=MouseButtons.None)))
         this.VisibleChanged.Add(fun _ -> if not this.Visible then stop())
         this.Disposed.Add(fun _ ->
             (smooth :> IDisposable).Dispose()
@@ -535,10 +568,17 @@ type private ThemeTable(settings:ISettings,create:SettingsIconButton,more:Settin
             let found =
                 if cursor<0 then None
                 else matches |> Array.tryFindIndex(fun row -> row.Key=rows.[cursor].Key)
+            // An exact ID such as "custom" takes precedence over a partial
+            // alias such as "Custom image". Arrow keys still cycle all matches.
+            let exact =
+                if step<>0 then None
+                else matches |> Array.tryFindIndex(fun row ->
+                    String.Equals(row.theme.Value.id,query.Trim(),StringComparison.OrdinalIgnoreCase))
             let index =
-                match found with
-                | Some i -> (i+step+matches.Length)%matches.Length
-                | None -> if step<0 then matches.Length-1 else 0
+                match exact,found with
+                | Some i,_ -> i
+                | _,Some i -> (i+step+matches.Length)%matches.Length
+                | _ -> if step<0 then matches.Length-1 else 0
             let row = matches.[index]
             if folded.Contains row.section then
                 folded <- folded.Remove row.section
@@ -581,11 +621,13 @@ type private ThemeTable(settings:ISettings,create:SettingsIconButton,more:Settin
 
     override _.OnMouseWheel(e) =
         base.OnMouseWheel(e)
-        wheel e
+        wheel (Some e.Location) e
 
     override _.OnMouseDown(e) =
+        let moving = smooth.scrolling
         stop()
         base.OnMouseDown(e)
+        if moving then updateHover e.Location false
         actionHint.Hide()
         pressedAction <- None
         if e.Button=MouseButtons.Left then
@@ -615,30 +657,14 @@ type private ThemeTable(settings:ISettings,create:SettingsIconButton,more:Settin
 
     override _.OnMouseMove(e) =
         base.OnMouseMove(e)
-        let next = hit e.Location
-        let action = next |> Option.bind(fun i -> actionAt i e.Location)
-        let clickable = action.IsSome || (next |> Option.exists(fun i -> canActivate i e.X))
-        let pointer = if clickable then Cursors.Hand else Cursors.Default
-        if this.Cursor<>pointer then this.Cursor <- pointer
-        if next<>hot || overAction<>action then
-            hot <- next
-            overAction <- action
-            // MouseHover fires once for the whole table. Moving between glyphs
-            // must immediately retarget the hint, even within a single row.
-            match next,action with
-            | Some i,Some command when e.Button=MouseButtons.None ->
-                let row = rows.[i]
-                let label = ThemeGallery.rowLabel row.theme.Value command
-                actionHint.Show(label,actionBounds (header()+row.top-offset) command)
-            | _ -> actionHint.Hide()
-            this.Invalidate()
+        // Rows move under a stationary pointer. Resolve the final one only once.
+        if smooth.scrolling then wheelPoint <- Some e.Location
+        else updateHover e.Location (e.Button=MouseButtons.None)
 
     override _.OnMouseLeave(e) =
         base.OnMouseLeave(e)
-        hot <- None
-        overAction <- None
-        actionHint.Hide()
-        this.Cursor <- Cursors.Default
+        wheelPoint <- None
+        clearHover()
         this.Invalidate()
 
     override _.OnPaint(e) =
@@ -647,7 +673,7 @@ type private ThemeTable(settings:ISettings,create:SettingsIconButton,more:Settin
         g.Clear(p.surface)
         let font = SettingsUi.subsectionFont()
         let preview = tr Strings.Themes.preview
-        let room = library.Left-Dpi.scale 8
+        let room = searchBox.Left-Dpi.scale 8
         let split = min (titleWidth()+Dpi.scale 9) (max (room*2/5) (room-TextRenderer.MeasureText(preview,font).Width))
         let title = Rectangle(Dpi.scale 12,0,max 1 (split-Dpi.scale 20),header())
         ThemeUi.text g p.text font (tr Strings.Themes.all) title TextFormatFlags.Left
@@ -669,10 +695,10 @@ type private ThemeTable(settings:ISettings,create:SettingsIconButton,more:Settin
 type TabThemeGallery(settings:ISettings) as this =
     inherit Form()
     let search = new SettingsSearchInput(tr Strings.Themes.search,false,Name="theme-search",Tag="search-input")
-    let searchBox = new SettingsSearchBox(search,Visible=false)
+    let searchBox = new SettingsSearchBox(search)
     let create = ThemeGallery.action "theme-new" Strings.Themes.newTheme (ThemeGallery.glyph AddGlyph)
     let more = ThemeUi.choice "theme-more" (tr Strings.Themes.more) [|tr Strings.Themes.more|]
-    let table = new ThemeTable(settings,create,more)
+    let table = new ThemeTable(settings,create,more,searchBox)
     let restore = ThemeGallery.action "theme-restore" Strings.Themes.restore UndoIcon
     let close = ThemeUi.button "theme-close" (tr Strings.TabMenu.close)
     let status = new LinkLabel(AutoEllipsis=true,UseMnemonic=false,TextAlign=ContentAlignment.MiddleLeft,
@@ -703,8 +729,7 @@ type TabThemeGallery(settings:ISettings) as this =
         let d = Dpi.scale
         let edge = d 18
         let w,h = this.ClientSize.Width,this.ClientSize.Height
-        searchBox.SetBounds(edge,d 15,w-2*edge,d 35)
-        let top = if searchBox.Visible then searchBox.Bottom+d 10 else d 16
+        let top = d 16
         // The auto-sized Close button may need an extra pixel for its font.
         let side = max (d 34) close.PreferredSize.Height
         let y = h-d 17-side
@@ -727,7 +752,7 @@ type TabThemeGallery(settings:ISettings) as this =
         let notice,link =
             let theme,side = current()
             let reason = ThemeUi.overrideNotice settings
-            if searchBox.Visible && search.TextLength>0 && table.Selection.IsNone then tr Strings.Themes.noneFound,false
+            if search.TextLength>0 && table.Selection.IsNone then tr Strings.Themes.noneFound,false
             elif reason<>"" then reason,false
             elif ThemeDraft.variant side theme |> Option.exists ThemeUi.glassUnavailable then tr Strings.Themes.glassFallback,false
             else tr Strings.Themes.inUse+" · "+PaletteEditing.variantLabel side (tr theme.name),true
@@ -766,7 +791,6 @@ type TabThemeGallery(settings:ISettings) as this =
             reload (Some (fst (current())).id))
 
     let endFind() =
-        searchBox.Visible <- false
         search.Clear()
         table.Focus() |> ignore
         if table.Selection.IsNone then reload None else selectionChanged()
@@ -779,7 +803,7 @@ type TabThemeGallery(settings:ISettings) as this =
         match dialog.Saved with
         | Some id ->
             history <- None
-            if searchBox.Visible then endFind()
+            endFind()
             reload (Some id)
             table.Focus() |> ignore
         | None -> ()
@@ -850,7 +874,7 @@ type TabThemeGallery(settings:ISettings) as this =
             match TabThemeLibrary.duplicate settings theme with
             | Result.Error error -> report error
             | Ok file ->
-                if searchBox.Visible then endFind()
+                endFind()
                 reload (Some file.definition.id)
                 table.Focus() |> ignore
         | SaveThemeAs -> editor false theme dark None false
@@ -895,11 +919,11 @@ type TabThemeGallery(settings:ISettings) as this =
         status.Font <- ThemeUi.smallFont()
         status.Name <- "theme-status"
         status.LinkClicked.Add(fun _ ->
-            if searchBox.Visible then endFind()
+            endFind()
             reload (Some (fst (current())).id)
             table.Focus() |> ignore)
         this.CancelButton <- close
-        this.Controls.AddRange([|searchBox;table;status;restore;close|])
+        this.Controls.AddRange([|table;status;restore;close|])
         search.KeyDown.Add(fun e ->
             match e.KeyCode with
             | Keys.Up | Keys.Down ->
@@ -911,9 +935,8 @@ type TabThemeGallery(settings:ISettings) as this =
                 e.SuppressKeyPress <- true
             | _ -> ())
         search.TextChanged.Add(fun _ ->
-            if searchBox.Visible then
-                if String.IsNullOrWhiteSpace search.Text then reload None
-                else table.FindTheme search.Text 0)
+            if String.IsNullOrWhiteSpace search.Text then reload None
+            else table.FindTheme search.Text 0)
         table.Changed.Add(selectionChanged)
         table.Picked.Add(choose)
         // Act on the hovered row without applying it or moving the keyboard cursor.
@@ -933,7 +956,8 @@ type TabThemeGallery(settings:ISettings) as this =
         ThemeUi.bind this (fun () ->
             if (original settings.appearance).IsNone then history <- None
             let colors = SettingsColors.current()
-            status.LinkColor <- colors.muted
+            status.LinkColor <- colors.accentText
+            status.VisitedLinkColor <- colors.accentText
             status.ActiveLinkColor <- colors.accent
             reload None)
         this.ResumeLayout(false)
@@ -943,12 +967,10 @@ type TabThemeGallery(settings:ISettings) as this =
 
     override _.ProcessCmdKey(msg:byref<Message>,keys:Keys) =
         if keys=(Keys.Control ||| Keys.F) then
-            searchBox.Visible <- true
-            layout()
             search.Focus() |> ignore
             search.SelectAll()
             true
-        elif keys=Keys.Escape && searchBox.Visible then endFind(); true
+        elif keys=Keys.Escape && (search.Focused || search.TextLength>0) then endFind(); true
         elif keys=(Keys.Control ||| Keys.Z) && not search.Focused then restoreOriginal(); true
         elif keys=Keys.F5 then this.Run ReloadThemes; true
         elif keys=(Keys.Control ||| Keys.O) then this.Run ImportThemeFile; true

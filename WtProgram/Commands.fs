@@ -600,6 +600,7 @@ module Commands =
     let private setTabColor hwnd color =
         onTab (fun g hwnd -> g.run(SetTabColor(hwnd,Some color))) hwnd
         AppTabColors.chosen (processPath hwnd) color
+        TabTitleColors.chosen (TabTitleColors.editableTitle hwnd) color
         if (Services.program.getGroupColor hwnd).IsSome then Services.program.setGroupColor(hwnd,Some color)
     /// A colour of one's own, picked in the app's colour picker as the tab menu does: the tab
     /// takes each colour as it is picked, and Cancel or Esc gives it back the one it had.
@@ -619,15 +620,26 @@ module Commands =
     let private rememberTabColor hwnd =
         let path = processPath hwnd
         AppTabColors.save path (if AppTabColors.remembered path then None else currentTabColor hwnd)
+    let private titleColorRemembered hwnd = TabTitleColors.remembered (TabTitleColors.editableTitle hwnd)
+    /// As for the app, and not for a window without a title.
+    let private canRememberTitleColor hwnd =
+        hasGroup hwnd && not (String.IsNullOrWhiteSpace(TabTitleColors.editableTitle hwnd)) && (titleColorRemembered hwnd || (currentTabColor hwnd).IsSome)
+    /// Remembers the tab's colour for its title, or forgets the title's.
+    let private rememberTitleColor hwnd =
+        TabTitleColors.save (TabTitleColors.editableTitle hwnd) (if titleColorRemembered hwnd then None else currentTabColor hwnd)
+    let private titlePartChoice hwnd =
+        if not (hasGroup hwnd) then None else
+        TabTitleColors.partChoice hwnd (TabTitleColors.editableTitle hwnd) (currentTabColor hwnd)
     /// Something to keep for the group, or forget: a colour on the tab, or one the group keeps.
     let private canRememberGroupColor hwnd =
         hasGroup hwnd && Services.program.canKeepGroupColor hwnd && ((Services.program.getGroupColor hwnd).IsSome || (currentTabColor hwnd).IsSome)
     /// Keeps the tab's colour for its group, or forgets the group's.
     let private rememberGroupColor hwnd =
         Services.program.setGroupColor(hwnd,(if (Services.program.getGroupColor hwnd).IsSome then None else currentTabColor hwnd))
-    /// No colour on the tab, nor for its app or its group.
+    /// No colour on the tab, nor for its app, its title or its group.
     let private clearTabColor hwnd =
         AppTabColors.save (processPath hwnd) None
+        TabTitleColors.save (TabTitleColors.editableTitle hwnd) None
         Services.program.setGroupColor(hwnd,None)
         onTab (fun g hwnd -> g.run(SetTabColor(hwnd,None))) hwnd
     /// Whether an app's own switch is on, for the app of the window in front. `read` reaches the
@@ -818,21 +830,34 @@ module Commands =
         // the app, and none. The last three are actions of their own too, to be found by name.
         choosing "tab-color" Strings.Commands.tabColor TabCommands hasGroup (fun hwnd ->
             let current = currentTabColor hwnd
-            let remembered = AppTabColors.remembered (processPath hwnd)
-            // While the app remembers its colour, a colour chosen goes to every tab of the app that
-            // takes the app's colour, in any group, so they are tried with it; a tab with a colour
-            // of its own keeps it, as it will.
-            let followers =
-                if not remembered then []
+            let path = processPath hwnd
+            let remembered = AppTabColors.remembered path
+            let rules = Services.settings.getValue "tabTitleColors" :?> TabTitleColor list
+            let title = TabTitleColors.editableTitle hwnd
+            let remembersTitle = TitleColors.remembers rules title
+            let targetGroup = if (Services.program.getGroupColor hwnd).IsSome then groupOf hwnd else None
+            // Preview only tabs whose winning colour source will change when this choice is saved.
+            let follows sameGroup other =
+                if other=hwnd || (Services.program.getTabColorOverride other).IsSome then false
                 else
-                    let path = processPath hwnd
+                    let otherPath = processPath other
+                    let sameApp = AppIdentity.same path otherPath
+                    if not sameGroup && not remembersTitle && not (remembered && sameApp) then false
+                    else
+                        let matchedTitle =
+                            TitleColors.forApp rules otherPath |> Option.bind(fun lookup ->
+                                TabTitleColors.tryMatch other (fun name -> lookup name |> Option.map(fun _ -> name)))
+                        match matchedTitle with
+                        | Some name -> remembersTitle && String.Equals(title,name,StringComparison.OrdinalIgnoreCase)
+                        | None -> sameGroup || (remembered && sameApp && (Services.program.getGroupColor other).IsNone)
+            let followers =
+                if not remembered && not remembersTitle && targetGroup.IsNone then []
+                else
                     Services.desktop.groups.list |> List.filter live |> List.collect(fun group ->
-                        group.windows.list
-                        |> List.filter(fun other -> other<>hwnd && processPath other=path && (Services.program.getTabColorOverride other).IsNone)
-                        |> List.map(fun other -> group,other))
+                        let sameGroup = targetGroup |> Option.exists(fun target -> target.hwnd=group.hwnd)
+                        group.windows.list |> List.filter (follows sameGroup) |> List.map(fun other -> group,other))
             let colorFollowers color = for group,other in followers do group.run(SetTabColor(other,color))
-            // Tried on the tab, and on the tabs that follow the app's colour, the app's colour left
-            // as it is; then the tab's own colour, or none, put back, and the others follow the app.
+            // Preview with temporary overrides so Escape can restore each tab's normal source.
             let tryOn color = fun () ->
                 onTab (fun g hwnd -> g.run(SetTabColor(hwnd,color))) hwnd
                 colorFollowers color
@@ -840,7 +865,7 @@ module Commands =
             let undo = Some(fun () ->
                 onTab (fun g hwnd -> g.run(SetTabColor(hwnd,original))) hwnd
                 colorFollowers None)
-            // Chosen, the app's colour is the one shown: the others follow it again, as before.
+            // On commit the remembered colours take over from the preview.
             let choose color = fun () ->
                 setTabColor hwnd color
                 colorFollowers None
@@ -849,11 +874,18 @@ module Commands =
                         with shortcutKey=Some(groupKey "tab-color" index); swatch=Some(tabColour index); preview=Some(tryOn (Some(PaletteColor index))); undo=undo }
               yield choice (tr Strings.Settings.customTabColor) "" (fun () -> customTabColor hwnd)
               // Off with nothing to remember, as the tab menu greys it.
+              if canRememberTitleColor hwnd then
+                  yield keyed "remember-title-color" (choice (tr Strings.Settings.rememberTitleColor) (if titleColorRemembered hwnd then "✓" else "") (fun () -> rememberTitleColor hwnd))
+              match TabTitleColors.partChoice hwnd title current with
+              | Some(part,run) ->
+                  yield keyed "remember-title-part-color" (choice (tr (Strings.Settings.titlePartColorLabel part)) (if part.IsSome then "✓" else "") run)
+              | None -> ()
               if canRememberTabColor hwnd then
                   yield keyed "remember-tab-color" (choice (tr Strings.Settings.rememberTabColor) (if remembered then "✓" else "") (fun () -> rememberTabColor hwnd))
               if canRememberGroupColor hwnd then
                   yield keyed "remember-group-color" (choice (tr Strings.Settings.rememberGroupColor) (if (Services.program.getGroupColor hwnd).IsSome then "✓" else "") (fun () -> rememberGroupColor hwnd))
-              yield keyed "clear-tab-color" (choice (tr Strings.Settings.clearTabColor) "" (fun () -> clearTabColor hwnd)) ])
+              yield keyed "clear-tab-color" (choice (tr Strings.Settings.clearTabColor) "" (fun () -> clearTabColor hwnd))
+              yield keyed "manage-title-colors" (choice (tr Strings.Settings.manageTitleColors) "" (fun () -> TabTitleColors.manage hwnd)) ])
         { choosing "tab-icon" Strings.Commands.tabIcon TabCommands hasGroup (fun hwnd ->
             let target = groupOf hwnd
             let tabs =
@@ -870,9 +902,13 @@ module Commands =
         plain "restore-tab-icon" Strings.Commands.restoreTabIcon TabCommands (fun hwnd -> hasGroup hwnd && (Services.program.getTabIcon hwnd).IsSome)
             (onTab (fun g hwnd -> g.run(SetTabIcon(hwnd,None))))
         plain "custom-tab-color" Strings.Commands.customTabColor TabCommands hasGroup customTabColor
+        plain "remember-title-color" Strings.Commands.rememberTitleColor TabCommands canRememberTitleColor rememberTitleColor
+        plain "remember-title-part-color" Strings.Commands.rememberTitlePartColor TabCommands (titlePartChoice >> Option.isSome)
+            (fun hwnd -> titlePartChoice hwnd |> Option.iter(fun (_,run) -> run()))
         plain "remember-tab-color" Strings.Commands.rememberTabColor TabCommands canRememberTabColor rememberTabColor
         plain "remember-group-color" Strings.Commands.rememberGroupColor TabCommands canRememberGroupColor rememberGroupColor
         plain "clear-tab-color" Strings.Commands.clearTabColor TabCommands hasGroup clearTabColor
+        { plain "manage-title-colors" Strings.Commands.manageTitleColors TabCommands always (fun hwnd -> TabTitleColors.manage hwnd) with scope=Everywhere }
         plain "move-tab-left" Strings.Commands.moveTabLeft TabCommands hasOtherVisibleTabs (onTab(fun g hwnd -> g.run(MoveTab(hwnd,-1))))
         plain "move-tab-right" Strings.Commands.moveTabRight TabCommands hasOtherVisibleTabs (onTab(fun g hwnd -> g.run(MoveTab(hwnd,1))))
         { plain "new-group" { caption=Strings.GroupEditor.newGroup; description=Strings.Commands.newGroupDescription; keywords=Strings.Commands.addExisting.keywords } GroupCommands always (fun owner ->
@@ -1188,7 +1224,7 @@ module Commands =
                   CustomCommands.displayName custom.name custom.target,GestureCommand(CustomCommands.key custom) ]
     /// These follow the window across groups, but must not follow a reused HWND.
     let private tabIcons = Collections.Generic.Dictionary<IntPtr,ChoiceHistory<string option>>()
-    let private tabColors = Collections.Generic.Dictionary<IntPtr,ChoiceHistory<TabColorChoice option * TabColorChoice option * TabColorChoice option * IntPtr>>()
+    let private tabColors = Collections.Generic.Dictionary<IntPtr,ChoiceHistory<TabColorChoice option * TabColorChoice option * (string * TabColorChoice option) * TabColorChoice option * IntPtr>>()
     let forgetChoiceHistory hwnd =
         tabIcons.Remove hwnd |> ignore
         tabColors.Remove hwnd |> ignore
@@ -1204,14 +1240,18 @@ module Commands =
             let path = processPath hwnd
             let original = Services.program.getTabColorOverride hwnd
             let remembered = AppTabColors.colorOf path
+            let title = TabTitleColors.editableTitle hwnd
             let kept = Services.program.getGroupColor hwnd
-            let restore (before,appColor,groupColor,owner) =
+            let restore (before,appColor,(titleThen,titleColor),groupColor,owner) =
                 if remembered=Some color && Option.isSome appColor then AppTabColors.save path appColor
+                // The title pressed on: the window may show another by now.
+                if Option.isSome titleColor && TabTitleColors.colorOf titleThen=Some color then
+                    TabTitleColors.save titleThen titleColor
                 if kept=Some color && Option.isSome groupColor && owner=group.hwnd then
                     Services.program.setGroupColor(hwnd,groupColor)
                 group.run(SetTabColor(hwnd,before))
             (historyFor tabColors hwnd).Toggle(Theme.formatTabColor color,(original=Some color),
-                (original,remembered,kept,group.hwnd),(fun () -> setTabColor hwnd color),restore)) hwnd
+                (original,remembered,(title,TabTitleColors.colorOf title),kept,group.hwnd),(fun () -> setTabColor hwnd color),restore)) hwnd
 
     /// A shortcut acts on the foreground window and the current appearance, never on
     /// the preview or window captured when the shortcut was recorded.

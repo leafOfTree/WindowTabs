@@ -487,6 +487,20 @@ Settings.tabColors	Cor da aba
 Settings.customTabColor	Cor personalizada…
 Settings.clearTabColor	Remover cor
 Settings.rememberTabColor	Lembrar a cor da aba para este aplicativo
+Settings.rememberTitleColor	Lembrar a cor deste título
+Settings.rememberTitlePartColor	Lembrar a cor se o título contiver…
+Settings.titleContains	O título contém
+Settings.titlePartHint	Use esta cor em qualquer aplicativo quando o título contiver este texto.
+Settings.titleExactHint	Use esta cor para o mesmo título completo em qualquer aplicativo. Repita para remover a regra.
+Settings.titlePartNoMatch	O título atual não contém este texto. Você pode salvar a regra para as janelas correspondentes.
+Settings.manageTitleColors	Gerenciar cores por título…
+Settings.savedTitleColors	Cores salvas por título
+Settings.addTitleColor	Adicionar
+Settings.titleColorText	Texto a procurar
+Settings.titleColorDuplicate	Esta condição de título já existe. Edite a regra existente.
+Settings.titleColorChanged	Esta regra foi alterada ou excluída. Abra o editor novamente.
+Settings.titleCondition	Condição do título
+Settings.noTitleColors	Nenhuma cor salva por título.
 Settings.rememberGroupColor	Lembrar a cor da aba para este grupo
 Settings.tabColorNames.0	Cinza
 Settings.tabColorNames.1	Azul
@@ -1523,10 +1537,22 @@ Themes.glass	Vidro fosco
 Themes.materials	Materiais
 Themes.metal	Metal escovado
 Themes.wood	Veios de madeira
+Themes.mountainLake	Lago de montanha
 Themes.carbon	Fibra de carbono
 Themes.foil	Película holográfica
 Themes.blueprint	Planta técnica
 Themes.film	Tira de filme
+Themes.sketch	Esboço
+Themes.pixel	Pixel art
+Themes.sticky	Notas adesivas
+Themes.crystal	Cristal
+Themes.lcd	LCD retrô
+Themes.stitch	Costura
+Themes.ink	Pintura a tinta
+Themes.win95	Windows 95
+Themes.comic	Quadrinhos
+Themes.cassette	Fita cassete
+Themes.neon	Néon
 Themes.celadon	Esmalte celadon
 Themes.gold	Ouro escovado
 Themes.blurRadius	Desfoque do papel de parede

@@ -487,6 +487,20 @@ Settings.tabColors	لون علامة التبويب
 Settings.customTabColor	مخصص…
 Settings.clearTabColor	مسح اللون
 Settings.rememberTabColor	تذكّر اللون لهذا التطبيق
+Settings.rememberTitleColor	تذكّر اللون لهذا العنوان
+Settings.rememberTitlePartColor	تذكّر اللون إذا احتوى العنوان على…
+Settings.titleContains	يحتوي العنوان على
+Settings.titlePartHint	استخدم هذا اللون في أي تطبيق عندما يحتوي العنوان على هذا النص.
+Settings.titleExactHint	استخدم هذا اللون للعنوان الكامل نفسه في أي تطبيق. كرر الإجراء لإزالة القاعدة.
+Settings.titlePartNoMatch	لا يحتوي العنوان الحالي على هذا النص. يمكنك حفظ القاعدة لتطبيقها على النوافذ المطابقة.
+Settings.manageTitleColors	إدارة الألوان المحفوظة حسب العنوان…
+Settings.savedTitleColors	الألوان المحفوظة حسب العنوان
+Settings.addTitleColor	إضافة
+Settings.titleColorText	النص المطلوب مطابقته
+Settings.titleColorDuplicate	شرط العنوان موجود بالفعل. عدّل القاعدة الحالية.
+Settings.titleColorChanged	تم تغيير القاعدة أو حذفها. أعد فتح المحرر.
+Settings.titleCondition	شرط العنوان
+Settings.noTitleColors	لا توجد ألوان محفوظة حسب العنوان.
 Settings.rememberGroupColor	تذكّر اللون لهذه المجموعة
 Settings.tabColorNames.0	رمادي
 Settings.tabColorNames.1	أزرق
@@ -1523,10 +1537,22 @@ Themes.glass	زجاج مصنفر
 Themes.materials	المواد
 Themes.metal	معدن مصقول
 Themes.wood	عروق الخشب
+Themes.mountainLake	بحيرة جبلية
 Themes.carbon	ألياف الكربون
 Themes.foil	رقائق هولوغرافية
 Themes.blueprint	مخطط هندسي
 Themes.film	شريط سينمائي
+Themes.sketch	رسم يدوي
+Themes.pixel	فن البكسل
+Themes.sticky	ملاحظات لاصقة
+Themes.crystal	كريستال
+Themes.lcd	شاشة LCD قديمة
+Themes.stitch	غرز
+Themes.ink	رسم بالحبر
+Themes.win95	Windows 95
+Themes.comic	قصص مصورة
+Themes.cassette	شريط كاسيت
+Themes.neon	نيون
 Themes.celadon	طلاء سيلادون
 Themes.gold	ذهب مصقول
 Themes.blurRadius	تمويه خلفية سطح المكتب

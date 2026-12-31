@@ -487,6 +487,20 @@ Settings.tabColors	Цвет вкладки
 Settings.customTabColor	Пользовательский…
 Settings.clearTabColor	Убрать цвет
 Settings.rememberTabColor	Запомнить цвет вкладки для этого приложения
+Settings.rememberTitleColor	Запомнить цвет для этого заголовка
+Settings.rememberTitlePartColor	Запомнить цвет, если заголовок содержит…
+Settings.titleContains	Заголовок содержит
+Settings.titlePartHint	Использовать этот цвет в любом приложении, если заголовок содержит этот текст.
+Settings.titleExactHint	Использовать этот цвет при полном совпадении заголовка в любом приложении. Повторите, чтобы удалить правило.
+Settings.titlePartNoMatch	В текущем заголовке нет этого текста. Правило можно сохранить для окон с подходящим заголовком.
+Settings.manageTitleColors	Управление цветами по заголовку…
+Settings.savedTitleColors	Цвета по заголовку
+Settings.addTitleColor	Добавить
+Settings.titleColorText	Текст для поиска
+Settings.titleColorDuplicate	Такое условие уже есть. Измените существующее правило.
+Settings.titleColorChanged	Правило изменено или удалено. Откройте редактор заново.
+Settings.titleCondition	Условие для заголовка
+Settings.noTitleColors	Нет цветов, сохранённых по заголовку.
 Settings.rememberGroupColor	Запомнить цвет вкладки для этой группы
 Settings.tabColorNames.0	Серый
 Settings.tabColorNames.1	Синий
@@ -1523,10 +1537,22 @@ Themes.glass	Матовое стекло
 Themes.materials	Материалы
 Themes.metal	Шлифованный металл
 Themes.wood	Древесина
+Themes.mountainLake	Горное озеро
 Themes.carbon	Углеволокно
 Themes.foil	Голографическая фольга
 Themes.blueprint	Чертёж
 Themes.film	Киноплёнка
+Themes.sketch	Эскиз
+Themes.pixel	Пиксель-арт
+Themes.sticky	Стикеры
+Themes.crystal	Кристалл
+Themes.lcd	Ретро-ЖК
+Themes.stitch	Стежки
+Themes.ink	Тушь
+Themes.win95	Windows 95
+Themes.comic	Комикс
+Themes.cassette	Кассета
+Themes.neon	Неон
 Themes.celadon	Селадоновая глазурь
 Themes.gold	Шлифованное золото
 Themes.blurRadius	Размытие обоев

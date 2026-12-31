@@ -227,6 +227,60 @@ module AppTabColors =
     /// A colour chosen for one of the app's tabs: the app's own too, while it remembers one.
     let chosen path color = if remembered path then save path (Some color)
 
+/// A colour remembered for a window title, as `AppTabColors` does for an app.
+module TabTitleColors =
+    let rules() = Services.settings.getValue("tabTitleColors") :?> TabTitleColor list
+    let mutable manage : IntPtr -> unit = ignore
+    let remove rule =
+        let current = rules()
+        current |> List.tryFindIndex ((=) rule) |> Option.iter(fun index ->
+            Services.settings.setValue("tabTitleColors",box (List.removeAt index current)))
+    /// The short caption used for display would make titles with a long common prefix collide.
+    let titleOf (hwnd:IntPtr) =
+        let rec read (capacity:int) =
+            let text = System.Text.StringBuilder(capacity)
+            let count = WinUserApi.GetWindowText(hwnd,text,capacity)
+            if count<capacity-1 then text.ToString()
+            elif capacity>=32769 then ""
+            else read (min 32769 (capacity*2))
+        read 256
+    let private customName hwnd =
+        Services.program.getWindowNameOverride hwnd |> Option.filter (String.IsNullOrWhiteSpace >> not)
+    /// Editing a renamed tab leaves rules for its underlying window title intact.
+    let editableTitle hwnd = customName hwnd |> Option.defaultWith(fun () -> titleOf hwnd)
+    /// Even a partial match on the custom name takes priority over the window title.
+    let tryMatch hwnd lookup =
+        customName hwnd |> Option.bind lookup |> Option.orElseWith(fun () -> lookup (titleOf hwnd))
+    let matching rules path hwnd =
+        TitleColors.forApp rules path |> Option.bind (tryMatch hwnd)
+    let remembered title = TitleColors.remembers (rules()) title
+    /// The colour kept for exactly this title, whatever a pattern gives it.
+    let colorOf title = TitleColors.kept (rules()) title
+    let save title color =
+        // Nothing to forget: leave the settings file alone.
+        if Option.isSome color || remembered title then
+            Services.settings.setValue("tabTitleColors",box (TitleColors.set (rules()) title color))
+    /// Like the colour picker, the themed prompt is installed at startup.
+    let mutable promptPart : Rectangle -> string -> (string -> bool) -> (string -> unit) -> unit = fun _ _ _ _ -> ()
+    /// Both menu and palette target the title and colour visible when the choice was opened.
+    let partChoice hwnd title color =
+        let savePart part value =
+            Services.settings.setValue("tabTitleColors",box (TitleColors.setPart (rules()) part value))
+        match TitleColors.matchingPart (rules()) title,color with
+        | Some part,_ -> Some(Some part,fun () -> savePart part None)
+        | None,Some _ ->
+            Some(None,fun () ->
+                // Read the fallback once, without querying another window on every keystroke.
+                let original = customName hwnd |> Option.map(fun _ -> titleOf hwnd)
+                let matches part =
+                    TitleColors.containsPart title part || (original |> Option.exists(fun name -> TitleColors.containsPart name part))
+                promptPart (Win32Helper.GetVisibleWindowRectangle hwnd) title matches (fun part ->
+                    if TitleColors.validPart part then savePart part color))
+        | _ -> None
+
+    /// A colour chosen for a tab: its title's own too, while the title remembers one.
+    let chosen title color = if remembered title then save title (Some color)
+
 /// Where an app's tabs were dragged to along their row, in `appTabPositions` by its program's
 /// path as a share of the width left beside them: a new group of the app starts there.
 module AppTabPositions =

@@ -64,7 +64,19 @@ module TabTheme =
           CarbonFiber,"carbon",Strings.Themes.carbon
           HolographicFoil,"foil",Strings.Themes.foil
           Blueprint,"blueprint",Strings.Themes.blueprint
-          Filmstrip,"film",Strings.Themes.film ]
+          Filmstrip,"film",Strings.Themes.film
+          Sketch,"sketch",Strings.Themes.sketch
+          Decorative TabMotif.Pixel,"pixel",Strings.Themes.pixel
+          Decorative TabMotif.Sticky,"sticky-notes",Strings.Themes.sticky
+          Decorative TabMotif.Crystal,"crystal",Strings.Themes.crystal
+          Decorative TabMotif.LCD,"retro-lcd",Strings.Themes.lcd
+          Decorative TabMotif.Stitch,"stitch",Strings.Themes.stitch
+          Decorative TabMotif.Ink,"ink-wash",Strings.Themes.ink
+          Decorative TabMotif.Win95,"windows-95",Strings.Themes.win95
+          Decorative TabMotif.Comic,"comic",Strings.Themes.comic
+          Decorative TabMotif.Cassette,"cassette",Strings.Themes.cassette
+          Decorative TabMotif.Neon,"neon",Strings.Themes.neon
+          Decorative TabMotif.MagicCards,"magic-cards",Strings.Appearance.switcherMagic ]
 
     let plain palette : TabThemeVariant = {
         palette=palette; activeText=None; inactiveText=None; accent=None; fill=SolidSpec
@@ -195,7 +207,14 @@ module TabThemeJson =
             | Some "image",_ ->
                 let layout = text effects "imageLayout" |> Option.bind(fun key -> List.tryFind (fst >> (=) key) layouts)
                 match text effects "imagePng" |> Option.bind TabImage.TryRead with
-                | Some image -> ImageSpec(image,layout |> Option.map snd |> Option.defaultValue RepeatImage)
+                | Some image ->
+                    let mode = layout |> Option.map snd |> Option.defaultValue RepeatImage
+                    match text effects "imageSidePng" with
+                    | None -> ImageSpec(image,mode)
+                    | Some data ->
+                        match TabImage.TryRead data |> Option.bind image.TryWithSide with
+                        | Some pair when mode=AcrossStrip -> ImageSpec(pair,mode)
+                        | _ -> raise (FormatException((if dark then "dark" else "light")+".effects.imageSidePng"))
                 | None -> raise (FormatException((if dark then "dark" else "light")+".effects.imagePng"))
             | Some "glass",_ ->
                 let setting key low high fallback =
@@ -270,6 +289,7 @@ module TabThemeJson =
                 match key with
                 | "fill" -> oneOf o key fills
                 | "imagePng" -> text o "fill"=Some "image" && v.Type=JTokenType.String
+                | "imageSidePng" -> text o "fill"=Some "image" && text o "imageLayout"=Some "strip" && v.Type=JTokenType.String
                 | "imageLayout" -> text o "fill"=Some "image" && oneOf o key (List.map fst layouts)
                 | "blurRadius" | "tintOpacity" ->
                     let lo,hi = if key="blurRadius" then GlassOptions.minBlur,GlassOptions.maxBlur else 0,100
@@ -347,6 +367,7 @@ module TabThemeJson =
             put effects "fill" "image"
             put effects "imageLayout" (layouts |> List.find(fun (_,v) -> v=layout) |> fst)
             put effects "imagePng" image.Png
+            image.Side |> Option.iter(fun side -> put effects "imageSidePng" side.Png)
         | GlassSpec options ->
             put effects "fill" "glass"
             effects.["blurRadius"] <- JValue(int64 options.blurRadius)

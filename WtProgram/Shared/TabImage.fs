@@ -12,7 +12,7 @@ type TabImageLayout = RepeatImage | AcrossStrip | ActiveOnlyImage | EachTab
 /// Keep only the cropped pixels. The main STA reads the PNG once, group threads
 /// sample immutable, premultiplied pixels without sharing a GDI handle or a file.
 [<Sealed>]
-type TabImage private (png:string, size:Size, pixels:int[]) =
+type TabImage private (png:string, size:Size, pixels:int[], side:TabImage option) =
     // Leave enough room for both variants, colours and metadata in a 256 KiB theme.
     static let maxBytes = 88*1024
     static let maxWidth,maxHeight = 2304,192
@@ -25,15 +25,25 @@ type TabImage private (png:string, size:Size, pixels:int[]) =
             for y in 0..rect.Height-1 do
                 Marshal.Copy(IntPtr.Add(data.Scan0,y*data.Stride),pixels,y*rect.Width,rect.Width)
         finally bitmap.UnlockBits data
-        TabImage(png,rect.Size,pixels)
+        TabImage(png,rect.Size,pixels,None)
 
     member _.Png = png
     member _.Size = size
+    member _.Side = side
     member internal _.Pixels = pixels
+
+    /// A panorama and its per-tab column image share one variant's export budget.
+    member internal _.TryWithSide(other:TabImage) =
+        let bytes (s:string) = s.Length/4*3 - (if s.EndsWith("==") then 2 elif s.EndsWith("=") then 1 else 0)
+        if other.Side.IsSome || bytes png+bytes other.Png>maxBytes then None
+        else Some(TabImage(png,size,pixels,Some other))
+
+    member internal this.WithoutSide() =
+        if side.IsNone then this else TabImage(png,size,pixels,None)
 
     override this.Equals value =
         match value with
-        | :? TabImage as other -> obj.ReferenceEquals(this,other) || (png.Length>0 && png=other.Png)
+        | :? TabImage as other -> obj.ReferenceEquals(this,other) || (png.Length>0 && png=other.Png && side=other.Side)
         | _ -> false
     override _.GetHashCode() = png.GetHashCode()
 

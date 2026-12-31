@@ -203,7 +203,7 @@ right-drag asks, and **Ctrl + Z** in Explorer undoes it.
 ## Features
 
 - **Appearance:** light, dark or follow Windows; horizontal or vertical tabs;
-  Joined, Folder or Floating styles; per-tab, per-app or per-group colors.
+  Joined, Folder or Floating styles; per-tab, per-title, per-app or per-group colors.
 - **[Tab themes](docs/tab-themes.md)** — Open **Settings → Appearance → Manage themes…**
   to compare themes in one scrollable list. Each preview follows the current
   interface mode. Click a row to apply it. Set the default active tab

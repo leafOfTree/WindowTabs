@@ -496,6 +496,43 @@ let main() =
                   "The outline jumped to the final slot while the released tab was still sliding"
             TabReveal.forced <- Some false
         finally centred.destroy()
+        for dock in [TabDockTop;TabDockBottom;TabDockLeft;TabDockRight] do
+            let strip = new TabStrip(dragMonitor)
+            let vertical = dock=TabDockLeft || dock=TabDockRight
+            let flags = BindingFlags.NonPublic ||| BindingFlags.Instance
+            let frame() = typeof<TabStrip>.GetProperty("paintedStrip",flags).GetValue(strip) :?> TabStripSprite<Tab>
+            let step ms = typeof<TabStrip>.GetMethod("stepReorder",flags).Invoke(strip,[|box ms|]) |> ignore
+            let timer = typeof<TabStrip>.GetField("reorderTimer",flags).GetValue(strip) :?> Timer
+            try
+                strip.setTabAppearance a
+                strip.dock <- dock
+                strip.addButtonMode <- "Always"
+                let first,second,third,last = Tab 701n,Tab 702n,Tab 703n,Tab 704n
+                for id in [first;second;third;last] do strip.addTab id
+                let size = if vertical then Sz(Dpi.scale 210,strip.columnContentHeight) else Sz(Dpi.scale 600,a.tabHeight)
+                strip.setPlacement({bounds=Rect(Pt(-20000,-20000),size);showInside=false})
+                strip.visible <- true
+                let start = (frame()).tabBounds third
+                TabReveal.forced <- Some true
+                strip.removeTab second
+                check (timer.Enabled && (frame()).tabBounds third=start && not (strip.tabs.contains second))
+                      (sprintf "Closing a tab on %A skipped the first animation frame" dock)
+                step (TabReveal.duration/3.0)
+                let middle = (frame()).tabBounds third
+                let point = Pt(middle.Left+middle.Width/2,middle.Top+middle.Height/2)
+                check (strip.tryHit point |> Option.exists(fun (id,_) -> id=third))
+                      (sprintf "A moving tab on %A lost its hit target" dock)
+                step TabReveal.duration
+                let finish = (frame()).tabBounds third
+                let axis (rect:Rectangle) = if vertical then rect.Top else rect.Left
+                check (not timer.Enabled && axis start>axis middle && axis middle>axis finish)
+                      (sprintf "Closing a tab on %A did not slide its neighbour smoothly into place" dock)
+                TabReveal.forced <- Some false
+                strip.removeTab first
+                check (not timer.Enabled) "Tab close ignored the system animation setting"
+            finally
+                TabReveal.forced <- Some false
+                strip.destroy()
         // The group can hear about a move before the strip. Neither callback
         // should upload the full bitmap again.
         for dpi,w,h in [96,1600,900;192,3840,2160] do
@@ -1189,6 +1226,79 @@ let main() =
         check (colors.resolveIn None c "editor.exe" "ByWindow" Map.empty peers=existing.[2]) "A group without a colour changed the automatic colours"
         colors.setOverride a (Some red)
         check (colors.resolveIn group a @"C:\Apps\EDITOR.EXE" "ByWindow" remembered peers=Some red) "A group's colour overrode the colour chosen for the tab"
+        // Older settings include the originating executable. Both menu rules now span apps.
+        let titled title color : TabTitleColor = { processPath = @"C:\Apps\Editor.exe"; title=title; matchType=TitleColors.exact; color=color }
+        let titles = [titled "Budget" "#112233";titled "Notes" "palette:3"]
+        let budget = Some(CustomColor(Color.FromArgb(17,34,51)))
+        check (TitleColors.colorOf titles @"D:\Moved\EDITOR.EXE" "budget"=budget) "A title's colour depended on case or on the app's directory"
+        check (TitleColors.colorOf titles "editor.exe" "Notes"=Some(PaletteColor 3)) "A title did not keep a palette colour"
+        check (TitleColors.colorOf titles "other.exe" "Budget"=budget) "A legacy exact title stayed tied to one app"
+        let contains = [{ (titled "Budget" "palette:3") with matchType=TitleColors.contains }]
+        check (TitleColors.colorOf contains "other.exe" "Monthly budget"=Some(PaletteColor 3) &&
+               TitleColors.matchingPart contains "Monthly budget"=Some "Budget" &&
+               TitleColors.setPart contains "budget" None=[]) "A legacy Contains rule did not follow its title across apps"
+        let overlap = TitleColors.setPart contains "Monthly" (Some(PaletteColor 4))
+        let tied = TitleColors.setPart overlap "Reports" (Some(PaletteColor 5))
+        let title = "Reports - monthly budget"
+        let checkPart rules part color =
+            check (TitleColors.colorOf rules "other.exe" title=Some(PaletteColor color) &&
+                   TitleColors.matchingPart rules title=Some part)
+                  ("Tab and menu should both use the longest matching part, then list order: "+part)
+        checkPart overlap "Monthly" 4
+        checkPart tied "Monthly" 4
+        checkPart (List.rev tied) "Reports" 5
+        checkPart (TitleColors.setPart tied "Monthly" None) "Reports" 5
+        let withExact = TitleColors.set tied title (Some(PaletteColor 6))
+        check (TitleColors.colorOf withExact "other.exe" title=Some(PaletteColor 6) &&
+               TitleColors.matchingPart withExact title=Some "Monthly")
+              "An exact title should override the colour but leave the longest part available to forget"
+        check (TitleColors.colorOf titles "editor.exe" "Budget 2027"=None && TitleColors.colorOf titles "editor.exe" ""=None) "An exact title matched part of one, or none"
+        let patterns = [{ titled "Budget" "palette:1" with matchType=1 };{ titled "(" "palette:2" with matchType=4 };titled "Budget 2027" "palette:4"]
+        check (TitleColors.colorOf patterns "editor.exe" "Budget 2026"=Some(PaletteColor 1)) "The start of a title did not match, or an unusable pattern stopped the others"
+        check (TitleColors.colorOf patterns "editor.exe" "Budget 2027"=Some(PaletteColor 4)) "An exact title did not come before a pattern"
+        let another = { titled "Budget" "palette:5" with processPath="other.exe" }
+        let conflicts = another::titles
+        check (TitleColors.colorOf conflicts "editor.exe" "Budget"=Some(PaletteColor 5) &&
+               TitleColors.colorOf conflicts "other.exe" "Budget"=Some(PaletteColor 5) &&
+               TitleColors.set conflicts "Budget" None=titles) "Conflicting old rules did not keep their order"
+        // Kept, changed and forgotten one title at a time.
+        let changed = TitleColors.set titles "BUDGET" (Some(PaletteColor 6))
+        check (changed.Length=2 && TitleColors.colorOf changed "editor.exe" "Budget"=Some(PaletteColor 6)) "Remembering a title again added a second colour for it"
+        check (TitleColors.set titles "Budget" None=[titles.[1]]) "Forgetting a title's colour took another's"
+        check (not (TitleColors.remembers patterns "Budget")) "A pattern counted as the colour remembered for its text"
+        check (TitleColors.kept titles "budget"=budget && TitleColors.kept patterns "Budget 2026"=None) "The colour kept for a title was not that title's own"
+        // The settings file: what cannot be used is left out and the rest stays.
+        let root = Bemo.Json.JObject()
+        root.["tabTitleColors"] <- TitleColors.write (titles @ patterns)
+        check (TitleColors.read root=titles @ [patterns.[0];patterns.[2]]) "Title colours did not survive being saved"
+        root.["tabTitleColors"] <- TitleColors.write conflicts
+        check (TitleColors.read root=conflicts) "Loading old settings discarded a conflicting title rule"
+        let shared = TitleColors.setPart [] "Project" (Some(PaletteColor 2))
+        root.["tabTitleColors"] <- TitleColors.write shared
+        check (TitleColors.read root=shared && shared.Head.processPath="") "New global rules require an executable path"
+        let mixed = Bemo.Json.JObject.Parse "{\"tabTitleColors\":[5,{\"title\":\"A\"},{\"processPath\":\"a.exe\",\"title\":\"A\",\"color\":\"#nothex\"},{\"processPath\":\"a.exe\",\"title\":\"A\",\"color\":\"#010203\"}]}"
+        check ((TitleColors.read mixed).Length=1) "One unusable title colour took the others with it"
+        check ((TitleColors.read (Bemo.Json.JObject())).IsEmpty) "Settings from before title colours could not be read"
+        // The display caption is shortened. Two native titles may differ only past that point.
+        do
+            let prefix = String('x',4096)
+            use a = new Form(Text=prefix+"A")
+            use b = new Form(Text=prefix+"B")
+            let key = TabTitleColors.titleOf a.Handle
+            root.["tabTitleColors"] <- TitleColors.write [titled key "palette:4"]
+            let saved = TitleColors.read root
+            check (key=a.Text && TitleColors.colorOf saved "editor.exe" a.Text=Some(PaletteColor 4) &&
+                   TitleColors.colorOf saved "editor.exe" (TabTitleColors.titleOf b.Handle)=None)
+                  "Distinct long titles collided or the full saved title was lost"
+        let unrelated = [{titled "^(a+)+$" "palette:1" with matchType=4}]
+        check ((TitleColors.forApp unrelated "other.exe").IsNone) "An unrelated app would run another app's regex"
+        // A long list costs each title no more than a short one.
+        let many = [for n in 1..5000 -> titled (sprintf "Window %d" n) "palette:1"]
+        let lookup = (TitleColors.forApp many "editor.exe").Value
+        lookup "Window 1" |> ignore
+        let watch = Diagnostics.Stopwatch.StartNew()
+        for n in 1..20000 do lookup (sprintf "Window %d" n) |> ignore
+        check (watch.ElapsedMilliseconds<2000L) (sprintf "20000 title lookups among 5000 took %dms" watch.ElapsedMilliseconds)
         // Close tabs to the right: the tabs after one along the strip; none after the last, or for a tab not on it.
         check (TabOrder.after [1;2;3;4] 2=[3;4] && TabOrder.after [1;2;3] 3=[] && TabOrder.after [1;2;3] 9=[]) "The tabs after one are not the rest of the strip"
         // A Store app's frame never owns the strip, which took no clicks while it did; any other
@@ -1959,6 +2069,11 @@ let main() =
                     let dim = pixels()
                     check (dim.Length=bright.Length && Array.forall2(fun (a:Color) (b:Color) -> a.A=b.A) dim bright) "Inactive group became transparent"
                     check (Array.exists2(fun (a:Color) (b:Color) -> a.ToArgb()<>b.ToArgb()) dim bright) "Inactive group was not dimmed"
+                    let revealed = typeof<TabStrip>.GetProperty("pointerRevealed",BindingFlags.Instance ||| BindingFlags.NonPublic)
+                    revealed.SetValue(strip,box true)
+                    check (pixels()=bright) "The pointer-revealed row washed out before finishing auto-hide"
+                    revealed.SetValue(strip,box false)
+                    check (pixels()=dim) "Leaving auto-hide lost normal inactive-group dimming"
                 check (dimmedSprite.fillColor.A=255uy) "Inactive group became transparent"
                 check (dimmedSprite.fillColor=originalFill) "Group dimming was applied twice instead of to the finished surface"
                 strip.dimmed <- false
@@ -2127,6 +2242,35 @@ let main() =
                 send WindowMessages.WM_RBUTTONUP outside
                 let mouse,_,hit,released,_,_ = clicks.[clicks.Count-1]
                 check (mouse=MouseRight && hit=TabNew && released=MouseUp) "The extended surface lost the add button click"
+                let pointer = typeof<TabStrip>.GetProperty("pointer",BindingFlags.Instance ||| BindingFlags.NonPublic ||| BindingFlags.Public)
+                let mutable cursor = (strip.toScreen outside).Point
+                pointer.SetValue(strip,box(fun () -> cursor))
+                let oldOrder = strip.zorder
+                let incoming = Tab 706n
+                let first = clicks.Count
+                send WindowMessages.WM_LBUTTONDOWN outside
+                send WindowMessages.WM_LBUTTONUP outside
+                send WindowMessages.WM_MOUSELEAVE Pt.empty
+                check (buttons()=[TabNew,outside] && strip.isMouseOver.value)
+                      "A stale leave removed the extended plus immediately after a click"
+                strip.addTab incoming
+                strip.zorder <- List2(incoming::oldOrder.list)
+                send WindowMessages.WM_MOUSELEAVE Pt.empty
+                check (buttons()=[TabNew,outside] && strip.tryHit outside=Some(incoming,TabNew))
+                      "Opening a new tab lost the extended plus under the stationary pointer"
+                send WindowMessages.WM_LBUTTONDBLCLK outside
+                send WindowMessages.WM_LBUTTONUP outside
+                let additions = clicks |> Seq.skip first |> Seq.choose(function MouseLeft,tab,TabNew,MouseUp,_,_ -> Some tab | _ -> None)
+                check (List.ofSeq additions=[oldOrder.head;incoming]) "A second click on the plus did not open another tab"
+                cursor <- Point(-30000,-30000)
+                let clock = Diagnostics.Stopwatch.StartNew()
+                while not (buttons()).IsEmpty && clock.ElapsedMilliseconds<300L do
+                    Application.DoEvents()
+                    Threading.Thread.Sleep 5
+                check (buttons().IsEmpty && not strip.isMouseOver.value) "The extended plus stayed after the pointer moved away"
+                pointer.SetValue(strip,box(fun () -> Cursor.Position))
+                strip.removeTab incoming
+                strip.zorder <- oldOrder
                 send WindowMessages.WM_MOUSELEAVE Pt.empty
                 check (strip.bounds.size=packed) "The floating surface stayed after hover ended"
                 // Inside a title bar the strip ends where the caption-button margin begins.

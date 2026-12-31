@@ -487,6 +487,20 @@ Settings.tabColors	Tab color
 Settings.customTabColor	Custom…
 Settings.clearTabColor	Clear color
 Settings.rememberTabColor	Remember color for this app
+Settings.rememberTitleColor	Remember color for this title
+Settings.rememberTitlePartColor	Remember color if title contains…
+Settings.titleContains	Title contains
+Settings.titlePartHint	Use this color in any app when the title contains this text.
+Settings.titleExactHint	Use this color for the same full title in any app. Run again to forget it.
+Settings.titlePartNoMatch	The current title doesn’t contain this text. You can still save the rule for matching windows.
+Settings.manageTitleColors	Manage colors saved by title…
+Settings.savedTitleColors	Colors saved by title
+Settings.addTitleColor	Add
+Settings.titleColorText	Text to match
+Settings.titleColorDuplicate	This title condition already exists. Edit the existing rule instead.
+Settings.titleColorChanged	This rule changed or was deleted. Reopen the editor.
+Settings.titleCondition	Title condition
+Settings.noTitleColors	No colors saved by title yet.
 Settings.rememberGroupColor	Remember color for this group
 Settings.tabColorNames.0	Grey
 Settings.tabColorNames.1	Blue
@@ -738,7 +752,7 @@ Commands.rememberTabColor.description	Use this tab’s color as the default for 
 Commands.rememberGroupColor.caption	Remember tab color for this group
 Commands.rememberGroupColor.description	Use this tab’s color as the default for a cross-app or manually created group. Run the command again to remove the saved group color.
 Commands.clearTabColor.caption	Clear tab color
-Commands.clearTabColor.description	Clear the active tab’s color and any colors saved for its app and group.
+Commands.clearTabColor.description	Clear the active tab’s color and any colors saved for its app, title and group.
 Commands.moveTabLeft.caption	Move tab left
 Commands.moveTabLeft.description	Move the active tab one place left, or up on a vertical tab bar.
 Commands.moveTabLeft.keywords	reorder up
@@ -1523,10 +1537,22 @@ Themes.glass	Frosted Glass
 Themes.materials	Materials
 Themes.metal	Brushed Metal
 Themes.wood	Wood Grain
+Themes.mountainLake	Mountain Lake
 Themes.carbon	Carbon Fiber
 Themes.foil	Holographic Foil
 Themes.blueprint	Blueprint
 Themes.film	Filmstrip
+Themes.sketch	Sketch
+Themes.pixel	Pixel Art
+Themes.sticky	Sticky Notes
+Themes.crystal	Crystal
+Themes.lcd	Retro LCD
+Themes.stitch	Stitch
+Themes.ink	Ink Wash
+Themes.win95	Windows 95
+Themes.comic	Comic
+Themes.cassette	Cassette
+Themes.neon	Neon
 Themes.celadon	Celadon Glaze
 Themes.gold	Brushed Gold
 Themes.blurRadius	Wallpaper blur

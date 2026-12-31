@@ -54,16 +54,24 @@
         {
           "if": { "required": ["fill"], "properties": { "fill": { "const": "image" } } },
           "then": { "required": ["imagePng"] },
-          "else": { "not": { "anyOf": [{ "required": ["imagePng"] }, { "required": ["imageLayout"] }] } }
+          "else": { "not": { "anyOf": [{ "required": ["imagePng"] }, { "required": ["imageLayout"] }, { "required": ["imageSidePng"] }] } }
+        },
+        {
+          "if": { "required": ["imageSidePng"] },
+          "then": { "required": ["imageLayout"], "properties": { "imageLayout": { "const": "strip" } } }
         }
       ],
       "properties": {
-        "fill": { "enum": ["solid", "gradient", "glass", "metal", "wood", "carbon", "foil", "blueprint", "film", "image"], "default": "solid" },
+        "fill": { "enum": ["solid", "gradient", "glass", "metal", "wood", "carbon", "foil", "blueprint", "film", "sketch", "pixel", "sticky-notes", "crystal", "retro-lcd", "stitch", "ink-wash", "windows-95", "comic", "cassette", "neon", "magic-cards", "image"], "default": "solid" },
         "imageLayout": { "enum": ["tile", "strip", "active", "tab"], "default": "tile" },
         "imagePng": {
           "type": "string", "contentEncoding": "base64", "contentMediaType": "image/png",
           "minLength": 44, "maxLength": 120152, "pattern": "^[A-Za-z0-9+/]+={0,2}$",
           "description": "Cropped PNG pixels, up to 2304 by 192 pixels and 88 KiB per variant."
+        },
+        "imageSidePng": {
+          "$ref": "#/$defs/effects/properties/imagePng",
+          "description": "Optional per-tab picture for left and right docks with strip placement. Both images share the 88 KiB variant limit."
         },
         "blurRadius": {
           "type": "integer", "minimum": 4, "maximum": 64, "default": 18,

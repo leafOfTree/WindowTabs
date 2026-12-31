@@ -70,6 +70,8 @@ let main() =
     Environment.CurrentDirectory <- isolated
     try
         BorderEditor.showGlobal <- BorderEditorPopup.showGlobal
+        TabTitleColors.promptPart <- TitleColorPrompt.show
+        TabTitleColors.manage <- TitleColorRulesWindow.show
         use settings = new Settings(true)
         let api = settings :> ISettings
         api.setValue("enableCtrlNumberHotKey",box false)
@@ -279,11 +281,11 @@ let main() =
         let needsSplit = set ["split-focus-left";"split-focus-right";"split-focus-up";"split-focus-down";"split-focus-other";"split-swap";"split-equalize";"split-turn";"split-close-pane";"split-end"]
         let needsTab = set [TabCommands;GroupCommands;SplitCommands]
         // Listed with the tab and group commands, but open a box wherever the user is.
-        let anywhere = set ["open-window-switcher";"close-windows";"search-tabs";"switch-groups";"command-palette";"edit-groups";"new-group"]
+        let anywhere = set ["open-window-switcher";"close-windows";"search-tabs";"switch-groups";"command-palette";"edit-groups";"new-group";"manage-title-colors"]
         // Dimmed while there is no workspace or group template to choose.
         let needsWorkspace = set ["restore-workspace-named";"delete-workspace";"new-group-from-template";"manage-group-templates"]
         // Open a system dialog and wait on the user: listed, but not run unattended.
-        let interactive = set ["custom-tab-color";"change-group-icon";"change-tab-icon";"new-group";"open-system-screenshot"]
+        let interactive = set ["custom-tab-color";"change-group-icon";"change-tab-icon";"new-group";"open-system-screenshot";"manage-title-colors"]
         for command in Commands.all do
             let withTab = command.enabled active
             let withNone = command.enabled IntPtr.Zero
@@ -303,7 +305,7 @@ let main() =
                 note (not withTab) (sprintf "%s is offered before starting split view" command.id)
             elif command.id="move-window-next-monitor" && Screen.AllScreens.Length<=1 then
                 note (not withTab) "move-window-next-monitor is offered on a single monitor"
-            elif not (needsWorkspace.Contains command.id) && command.id<>"change-group-icon" && command.id<>"restore-group-icon" && command.id<>"remember-tab-color" && command.id<>"remember-group-color" && command.id<>"restore-tab-icon" then
+            elif not (needsWorkspace.Contains command.id) && command.id<>"change-group-icon" && command.id<>"restore-group-icon" && command.id<>"remember-tab-color" && command.id<>"remember-title-color" && command.id<>"remember-title-part-color" && command.id<>"remember-group-color" && command.id<>"restore-tab-icon" then
                 note withTab (sprintf "%s is dimmed with a tab in front" command.id)
         for command in Commands.all do
             // Settings toggles are walked below, each turned and turned back.
@@ -413,13 +415,203 @@ let main() =
             note (tabColors.[active]=PaletteColor Theme.tabColorOrder.[1]) "A colour key did not set the colour"
             next.run active |> ignore
             settle active
-            note (tabColors.[active]=PaletteColor Theme.tabColorOrder.Head) "A repeated colour key did not restore the previous colour")
+            note (tabColors.[active]=PaletteColor Theme.tabColorOrder.Head) "A repeated colour key did not restore the previous colour"
+            // The colour a title remembers follows the key and comes back with it.
+            let title = TabTitleColors.titleOf active
+            let before = PaletteColor Theme.tabColorOrder.Head
+            TabTitleColors.save title (Some before)
+            next.run active |> ignore
+            settle active
+            note (TabTitleColors.colorOf title=Some(PaletteColor Theme.tabColorOrder.[1])) "A colour key did not change the title's remembered colour"
+            next.run active |> ignore
+            settle active
+            note (TabTitleColors.colorOf title=Some before) "A repeated colour key did not restore the title's remembered colour"
+            TabTitleColors.save title None)
         attempt "remember-tab-color" (fun () ->
             note ((Commands.find "remember-tab-color").Value.enabled active) "Remember tab color is dimmed on a coloured tab"
             runDone "remember-tab-color" active
             note (AppTabColors.remembered path) "Remember tab color did not remember the app's colour"
             runDone "remember-tab-color" active
             note (not (AppTabColors.remembered path)) "Remember tab color run again did not forget it")
+        attempt "remember-title-color" (fun () ->
+            let title = TabTitleColors.titleOf active
+            note (title<>"" && (Commands.find "remember-title-color").Value.enabled active) "Remember tab color for this title is dimmed on a coloured tab"
+            runDone "remember-title-color" active
+            note (TabTitleColors.remembered title) "Remember tab color for this title did not remember it"
+            runDone "remember-title-color" active
+            note (not (TabTitleColors.remembered title)) "Remember tab color for this title run again did not forget it")
+        let saveForm (form:Form) name =
+            use image = new Bitmap(form.Width,form.Height)
+            form.DrawToBitmap(image,Rectangle(Point.Empty,image.Size))
+            image.Save(Path.Combine(__SOURCE_DIRECTORY__,"Debug",name))
+        attempt "remember-title-part-color" (fun () ->
+            let title = TabTitleColors.titleOf active
+            let rules() = api.getValue "tabTitleColors" :?> TabTitleColor list
+            let original = rules()
+            let option() = choicesOf "tab-color" active |> List.find(fun item -> item.shortcutKey=Some "remember-title-part-color")
+            let prompt expected =
+                pump 50
+                let form = Application.OpenForms |> Seq.cast<Form> |> Seq.find(fun f -> f.Name="title-color-prompt")
+                let editor = form.Controls.Find("title-part",true).[0] :?> TextBox
+                note (editor.Text=expected && editor.SelectedText=expected) "The prompt did not preselect the current tab name"
+                form,editor
+            try
+                note ((Commands.find "remember-title-part-color").Value.enabled active) "A coloured tab could not remember part of its title"
+                runDone "remember-title-part-color" active
+                let form,editor = prompt title
+                editor.Text <- "   "
+                note (not (form.AcceptButton :?> Control).Enabled) "A blank title pattern could be saved"
+                editor.Text <- String('x',4097)
+                note (not (form.AcceptButton :?> Control).Enabled) "The prompt accepted an overlong rule"
+                editor.Text <- "unrelated text"
+                note ((form.AcceptButton :?> Control).Enabled && editor.AccessibleDescription=tr Strings.Settings.titlePartNoMatch)
+                     "An unmatched rule was blocked or lacked a hint"
+                form.CancelButton.PerformClick()
+                note (form.IsDisposed && rules()=original) "Cancel kept the title prompt or changed the rules"
+                note ((option()).label=tr Strings.Settings.rememberTitlePartColor) "An unsaved partial title showed a value"
+                let custom = "Project Notes"
+                Services.program.setWindowNameOverride(active,Some custom)
+                TabTitleColors.save title (Some(PaletteColor 2))
+                (option()).run() |> ignore
+                let form,editor = prompt custom
+                let expected = Some(PaletteColor Theme.tabColorOrder.Head)
+                let future = "Future release"
+                editor.Text <- future
+                let message = tr Strings.Settings.titlePartNoMatch
+                let hint = form.Controls |> Seq.cast<Control> |> Seq.collect(fun c -> c.Controls |> Seq.cast<Control>)
+                           |> Seq.find(fun c -> c.Visible && c.Text=message)
+                saveForm form "title-color-hint.png"
+                note ((form.AcceptButton :?> Control).Enabled && hint.Padding.Left>0)
+                     "A renamed tab did not offer to save a future match"
+                editor.Text <- title
+                note (editor.AccessibleDescription=tr Strings.Settings.titlePartHint && hint.Padding.Left=0) "The original title was ignored on a renamed tab"
+                editor.Text <- future
+                form.AcceptButton.PerformClick()
+                note (form.IsDisposed && TitleColors.colorOf (rules()) "AnotherApp.exe" ("New "+future)=expected && TitleColors.matchingPart (rules()) custom=None)
+                     "An unmatched rule was lost or applied to the current name"
+                (option()).run() |> ignore
+                let form,editor = prompt custom
+                let part = "PROJECT"
+                editor.Text <- part
+                note (editor.AccessibleDescription=tr Strings.Settings.titlePartHint) "A partial custom name showed a mismatch"
+                form.AcceptButton.PerformClick()
+                let saved = option()
+                note (form.IsDisposed && saved.detail="✓" && saved.label.Contains part && not (saved.label.Contains custom))
+                     "The palette did not show the saved part of the title beside its check mark"
+                note (TitleColors.colorOf (rules()) path ("New "+custom)=expected && not (TabTitleColors.remembered custom))
+                     "A partial title was saved as an exact one"
+                runDone "remember-title-color" active
+                runDone "remember-title-part-color" active
+                note (TabTitleColors.remembered custom && TitleColors.matchingPart (rules()) custom=None)
+                     "Removing a partial title changed the exact rule or left the partial rule"
+                runDone "remember-title-color" active
+                note (not (TabTitleColors.remembered custom) && TabTitleColors.colorOf title=Some(PaletteColor 2))
+                     "Forgetting a custom name changed the original title rule"
+            finally
+                Services.program.setWindowNameOverride(active,None)
+                api.setValue("tabTitleColors",box original))
+        attempt "manage-title-colors" (fun () ->
+            let original = TabTitleColors.rules()
+            let exact = TitleColors.set [] "Future release" (Some(PaletteColor 1))
+            let both = TitleColors.setPart exact "Future release" (Some(PaletteColor 2))
+            try
+                api.setValue("tabTitleColors",box both)
+                runDone "manage-title-colors" IntPtr.Zero
+                pump 50
+                let managers() = Application.OpenForms |> Seq.cast<Form> |> Seq.filter(fun f -> f.Name="title-color-rules")
+                use form = managers() |> Seq.exactlyOne
+                let list = form.Controls.Find("title-color-list",true).[0] :?> SettingsTreeList
+                let native = OS().windowFromHwnd(form.Handle)
+                note native.isVisible "The rule manager opened an invisible window"
+                native.hide()
+                check (not native.isVisible) "Could not simulate a hidden rule manager"
+                (choicesOf "tab-color" active |> List.last).run() |> ignore
+                pump 50
+                note (native.isVisible && form.Visible) "Opening the rule manager left the existing window hidden"
+                note (Seq.length (managers())=1 && list.Roots.Count=2) "The rule manager opened twice or hid unmatched rules"
+                let added = TitleColors.setPart both "Another project" (Some(PaletteColor 3))
+                api.setValue("tabTitleColors",box added)
+                let row = list.Roots.[1]
+                note (form.Text=tr Strings.Settings.savedTitleColors && list.Roots.Count=3 && list.ColumnSpans.Length=3 &&
+                      row.Text=tr (Strings.Settings.titleColorCondition 3 "Future release") &&
+                      list.Roots.[0].Text=tr (Strings.Settings.titleColorCondition 0 "Future release") &&
+                      row.value 1=tr Strings.Settings.tabColorNames.[2] && row.ValueSwatch.IsSome)
+                     "A saved colour lost its condition or colour"
+                note ((Strings.Settings.titleColorCondition 3 "Brave").zh="标题包含「Brave」" &&
+                      (Strings.Settings.titleColorCondition 0 "WindowTabs").zh="标题等于「WindowTabs」")
+                     "The condition did not say which text the title must match"
+                saveForm form "title-color-rules.png"
+                let flags = Reflection.BindingFlags.Instance ||| Reflection.BindingFlags.NonPublic
+                let clickRow index action () =
+                    let bounds = (list.RowBounds list.Roots.[index]).Value
+                    let handler,x =
+                        match action with
+                        | Some i -> "OnMouseDown",fst (Array.last list.ColumnSpans) + Dpi.scale (12+26*i)
+                        | None -> "OnMouseDoubleClick",Dpi.scale 80
+                    let click = MouseEventArgs(MouseButtons.Left,(if action.IsSome then 1 else 2),x,bounds.Top+bounds.Height/2,0)
+                    typeof<Control>.GetMethod(handler,flags).Invoke(list,[|box click|]) |> ignore
+                clickRow 1 (Some 1) ()
+                note (TabTitleColors.rules()=[exact.Head;List.last added] && list.Roots.Count=2)
+                     "Deleting a future rule changed another match method or title"
+                list.SelectedItem <- list.Roots.[0]
+                typeof<Control>.GetMethod("OnKeyDown",flags).Invoke(form,[|box (KeyEventArgs(Keys.Delete))|]) |> ignore
+                note (TabTitleColors.rules()=[List.last added]) "Delete did not remove only the selected title rule"
+                api.setValue("tabTitleColors",box ([]:TabTitleColor list))
+                note (list.Roots.Count=0 && list.EmptyText<>"") "The last rule left no empty state"
+                let add = form.Controls.Find("title-color-add",true).[0] :?> Button
+                let withEditor openEditor action =
+                    let mutable ran = false
+                    form.BeginInvoke(Action(fun () ->
+                        let dialog = Application.OpenForms |> Seq.cast<Form> |> Seq.find(fun f -> f.Name="title-color-editor")
+                        try
+                            attempt "title colour editor" (fun () ->
+                                pump 30
+                                let field name = dialog.Controls.Find(name,true).[0]
+                                let method = field "title-color-method" :?> SettingsCombo
+                                let input = field "title-color-text" :?> TextBox
+                                let color = field "title-color-palette" :?> SettingsCombo
+                                action dialog method input color (dialog.AcceptButton :?> Button)
+                                ran <- true)
+                        finally
+                            if dialog.Visible then dialog.Close())) |> ignore
+                    openEditor()
+                    pump 30
+                    check ran "The title colour editor did not open"
+                withEditor add.PerformClick (fun dialog method input color save ->
+                    note (method.SelectedIndex=0 && input.Text="" && not save.Enabled) "New rule was not an empty Contains rule"
+                    input.Text <- "Project A"
+                    color.SelectedIndex <- 2
+                    saveForm dialog "title-color-editor.png"
+                    save.PerformClick())
+                let saved = TabTitleColors.rules()
+                check (saved.Length=1 && TitleColors.colorOf saved "Browser.exe" "My Project A"=Some(PaletteColor Theme.tabColorOrder.[2]))
+                      "The editor did not save the chosen colour across apps"
+                withEditor add.PerformClick (fun dialog method input _ save ->
+                    input.Text <- "project a"
+                    note (not save.Enabled && dialog.Controls.Find("title-color-error",true).[0].Visible) "An equivalent condition was accepted"
+                    method.SelectedIndex <- 1
+                    note save.Enabled "Exact and contains could not share text"
+                    dialog.CancelButton.PerformClick())
+                note (TabTitleColors.rules()=saved) "Cancel changed the rules"
+                TabTitleColors.save "Keep" (Some(PaletteColor 4))
+                withEditor (clickRow 0 (Some 0)) (fun dialog method input color save ->
+                    note (input.Text="Project A" && color.SelectedIndex=2 && method.SelectedIndex=0) "Edit did not fill in the rule"
+                    method.SelectedIndex <- 1
+                    input.Text <- "Project B"
+                    color.SelectedIndex <- Theme.tabColorOrder.Length
+                    let custom = dialog.Controls.Find("title-color-custom",true).[0]
+                    let hex = custom.Controls |> Seq.cast<Control> |> Seq.pick(function :? TextBox as field -> Some field | _ -> None)
+                    hex.Text <- "#123456"
+                    save.PerformClick())
+                let edited = TabTitleColors.rules()
+                check (edited.Length=2 && edited.Head.title="Project B" && edited.Head.matchType=0 && edited.Head.color="#123456" &&
+                       edited.[1].title="Keep") "Editing did not replace the rule in place with the custom colour"
+                withEditor (clickRow 0 None) (fun dialog method input color _ ->
+                    note (input.Text="Project B" && method.SelectedIndex=1 && color.SelectedIndex=Theme.tabColorOrder.Length)
+                         "Double-click did not restore the exact rule and custom colour"
+                    dialog.CancelButton.PerformClick())
+                form.Close()
+            finally api.setValue("tabTitleColors",box original))
         attempt "remember-group-color" (fun () ->
             note ((Commands.find "remember-group-color").Value.enabled active) "Remember tab color for this group is dimmed on a coloured tab"
             runDone "remember-group-color" active
@@ -428,11 +620,12 @@ let main() =
             note groupColor.Value.IsNone "Remember tab color for this group run again did not forget it")
         attempt "clear-tab-color" (fun () ->
             runDone "remember-tab-color" active
+            runDone "remember-title-color" active
             runDone "remember-group-color" active
-            note (AppTabColors.remembered path && groupColor.Value.IsSome) "No remembered colours to clear"
+            note (AppTabColors.remembered path && TabTitleColors.remembered (TabTitleColors.titleOf active) && groupColor.Value.IsSome) "No remembered colours to clear"
             runDone "clear-tab-color" active
             settle active
-            note (not (AppTabColors.remembered path) && groupColor.Value.IsNone) "Clear tab color left an app or group colour"
+            note (not (AppTabColors.remembered path) && not (TabTitleColors.remembered (TabTitleColors.titleOf active)) && groupColor.Value.IsNone) "Clear tab color left an app, title or group colour"
             let help = Strings.Commands.clearTabColor.description.en
             note (help.Contains "app" && help.Contains "group") "Clear tab color must mention both remembered colours"
             note (not (tabColors.ContainsKey active)) "Clear tab color left the colour")
@@ -1486,6 +1679,18 @@ let main() =
                                 "frosted-glass",tr Strings.Themes.glass
                                 "carbon-fiber",tr Strings.Themes.carbon; "holographic-foil",tr Strings.Themes.foil
                                 "blueprint",tr Strings.Themes.blueprint; "filmstrip",tr Strings.Themes.film
+                                "sketch",tr Strings.Themes.sketch
+                                "pixel",tr Strings.Themes.pixel
+                                "sticky-notes",tr Strings.Themes.sticky
+                                "crystal",tr Strings.Themes.crystal
+                                "retro-lcd",tr Strings.Themes.lcd
+                                "stitch",tr Strings.Themes.stitch
+                                "ink-wash",tr Strings.Themes.ink
+                                "windows-95",tr Strings.Themes.win95
+                                "comic",tr Strings.Themes.comic
+                                "cassette",tr Strings.Themes.cassette
+                                "neon",tr Strings.Themes.neon
+                                "magic-cards",tr Strings.Appearance.switcherMagic
                                 "celadon-gradient",tr Strings.Themes.celadon; "black-gold",tr Strings.Themes.gold] do
                     let before = api.appearance
                     let row,choices = presets()
@@ -1507,6 +1712,44 @@ let main() =
                 api.updateAppearance(fun s -> {s with mode=LightTheme})
                 let lightRow,lightChoices = presets()
                 let lightBefore = api.appearance
+                note (lightRow.title=tr Strings.Themes.title && TabSearch.matches (tr Strings.Settings.oldTabColorPreset) lightRow)
+                     "The theme command lost the settings heading or its previous name"
+                for dark in [false;true] do
+                    api.updateAppearance(fun s -> PaletteEditing.chooseVariant dark dark "pixel" {s with mode=if dark then DarkTheme else LightTheme})
+                    let initial = api.appearance
+                    let picker = TabSearchForm([],[],settings=api,pages=[CommandPalette.actionsPage active],scope=ActionScope,windows=false)
+                    try
+                        picker.Show()
+                        picker.Query <- tr Strings.Themes.title
+                        picker.Accept()
+                        pump 50
+                        let pixel = tr Strings.Themes.pixel
+                        note (picker.Depth=1 && (picker.Selected |> Option.exists(fun row -> row.title=pixel && row.program.Contains("✓"))))
+                             "The theme list did not open on the current variant"
+                        note (picker.Results.Length=(ThemeRegistry.all()).Length+1 && picker.RowNameLefts |> List.forall(fun x -> x>Dpi.scale 34))
+                             "The theme list duplicated variants or lost the wide samples"
+                        Application.OpenForms |> Seq.cast<Form>
+                        |> Seq.filter(fun form -> form.Visible && form.Controls |> Seq.cast<Control> |> Seq.exists(fun control -> control :? SettingsSearchBox))
+                        |> Seq.tryLast |> Option.iter(fun form ->
+                            use image = new Bitmap(form.Width,form.Height)
+                            form.DrawToBitmap(image,Rectangle(Point.Empty,image.Size))
+                            let mode = if dark then "dark" else "light"
+                            image.Save(Path.Combine(__SOURCE_DIRECTORY__,"Debug",sprintf "command-palette-themes-%s.png" mode)))
+                        picker.Query <- tr Strings.Themes.win95
+                        note ((picker.Results |> List.filter(fun row -> row.title.StartsWith picker.Query)).Length=1)
+                             "A theme name beginning with Win was mistaken for a shortcut"
+                        picker.Query <- pixel
+                        note ((picker.Results |> List.filter(fun row -> row.title.StartsWith pixel)).Length=1) "Filtering repeated a paired theme"
+                        picker.Query <- tr (if dark then Strings.Appearance.light else Strings.Appearance.dark)
+                        let alternate = PaletteEditing.variantLabel (not dark) pixel
+                        note (picker.Results |> List.exists(fun row -> row.title=alternate)) "Explicit variant search lost the opposite theme"
+                        picker.Query <- ""
+                        picker.SelectNext()
+                        note (api.appearance<>initial) "Moving through grouped themes did not preview a new theme"
+                        picker.Back()
+                        note (api.appearance=initial) "Cancelling the theme list kept the preview"
+                    finally picker.Close()
+                api.updateAppearance(fun _ -> lightBefore)
                 for id in ["vivid-green";"vivid-orange";"vivid-sky";"vivid-red";"retro-terminal"
                            "nord";"dracula";"gruvbox";"tokyo-night";"one-dark";"high-contrast-mono"] do
                     let name = tr (ThemeRegistry.tryFind id).Value.name
@@ -2368,6 +2611,33 @@ let main() =
                 pumpUntil "The app's other tab tried with the colour" (fun () -> settle follower; (Services.program.getTabColorOverride follower).IsSome)
                 options.[1].undo.Value()
                 pumpUntil "The app's other tab back on the app's colour" (fun () -> settle follower; (Services.program.getTabColorOverride follower).IsNone))
+            attempt "title colour preview" (fun () ->
+                let previous = api.getValue "tabTitleColors"
+                try
+                    let title = TabTitleColors.titleOf follower
+                    Services.program.setWindowNameOverride(follower,Some "Unmatched name")
+                    TabTitleColors.save title (Some(PaletteColor 2))
+                    let option = (choicesOf "tab-color" active).[1]
+                    option.preview.Value()
+                    settle active
+                    settle follower
+                    note ((Services.program.getTabColorOverride follower).IsNone) "App preview overwrote another title's colour"
+                    option.undo.Value()
+                    settle active
+                    // A matching pattern protects its tabs from the same app-wide preview.
+                    Services.program.setWindowNameOverride(follower,Some "Project Notes")
+                    let pattern : TabTitleColor = { processPath=path; title="Project"; matchType=3; color="palette:2" }
+                    api.setValue("tabTitleColors",box [pattern])
+                    let patterned = (choicesOf "tab-color" active).[1]
+                    patterned.preview.Value()
+                    settle active
+                    settle follower
+                    note ((Services.program.getTabColorOverride follower).IsNone) "App preview overwrote a title pattern"
+                    patterned.undo.Value()
+                    settle active
+                finally
+                    Services.program.setWindowNameOverride(follower,None)
+                    api.setValue("tabTitleColors",previous))
             api.setValue("appTabColors",appColorsBefore)
         else issues.Add "No tab of the app without a colour of its own to try the remembered colour on"
         // The second choice used to edit the second command, even on a filtered list.

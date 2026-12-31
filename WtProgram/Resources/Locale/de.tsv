@@ -487,6 +487,20 @@ Settings.tabColors	Tabfarbe
 Settings.customTabColor	Benutzerdefiniert…
 Settings.clearTabColor	Farbe entfernen
 Settings.rememberTabColor	Tabfarbe für diese App merken
+Settings.rememberTitleColor	Farbe für diesen Titel merken
+Settings.rememberTitlePartColor	Farbe merken, wenn der Titel … enthält
+Settings.titleContains	Titel enthält
+Settings.titlePartHint	Diese Farbe in allen Apps verwenden, wenn der Titel diesen Text enthält.
+Settings.titleExactHint	Diese Farbe in allen Apps für denselben vollständigen Titel verwenden. Erneut ausführen, um die Regel zu entfernen.
+Settings.titlePartNoMatch	Der aktuelle Titel enthält diesen Text nicht. Sie können die Regel für passende Fenster speichern.
+Settings.manageTitleColors	Nach Titel gespeicherte Farben verwalten…
+Settings.savedTitleColors	Nach Titel gespeicherte Farben
+Settings.addTitleColor	Hinzufügen
+Settings.titleColorText	Suchtext
+Settings.titleColorDuplicate	Diese Titelbedingung gibt es bereits. Bearbeiten Sie die vorhandene Regel.
+Settings.titleColorChanged	Die Regel wurde geändert oder gelöscht. Öffnen Sie den Editor erneut.
+Settings.titleCondition	Titelbedingung
+Settings.noTitleColors	Noch keine Farben nach Titel gespeichert.
 Settings.rememberGroupColor	Tabfarbe für diese Gruppe merken
 Settings.tabColorNames.0	Grau
 Settings.tabColorNames.1	Blau
@@ -1523,10 +1537,22 @@ Themes.glass	Milchglas
 Themes.materials	Materialien
 Themes.metal	Gebürstetes Metall
 Themes.wood	Holzmaserung
+Themes.mountainLake	Bergsee
 Themes.carbon	Kohlefaser
 Themes.foil	Hologrammfolie
 Themes.blueprint	Blaupause
 Themes.film	Filmstreifen
+Themes.sketch	Handskizze
+Themes.pixel	Pixelkunst
+Themes.sticky	Haftnotizen
+Themes.crystal	Kristall
+Themes.lcd	Retro-LCD
+Themes.stitch	Ziernaht
+Themes.ink	Tusche
+Themes.win95	Windows 95
+Themes.comic	Comic
+Themes.cassette	Kassette
+Themes.neon	Neon
 Themes.celadon	Seladonglasur
 Themes.gold	Gebürstetes Gold
 Themes.blurRadius	Hintergrundbild weichzeichnen
