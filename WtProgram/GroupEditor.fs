@@ -1190,12 +1190,13 @@ type GroupEditorForm(draft:DesktopDraft, rows:GroupEditorRow list, windows:Group
                 let next = DesktopDraft.newGroup hwnd draft
                 Some(next,(match DesktopDraft.find hwnd next with InGroup at -> Some at | _ -> None))
 
-    let drawIconOn (g:Graphics) (icon:Image option) (bounds:Rectangle) =
+    let drawIconOr glyph color (g:Graphics) (icon:Image option) (bounds:Rectangle) =
         match icon with
         | Some image -> g.DrawImage(image,bounds)
         | None ->
-            use pen = new Pen(palette.muted,float32(scale 1))
-            g.DrawRectangle(pen,Rectangle.Inflate(bounds,-scale 3,-scale 3))
+            let inset = min (scale 2) (bounds.Width/8)
+            SettingsTreeList.drawGlyph(g,glyph,Rectangle.Inflate(bounds,-inset,-inset),color)
+    let drawIconOn g = drawIconOr WindowGlyph palette.muted g
     /// Drawing GDI text directly into a tall GDI+ bitmap copies the backing surface per title.
     /// Keep one opaque title per window and reuse it as tabs slide between rows.
     let titles = Dictionary<IntPtr,Bitmap>()
@@ -1750,28 +1751,29 @@ type GroupEditorForm(draft:DesktopDraft, rows:GroupEditorRow list, windows:Group
         finally image.UnlockBits(data)
         image
 
-    let dragLabel width icons title =
+    let dragLabel glyph width icons title =
         dragBitmap width (fun g shape h ->
             use fill = new SolidBrush(selectedFill)
             g.FillPath(fill,shape)
             use pen = new Pen(accent,float32(scale 1))
             g.DrawPath(pen,shape)
             let side = scale GroupEditorMetrics.iconSize
+            let ink = if highContrast then palette.onAccent else textOn
             let mutable left = scale 8
             for icon in icons do
-                drawIconOn g icon (Rectangle(left,(h-side)/2,side,side))
+                drawIconOr glyph ink g icon (Rectangle(left,(h-side)/2,side,side))
                 left <- left+side+scale 4
             if left>scale 8 then left <- left+scale 2
             let bounds = Rectangle(left,0,max 0 (width-left-scale 5),h)
-            TextRenderer.DrawText(g,title,bodyFont,bounds,(if highContrast then palette.onAccent else textOn),selectedFill,textFlags))
+            TextRenderer.DrawText(g,title,bodyFont,bounds,ink,selectedFill,textFlags))
 
-    let dragTab hwnd = dragLabel (tabWidth hwnd) [iconOf hwnd] (nameOf hwnd)
+    let dragTab hwnd = dragLabel WindowGlyph (tabWidth hwnd) [iconOf hwnd] (nameOf hwnd)
 
     let dragGroup (tabs:IntPtr list) =
         let icons = EditorDesktopIcons.forDrag appOf iconOf tabs
         let title = tr (Strings.GroupEditor.windows tabs.Length)
         let w = scale 20 + icons.Length*(scale GroupEditorMetrics.iconSize+scale 4) + measure bodyFont title
-        dragLabel w (List.map Some icons) title
+        dragLabel GroupGlyph w icons title
 
     /// The thumb at the right edge, over the margin, where the rows scroll: how far down they
     /// are. It takes no room from the rows, so nothing moves when they come to need scrolling.

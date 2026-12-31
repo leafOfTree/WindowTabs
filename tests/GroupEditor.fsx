@@ -265,6 +265,9 @@ let checkDesktopIcons() =
           "The desktop badge repeated the full title or confused loose windows with an empty desktop"
     let delayed h = if h=x then None else Some h
     check (EditorDesktopIcons.collect app delayed page=([y;z;t],true)) "An unloaded icon hid a later icon for the same app"
+    check (EditorDesktopIcons.forDrag app (fun _ -> None) group.tabs=[None] &&
+           EditorDesktopIcons.forDrag app delayed group.tabs=[Some y;Some z])
+          "The drag label lost its group mark or kept it alongside available app icons"
     check (collect {page with groups=[];loose=[w];closing=[x]}=([w],false)) "A closed or moved window left its icon behind"
     check (collect (DesktopDraft.ofDesktop [] [])=([],false)) "An empty desktop displayed a stale icon"
     let contract name = typeof<VirtualDesktopSession>.GetNestedType(name,Reflection.BindingFlags.NonPublic)

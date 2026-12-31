@@ -2136,8 +2136,8 @@ let main() =
         let groupEntryA = { TabSearch.create (IntPtr 100) "Group 1 · ChatGPT" "Group 1 · ChatGPT" "1 window" with recency=0 }
         let groupEntryB = { TabSearch.create (IntPtr 200) "Obsidian · Notes" "Obsidian · Notes" "3 windows" with recency=1 }
         let groupPage : PalettePage =
-            { scope=GroupScope; caption="Groups"; prompt="group"; noMatches="none"; noEntries="empty"; glyph=WindowGlyph
-              icons=(fun _ -> []); entries=[groupEntryA;groupEntryB]
+            { scope=GroupScope; caption="Groups"; prompt="group"; noMatches="none"; noEntries="empty"; glyph=GroupGlyph
+              icons=(fun entry -> if entry.hwnd=groupEntryA.hwnd then [] else [IntPtr.Zero]); entries=[groupEntryA;groupEntryB]
               choose=(fun entry ->
                   check (groupPopupHost |> Option.exists(fun host -> not host.Visible)) "Switch groups activated before hiding its popup"
                   pickedGroup <- entry.hwnd
@@ -2153,7 +2153,13 @@ let main() =
         check (groupBox.Results=[groupEntryB;groupEntryA] && groupBox.Selected=Some groupEntryB)
               "Switch groups did not promote its preferred group"
         groupBox.Show()
-        groupPopupHost <- Application.OpenForms |> Seq.cast<Form> |> Seq.tryFind(fun form -> not (List.contains form existingForms))
+        let groupList =
+            Application.OpenForms |> Seq.cast<Form> |> Seq.filter(fun form -> not (List.contains form existingForms))
+            |> Seq.collect(fun form -> form.Controls |> Seq.cast<Control>)
+            |> Seq.pick(function :? SettingsTreeList as list -> Some list | _ -> None)
+        groupPopupHost <- Some(groupList.FindForm())
+        check (groupBox.RowIcons=[1;1] && groupList.Roots |> Seq.forall(fun row -> row.Glyph=GroupGlyph))
+              "Switch groups lost its group mark when member icons were absent or unavailable"
         groupBox.BeginAssign()
         let groupKey = Keys.Control ||| Keys.Alt ||| Keys.D9
         press groupBox.ShortcutEditor.Value groupKey

@@ -376,7 +376,7 @@ type WorkspaceView() as this =
             if showSettings then row.Values <- [|"";model?title;MatchTypeText.label (model?matchType)|]
             let independent = lazy (
                 let key = folderKeys.GetOrCreateValue(model)
-                TreeListItem(tr Strings.Workspaces.independentWindows,Glyph=WorkspaceGlyph,Tag=key,Actions=Some [],Expanded=expanded.Contains key))
+                TreeListItem(tr Strings.Workspaces.independentWindows,Glyph=WindowGlyph,Tag=key,Actions=Some [],Expanded=expanded.Contains key))
             for child in (model?children : List2<Dynamic>).list do
                 match box child with
                 | :? WorkspaceGroup as group when group.independent ->

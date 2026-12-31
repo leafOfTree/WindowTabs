@@ -719,13 +719,15 @@ type SettingsCard() as this =
 
 /// The sidebar's page icons, drawn on an 18 x 18 grid, so other places can show the same mark.
 module SettingsPageIcons =
+    /// The same layout mark as the roots of the saved workspaces tree.
+    let workspace = 0xE8A1
     /// Each page's glyph in Windows' icon font, as Windows 11's Settings marks its pages.
     /// None for Gestures: the font's mouse says less than the drawn stroke, which shows what a
     /// gesture is.
     let glyph key =
         match key with
         | GeneralSettings -> Some 0xE9E9 | AppearanceSettings -> Some 0xE790 | HotKeySettings -> Some 0xE765 | MouseGestureSettings -> None
-        | ProgramSettings -> Some 0xE8A9 | LayoutSettings -> Some 0xE7C4 | DiagnosticsSettings -> Some 0xE946
+        | ProgramSettings -> Some 0xE8A9 | LayoutSettings -> Some workspace | DiagnosticsSettings -> Some 0xE946
     /// The page's icon drawn by hand, in a stroke as fine as the font's beside its glyphs.
     let private drawn (g:Graphics) (key:SettingsViewType) (x:int) (y:int) (foreground:Color) (background:Color) =
         use pen = new Pen(foreground, max 1.0f (float32(Dpi.scaleF (if UiFace.icons.Force().IsSome then 1.0 else 1.2))))
@@ -760,8 +762,9 @@ module SettingsPageIcons =
             g.DrawPath(pen,path)
             g.DrawLines(pen,[|PointF(11.5f,0.5f);PointF(14.5f,3.0f);PointF(11.5f,5.5f)|])
         | LayoutSettings ->
-            g.DrawRectangle(pen,1,1,12,11)
-            g.DrawRectangle(pen,5,6,12,11)
+            g.DrawRectangle(pen,1,2,16,14)
+            g.DrawLine(pen,1,7,17,7)
+            g.DrawLine(pen,10,7,10,16)
         | _ ->
             g.DrawEllipse(pen,2,2,14,14)
             g.DrawLine(pen,9,8,9,13)

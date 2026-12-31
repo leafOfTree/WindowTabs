@@ -20,13 +20,17 @@ module EditorDesktopIcons =
         List.truncate 3 sample,sample.Length>3
 
     let collect appOf iconOf (page:DesktopDraft) = sample appOf iconOf page.groups page.loose
-    let forDrag appOf iconOf tabs = sample appOf iconOf [] tabs |> fst
+    /// Reserve one place for the group mark until an app icon is available.
+    let forDrag appOf iconOf tabs =
+        match sample appOf iconOf [] tabs |> fst with
+        | [] -> [None]
+        | icons -> List.map Some icons
 
 /// Show why a desktop cannot accept a drop instead of treating it as empty space.
 type EditorDesktopTarget = { desktopId:Guid; refusal:string option }
 
 type private EditorDesktopBadge = {
-    grouped: bool
+    glyph: TreeListGlyph
     number: string
     description: string }
 
@@ -41,22 +45,6 @@ type private EditorDesktopButton(id:Guid,number:int,original:string,body:Font,hi
     let mutable applications : Image list * bool = [],false
     let mutable visibleDesktop = false
     let mutable focusing = false
-    /// Two overlapping frames for groups, one window with a title bar for loose windows.
-    let drawCountIcon (g:Graphics) (box:Rectangle) grouped (color:Color) =
-        let stroke = max 1 (scale 1)
-        let x,y = box.Left+stroke/2,box.Top+stroke/2
-        let w,h = box.Width-stroke,box.Height-stroke
-        let d = scale 3
-        let smoothing = g.SmoothingMode
-        g.SmoothingMode <- Drawing2D.SmoothingMode.None
-        use pen = new Pen(color,float32 stroke)
-        if grouped then
-            g.DrawLines(pen,[|Point(x+d,y+d);Point(x+d,y);Point(x+w,y);Point(x+w,y+h-d);Point(x+w-d,y+h-d)|])
-            g.DrawRectangle(pen,x,y+d,w-d,h-d)
-        else
-            g.DrawRectangle(pen,x,y,w,h)
-            g.DrawLine(pen,x,y+d,x+w,y+d)
-        g.SmoothingMode <- smoothing
     do
         this.AutoSize <- false
         this.AutoCheck <- false
@@ -145,9 +133,9 @@ type private EditorDesktopButton(id:Guid,number:int,original:string,body:Font,hi
                 | None -> w-textLeft
                 | Some count ->
                     let pad,gap = scale 5,scale 3
-                    let icon = Size(scale 12,scale 10)
+                    let side = scale 12
                     let digits = TextRenderer.MeasureText(g,count.number,hint,Size.Empty,flags).Width
-                    let width = min (w/2) (2*pad+icon.Width+gap+digits)
+                    let width = min (w/2) (2*pad+side+gap+digits)
                     let r = Rectangle(w-width-scale 9,(h-scale 18)/2,width,scale 18)
                     if not contrast then
                         let color = if strong then p.onAccent elif selected then p.accent else p.muted
@@ -155,8 +143,8 @@ type private EditorDesktopButton(id:Guid,number:int,original:string,body:Font,hi
                         use tint = new SolidBrush(Color.FromArgb(26,color))
                         g.FillPath(tint,bubble)
                     let ink = if strong then p.onAccent elif selected then p.accentText else p.muted
-                    let glyph = Rectangle(r.X+pad,(h-icon.Height)/2,icon.Width,icon.Height)
-                    drawCountIcon g glyph count.grouped ink
+                    let glyph = Rectangle(r.X+pad,(h-side)/2,side,side)
+                    SettingsTreeList.drawGlyph(g,count.glyph,glyph,ink)
                     let label = Rectangle.FromLTRB(glyph.Right+gap,r.Top,r.Right-pad,r.Bottom)
                     TextRenderer.DrawText(g,count.number,hint,label,ink,
                                           flags ||| TextFormatFlags.HorizontalCenter ||| TextFormatFlags.EndEllipsis)
@@ -432,7 +420,8 @@ type EditorDesktopBar(desktops:EditorDesktops,body:Font,hint:Font,canRename:bool
             | _ when page.groups.IsEmpty && page.loose.IsEmpty -> page,None,([],false)
             | _ ->
                 let groups,loose = page.groups.Length,page.loose.Length
-                let badge = {grouped=groups>0;number=string (if groups>0 then groups else loose)
+                let glyph,number = if groups>0 then GroupGlyph,groups else WindowGlyph,loose
+                let badge = {glyph=glyph;number=string number
                              description=tr (Strings.GroupEditor.desktopCount groups loose)}
                 page,Some badge,collect page)
         if reveal then this.Arrange(true)

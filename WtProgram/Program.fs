@@ -1781,7 +1781,7 @@ type Program(lifetime:LifetimeScope, ?settings:Settings, ?readMergeDesktop:IntPt
                       prompt=tr (if saving then Strings.GroupTemplates.choose else Strings.TabSearch.groupPrompt)
                       noMatches=tr Strings.TabSearch.noGroups
                       noEntries=tr Strings.TabSearch.noOpenGroups
-                      glyph=WindowGlyph
+                      glyph=GroupGlyph
                       icons=(fun entry -> Map.tryFind entry.hwnd byId |> Option.map snd |> Option.defaultValue [])
                       entries=entries
                       choose=(fun entry ->
