@@ -1664,6 +1664,13 @@ type SuperBarPlugin(canShareInput:IntPtr -> bool, ?desktopOf:IntPtr -> Guid opti
             placementMembers <- Set.empty
             this.updateTaskbar(refreshDesktop=true)
 
+    /// A failed save may hand off fewer windows than the draft requested.
+    member internal this.recoverDesktopMove(expected,leaving) =
+        if not disposed && not movingDesktop && not restoringButtons && departingMembers<>leaving &&
+           Set.ofSeq this.members.list=expected then
+            departingMembers <- leaving
+            this.updateTaskbar(refreshDesktop=true)
+
     member this.onGroupExited() =
         if not exitCleanedUp then
             exitCleanedUp <- true

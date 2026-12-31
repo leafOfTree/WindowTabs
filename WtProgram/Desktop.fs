@@ -255,6 +255,12 @@ type GroupInfo(enableSuperBar, settings:ISettings, desktopDispatcher:IDispatcher
             | _ -> ()
             finish()),(fun result -> callback result.IsSome),timeout=1500)
 
+    /// Queue the revised handoff before any member is detached on the group STA.
+    member internal this.recoverDesktopMove(expected,leaving) =
+        match taskbar with
+        | :? SuperBarPlugin as bar -> this.invokeGroup(fun () -> bar.recoverDesktopMove(expected,leaving))
+        | _ -> ()
+
     member this.captureLayout(callback) =
         this.captureSnapshot((fun () -> _group.tabLayout,_group.behavior,_group.lorder.list,_group.savedSplit),callback)
 

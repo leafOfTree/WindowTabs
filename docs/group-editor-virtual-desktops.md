@@ -267,10 +267,14 @@ remains available when opening the editor yielded no desktop snapshot.
    windows affected by subsequent edits. Resume monitoring on completion
    or failure.
 
-A verified rollback leaves the draft open. If placement is uncertain, close
-the stale draft and direct the user to Task View. The shell provides no
-atomic multi-window move. See [timeouts](background-timers.md) for the
-bounded checks. There is no recurring desktop enumeration.
+A verified rollback leaves the draft open. After a partial rollback or a
+failed final check, read the affected strips' window locations again.
+Keep the home windows in their original strip and hand off members on
+other desktops to separate strips in their original tab order. Recovery
+uses the original membership and skips unrelated draft edits, including
+pending closes. It never repeats a shell write. Close the stale draft and
+direct the user to Task View. See [timeouts](background-timers.md) for
+the bounded checks. There is no recurring desktop enumeration.
 
 ## Verification
 
@@ -278,6 +282,9 @@ bounded checks. There is no recurring desktop enumeration.
   where Explorer supplies no shell records. It uses a simulated shell with
   real group threads to test stale inputs, failed writes, rollback, late
   replies, monitoring, owner verification, editor switching and cancellation.
+  Reopen the recovered rows after a partial rollback or failed final check
+  and verify every member can still move. A rejected save on the last
+  desktop must keep the editor open and withhold pending closes.
   It also checks app icon selection, overflow, compact counts, keyboard focus,
   duplicate names, inline editing and cancellation. Simulated additions and
   removals check direct removal of empty and occupied desktops, duplicate clicks,

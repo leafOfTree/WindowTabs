@@ -176,7 +176,8 @@ let checkGroupDesktopSave (group:GroupInfo) (first:IntPtr) second loose (suspend
                VirtualDesktop.groupingDesktopId first<>Some a)
               "A rebuilt taskbar button contradicted the rollback but the editor treated it as verified"
         let stale h = if h=loose && positions.[first]=b then Some b else report h
-        check (apply move stale write=DesktopMoveIncomplete Set.empty && readAfterMove)
+        check (apply move stale write=DesktopMoveIncomplete (set [loose]) && readAfterMove && invalidated.Contains loose &&
+               not group.group.isManual && (group :> IGroup).windows.list=members)
               "A window moved during Save was still eligible for a dependent edit"
         let wrongOwner h = if h=first && positions.[first]=b then Some a else report h
         check (apply move wrongOwner write=DesktopMoveIncomplete(set [first]))
@@ -3981,6 +3982,7 @@ let main() =
             form
         let forms = [for x in [60;70;80;90;100;110] -> shown x]
         let transfers = [for x in [120;130;140;150] -> shown x]
+        let recovery = [for x in 160..10..270 -> shown x]
         let w1,w2,w3,w4,w5,loose = forms.[0].Handle,forms.[1].Handle,forms.[2].Handle,forms.[3].Handle,forms.[4].Handle,forms.[5].Handle
         let groupA = desktopApi.createGroup(false) :?> GroupInfo
         let groupB = desktopApi.createGroup(false) :?> GroupInfo
@@ -4221,11 +4223,77 @@ let main() =
             printfn "PASS: edited rows across live owners, rollback, retry and save."
             for h in handles do VirtualDesktop.forget h
             printfn "PASS: individual desktop moves, taskbar ownership, handoff and remaining membership."
+            // Drive the same live handoff with a rejected draft. A late validation
+            // failure or a refused rollback must leave one desktop per strip.
+            let checkRecovery partial closeSibling (forms:Form list) =
+                combine.Reset()
+                let source = desktopApi.createGroup(true) :?> GroupInfo
+                let handles = forms |> List.map(fun f -> f.Handle)
+                let first,last = handles.Head,List.last handles
+                for h in handles do (source :> IGroup).addWindow(h,false)
+                pumpUntil "Recovery fixture did not settle" (fun () ->
+                    order source=handles && onGroup source (fun g -> g.isPlacementIdle))
+                let mutable positions = handles |> List.map(fun h -> h,desk) |> Map.ofList
+                let data =
+                    {desktops={visible=desk;tabs=[desk,"A";target,"B";other,"C"];locations=positions;movable=set handles}
+                     identities=positions |> Map.map(fun h _ -> EditorDesktopInventory.identity h)}
+                let before = DesktopDraft.ofDesktop [snapshot source] []
+                let home,pages = EditorPages.split data.desktops before
+                let home,pages = EditorPages.transferTab before first target home pages
+                let home,pages = EditorPages.transferTab before last other home pages
+                let rejected = EditorPages.combine (DesktopDraft.moveToClosing handles.[2] home) pages
+                let mutable writes = 0
+                let move h _ destination =
+                    writes <- writes+1
+                    if partial && writes>1 then false else
+                    positions <- positions.Add(h,destination)
+                    combine.Set()
+                    true
+                let read h = positions.TryFind h
+                let ui = InvokerService.invoker
+                use closed = new ManualResetEventSlim()
+                let reported h =
+                    if partial || writes=0 || h<>handles.[1] then read h else
+                    if closeSibling && not closed.IsSet then
+                        ui.asyncInvoke(fun () ->
+                            (source :> IGroup).removeWindow h
+                            source.invokeGroup(fun () -> ui.asyncInvoke(fun () ->
+                                forms.[1].Dispose()
+                                closed.Set())))
+                        closed.Wait(3000) |> ignore
+                    None
+                let shell = {available=set [desk;target;other];location=read;eligible=(fun _ _ _ -> true);move=move}
+                let mutable result = None
+                EditorDesktopTransfer.applyWith {reported=reported;connect=(fun _ -> Some shell)} data (Map.ofList [source.hwnd,source])
+                    (before,rejected) pages.moves handles VirtualDesktop.forget (fun value -> result <- Some value)
+                pumpUntil "Recovery never resumed monitoring" (fun () -> result.IsSome)
+                let survivors = if closeSibling then List.removeAt 1 handles else handles
+                let remaining = survivors |> List.filter(fun h -> positions.[h]=desk)
+                let missing = if partial then last else handles.[1]
+                check (result=Some(DesktopMoveIncomplete (set [missing])) && writes=(if partial then 3 else 2) &&
+                       suspended.Value=0 && not source.isMovingDesktop && order source=remaining &&
+                       closed.IsSet=closeSibling && List.forall WinUserApi.IsWindow survivors)
+                      "Recovery replayed a write, applied Close or left the source spanning desktops"
+                pumpUntil "An abandoned draft kept the source's taskbar buttons separate" (fun () ->
+                    remaining |> List.forall(fun h -> TaskbarProxies.ownsWindow h=(remaining.Length>1)))
+                let owners = desktopApi.groups.list |> List.filter(fun g -> g.windows.list |> List.exists positions.ContainsKey)
+                let rows = owners |> List.map(fun g -> snapshot (g :?> GroupInfo))
+                let reopened,pages = EditorPages.split {data.desktops with locations=positions} (DesktopDraft.ofDesktop rows [])
+                check (reopened.groups.Head.tabs=remaining && pages.sources.Count=survivors.Length &&
+                       pages.others.[other].groups.Head.tabs=[last] &&
+                       (if partial then pages.others.[target].groups.IsEmpty else pages.others.[target].groups.Head.tabs=[first]) &&
+                       rows |> List.collect(fun row -> row.tabs) |> List.sort = List.sort survivors)
+                      "Reopening after an incomplete save lost, duplicated or stranded a desktop tab"
+                for h in handles do VirtualDesktop.forget h
+            checkRecovery false false recovery.[0..3]
+            checkRecovery true false recovery.[4..7]
+            checkRecovery false true recovery.[8..11]
+            printfn "PASS: desktop membership recovery after late validation failure and partial rollback."
             printfn "PASS: group editor model, plan and apply pipeline."
         finally
             for group in desktopApi.groups.list do group.destroy()
             pumpUntil "Groups did not exit" (fun () -> desktop.retainedGroupCount=0)
-            for form in forms@transfers do form.Dispose()
+            for form in forms@transfers@recovery do form.Dispose()
     finally Environment.CurrentDirectory <- previousDirectory
 
 TestInit.run main

@@ -415,6 +415,19 @@ module EditorDesktopTransfer =
     let private members moves =
         moves |> List.collect(fun row -> row.members |> List.map(fun h -> h,row.origin,row.destination))
 
+    /// Recover only the old strip's membership. A rejected draft may also contain
+    /// closes, launches and unrelated edits which must never reach the live groups.
+    let private separatedRows (row:GroupDraft) origin location =
+        let parts = row.tabs |> List.groupBy(fun h ->
+            match location h with
+            | Some id -> Choice1Of2 id
+            | None -> Choice2Of2 h)
+        // Leave the original strip with its home windows, or the largest remaining part.
+        let keep,_ = parts |> List.maxBy(fun (key,tabs) -> key=Choice1Of2 origin,tabs.Length)
+        parts |> List.choose(fun (key,tabs) ->
+            if key=keep then None else
+            Some (GroupDraft.normalize {row with group=None;tabs=tabs;pinned=Set.intersect row.pinned (set tabs)}))
+
     /// Check the entire batch before moving anything. A failed COM call can still
     /// have taken effect, so include the last attempted window in the rollback.
     let run (shell:DesktopMoveShell) (moves:EditorDesktopMove list) =
@@ -460,14 +473,15 @@ module EditorDesktopTransfer =
         let strips = moves |> List.choose(fun row -> row.strip) |> List.distinct
         let expected = strips |> List.map(fun strip -> strip,membersOf original strip) |> Map.ofList
         let moving = strips |> List.choose groups.TryFind
-        let stillLive strip =
+        let currentStrip strip =
             match groups.TryFind strip with
             | Some group ->
                 strip<>IntPtr.Zero && group.hwnd=strip && not group.hasPendingAdds &&
                 not group.isExited && not group.isRetiring && group.combiningTurnedTo.IsNone &&
-                set (group :> IGroup).windows.list=expected.[strip] &&
                 desktop.groups.any(fun other -> obj.ReferenceEquals(other,group))
             | _ -> false
+        let stillLive strip =
+            currentStrip strip && set (groups.[strip] :> IGroup).windows.list=expected.[strip]
         let loose = moves |> List.filter(fun row -> row.strip.IsNone) |> List.collect(fun row -> row.members)
         let stable() =
             not desktop.isDragging && List.forall stillLive strips &&
@@ -481,11 +495,12 @@ module EditorDesktopTransfer =
         let tokenByWindow =
             moving |> List.collect(fun group ->
                 (group :> IGroup).windows.list |> List.map(fun h -> h,group.group.groupToken)) |> Map.ofList
-        let valid h =
+        let sameMember h =
             match inventory.identities.TryFind h with
-            | Some pair -> inventory.desktops.movable.Contains h && EditorDesktopInventory.identity h=pair &&
-                           WindowGroupToken.read h=tokenByWindow.TryFind h
+            | Some (pid,tid) -> pid<>0 && tid<>0 && EditorDesktopInventory.identity h=(pid,tid) &&
+                                WindowGroupToken.read h=tokenByWindow.TryFind h
             | None -> false
+        let valid h = inventory.desktops.movable.Contains h && sameMember h
         let location getId h = if valid h then getId h else None
         let siblings = expected |> Map.values |> Seq.collect id |> Seq.toList
         let otherEdits = siblings@touched |> List.distinct |> List.filter(fun h -> not (all.Contains h))
@@ -508,13 +523,18 @@ module EditorDesktopTransfer =
                     batch |> List.forall(fun (h,src,dst) ->
                         not token.IsCancellationRequested && shell.available.Contains src && shell.available.Contains dst &&
                         location provider.reported h=Some src)
+        // The timeout callback can run while Explorer still owns the last write.
+        let attempted = Collections.Concurrent.ConcurrentDictionary<IntPtr,unit>()
         let execute (token:Threading.CancellationToken) =
             match provider.connect token with
             | None -> uncertain
             | Some shell ->
                 let live h = not token.IsCancellationRequested && valid h
                 let direct h = if live h then shell.location h else None
-                let move h src dst = live h && shell.move h src dst
+                let move h src dst =
+                    if not (live h) then false else
+                    attempted.TryAdd(h,()) |> ignore
+                    live h && shell.move h src dst
                 run {shell with location=direct;move=move} moves
         // The shell may have re-registered a restored button on the wrong desktop.
         // Also recheck the windows that will be closed or edited by the rest of Save.
@@ -523,8 +543,59 @@ module EditorDesktopTransfer =
                 batch |> List.choose(fun (h,src,dst) ->
                     let expected = if result=MovedToDesktop then dst else src
                     if not token.IsCancellationRequested && location provider.reported h=Some expected then None else Some h)
-            if missing.IsEmpty && (result=DesktopMoveFailed || unchangedEdits token) then result
-            else DesktopMoveIncomplete (set missing)
+            let changed =
+                if result=DesktopMoveFailed then [] else
+                otherEdits |> List.filter(fun h -> token.IsCancellationRequested || not (unchanged h))
+            if missing.IsEmpty && changed.IsEmpty then result
+            else DesktopMoveIncomplete (set (missing@changed))
+
+        // Read actual positions independently of the failed validation. Do not issue
+        // another shell move after an uncertain write or a partial rollback.
+        let recover result missing (responsive:Set<IntPtr>) complete =
+            let affected = original.groups |> List.choose(fun row ->
+                match row.group with
+                | Some strip when responsive.Contains strip && List.exists attempted.ContainsKey row.tabs ->
+                    Some(strip,row)
+                | _ -> None)
+            let read (token:Threading.CancellationToken) =
+                let shell = provider.connect token
+                affected |> List.collect(fun (_,row) -> row.tabs) |> List.choose(fun h ->
+                    if token.IsCancellationRequested || not (sameMember h) then None else
+                    try
+                        shell |> Option.bind(fun service -> service.location h)
+                        |> Option.orElseWith(fun () -> if token.IsCancellationRequested then None else provider.reported h)
+                        |> Option.map(fun id -> h,id)
+                    with _ -> None) |> Map.ofList
+            let reconcile (positions:Map<IntPtr,Guid>) =
+                let confirmed = batch |> List.choose(fun (h,src,dst) ->
+                    // A timeout after direct verification must not break up a whole group.
+                    if result=MovedToDesktop then Some(h,dst)
+                    elif Set.contains h missing then None
+                    else Some(h,src)) |> Map.ofList
+                let separate (strip,row:GroupDraft) =
+                    if desktop.isDragging || not (currentStrip strip) then [] else
+                    // A sibling may have closed during the write. Never take back a
+                    // transferred window or include a new member in this recovery.
+                    let survivors = (groups.[strip] :> IGroup).windows.list |> List.filter WinUserApi.IsWindow |> set
+                    if survivors.IsEmpty || not (Set.isSubset survivors expected.[strip] && Set.forall sameMember survivors) then [] else
+                    let row = {row with tabs=List.filter survivors.Contains row.tabs}
+                    let origin = inventory.desktops.locations.[row.tabs.Head]
+                    let location h =
+                        positions.TryFind h |> Option.orElseWith(fun () ->
+                            if attempted.ContainsKey h then confirmed.TryFind h else Some origin)
+                    let rows = separatedRows row origin location
+                    let leaving = rows |> List.collect(fun g -> g.tabs) |> set
+                    for h in leaving do
+                        invalidate h
+                        positions.TryFind h |> Option.iter (VirtualDesktop.movedTo h)
+                    groups.[strip].recoverDesktopMove(survivors,leaving)
+                    rows
+                let additions = affected |> List.collect separate
+                if additions.IsEmpty then complete() else
+                let plan = DesktopPlan.make (DesktopDraft.ofDesktop [] []) (DesktopDraft.ofDesktop additions [])
+                GroupEditorApply.run plan (fun _ -> complete())
+            if affected.IsEmpty then complete()
+            else EditorDesktopWorker.run 3000 Map.empty read reconcile
         let together action complete =
             let mutable left = strips.Length
             let mutable ok = true
@@ -541,26 +612,36 @@ module EditorDesktopTransfer =
                 // A verified rollback also needs its source ID before a new proxy adopts it.
                 if checkedPositions && not (failed.Contains h) && valid h then
                     VirtualDesktop.movedTo h (if result=MovedToDesktop then dst else src)
+            let mutable responsive = Set.empty
             let resume (group:GroupInfo) strip next =
                 let originalMembers = expected.[strip]
                 let confirmed = Set.isEmpty (Set.intersect originalMembers failed)
                 let leaving =
                     if result=MovedToDesktop then Set.difference originalMembers (membersOf edited strip)
                     else Set.empty
-                if result=MovedToDesktop && leaving.IsEmpty && stillLive strip then
-                    // An explicit group move must survive automatic merging.
-                    group.group.isManual <- true
-                    group.awaitsGroupingDesktop <- false
-                group.finishDesktopMove(confirmed,leaving,next)
+                group.finishDesktopMove(confirmed,leaving,fun ok ->
+                    if ok then responsive <- responsive.Add strip
+                    next ok)
             together resume (fun restored ->
-                let complete outcome =
-                    match outcome with
-                    | DesktopMoveIncomplete missing -> Set.iter invalidate missing
-                    | _ -> ()
+                let finish outcome =
                     for group in moving do group.isMovingDesktop <- false
-                    program.resumeTabMonitoring()
-                    if outcome=MovedToDesktop && not (stable()) then finished uncertain
-                    else finished outcome
+                    // Stage the saved membership before discovery can regroup a tab.
+                    try finished outcome
+                    finally program.resumeTabMonitoring()
+                let complete outcome =
+                    let outcome = if outcome=MovedToDesktop && not (stable()) then uncertain else outcome
+                    match outcome with
+                    | DesktopMoveIncomplete missing ->
+                        Set.iter invalidate missing
+                        recover result missing responsive (fun () -> finish outcome)
+                    | MovedToDesktop ->
+                        for strip in strips do
+                            if Set.isSubset expected.[strip] (membersOf edited strip) then
+                                // A verified whole-group move survives automatic merging.
+                                groups.[strip].group.isManual <- true
+                                groups.[strip].awaitsGroupingDesktop <- false
+                        finish outcome
+                    | DesktopMoveFailed -> finish outcome
                 if not restored || not (stable()) then complete uncertain
                 elif not failed.IsEmpty then complete result
                 else EditorDesktopWorker.run 3000 uncertain (verify result) complete)
