@@ -1858,14 +1858,13 @@ let main() =
                 | None -> check (key=MouseGestureSettings) (sprintf "The %A icon has no glyph" key)
             let box = Rectangle(Dpi.scale 2,Dpi.scale 2,Dpi.scale 16,Dpi.scale 16)
             let mark glyph = render (fun g -> SettingsTreeList.drawGlyph(g,glyph,box,Color.Black))
-            for glyph,code in [AddGlyph,0xE710;EditGlyph,0xE70F;DeleteGlyph,0xE74D;WindowGlyph,0xE737;FolderGlyph,0xE8B7;WorkspaceGlyph,(SettingsPageIcons.glyph LayoutSettings).Value] do
+            for glyph,code in [AddGlyph,0xE710;EditGlyph,0xE70F;DeleteGlyph,0xE74D;WindowGlyph,0xE737;FolderGlyph,0xE8B7;WorkspaceGlyph,0xE7C4] do
                 let drawn = mark glyph
                 let font = render (fun g -> UiFace.glyph g code (RectangleF.op_Implicit box) Color.Black |> ignore)
                 check (drawn=font && drawn |> List.exists((<>) (Color.White.ToArgb()))) (sprintf "The list's %A is not Windows' glyph" glyph)
             let group = mark GroupGlyph
-            check (group |> List.exists((<>) (Color.White.ToArgb())) &&
-                   [WindowGlyph;FolderGlyph;WorkspaceGlyph] |> List.forall(fun glyph -> mark glyph<>group))
-                  "The group icon was missing or indistinguishable from a window, folder or workspace"
+            check (group=mark FolderGlyph && group<>mark WindowGlyph && group<>mark WorkspaceGlyph)
+                  "Groups must use the folder mark and stay distinct from windows and workspaces"
             // At every size: in a box one em tall the font's line is a hair taller, and a format
             // that drops lines that do not fit drew nothing at all but the one size tried here.
             let blank =

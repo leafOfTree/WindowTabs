@@ -18,7 +18,7 @@ Mesmo que as abas estejam desativadas para um aplicativo, você pode adicionar u
 
 ## Mover uma janela ou um grupo para outra área de trabalho {#desktops}
 
-Nas versões compatíveis do Windows, as guias das áreas de trabalho aparecem abaixo da barra de ferramentas. O sublinhado marca a área de trabalho atual do Windows e a cor de fundo indica a página em edição. O número ao lado do ícone de duas janelas sobrepostas indica quantos grupos há. Quando há apenas janelas sem grupo, o ícone de uma janela mostra a quantidade de janelas. Se a área de trabalho estiver vazia, só o nome aparece.
+Nas versões compatíveis do Windows, as guias das áreas de trabalho aparecem abaixo da barra de ferramentas. O sublinhado marca a área de trabalho atual do Windows e a cor de fundo indica a página em edição. O número ao lado do ícone de pasta indica quantos grupos há. Quando há apenas janelas sem grupo, o ícone de uma janela mostra a quantidade de janelas. Se a área de trabalho estiver vazia, só o nome aparece.
 
 Use a roda do mouse sobre a barra para ver mais guias sem trocar de área de trabalho. Clique em **+** para criar uma área de trabalho. Para removê-la, clique com o botão direito na guia e escolha **Remover área de trabalho**. O Windows remove a área de trabalho sem pedir confirmação e move as janelas abertas para uma área de trabalho vizinha. As duas ações têm efeito imediato no Windows e mantêm as alterações não salvas nos grupos. Não é possível remover a última área de trabalho.
 

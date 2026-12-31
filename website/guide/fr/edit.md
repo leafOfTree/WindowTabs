@@ -18,7 +18,7 @@ Même si les onglets sont désactivés pour une application, vous pouvez ajouter
 
 ## Déplacer une fenêtre ou un groupe vers un autre bureau {#desktops}
 
-Si votre version de Windows le permet, les onglets des bureaux apparaissent sous la barre d’outils. Le soulignement indique le bureau Windows actuel. Le fond coloré indique la page en cours de modification. Le nombre de groupes figure à côté de deux fenêtres superposées. Si toutes les fenêtres sont hors groupe, leur nombre figure à côté d’une seule fenêtre. Si le bureau est vide, seul son nom apparaît.
+Si votre version de Windows le permet, les onglets des bureaux apparaissent sous la barre d’outils. Le soulignement indique le bureau Windows actuel. Le fond coloré indique la page en cours de modification. Le nombre de groupes figure à côté de l’icône de dossier. Si toutes les fenêtres sont hors groupe, leur nombre figure à côté d’une seule fenêtre. Si le bureau est vide, seul son nom apparaît.
 
 Faites défiler la barre avec la molette pour voir plus d’onglets sans changer de bureau. Cliquez sur **+** pour créer un bureau. Pour en supprimer un, faites un clic droit sur son onglet et choisissez **Supprimer le bureau**. Windows supprime le bureau sans demander de confirmation et déplace les fenêtres ouvertes vers un bureau voisin. Ces actions prennent effet immédiatement dans Windows. Les modifications des groupes non enregistrées sont conservées. Vous ne pouvez pas supprimer le dernier bureau.
 

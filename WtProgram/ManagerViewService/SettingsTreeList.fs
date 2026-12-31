@@ -586,14 +586,13 @@ type SettingsTreeList(columns:TreeListColumn list) as this =
 
     /// Draws a glyph on a 16-unit grid scaled to the box.
     static member drawGlyph(g:Graphics, glyph:TreeListGlyph, box:Rectangle, color:Color) =
-        // Only the Fluent font draws two overlapping windows at E7C4.
         let code =
             match glyph with
             | AddGlyph -> Some 0xE710 | EditGlyph -> Some 0xE70F | DeleteGlyph -> Some 0xE74D | WindowGlyph -> Some 0xE737
             | SaveTemplateGlyph -> Some 0xE74E | LaunchGroupGlyph -> Some 0xE768
-            | GroupGlyph when UiFace.icons.Force()=Some "Segoe Fluent Icons" -> Some 0xE7C4
-            | FolderGlyph -> Some 0xE8B7 | WorkspaceGlyph -> Some SettingsPageIcons.workspace
-            | GroupGlyph | UngroupGlyph | NoGlyph -> None
+            | GroupGlyph | FolderGlyph -> Some 0xE8B7
+            | WorkspaceGlyph -> SettingsPageIcons.glyph SettingsViewType.LayoutSettings
+            | UngroupGlyph | NoGlyph -> None
         if not (code |> Option.exists(fun code -> UiFace.glyph g code (RectangleF.op_Implicit box) color)) then
             let state = g.Save()
             g.SmoothingMode <- SmoothingMode.AntiAlias
@@ -614,19 +613,15 @@ type SettingsTreeList(columns:TreeListColumn list) as this =
                 use frame = SettingsShapes.rounded (RectangleF(1.5f,2.5f,13.0f,11.0f)) 2.0f
                 g.DrawPath(pen,frame)
                 g.DrawLine(pen,1.5f,5.5f,14.5f,5.5f)
-            | FolderGlyph ->
+            | GroupGlyph | FolderGlyph ->
                 use frame = SettingsShapes.rounded (RectangleF(1.5f,5.0f,13.0f,9.0f)) 2.0f
                 g.DrawPath(pen,frame)
                 g.DrawLines(pen,[|PointF(2.5f,5.0f);PointF(2.5f,2.5f);PointF(7.0f,2.5f);PointF(8.5f,5.0f)|])
-            | GroupGlyph ->
-                use front = SettingsShapes.rounded (RectangleF(0.75f,5.25f,10.0f,9.0f)) 1.5f
-                g.DrawLines(pen,[|PointF(5.25f,5.25f);PointF(5.25f,1.75f);PointF(15.25f,1.75f);PointF(15.25f,10.75f);PointF(10.75f,10.75f)|])
-                g.DrawPath(pen,front)
             | WorkspaceGlyph ->
-                use layout = SettingsShapes.rounded (RectangleF(1.0f,2.0f,14.0f,12.0f)) 1.5f
-                g.DrawPath(pen,layout)
-                g.DrawLine(pen,1.f,6.5f,15.f,6.5f)
-                g.DrawLine(pen,9.f,6.5f,9.f,14.f)
+                use back = SettingsShapes.rounded (RectangleF(1.5f,1.5f,9.5f,8.5f)) 1.5f
+                use front = SettingsShapes.rounded (RectangleF(5.0f,6.0f,9.5f,8.5f)) 1.5f
+                g.DrawPath(pen,back)
+                g.DrawPath(pen,front)
             | EditGlyph ->
                 use pencil = new GraphicsPath()
                 pencil.AddLines([|PointF(2.5f,13.5f);PointF(3.2f,10.6f);PointF(10.8f,3.0f);PointF(13.0f,5.2f);PointF(5.4f,12.8f)|])

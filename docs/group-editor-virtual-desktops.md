@@ -17,8 +17,8 @@ instead of reconstructing their layout from incomplete data.
 desktop GUID. Each row appears once, even if some of its windows have no
 reliable desktop ID. Each undo entry keeps the active draft, the remaining
 pages and the pending moves. Merely selecting a different page creates no
-undo entry. Overlapping window outlines mark the group count. On a desktop
-with only loose windows, a single outline marks the window count. An empty
+undo entry. A folder icon marks the group count. On a desktop
+with only loose windows, a single window icon marks the window count. An empty
 tab uses the full width for the desktop name. The accessible description
 spells out the count and its unit or identifies an empty desktop. The title
 shows both counts for the page. An underline marks the last confirmed Windows

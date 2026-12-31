@@ -18,7 +18,7 @@ Aunque las pestañas estén desactivadas para una aplicación, puedes añadir un
 
 ## Mover una ventana o un grupo a otro escritorio {#desktops}
 
-Si tu versión de Windows admite esta función, verás las pestañas de los escritorios debajo de la barra de herramientas. El subrayado indica el escritorio actual de Windows y el fondo resalta la página que estás editando. El icono de dos ventanas superpuestas indica el número de grupos. Si solo hay ventanas sin agrupar, el icono de una ventana indica cuántas hay. Si el escritorio está vacío, solo aparece su nombre.
+Si tu versión de Windows admite esta función, verás las pestañas de los escritorios debajo de la barra de herramientas. El subrayado indica el escritorio actual de Windows y el fondo resalta la página que estás editando. El icono de carpeta indica el número de grupos. Si solo hay ventanas sin agrupar, el icono de una ventana indica cuántas hay. Si el escritorio está vacío, solo aparece su nombre.
 
 Gira la rueda sobre la barra para ver más pestañas sin cambiar de escritorio. Haz clic en **+** para crear un escritorio. Para eliminarlo, haz clic derecho en su pestaña y elige **Eliminar escritorio**. Windows elimina el escritorio sin pedir confirmación y mueve las ventanas abiertas a un escritorio contiguo. Ambas acciones surten efecto de inmediato en Windows. Se conservan los cambios sin guardar en los grupos. No puedes eliminar el último escritorio.
 
