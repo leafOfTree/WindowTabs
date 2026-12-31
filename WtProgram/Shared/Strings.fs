@@ -1793,7 +1793,7 @@ module Strings =
                                    description=loc "Commands.rememberGroupColor.description"
                                    keywords=colorWords }
         let clearTabColor = { caption=loc "Commands.clearTabColor.caption"
-                              description=loc "Commands.clearTabColor.description" // TODO(l10n): also names the title's colour now.
+                              description=loc "Commands.clearTabColor.description"
                               keywords=colorWords }
         let moveTabLeft = { caption=loc "Commands.moveTabLeft.caption"
                             description=loc "Commands.moveTabLeft.description"

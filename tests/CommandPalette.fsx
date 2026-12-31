@@ -714,8 +714,11 @@ let main() =
             runDone "clear-tab-color" active
             settle active
             note (not (AppTabColors.remembered path) && not (TabTitleColors.remembered (TabTitleColors.titleOf active)) && groupColor.Value.IsNone) "Clear tab color left an app, title or group colour"
-            let help = Strings.Commands.clearTabColor.description.en
-            note (help.Contains "app" && help.Contains "group") "Clear tab color must mention both remembered colours"
+            let help = Strings.Commands.clearTabColor.description
+            note (help.en.Contains "app" && help.en.Contains "title" && help.en.Contains "group")
+                "Clear tab color must mention all three sources of remembered colours"
+            note (help.zh.Contains Strings.Common.title.zh && help.zhHant.Contains Strings.Common.title.zhHant)
+                "The Chinese Clear tab color descriptions must include the title"
             note (not (tabColors.ContainsKey active)) "Clear tab color left the colour")
         commandsRun.Add "custom-tab-color" |> ignore
         commandsRun.Add "change-tab-icon" |> ignore

@@ -752,7 +752,7 @@ Commands.rememberTabColor.description	현재 탭의 색을 이 앱의 기본 탭
 Commands.rememberGroupColor.caption	이 그룹의 탭 색 기억
 Commands.rememberGroupColor.description	현재 탭의 색을 그룹의 기본 탭 색으로 설정합니다. 여러 앱이 포함된 그룹이나 직접 만든 그룹에 적용됩니다. 명령을 다시 실행하면 저장한 그룹 색이 지워집니다.
 Commands.clearTabColor.caption	탭 색 지우기
-Commands.clearTabColor.description	현재 탭의 색과 해당 앱 및 그룹에 저장한 색을 모두 지웁니다.
+Commands.clearTabColor.description	현재 탭의 색과 해당 앱, 제목 및 그룹에 저장한 색을 모두 지웁니다.
 Commands.moveTabLeft.caption	탭을 왼쪽으로 이동
 Commands.moveTabLeft.description	현재 탭을 왼쪽으로 한 칸 이동합니다. 세로 탭 표시줄에서는 위로 이동합니다.
 Commands.moveTabLeft.keywords	순서 위로

@@ -752,7 +752,7 @@ Commands.rememberTabColor.description	Define a cor da aba ativa como padrão par
 Commands.rememberGroupColor.caption	Lembrar a cor da aba para este grupo
 Commands.rememberGroupColor.description	Define a cor da aba ativa como padrão para grupos de vários aplicativos ou criados manualmente. Execute o comando de novo para remover a cor salva para o grupo.
 Commands.clearTabColor.caption	Remover cor da aba
-Commands.clearTabColor.description	Remove a cor da aba ativa e as cores salvas para o aplicativo e o grupo dessa aba.
+Commands.clearTabColor.description	Remove a cor da aba ativa e as cores salvas para o aplicativo, o título e o grupo dessa aba.
 Commands.moveTabLeft.caption	Mover aba para a esquerda
 Commands.moveTabLeft.description	Move a aba uma posição para a esquerda, ou para cima se a barra for vertical.
 Commands.moveTabLeft.keywords	reordenar cima

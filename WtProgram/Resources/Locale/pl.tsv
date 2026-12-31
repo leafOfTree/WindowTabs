@@ -752,7 +752,7 @@ Commands.rememberTabColor.description	Ustawia kolor aktywnej karty jako domyśln
 Commands.rememberGroupColor.caption	Zapamiętaj kolor karty dla tej grupy
 Commands.rememberGroupColor.description	Ustawia kolor aktywnej karty jako domyślny dla grupy różnych aplikacji lub grupy utworzonej ręcznie. Powtórz polecenie, aby usunąć zapisany kolor grupy.
 Commands.clearTabColor.caption	Usuń kolor karty
-Commands.clearTabColor.description	Usuwa kolor aktywnej karty i kolory zapisane dla jej aplikacji oraz grupy.
+Commands.clearTabColor.description	Usuwa kolor aktywnej karty oraz kolory zapisane dla jej aplikacji, tytułu i grupy.
 Commands.moveTabLeft.caption	Przesuń kartę w lewo
 Commands.moveTabLeft.description	Przesuwa kartę o jedno miejsce w lewo, a na pasku bocznym w górę.
 Commands.moveTabLeft.keywords	kolejność w górę

@@ -752,7 +752,7 @@ Commands.rememberTabColor.description	将当前标签的颜色设为此应用的
 Commands.rememberGroupColor.caption	为此分组记住标签颜色
 Commands.rememberGroupColor.description	将当前标签的颜色设为分组的默认颜色，适用于跨应用分组和手动创建的分组。再次执行可清除保存的分组颜色。
 Commands.clearTabColor.caption	清除标签颜色
-Commands.clearTabColor.description	清除当前标签的颜色，同时清除为其所属应用和分组保存的颜色。
+Commands.clearTabColor.description	清除当前标签的颜色，以及为其应用、标题和分组保存的颜色。
 Commands.moveTabLeft.caption	向左移动标签
 Commands.moveTabLeft.description	将当前标签向左移动一格。竖排时向上移动。
 Commands.moveTabLeft.keywords	排序 上移

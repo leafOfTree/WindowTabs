@@ -752,7 +752,7 @@ Commands.rememberTabColor.description	ใช้สีของแท็บปั
 Commands.rememberGroupColor.caption	จดจำสีแท็บสำหรับกลุ่มนี้
 Commands.rememberGroupColor.description	ใช้สีของแท็บปัจจุบันเป็นสีเริ่มต้นของกลุ่มที่มีหลายแอปหรือกลุ่มที่สร้างเอง เรียกใช้คำสั่งอีกครั้งเพื่อลบสีที่บันทึกไว้สำหรับกลุ่ม
 Commands.clearTabColor.caption	ล้างสีแท็บ
-Commands.clearTabColor.description	ล้างสีของแท็บปัจจุบัน รวมถึงสีที่บันทึกไว้สำหรับแอปและกลุ่มของแท็บนี้
+Commands.clearTabColor.description	ล้างสีของแท็บปัจจุบัน รวมถึงสีที่บันทึกไว้สำหรับแอป ชื่อแท็บ และกลุ่มของแท็บนี้
 Commands.moveTabLeft.caption	ย้ายแท็บไปทางซ้าย
 Commands.moveTabLeft.description	ย้ายแท็บไปทางซ้ายหนึ่งตำแหน่ง หรือขึ้นหนึ่งตำแหน่งเมื่อแถบแท็บอยู่ด้านข้าง
 Commands.moveTabLeft.keywords	จัดลำดับใหม่ ขึ้น

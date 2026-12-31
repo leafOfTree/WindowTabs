@@ -752,7 +752,7 @@ Commands.rememberTabColor.description	現在のタブの色をこのアプリの
 Commands.rememberGroupColor.caption	このグループのタブの色を記憶
 Commands.rememberGroupColor.description	現在のタブの色をグループの既定の色に設定します。複数のアプリを含むグループと手動で作成したグループが対象です。もう一度実行すると、保存したグループの色を解除します。
 Commands.clearTabColor.caption	タブの色を解除
-Commands.clearTabColor.description	現在のタブの色と、そのタブのアプリおよびグループに保存した色を解除します。
+Commands.clearTabColor.description	現在のタブの色と、そのタブのアプリ、タイトル、グループに対して保存した色を解除します。
 Commands.moveTabLeft.caption	タブを左へ移動
 Commands.moveTabLeft.description	現在のタブを左に 1 つ移動します。タブバーが縦の場合は上に移動します。
 Commands.moveTabLeft.keywords	並べ替え 上

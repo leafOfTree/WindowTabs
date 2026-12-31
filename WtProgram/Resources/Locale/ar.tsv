@@ -752,7 +752,7 @@ Commands.rememberTabColor.description	يجعل لون علامة التبويب 
 Commands.rememberGroupColor.caption	تذكّر لون علامة التبويب لهذه المجموعة
 Commands.rememberGroupColor.description	يجعل لون علامة التبويب النشطة اللون الافتراضي للمجموعة. ينطبق ذلك على المجموعات التي تضم عدة تطبيقات أو التي أنشأتها يدويًا. نفّذ الأمر مرة أخرى لإزالة لون المجموعة المحفوظ.
 Commands.clearTabColor.caption	مسح لون علامة التبويب
-Commands.clearTabColor.description	يزيل لون علامة التبويب النشطة والألوان المحفوظة للتطبيق والمجموعة اللذين تنتمي إليهما.
+Commands.clearTabColor.description	يزيل لون علامة التبويب النشطة والألوان المحفوظة لتطبيقها وعنوانها ومجموعتها.
 Commands.moveTabLeft.caption	نقل علامة التبويب إلى اليسار
 Commands.moveTabLeft.description	ينقل علامة التبويب النشطة موضعًا واحدًا إلى اليسار، أو إلى الأعلى إذا كان شريط علامات التبويب رأسيًا.
 Commands.moveTabLeft.keywords	ترتيب أعلى

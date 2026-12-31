@@ -752,7 +752,7 @@ Commands.rememberTabColor.description	Menetapkan warna tab aktif sebagai warna b
 Commands.rememberGroupColor.caption	Ingat warna tab untuk grup ini
 Commands.rememberGroupColor.description	Menetapkan warna tab aktif sebagai warna bawaan untuk grup lintas aplikasi atau grup yang dibuat secara manual. Jalankan kembali perintah ini untuk menghapus warna grup yang disimpan.
 Commands.clearTabColor.caption	Hapus warna tab
-Commands.clearTabColor.description	Menghapus warna tab aktif beserta warna yang disimpan untuk aplikasi dan grupnya.
+Commands.clearTabColor.description	Menghapus warna tab aktif beserta warna yang disimpan untuk aplikasi, judul, dan grup tab tersebut.
 Commands.moveTabLeft.caption	Pindahkan tab ke kiri
 Commands.moveTabLeft.description	Memindahkan tab satu posisi ke kiri, atau ke atas jika bilah tab vertikal.
 Commands.moveTabLeft.keywords	urutkan ulang atas

@@ -752,7 +752,7 @@ Commands.rememberTabColor.description	सक्रिय टैब का रं
 Commands.rememberGroupColor.caption	इस समूह के लिए टैब का रंग याद रखें
 Commands.rememberGroupColor.description	सक्रिय टैब का रंग समूह के लिए डिफ़ॉल्ट रंग के रूप में सेट करें। यह विकल्प कई ऐप वाले या मैन्युअल रूप से बनाए गए समूहों के लिए है। समूह का सहेजा गया रंग हटाने के लिए कमांड फिर से चलाएँ।
 Commands.clearTabColor.caption	टैब का रंग हटाएँ
-Commands.clearTabColor.description	सक्रिय टैब का रंग और उसके ऐप व समूह के लिए सहेजे गए रंग हटाएँ।
+Commands.clearTabColor.description	सक्रिय टैब का रंग और उसके ऐप, शीर्षक व समूह के लिए सहेजे गए रंग हटाएँ।
 Commands.moveTabLeft.caption	टैब बाएँ ले जाएँ
 Commands.moveTabLeft.description	सक्रिय टैब को एक स्थान बाएँ ले जाता है। टैब बार लंबवत हो तो टैब एक स्थान ऊपर जाता है।
 Commands.moveTabLeft.keywords	क्रम बदलें ऊपर

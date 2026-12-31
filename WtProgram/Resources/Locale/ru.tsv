@@ -752,7 +752,7 @@ Commands.rememberTabColor.description	Задаёт цвет активной в�
 Commands.rememberGroupColor.caption	Запомнить цвет вкладки для этой группы
 Commands.rememberGroupColor.description	Задаёт цвет активной вкладки как цвет по умолчанию для группы из разных приложений или группы, созданной вручную. Повторите команду, чтобы удалить сохранённый цвет группы.
 Commands.clearTabColor.caption	Убрать цвет вкладки
-Commands.clearTabColor.description	Убирает цвет активной вкладки и цвета, сохранённые для её приложения и группы.
+Commands.clearTabColor.description	Убирает цвет активной вкладки и цвета, сохранённые для её приложения, заголовка и группы.
 Commands.moveTabLeft.caption	Переместить вкладку влево
 Commands.moveTabLeft.description	Сдвигает вкладку на одну позицию влево, а на боковой панели — вверх.
 Commands.moveTabLeft.keywords	порядок переставить вверх

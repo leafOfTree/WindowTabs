@@ -752,7 +752,7 @@ Commands.rememberTabColor.description	Imposta il colore della scheda attiva come
 Commands.rememberGroupColor.caption	Memorizza il colore della scheda per questo gruppo
 Commands.rememberGroupColor.description	Imposta il colore della scheda attiva come predefinito per un gruppo di più app o creato manualmente. Esegui di nuovo il comando per rimuovere il colore salvato per il gruppo.
 Commands.clearTabColor.caption	Rimuovi il colore della scheda
-Commands.clearTabColor.description	Rimuove il colore della scheda attiva e i colori salvati per la sua app e il suo gruppo.
+Commands.clearTabColor.description	Rimuove il colore della scheda attiva e i colori salvati per la sua app, il suo titolo e il suo gruppo.
 Commands.moveTabLeft.caption	Sposta scheda a sinistra
 Commands.moveTabLeft.description	Sposta la scheda di un posto a sinistra, o in alto se la barra è verticale.
 Commands.moveTabLeft.keywords	riordina alto

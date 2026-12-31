@@ -752,7 +752,7 @@ Commands.rememberTabColor.description	Etkin sekmenin rengini bu uygulamanın var
 Commands.rememberGroupColor.caption	Bu grup için sekme rengini hatırla
 Commands.rememberGroupColor.description	Etkin sekmenin rengini birden çok uygulama içeren veya elle oluşturulmuş grubun varsayılan rengi olarak ayarlar. Kaydedilen grup rengini kaldırmak için komutu yeniden çalıştırın.
 Commands.clearTabColor.caption	Sekme rengini kaldır
-Commands.clearTabColor.description	Etkin sekmenin rengini ve bu sekmenin ait olduğu uygulama ile grup için kaydedilen renkleri kaldırır.
+Commands.clearTabColor.description	Etkin sekmenin rengini ve bu sekmenin uygulaması, başlığı ve grubu için kaydedilen renkleri kaldırır.
 Commands.moveTabLeft.caption	Sekmeyi sola taşı
 Commands.moveTabLeft.description	Sekmeyi bir sıra sola, dikey sekme çubuğunda ise yukarı taşır.
 Commands.moveTabLeft.keywords	yeniden sırala yukarı

@@ -752,7 +752,7 @@ Commands.rememberTabColor.description	Utilise la couleur de l’onglet actif com
 Commands.rememberGroupColor.caption	Mémoriser la couleur de l’onglet pour ce groupe
 Commands.rememberGroupColor.description	Utilise la couleur de l’onglet actif comme couleur par défaut du groupe. Cela s’applique aux groupes de plusieurs applications et à ceux créés manuellement. Relancez la commande pour supprimer la couleur du groupe.
 Commands.clearTabColor.caption	Effacer la couleur de l’onglet
-Commands.clearTabColor.description	Supprime la couleur de l’onglet actif ainsi que les couleurs enregistrées pour son application et son groupe.
+Commands.clearTabColor.description	Supprime la couleur de l’onglet actif ainsi que les couleurs enregistrées pour son application, son titre et son groupe.
 Commands.moveTabLeft.caption	Déplacer l’onglet vers la gauche
 Commands.moveTabLeft.description	Déplace l’onglet d’une place vers la gauche, ou vers le haut si la barre est verticale.
 Commands.moveTabLeft.keywords	réorganiser haut

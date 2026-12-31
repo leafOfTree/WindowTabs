@@ -752,7 +752,7 @@ Commands.rememberTabColor.description	Dùng màu của thẻ hiện tại làm m
 Commands.rememberGroupColor.caption	Ghi nhớ màu thẻ cho nhóm này
 Commands.rememberGroupColor.description	Dùng màu của thẻ hiện tại làm màu mặc định cho nhóm gồm nhiều ứng dụng hoặc nhóm tạo thủ công. Chạy lại lệnh để xóa màu đã lưu cho nhóm.
 Commands.clearTabColor.caption	Xóa màu thẻ
-Commands.clearTabColor.description	Xóa màu của thẻ hiện tại và các màu đã lưu cho ứng dụng và nhóm chứa thẻ đó.
+Commands.clearTabColor.description	Xóa màu của thẻ hiện tại và các màu đã lưu cho ứng dụng, tiêu đề và nhóm của thẻ đó.
 Commands.moveTabLeft.caption	Di chuyển thẻ sang trái
 Commands.moveTabLeft.description	Di chuyển thẻ sang trái một vị trí, hoặc lên một vị trí nếu thanh thẻ nằm dọc.
 Commands.moveTabLeft.keywords	sắp xếp lại lên

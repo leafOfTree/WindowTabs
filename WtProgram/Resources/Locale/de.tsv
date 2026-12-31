@@ -752,7 +752,7 @@ Commands.rememberTabColor.description	Legt die Farbe des aktiven Tabs als Standa
 Commands.rememberGroupColor.caption	Tabfarbe für diese Gruppe merken
 Commands.rememberGroupColor.description	Legt die Farbe des aktiven Tabs als Standard für eine appübergreifende oder manuell erstellte Gruppe fest. Führen Sie den Befehl erneut aus, um die gespeicherte Gruppenfarbe zu entfernen.
 Commands.clearTabColor.caption	Tabfarbe entfernen
-Commands.clearTabColor.description	Entfernt die Farbe des aktiven Tabs und die für seine App und seine Gruppe gespeicherten Farben.
+Commands.clearTabColor.description	Entfernt die Farbe des aktiven Tabs und die für seine App, seinen Titel und seine Gruppe gespeicherten Farben.
 Commands.moveTabLeft.caption	Tab nach links verschieben
 Commands.moveTabLeft.description	Verschiebt den Tab um eine Position nach links, bei seitlicher Tableiste nach oben.
 Commands.moveTabLeft.keywords	umsortieren aufwärts

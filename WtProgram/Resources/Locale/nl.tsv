@@ -752,7 +752,7 @@ Commands.rememberTabColor.description	Stelt de kleur van het actieve tabblad in 
 Commands.rememberGroupColor.caption	Tabbladkleur voor deze groep onthouden
 Commands.rememberGroupColor.description	Stelt de kleur van het actieve tabblad in als standaardkleur voor een groep met meerdere apps of een handmatig gemaakte groep. Voer de opdracht opnieuw uit om de opgeslagen groepskleur te wissen.
 Commands.clearTabColor.caption	Tabbladkleur verwijderen
-Commands.clearTabColor.description	Verwijdert de kleur van het actieve tabblad en de kleuren die voor de bijbehorende app en groep zijn opgeslagen.
+Commands.clearTabColor.description	Verwijdert de kleur van het actieve tabblad en de kleuren die zijn opgeslagen voor de app, de titel en de groep van dat tabblad.
 Commands.moveTabLeft.caption	Tabblad naar links verplaatsen
 Commands.moveTabLeft.description	Verplaatst het tabblad één plaats naar links, of omhoog op een verticale balk.
 Commands.moveTabLeft.keywords	volgorde omhoog

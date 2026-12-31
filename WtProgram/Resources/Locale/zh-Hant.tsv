@@ -752,7 +752,7 @@ Commands.rememberTabColor.description	將目前分頁的顏色設為此應用程
 Commands.rememberGroupColor.caption	記住此群組的分頁顏色
 Commands.rememberGroupColor.description	將目前分頁的顏色設為群組的預設顏色，適用於跨應用程式群組及手動建立的群組。再次執行可清除儲存的群組顏色。
 Commands.clearTabColor.caption	清除分頁顏色
-Commands.clearTabColor.description	清除目前分頁的顏色，以及為其所屬應用程式和群組儲存的顏色。
+Commands.clearTabColor.description	清除目前分頁的顏色，以及為其應用程式、標題和群組儲存的顏色。
 Commands.moveTabLeft.caption	向左移動分頁
 Commands.moveTabLeft.description	將目前分頁向左移一格。分頁列在側邊時，則向上移一格。
 Commands.moveTabLeft.keywords	排序 上移

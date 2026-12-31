@@ -752,7 +752,7 @@ Commands.rememberTabColor.description	Usa el color de la pestaña activa como pr
 Commands.rememberGroupColor.caption	Recordar el color de la pestaña para este grupo
 Commands.rememberGroupColor.description	Usa el color de la pestaña activa como predeterminado para un grupo de varias aplicaciones o creado manualmente. Repite el comando para quitar el color guardado para el grupo.
 Commands.clearTabColor.caption	Quitar color de pestaña
-Commands.clearTabColor.description	Quita el color de la pestaña activa y los colores guardados para su aplicación y su grupo.
+Commands.clearTabColor.description	Quita el color de la pestaña activa y los colores guardados para su aplicación, su título y su grupo.
 Commands.moveTabLeft.caption	Mover pestaña a la izquierda
 Commands.moveTabLeft.description	Mueve la pestaña una posición a la izquierda, o hacia arriba si la barra es vertical.
 Commands.moveTabLeft.keywords	reordenar arriba
