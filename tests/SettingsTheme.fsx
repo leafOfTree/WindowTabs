@@ -284,7 +284,7 @@ let verifyThemeRendering() =
           displayInfo={ tint=None; colorStyle="Stripe"; bgColor=None; numberBadge=None; activeIndicator="Off"; closeButton="Never"
                         selected=false; stack=None; pinnedStack=false
                         text=""; textFont=font; textBrush=SystemBrushes.MenuText; icon=SystemIcons.Application
-                        splitOwner=IntPtr.Zero; splitTrail=None; isPinned=false }
+                        tagDots=[]; splitOwner=IntPtr.Zero; splitTrail=None; isPinned=false }
           hover=None; captured=None; showLeftSeparator=false; omitLeftStroke=false; omitRightStroke=false
           roundLeft=false; roundRight=false }
     let render (t:TabSprite<int>) = (t :> ISprite).image.bitmap
@@ -966,7 +966,7 @@ let main() =
             let count = 6
             let info index : TabDisplayInfo =
                 { tint=Some palette.[Theme.tabAllocationOrder.[index]]; colorStyle="Fill"; selected=false; stack=None; pinnedStack=false; numberBadge=None; bgColor=None
-                  text="Tab"; icon=SystemIcons.Application; textFont=font; textBrush=SystemBrushes.MenuText; splitOwner=System.IntPtr.Zero; splitTrail=None; isPinned=false; activeIndicator="Off"; closeButton="ActiveAndHover" }
+                  text="Tab"; icon=SystemIcons.Application; textFont=font; textBrush=SystemBrushes.MenuText; tagDots=[]; splitOwner=System.IntPtr.Zero; splitTrail=None; isPinned=false; activeIndicator="Off"; closeButton="ActiveAndHover" }
             let ids = [0..count-1]
             let strip : TabStripSprite<int> = {
                 tabs=Map2(List2(ids |> List.map(fun i -> i,info i))); lorder=List2(ids); zorder=List2(ids); size=Sz(900,27)

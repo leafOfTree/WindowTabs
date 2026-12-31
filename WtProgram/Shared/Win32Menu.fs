@@ -8,8 +8,16 @@ type ContextMenuItem =
     | CmiSection of string
     /// A note about the item above it, inset under it so it does not read as one more command.
     | CmiNote of string
+    /// A single-line editor in a themed menu. Win32 menus use the fallback command.
+    | CmiInput of CmiInput
     | CmiPopUp of CmiPopUp
     | CmiDeferred of text:string * load:(ResizeArray<Img> -> ContextMenuItem list)
+
+and CmiInput = {
+    prompt: string
+    submit: string
+    accept: string -> string option
+    fallback: unit -> unit }
 
 and CmiRegular = {
     text: string
@@ -93,13 +101,14 @@ module MenuImages =
         path.CloseFigure()
         use brush = new SolidBrush(color)
         g.FillPath(brush,path)
-        // Grey-scale smoothing: ClearType fringes on a transparent bitmap.
-        g.TextRenderingHint <- Text.TextRenderingHint.AntiAliasGridFit
-        // Bold: at this size a regular stroke falls between pixels and smooths to a faint grey.
-        use font = new Font(SystemFonts.MenuFont.FontFamily,h*0.62f,FontStyle.Bold,GraphicsUnit.Pixel)
-        use format = new StringFormat(Alignment=StringAlignment.Center,LineAlignment=StringAlignment.Center)
-        let ink = if color.GetBrightness()>0.9f then Brushes.Black else Brushes.White
-        g.DrawString(text,font,ink,RectangleF(0.0f,h*0.06f,w,h),format)
+        if not (String.IsNullOrEmpty text) then
+            // Grey-scale smoothing: ClearType fringes on a transparent bitmap.
+            g.TextRenderingHint <- Text.TextRenderingHint.AntiAliasGridFit
+            // Bold: at this size a regular stroke falls between pixels and smooths to a faint grey.
+            use font = new Font(SystemFonts.MenuFont.FontFamily,h*0.62f,FontStyle.Bold,GraphicsUnit.Pixel)
+            use format = new StringFormat(Alignment=StringAlignment.Center,LineAlignment=StringAlignment.Center)
+            let ink = if color.GetBrightness()>0.9f then Brushes.Black else Brushes.White
+            g.DrawString(text,font,ink,RectangleF(0.0f,h*0.06f,w,h),format)
         bitmap
 
     /// A chosen tab colour: the swatch with its sample, inside a contrasting ring, so the mark sits in
@@ -203,6 +212,10 @@ type NativeContextMenu(items:List2<ContextMenuItem>) =
             | CmiSection text -> WinUserApi.AppendMenu(menu,MenuFlags.MF_STRING ||| MenuFlags.MF_GRAYED,0,text) |> ignore
             // A native menu draws no inset of its own.
             | CmiNote text -> WinUserApi.AppendMenu(menu,MenuFlags.MF_STRING ||| MenuFlags.MF_GRAYED,0," "+text) |> ignore
+            | CmiInput input ->
+                nextId <- nextId+1
+                WinUserApi.AppendMenu(menu,MenuFlags.MF_STRING,nextId,input.prompt) |> ignore
+                handlers.Add(nextId,input.fallback)
             | CmiDeferred(text,load) ->
                 let sources = ResizeArray<Img>()
                 try

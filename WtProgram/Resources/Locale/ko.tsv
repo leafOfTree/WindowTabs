@@ -1581,3 +1581,81 @@ Themes.limeGradient	라임 그라데이션
 Themes.moonlightGradient	달빛 그라데이션
 Themes.highContrastMono	고대비 흑백
 Themes.retroTerminal	레트로 터미널
+FocusTimer.command	집중 타이머…
+FocusTimer.timer	타이머
+FocusTimer.minutes	타이머(분)
+FocusTimer.start	시작
+FocusTimer.range	1~1440 사이의 정수를 입력하세요.
+FocusTimer.pomodoro	뽀모도로
+FocusTimer.cycle	25 + 5분
+FocusTimer.rest	휴식
+FocusTimer.takeBreak	5분 동안 쉬세요.
+FocusTimer.finished	시간이 다 됐습니다.
+FocusTimer.pause	일시 중지
+FocusTimer.resume	계속
+FocusTimer.stop	타이머 중지
+Tags.section	태그 및 집중 모드
+Tags.titleMenu	태그
+Tags.keywords	창 태그 가상 그룹
+Tags.focus	집중 모드
+Tags.dots	탭에 태그 색상 표시
+Tags.dotsHelp	앱 아이콘 왼쪽에 색상 점이 표시됩니다. 태그를 변경하려면 탭을 마우스 오른쪽 버튼으로 클릭하세요.
+Tags.minimizeOnFocus	다른 창 최소화
+Tags.minimizeHelp	기본적으로 마스크로 배경을 어둡게 하며 다른 창은 그대로 유지합니다.
+Tags.edit	태그 편집…
+Tags.assign	태그 지정…
+Tags.manage	태그 관리…
+Tags.search	태그로 검색…
+Tags.altTab	Alt+Tab 범위…
+Tags.altTabHelp	모든 창을 선택하거나 WindowTabs를 다시 시작할 때까지 같은 태그가 있는 창 사이에서만 전환합니다.
+Tags.tagHelp	태그를 사용하면 탭 그룹을 변경하지 않고 창을 묶고 찾을 수 있습니다.
+Tags.toggleFocus	집중 모드 전환
+Tags.toggleHelp	현재 창과 같은 그룹의 탭에 집중합니다. 다시 누르면 종료됩니다.
+Tags.addCurrent	현재 창을 집중 대상에 추가
+Tags.addCurrentHelp	다른 창으로 전환한 후 해당 창과 같은 그룹의 탭을 추가합니다.
+Tags.peek	잠시 배경 보기
+Tags.peekHelp	누르고 있는 동안 배경이 보이며 놓으면 가림막이 복원됩니다.
+Tags.focusWindow	이 창에 집중
+Tags.focusGroup	이 그룹에 집중
+Tags.focusTag	태그로 집중…
+Tags.thisGroup	이 그룹
+Tags.byTag	태그로 선택…
+Tags.extendWindow	집중 대상에 창 추가
+Tags.extendGroup	집중 대상에 그룹 추가
+Tags.extendTag	집중 대상에 태그 추가…
+Tags.stop	집중 모드 종료
+Tags.exitHint	마스크를 클릭하거나 집중 도구 모음에서 종료를 선택하세요.
+Tags.create	새 태그…
+Tags.rename	태그 이름 바꾸기…
+Tags.color	태그 색상…
+Tags.delete	태그 삭제
+Tags.nameHint	‘프로젝트 A’와 같이 1~48자로 이름을 입력하세요.
+Tags.duplicate	이미 있는 태그입니다.
+Tags.empty	아직 태그가 없습니다.
+Tags.cannotEdit	일부 창을 업데이트할 수 없습니다.
+Tags.noWindows	이 데스크톱에 일치하는 창이 없습니다.
+Tags.needTwo	이 데스크톱에 창이 두 개 이상 있는 태그를 선택하세요.
+Tags.find	창 찾기
+Tags.cycle	같은 태그의 다음 창으로 전환
+Tags.show	일치하는 그룹과 창 표시
+Tags.minimize	일치하는 그룹과 창 최소화
+Tags.merge	태그가 지정된 창을 새 그룹으로 이동
+Tags.rules	자동 태그…
+Tags.app	앱 파일 이름
+Tags.title	창 제목에 포함된 텍스트
+Tags.path	프로그램 경로에 포함된 텍스트
+Tags.document	이 앱과 제목 기억
+Tags.removeRule	규칙 제거
+Tags.ruleHint	찾을 텍스트를 입력하세요. 규칙 하나라도 일치하면 태그가 추가됩니다.
+Tags.removeWindow	이 창에서 태그 제거
+Tags.chooseWindows	창 선택…
+Tags.done	완료
+Tags.maskOpacity	마스크 불투명도 (%)
+Tags.maskHelp	100%로 설정하면 배경이 검게 변합니다. 마스크를 클릭하면 집중 모드가 종료됩니다.
+Tags.addFocus	집중 대상에 추가
+Tags.removeFocus	집중 대상에서 제거
+Tags.exit	종료
+Tags.add	추가
+Tags.window	창
+Tags.background	집중 모드 배경
+Tags.mask	마스크

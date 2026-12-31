@@ -7,8 +7,8 @@ param([ValidateRange(1, 3600)][int]$TimeoutSeconds = 120, [switch]$Coverage,
       # Run the suites on the current desktop instead of a hidden one, to watch them.
       [switch]$VisibleDesktop,
       [switch]$ListGroups,
-      [ValidateSet('Reliability', 'Architecture', 'SplitView', 'GroupEditor', 'StartupGrouping', 'DpiLayout', 'SettingsTheme', 'TabThemes', 'SettingsEditors', 'TabShadow', 'WindowIcon', 'GroupLifecycle', 'GroupOperations', 'CommandPalette', 'PopupRendering', 'TabInteraction', 'TaskbarPreview', 'PrintWindowProbe', 'MouseGestures', 'SplitViewDesktop', 'GroupEditorDesktop')]
-      [string[]]$Suites = @('Reliability', 'Architecture', 'SplitView', 'GroupEditor', 'StartupGrouping', 'DpiLayout', 'SettingsTheme', 'TabThemes', 'SettingsEditors', 'TabShadow', 'WindowIcon', 'GroupLifecycle', 'GroupOperations', 'CommandPalette', 'PopupRendering', 'TabInteraction', 'TaskbarPreview', 'PrintWindowProbe', 'MouseGestures'))
+      [ValidateSet('Reliability', 'Architecture', 'SplitView', 'GroupEditor', 'StartupGrouping', 'DpiLayout', 'SettingsTheme', 'TabThemes', 'SettingsEditors', 'TabShadow', 'WindowIcon', 'GroupLifecycle', 'GroupOperations', 'TagsAndFocus', 'CommandPalette', 'PopupRendering', 'TabInteraction', 'TaskbarPreview', 'PrintWindowProbe', 'MouseGestures', 'SplitViewDesktop', 'GroupEditorDesktop')]
+      [string[]]$Suites = @('Reliability', 'Architecture', 'SplitView', 'GroupEditor', 'StartupGrouping', 'DpiLayout', 'SettingsTheme', 'TabThemes', 'SettingsEditors', 'TabShadow', 'WindowIcon', 'GroupLifecycle', 'GroupOperations', 'TagsAndFocus', 'CommandPalette', 'PopupRendering', 'TabInteraction', 'TaskbarPreview', 'PrintWindowProbe', 'MouseGestures'))
 $ErrorActionPreference = 'Stop'
 if ($ListGroups) {
     if ($PSBoundParameters.ContainsKey('Suites')) { throw '-ListGroups checks the default suites.' }
@@ -17,7 +17,7 @@ if ($ListGroups) {
         @{ group='startup'; suites='StartupGrouping,GroupEditor,TabShadow,SplitView' }
         @{ group='ui'; suites='GroupLifecycle,TabInteraction,TaskbarPreview,WindowIcon,DpiLayout' }
         @{ group='operations'; suites='GroupOperations,PrintWindowProbe,SettingsTheme,TabThemes,PopupRendering' }
-        @{ group='architecture'; suites='Architecture,CommandPalette,MouseGestures,SettingsEditors,Reliability' }
+        @{ group='architecture'; suites='Architecture,TagsAndFocus,CommandPalette,MouseGestures,SettingsEditors,Reliability' }
     )
     $assigned = $groups | ForEach-Object { $_.suites -split ',' }
     $difference = Compare-Object $Suites $assigned

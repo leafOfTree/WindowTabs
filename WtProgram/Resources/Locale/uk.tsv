@@ -1581,3 +1581,81 @@ Themes.limeGradient	Лайм
 Themes.moonlightGradient	Місячне сяйво
 Themes.highContrastMono	Контрастний монохром
 Themes.retroTerminal	Ретротермінал
+FocusTimer.command	Таймер зосередження…
+FocusTimer.timer	Таймер
+FocusTimer.minutes	Таймер (хвилини)
+FocusTimer.start	Почати
+FocusTimer.range	Введіть ціле число від 1 до 1440.
+FocusTimer.pomodoro	Помодоро
+FocusTimer.cycle	25 + 5 хв
+FocusTimer.rest	Перерва
+FocusTimer.takeBreak	Час на перерву на 5 хвилин.
+FocusTimer.finished	Час вийшов.
+FocusTimer.pause	Призупинити
+FocusTimer.resume	Продовжити
+FocusTimer.stop	Зупинити таймер
+Tags.section	Мітки та зосередження
+Tags.titleMenu	Мітки
+Tags.keywords	Мітки вікна Віртуальні групи
+Tags.focus	Режим зосередження
+Tags.dots	Показувати кольори міток на вкладках
+Tags.dotsHelp	Кольорові крапки з’являються ліворуч від піктограми програми. Щоб змінити мітки, клацніть вкладку правою кнопкою миші.
+Tags.minimizeOnFocus	Згорнути інші вікна
+Tags.minimizeHelp	Типово маска затемнює тло й залишає інші вікна на місці.
+Tags.edit	Редагувати мітки…
+Tags.assign	Призначити мітки…
+Tags.manage	Керувати мітками…
+Tags.search	Шукати за міткою…
+Tags.altTab	Область Alt+Tab…
+Tags.altTabHelp	Перемикайтеся лише між вікнами з однією міткою, доки не виберете всі вікна або не перезапустите WindowTabs.
+Tags.tagHelp	Мітки дають змогу групувати й знаходити вікна без зміни груп вкладок.
+Tags.toggleFocus	Перемкнути режим зосередження
+Tags.toggleHelp	Зосередьтеся на поточному вікні та його вкладках. Натисніть ще раз для виходу.
+Tags.addCurrent	Додати поточне вікно до фокуса
+Tags.addCurrentHelp	Перейдіть до іншого вікна й додайте його разом із вкладками до поточного сеансу.
+Tags.peek	Тимчасово показати тло
+Tags.peekHelp	Утримуйте сполучення клавіш, щоб побачити тло. Відпустіть, щоб повернути маску.
+Tags.focusWindow	Зосередитися на цьому вікні
+Tags.focusGroup	Зосередитися на цій групі
+Tags.focusTag	Зосередитися на мітці…
+Tags.thisGroup	Ця група
+Tags.byTag	За міткою…
+Tags.extendWindow	Додати вікно до режиму зосередження
+Tags.extendGroup	Додати групу до режиму зосередження
+Tags.extendTag	Додати мітку до режиму зосередження…
+Tags.stop	Вийти з режиму зосередження
+Tags.exitHint	Натисніть маску або виберіть «Вийти» на панелі зосередження.
+Tags.create	Нова мітка…
+Tags.rename	Перейменувати мітку…
+Tags.color	Колір мітки…
+Tags.delete	Видалити мітку
+Tags.nameHint	Введіть назву довжиною від 1 до 48 символів, наприклад «Проєкт А».
+Tags.duplicate	Така мітка вже існує.
+Tags.empty	Міток ще немає.
+Tags.cannotEdit	Не вдалося оновити деякі вікна.
+Tags.noWindows	На цьому робочому столі немає відповідних вікон.
+Tags.needTwo	Виберіть мітку щонайменше з двома вікнами на цьому робочому столі.
+Tags.find	Знайти вікна
+Tags.cycle	Перейти до наступного вікна з цією міткою
+Tags.show	Показати відповідні групи та вікна
+Tags.minimize	Згорнути відповідні групи та вікна
+Tags.merge	Перемістити позначені вікна до нової групи
+Tags.rules	Автоматичні мітки…
+Tags.app	Ім’я файлу програми
+Tags.title	Заголовок вікна містить
+Tags.path	Шлях до програми містить
+Tags.document	Запам’ятати цю програму й заголовок
+Tags.removeRule	Видалити правило
+Tags.ruleHint	Введіть текст для пошуку. Збіг за будь-яким правилом додає мітку.
+Tags.removeWindow	Зняти мітку з цього вікна
+Tags.chooseWindows	Вибрати вікна…
+Tags.done	Готово
+Tags.maskOpacity	Непрозорість маски (%)
+Tags.maskHelp	За 100 % тло стає чорним. Натисніть маску, щоб вийти з режиму зосередження.
+Tags.addFocus	Додати до фокуса
+Tags.removeFocus	Вилучити з фокуса
+Tags.exit	Вийти
+Tags.add	Додати
+Tags.window	Вікно
+Tags.background	Тло в режимі зосередження
+Tags.mask	Маска

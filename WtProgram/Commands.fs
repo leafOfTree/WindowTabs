@@ -47,11 +47,12 @@ type CommandCategory =
     | SettingsCommands
     | AppCommands
 
-/// Where a command's key is held: everywhere, or only while a window with tabs is in front,
-/// as a key the command could do nothing with would only be kept from the app.
+/// Commands specific to a tab also honor that app's shortcut preferences. Other
+/// contextual commands only need a live target, a saved tag or an active focus session.
 type CommandScope =
     | Everywhere
     | TabbedWindow
+    | WhileEnabled
 
 /// An action run by name: from the palette, by its shortcut, or from the command line. It is
 /// given the window that was in front when it was asked for: the palette, in front itself by
@@ -798,6 +799,38 @@ module Commands =
                       onTab (fun g hwnd -> g.run(SetTabIconLayouts([hwnd],layout))) hwnd)
           keyed restoreKey (choice (tr restore) "" (fun () -> apply None)) ]
 
+    let private tagAction scope id text enabled action =
+        { plain id text GroupCommands enabled (fun hwnd ->
+              Services.tryGet<IWindowTags>() |> Option.iter(fun service -> service.Run(action hwnd))) with scope=scope }
+    let private taggable hwnd =
+        hwnd<>IntPtr.Zero && (hasGroup hwnd || (WinUserApi.IsWindow hwnd &&
+            Services.tryGet<IFilterService>() |> Option.exists(fun filter -> WindowTags.selectable filter hwnd)))
+    let private focusing _ = Services.tryGet<IWindowTags>() |> Option.exists(fun service -> service.Focusing)
+    let private focusAction id enabled action =
+        { fromCatalog id GroupCommands enabled (fun hwnd ->
+              Services.tryGet<IWindowTags>() |> Option.iter(fun service -> service.Run(action hwnd)))
+          with scope=WhileEnabled }
+    let private focusAliases = ["focus-window";"focus-group";"add-window-to-focus";"add-group-to-focus";"end-focus"]
+    let private hasTags _ = Services.tryGet<IWindowTags>() |> Option.exists(fun service -> not service.Snapshot.tags.IsEmpty)
+    let altTabChoices (service:IWindowTags) =
+        let current = service.AltTabTag
+        let row id label color =
+            let detail = if current=id then "✓" else ""
+            {choice label detail (fun () -> service.Run(SetAltTabTag id)) with swatch=color}
+        [ yield row None (tr Strings.AppRules.allWindows) None
+          for tag in service.Snapshot.tags do
+              yield row (Some tag.tagId) (WindowTags.label tag) (Some tag.tintColor) ]
+
+    let private chooseTag id text available action =
+        { choosing id text GroupCommands available (fun _ ->
+              match Services.tryGet<IWindowTags>() with
+              | None -> []
+              | Some service ->
+                  service.Snapshot.tags |> List.map(fun tag ->
+                      {choice (WindowTags.label tag) "" (fun () -> service.Run(action tag.tagId)) with
+                          swatch=Some tag.tintColor; shortcutKey=Some(WindowTags.key tag.tagId)}))
+          with scope=WhileEnabled }
+
     let all : Command list = [
         fromCatalog "next-tab" TabCommands hasOtherVisibleTabs (onGroup(fun g -> g.switchWindow(true,false)))
         fromCatalog "previous-tab" TabCommands hasOtherVisibleTabs (onGroup(fun g -> g.switchWindow(false,false)))
@@ -964,6 +997,36 @@ module Commands =
         // it away: asked only with a tab in front, it could not be opened from a window without
         // tabs, nor closed by its key while it was in front itself.
         { fromCatalog "edit-groups" GroupCommands always (fun hwnd -> Services.program.editGroups hwnd) with scope=Everywhere }
+        tagAction WhileEnabled "edit-window-tags" Strings.Tags.assign taggable (fun hwnd -> EditTags [hwnd])
+        // Keep existing hotkeys, gestures and command lines working without a second palette entry.
+        { tagAction WhileEnabled "edit-tags" Strings.Tags.manage always ManageTags with listed=false }
+        tagAction Everywhere "manage-tags" Strings.Tags.manage always ManageTags
+        tagAction Everywhere "search-tags" Strings.Tags.search always (fun _ -> BrowseTags None)
+        { choosing "alt-tab-scope" Strings.Tags.altTab GroupCommands hasTags (fun _ ->
+              Services.tryGet<IWindowTags>() |> Option.map altTabChoices |> Option.defaultValue [])
+          with scope=WhileEnabled; choiceLabels=[Strings.AppRules.allWindows]
+               current=fun _ -> Services.tryGet<IWindowTags>() |> Option.bind WindowTags.altTabName |> Option.defaultValue (tr Strings.AppRules.allWindows) }
+        { focusAction "focus-mode" (fun hwnd -> focusing hwnd || taggable hwnd)
+              (fun hwnd -> if focusing hwnd then EndFocus else StartFocus(FocusGroup hwnd))
+          with choiceLabels=[Strings.Tags.focusWindow.caption;Strings.Tags.focusGroup.caption] }
+        focusAction "peek-focus" (fun hwnd -> focusing hwnd && Services.settings.getValue "focusBackground"=box "Mask")
+            (fun _ -> PeekFocus None)
+        { focusAction "add-to-focus" (fun hwnd -> focusing hwnd && taggable hwnd) (FocusGroup >> ExtendFocus)
+          with choiceLabels=[Strings.Tags.extendWindow.caption;Strings.Tags.extendGroup.caption] }
+        chooseTag "focus-tag" Strings.Tags.focusTag hasTags (FocusTag >> StartFocus)
+        tagAction WhileEnabled "focus-timer" Strings.FocusTimer.command focusing (fun _ -> ShowFocusTimer)
+        for id,caption,operation in ["cycle-tag",Strings.Tags.cycle,NextTagged
+                                     "show-tag-windows",Strings.Tags.show,ShowTagged
+                                     "minimize-tag-windows",Strings.Tags.minimize,MinimizeTagged
+                                     "merge-tag-windows",Strings.Tags.merge,MergeTagged] do
+            chooseTag id {Strings.Tags.manage with caption=caption} hasTags (fun tag -> ApplyTagOperation(tag,operation))
+        chooseTag "add-tag-to-focus" Strings.Tags.extendTag (fun hwnd -> focusing hwnd && hasTags hwnd) (FocusTag >> ExtendFocus)
+        // Previously saved shortcuts and scripts keep their original start-only or exit-only action.
+        { tagAction WhileEnabled "focus-window" Strings.Tags.focusWindow taggable (FocusGroup >> StartFocus) with listed=false }
+        { tagAction TabbedWindow "focus-group" Strings.Tags.focusGroup hasGroup (FocusGroup >> StartFocus) with listed=false }
+        { tagAction WhileEnabled "add-window-to-focus" Strings.Tags.extendWindow (fun hwnd -> focusing hwnd && taggable hwnd) (FocusGroup >> ExtendFocus) with listed=false }
+        { tagAction TabbedWindow "add-group-to-focus" Strings.Tags.extendGroup (fun hwnd -> focusing hwnd && hasGroup hwnd) (FocusGroup >> ExtendFocus) with listed=false }
+        { tagAction WhileEnabled "end-focus" Strings.Tags.stop focusing (fun _ -> EndFocus) with listed=false }
         choosing "move-tab-to-group" Strings.Commands.moveTabToGroup TabCommands hasGroup (fun hwnd -> moveTabChoices [hwnd])
         // The tab menu's commands for the group, and for the app of the window in front.
         // A switch, as the setting it overrides is, showing the group's own choice. Until the group
@@ -1174,6 +1237,12 @@ module Commands =
         plain "refresh-windows" Strings.Commands.refreshWindows AppCommands always (fun _ -> Services.program.refresh())
         plain "exit" Strings.Commands.exit AppCommands always (fun _ -> Services.program.shutdown()) ]
     let find id = all |> List.tryFind(fun command -> command.id=id)
+
+    /// An existing separate binding stays editable until the user clears it.
+    let forPalette _ =
+        all |> List.filter(fun command ->
+            command.listed || (List.contains command.id focusAliases &&
+                Services.tryGet<IProgram>() |> Option.exists(fun program -> program.getHotKey command.id<>0)))
     /// Starts a program of the user's, from a shortcut, the palette or a gesture, saying why not
     /// when it cannot.
     let runProgramWith launch (name:string) (target:string) (args:string) (hidden:bool) =

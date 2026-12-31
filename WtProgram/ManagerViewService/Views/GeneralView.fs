@@ -32,6 +32,19 @@ type GeneralView() =
         SettingsBindings.choiceRow behaviour "hide-single-tab" |> ignore
         // After auto-hide, as the tab menu lists them.
         SettingsBindings.choiceRow behaviour "title-bar-drop" |> ignore
+        let manageTags = SettingsUi.button (tr Strings.Tags.manage.caption)
+        manageTags.AccessibleName <- tr Strings.Tags.manage.caption
+        manageTags.Click.Add(fun _ -> Services.tryGet<IWindowTags>() |> Option.iter(fun service -> service.Run(ManageTags IntPtr.Zero)))
+        SettingsUi.sectionHeading table (tr Strings.Tags.section) [manageTags]
+        let tags = new SettingsCard()
+        SettingsUi.add table tags
+        SettingsBindings.toggleRow tags "show-tag-dots"
+        let background = SettingsBindings.choiceRow tags "focus-background"
+        let opacity = SettingsUi.settingRowControl tags "focusMaskOpacity" (SettingsBindings.number "focusMaskOpacity")
+        SettingsUi.indentDependentRow opacity
+        let showOpacity() = opacity.Collapsed <- background.SelectedIndex<>0
+        background.SelectedIndexChanged.Add(fun _ -> showOpacity())
+        showOpacity()
         let taskbar = SettingsUi.sectionCard table (tr Strings.General.taskbar)
         SettingsBindings.toggleRow taskbar "combine-taskbar-icons"
         // Last: its options unfold below it once it is on.

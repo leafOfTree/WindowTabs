@@ -1581,3 +1581,81 @@ Themes.limeGradient	Dégradé citron vert
 Themes.moonlightGradient	Dégradé lunaire
 Themes.highContrastMono	Monochrome à contraste élevé
 Themes.retroTerminal	Terminal rétro
+FocusTimer.command	Minuteur de concentration…
+FocusTimer.timer	Minuteur
+FocusTimer.minutes	Minuteur (minutes)
+FocusTimer.start	Démarrer
+FocusTimer.range	Saisissez un nombre entier de 1 à 1440.
+FocusTimer.pomodoro	Pomodoro
+FocusTimer.cycle	25 + 5 min
+FocusTimer.rest	Pause
+FocusTimer.takeBreak	Prenez 5 minutes de pause.
+FocusTimer.finished	Temps écoulé.
+FocusTimer.pause	Mettre en pause
+FocusTimer.resume	Reprendre
+FocusTimer.stop	Arrêter le minuteur
+Tags.section	Étiquettes et concentration
+Tags.titleMenu	Étiquettes
+Tags.keywords	Étiquettes de fenêtre Groupes virtuels
+Tags.focus	Mode concentration
+Tags.dots	Afficher les couleurs des étiquettes sur les onglets
+Tags.dotsHelp	Les points de couleur apparaissent à gauche de l’icône de l’application. Faites un clic droit sur un onglet pour modifier ses étiquettes.
+Tags.minimizeOnFocus	Réduire les autres fenêtres
+Tags.minimizeHelp	Par défaut, un masque assombrit le fond et laisse les autres fenêtres en place.
+Tags.edit	Modifier les étiquettes…
+Tags.assign	Attribuer des étiquettes…
+Tags.manage	Gérer les étiquettes…
+Tags.search	Rechercher par étiquette…
+Tags.altTab	Portée de Alt+Tab…
+Tags.altTabHelp	Basculer entre les fenêtres portant la même étiquette jusqu’à la sélection de toutes les fenêtres ou au redémarrage de WindowTabs.
+Tags.tagHelp	Utilisez les étiquettes pour regrouper et retrouver des fenêtres sans modifier leurs groupes d’onglets.
+Tags.toggleFocus	Activer ou désactiver le mode concentration
+Tags.toggleHelp	Se concentrer sur la fenêtre actuelle et ses onglets. Appuyer à nouveau pour quitter.
+Tags.addCurrent	Ajouter la fenêtre actuelle au mode concentration
+Tags.addCurrentHelp	Passer à une autre fenêtre, puis l’ajouter avec ses onglets à la session en cours.
+Tags.peek	Aperçu de l’arrière-plan
+Tags.peekHelp	Maintenir le raccourci pour voir l’arrière-plan. Relâcher pour rétablir le masque.
+Tags.focusWindow	Se concentrer sur cette fenêtre
+Tags.focusGroup	Se concentrer sur ce groupe
+Tags.focusTag	Se concentrer sur une étiquette…
+Tags.thisGroup	Ce groupe
+Tags.byTag	Par étiquette…
+Tags.extendWindow	Ajouter la fenêtre au mode concentration
+Tags.extendGroup	Ajouter le groupe au mode concentration
+Tags.extendTag	Ajouter une étiquette au mode concentration…
+Tags.stop	Quitter le mode concentration
+Tags.exitHint	Cliquez sur le masque ou sur Quitter dans la barre de concentration.
+Tags.create	Nouvelle étiquette…
+Tags.rename	Renommer l’étiquette…
+Tags.color	Couleur de l’étiquette…
+Tags.delete	Supprimer l’étiquette
+Tags.nameHint	Saisissez un nom de 1 à 48 caractères, par exemple « Projet A ».
+Tags.duplicate	Cette étiquette existe déjà.
+Tags.empty	Aucune étiquette.
+Tags.cannotEdit	Certaines fenêtres n’ont pas pu être mises à jour.
+Tags.noWindows	Aucune fenêtre correspondante sur ce bureau.
+Tags.needTwo	Choisissez une étiquette associée à au moins deux fenêtres sur ce bureau.
+Tags.find	Rechercher des fenêtres
+Tags.cycle	Passer à la fenêtre suivante portant cette étiquette
+Tags.show	Afficher les groupes et fenêtres correspondants
+Tags.minimize	Réduire les groupes et fenêtres correspondants
+Tags.merge	Déplacer les fenêtres étiquetées vers un nouveau groupe
+Tags.rules	Étiquetage automatique…
+Tags.app	Nom du fichier de l’application
+Tags.title	Le titre de la fenêtre contient
+Tags.path	Le chemin du programme contient
+Tags.document	Mémoriser cette application et ce titre
+Tags.removeRule	Supprimer la règle
+Tags.ruleHint	Saisissez le texte à rechercher. L’étiquette est ajoutée si une règle correspond.
+Tags.removeWindow	Retirer l’étiquette de cette fenêtre
+Tags.chooseWindows	Choisir les fenêtres…
+Tags.done	Terminé
+Tags.maskOpacity	Opacité du masque (%)
+Tags.maskHelp	À 100 %, le fond est noir. Cliquez sur le masque pour quitter le mode concentration.
+Tags.addFocus	Ajouter à la sélection active
+Tags.removeFocus	Retirer de la sélection active
+Tags.exit	Quitter
+Tags.add	Ajouter
+Tags.window	Fenêtre
+Tags.background	Fond du mode concentration
+Tags.mask	Masque

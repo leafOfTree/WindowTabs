@@ -1581,3 +1581,81 @@ Themes.limeGradient	लाइम ग्रेडिएंट
 Themes.moonlightGradient	चाँदनी ग्रेडिएंट
 Themes.highContrastMono	उच्च कंट्रास्ट श्वेत-श्याम
 Themes.retroTerminal	रेट्रो टर्मिनल
+FocusTimer.command	फ़ोकस टाइमर…
+FocusTimer.timer	टाइमर
+FocusTimer.minutes	टाइमर (मिनट)
+FocusTimer.start	शुरू करें
+FocusTimer.range	1 से 1440 तक की पूर्ण संख्या दर्ज करें।
+FocusTimer.pomodoro	पोमोडोरो
+FocusTimer.cycle	25 + 5 मिनट
+FocusTimer.rest	विराम
+FocusTimer.takeBreak	5 मिनट का विराम लें।
+FocusTimer.finished	समय पूरा हुआ।
+FocusTimer.pause	रोकें
+FocusTimer.resume	जारी रखें
+FocusTimer.stop	टाइमर बंद करें
+Tags.section	टैग और फ़ोकस
+Tags.titleMenu	टैग
+Tags.keywords	विंडो टैग वर्चुअल समूह
+Tags.focus	फ़ोकस मोड
+Tags.dots	टैब पर टैग के रंग दिखाएँ
+Tags.dotsHelp	ऐप आइकन के बाईं ओर रंगीन बिंदु दिखते हैं। टैग बदलने के लिए टैब पर राइट-क्लिक करें।
+Tags.minimizeOnFocus	अन्य विंडो छोटी करें
+Tags.minimizeHelp	डिफ़ॉल्ट रूप से मास्क पृष्ठभूमि को गहरा करता है और अन्य विंडो अपनी जगह पर रहती हैं।
+Tags.edit	टैग बदलें…
+Tags.assign	टैग लगाएँ…
+Tags.manage	टैग प्रबंधित करें…
+Tags.search	टैग से खोजें…
+Tags.altTab	Alt+Tab का दायरा…
+Tags.altTabHelp	सभी विंडो चुनने या WindowTabs को फिर से शुरू करने तक केवल एक ही टैग वाली विंडो के बीच स्विच करें।
+Tags.tagHelp	टैब समूह बदले बिना विंडो को समूहों में रखने और ढूँढने के लिए टैग इस्तेमाल करें।
+Tags.toggleFocus	फ़ोकस मोड चालू या बंद करें
+Tags.toggleHelp	मौजूदा विंडो और उसके टैब पर फ़ोकस करें। बाहर निकलने के लिए फिर से दबाएँ।
+Tags.addCurrent	मौजूदा विंडो को फ़ोकस में जोड़ें
+Tags.addCurrentHelp	दूसरी विंडो पर जाएँ और उसे उसके टैब के साथ मौजूदा सत्र में जोड़ें।
+Tags.peek	कुछ देर के लिए पृष्ठभूमि देखें
+Tags.peekHelp	पृष्ठभूमि देखने के लिए शॉर्टकट दबाए रखें। छोड़ते ही मास्क फिर दिखाई देगा।
+Tags.focusWindow	इस विंडो पर फ़ोकस करें
+Tags.focusGroup	इस समूह पर फ़ोकस करें
+Tags.focusTag	टैग पर फ़ोकस करें…
+Tags.thisGroup	यह समूह
+Tags.byTag	टैग के अनुसार…
+Tags.extendWindow	विंडो को फ़ोकस में जोड़ें
+Tags.extendGroup	समूह को फ़ोकस में जोड़ें
+Tags.extendTag	फ़ोकस में टैग जोड़ें…
+Tags.stop	फ़ोकस मोड से बाहर निकलें
+Tags.exitHint	मास्क पर क्लिक करें या फ़ोकस पट्टी पर बाहर निकलें चुनें।
+Tags.create	नया टैग…
+Tags.rename	टैग का नाम बदलें…
+Tags.color	टैग का रंग…
+Tags.delete	टैग मिटाएँ
+Tags.nameHint	1 से 48 अक्षरों का नाम डालें, जैसे “प्रोजेक्ट A”।
+Tags.duplicate	यह टैग पहले से मौजूद है।
+Tags.empty	अभी कोई टैग नहीं है।
+Tags.cannotEdit	कुछ विंडो अपडेट नहीं हो सकीं।
+Tags.noWindows	इस डेस्कटॉप पर कोई मेल खाती विंडो नहीं है।
+Tags.needTwo	इस डेस्कटॉप पर कम से कम दो विंडो वाला टैग चुनें।
+Tags.find	विंडो ढूँढें
+Tags.cycle	इस टैग वाली अगली विंडो पर जाएँ
+Tags.show	मेल खाते समूह और विंडो दिखाएँ
+Tags.minimize	मेल खाते समूह और विंडो छोटी करें
+Tags.merge	टैग वाली विंडो को नए समूह में ले जाएँ
+Tags.rules	अपने आप टैग लगाएँ…
+Tags.app	ऐप फ़ाइल का नाम
+Tags.title	विंडो शीर्षक में शामिल है
+Tags.path	प्रोग्राम पथ में शामिल है
+Tags.document	इस ऐप और शीर्षक को याद रखें
+Tags.removeRule	नियम हटाएँ
+Tags.ruleHint	खोजने के लिए टेक्स्ट लिखें। कोई भी नियम मेल खाने पर टैग जुड़ जाता है।
+Tags.removeWindow	इस विंडो से टैग हटाएँ
+Tags.chooseWindows	विंडो चुनें…
+Tags.done	हो गया
+Tags.maskOpacity	मास्क का अपारदर्शिता स्तर (%)
+Tags.maskHelp	100% पर पृष्ठभूमि काली हो जाती है। फ़ोकस से बाहर निकलने के लिए मास्क पर क्लिक करें।
+Tags.addFocus	फ़ोकस में जोड़ें
+Tags.removeFocus	फ़ोकस से हटाएँ
+Tags.exit	बाहर निकलें
+Tags.add	जोड़ें
+Tags.window	विंडो
+Tags.background	फ़ोकस मोड की पृष्ठभूमि
+Tags.mask	मास्क

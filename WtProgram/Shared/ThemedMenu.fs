@@ -176,13 +176,39 @@ module MenuTick =
 /// Paint every surface explicitly so nested menus never inherit the light system renderer.
 type ThemeMenuRenderer(p:SettingsPalette) =
     inherit ToolStripProfessionalRenderer()
+    let mutable pointerMenu : ToolStrip = null
+    let mutable pointer = Point.Empty
+    let highlighted (item:ToolStripItem) =
+        if not (isNull pointerMenu) && item.Owner=pointerMenu then item.Bounds.Contains pointer
+        else item.Selected
     let fill (g:Graphics) color (rect:Rectangle) =
         use brush = new SolidBrush(color)
         g.FillRectangle(brush,rect)
     let textColor (item:ToolStripItem) =
         if not item.Enabled then p.disabledText
-        elif item.Selected && SystemInformation.HighContrast then SystemColors.HighlightText
+        elif SystemInformation.HighContrast && highlighted item then SystemColors.HighlightText
         else p.text
+    /// A focused editor can suppress ToolStripItem.Selected. Keep the pointer
+    /// position across row rebuilds without moving focus or the text caret.
+    member internal _.TrackInputMenu(menu:ToolStrip) =
+        let clear() =
+            if pointerMenu=menu then
+                pointerMenu <- null
+                menu.Invalidate()
+        // ToolStrip sends moves over an item to that item in its local coordinates.
+        let track (row:ToolStripItem) =
+            row.MouseMove.Add(fun e ->
+                let bounds = row.Bounds
+                let changed = pointerMenu<>menu || not (bounds.Contains pointer)
+                pointerMenu <- menu
+                pointer <- Point(bounds.Left+e.X,bounds.Top+e.Y)
+                if changed then menu.Invalidate())
+        for row in menu.Items |> Seq.cast<ToolStripItem> do track row
+        menu.ItemAdded.Add(fun e -> track e.Item)
+        menu.MouseMove.Add(fun _ -> clear())
+        menu.MouseLeave.Add(fun _ -> clear())
+        menu.KeyDown.Add(fun _ -> clear())
+        menu.VisibleChanged.Add(fun _ -> if not menu.Visible then clear())
     override _.OnRenderToolStripBackground(e) = fill e.Graphics p.surface e.AffectedBounds
     override _.OnRenderImageMargin(e) = fill e.Graphics p.surface e.AffectedBounds
     /// Windows 11 draws the outline itself, with the menu's rounded corners and shadow.
@@ -199,7 +225,7 @@ type ThemeMenuRenderer(p:SettingsPalette) =
             e.Graphics.DrawPath(pen,path)
             e.Graphics.SmoothingMode <- smoothing
     override _.OnRenderMenuItemBackground(e) =
-        fill e.Graphics (if e.Item.Selected && e.Item.Enabled then p.selection else p.surface) (Rectangle(Point.Empty,e.Item.Size))
+        fill e.Graphics (if e.Item.Enabled && highlighted e.Item then p.selection else p.surface) (Rectangle(Point.Empty,e.Item.Size))
     /// Marks a note's item, drawn inset under the item it is about.
     static member noteTag = box "note"
     static member noteInset = Dpi.scale 14
@@ -387,6 +413,100 @@ module internal PopupToggle =
         popup.Closed.Add(fun _ -> Application.RemoveMessageFilter filter)
         popup.Disposed.Add(fun _ -> Application.RemoveMessageFilter filter)
 
+/// A real edit control keeps text selection, paste and the Windows IME inside the menu.
+type private MenuInputHost(model:CmiInput, font:Font, p:SettingsPalette) as this =
+    inherit ToolStripControlHost(new Panel(BackColor=p.surface))
+    let field = this.Control
+    let mutable spec = model
+    let mutable composing = false
+    let input =
+        { new TextBox(BorderStyle=BorderStyle.None,Font=font,BackColor=p.surface,ForeColor=p.text,
+                      AccessibleName=model.prompt) with
+            override box.WndProc(m:byref<Message>) =
+                match m.Msg with
+                | WindowMessages.WM_IME_STARTCOMPOSITION -> composing <- true
+                | WindowMessages.WM_IME_ENDCOMPOSITION -> composing <- false
+                | _ -> ()
+                base.WndProc(&m)
+                let print = (m.Msg=WindowMessages.WM_PRINTCLIENT || m.Msg=WindowMessages.WM_PRINT) && m.WParam<>IntPtr.Zero
+                if (m.Msg=WindowMessages.WM_PAINT || print) && box.TextLength=0 && not composing then
+                    use g = if print then Graphics.FromHdc(m.WParam) else box.CreateGraphics()
+                    TextRenderer.DrawText(g,model.prompt,font,box.ClientRectangle,p.muted,
+                                          TextFormatFlags.NoPrefix ||| TextFormatFlags.NoPadding ||| TextFormatFlags.SingleLine ||| TextFormatFlags.EndEllipsis) }
+    let button =
+        { new Button(Text=model.submit,Font=font,FlatStyle=FlatStyle.Flat,TabStop=false,UseMnemonic=false,
+                     BackColor=p.surface,ForeColor=p.accentText,Cursor=Cursors.Hand,Enabled=false) with
+            override button.OnPaint(e) =
+                if button.Enabled then base.OnPaint(e) else
+                e.Graphics.Clear(p.surface)
+                TextRenderer.DrawText(e.Graphics,button.Text,font,button.ClientRectangle,p.description,
+                                      TextFormatFlags.NoPrefix ||| TextFormatFlags.HorizontalCenter ||| TextFormatFlags.VerticalCenter) }
+    let submit = Event<unit>()
+    let inset = Dpi.scale 8
+    let height = max (Dpi.scale 30) (input.PreferredHeight+Dpi.scale 12)
+    let measure text = TextRenderer.MeasureText(text,font).Width
+    let buttonWidth = max (Dpi.scale 42) (measure model.submit+inset)
+    let width = max (Dpi.scale 196) (measure model.prompt+buttonWidth+inset*4)
+    let mutable error = ""
+    let errorFlags = TextFormatFlags.NoPrefix ||| TextFormatFlags.WordBreak
+    let setError reason =
+        if reason<>error then
+            error <- reason
+            input.AccessibleDescription <- error
+            let extra =
+                if error="" then 0 else
+                TextRenderer.MeasureText(error,font,Size(field.Width-2*inset,Int32.MaxValue),errorFlags).Height+Dpi.scale 6
+            this.Height <- height+extra
+            field.Invalidate()
+    do
+        this.AutoSize <- false
+        this.Padding <- Padding.Empty
+        // Align the edit text with menu labels. The drop-down already reserves its icon gutter.
+        this.Margin <- Padding(-(Dpi.scale 14),Dpi.scale 4,Dpi.scale 6,Dpi.scale 4)
+        this.Size <- Size(width,height)
+        this.AccessibleName <- model.prompt
+        button.FlatAppearance.BorderSize <- 0
+        button.FlatAppearance.MouseOverBackColor <- p.selection
+        button.FlatAppearance.MouseDownBackColor <- p.hover
+        field.Layout.Add(fun _ ->
+            button.Bounds <- Rectangle(field.Width-buttonWidth-Dpi.scale 3,Dpi.scale 3,buttonWidth,height-Dpi.scale 6)
+            input.Bounds <- Rectangle(inset,(height-input.PreferredHeight)/2,max 1 (button.Left-2*inset),input.PreferredHeight))
+        field.Paint.Add(fun e ->
+            let g = e.Graphics
+            g.SmoothingMode <- Drawing2D.SmoothingMode.AntiAlias
+            let ink = if error<>"" then p.error elif field.ContainsFocus then p.accent else p.border
+            use outline = MenuShape.outline field.Width height
+            use pen = new Pen(ink)
+            g.DrawPath(pen,outline)
+            use divider = new Pen(p.border)
+            g.DrawLine(divider,button.Left-1,inset,button.Left-1,height-inset)
+            if error<>"" then
+                TextRenderer.DrawText(g,error,font,Rectangle(inset,height+Dpi.scale 3,field.Width-2*inset,field.Height-height),p.error,errorFlags))
+        field.Controls.AddRange [|input;button|]
+        field.MouseDown.Add(fun _ -> input.Focus() |> ignore)
+        input.GotFocus.Add(fun _ -> field.Invalidate())
+        input.LostFocus.Add(fun _ -> field.Invalidate())
+        input.TextChanged.Add(fun _ ->
+            setError ""
+            button.Enabled <- not (String.IsNullOrWhiteSpace input.Text))
+        input.KeyDown.Add(fun e ->
+            if e.KeyCode=Keys.Enter && not composing then
+                e.SuppressKeyPress <- true
+                if button.Enabled then submit.Trigger())
+        button.Click.Add(fun _ -> if not composing then submit.Trigger())
+    member _.Submitted = submit.Publish
+    member _.FocusInput() = input.Focus() |> ignore
+    member _.UpdateSpec next = spec <- next
+    member _.Accept() =
+        let result = spec.accept input.Text
+        match result with
+        | None -> input.Clear()
+        | Some message ->
+            setError message
+            input.SelectAll()
+        input.Focus() |> ignore
+        result.IsNone
+
 /// Own image copies until the menu loop has finished closing, then dispatch the command.
 /// ownsForeground: windows whose activation must not close the menu, such as the tab's own
 /// window that the click which opened it is still bringing forward.
@@ -407,8 +527,9 @@ type ThemedContextMenu(items:List2<ContextMenuItem>,closed:unit -> unit,?ownsFor
         if stackWidth.IsSome then new StackMenuRenderer(palette) :> ThemeMenuRenderer
         else new ThemeMenuRenderer(palette)
     let images = ResizeArray<Bitmap>()
+    let inputMenus = Collections.Generic.HashSet<IntPtr>()
     /// What a staying item does, run while the menu is up.
-    let staying = Collections.Generic.Dictionary<ToolStripItem,unit -> unit>(HashIdentity.Reference)
+    let staying = Collections.Generic.Dictionary<ToolStripItem,unit -> bool>(HashIdentity.Reference)
     /// A staying item was chosen: the menus do not close for it.
     let mutable keepOpen = false
     let mutable runningChoice = false
@@ -464,7 +585,7 @@ type ThemedContextMenu(items:List2<ContextMenuItem>,closed:unit -> unit,?ownsFor
             match e.ClickedItem with
             | :? ToolStripMenuItem as item when item.HasDropDownItems -> ()
             | item when staying.ContainsKey item -> keepOpen <- true
-            | _ -> chosen <- true)
+            | _ -> keepOpen <- false; chosen <- true)
         // The closes a chosen item brings, this menu's and its owners', are let go for a staying one.
         menu.Closing.Add(fun e ->
             let pickerHasFocus = runningChoice && (e.CloseReason=ToolStripDropDownCloseReason.AppFocusChange ||
@@ -505,28 +626,51 @@ type ThemedContextMenu(items:List2<ContextMenuItem>,closed:unit -> unit,?ownsFor
                 halo.Value |> Option.iter(fun shadow -> (shadow :> IDisposable).Dispose())
                 halo.Value <- None)
     let rec add (target:ToolStripItemCollection) items =
-        for item in items do
+        // A rebuild leaves only the live editors in the collection. Insert the
+        // other rows around them without taking focus away from the text box.
+        let insert index (row:ToolStripItem) =
+            if index<target.Count then target.Insert(index,row)
+            else target.Add(row) |> ignore
+        for index,item in List.indexed items do
             match item with
             | CmiSeparator ->
-                target.Add(new ToolStripSeparator(AutoSize=false,Height=2*Dpi.scale 4+1,Margin=Padding.Empty)) |> ignore
+                insert index (new ToolStripSeparator(AutoSize=false,Height=2*Dpi.scale 4+1,Margin=Padding.Empty))
             | CmiSection text ->
-                target.Add(new ToolStripSeparator(Text=text,AccessibleName=text,Font=sectionFont,AutoSize=false,
-                                                   Height=sectionFont.Height+Dpi.scale 8,Margin=Padding.Empty)) |> ignore
+                insert index (new ToolStripSeparator(Text=text,AccessibleName=text,Font=sectionFont,AutoSize=false,
+                                                     Height=sectionFont.Height+Dpi.scale 8,Margin=Padding.Empty))
+            | CmiInput model when index<target.Count ->
+                (target.[index] :?> MenuInputHost).UpdateSpec model
+            | CmiInput model ->
+                let host = new MenuInputHost(model,font,palette)
+                insert index host
+                let menu = host.Owner
+                renderer.TrackInputMenu(menu)
+                // Taking keyboard focus for an edit must leave the owning tab lit.
+                let mutable handle = IntPtr.Zero
+                let register() =
+                    handle <- menu.Handle
+                    if inputMenus.Add handle then ForegroundOverlays.add handle
+                menu.HandleCreated.Add(fun _ -> register())
+                menu.HandleDestroyed.Add(fun _ ->
+                    if inputMenus.Remove handle then ForegroundOverlays.remove handle)
+                if menu.IsHandleCreated then register()
+                staying.[host] <- host.Accept
+                host.Submitted.Add(fun () -> this.runStaying(host,target))
             | CmiNote text ->
                 // Smaller and inset, under the item it is about; the right padding keeps room for the inset.
                 let note = new ToolStripMenuItem(text,Font=sectionFont,Enabled=false,Tag=ThemeMenuRenderer.noteTag,
                                                  Padding=Padding(0,0,ThemeMenuRenderer.noteInset,0))
-                target.Add(note) |> ignore
+                insert index note
             | _ ->
                 let text,image,flags,children,click =
                     match item with
                     | CmiRegular value -> value.text,value.image,value.flags.list,[],Some value.click
                     | CmiDeferred(text,_) -> text,None,[],[],None
                     | CmiPopUp value -> value.text,value.image,[],value.items.list,None
-                    | CmiSeparator | CmiSection _ | CmiNote _ -> failwith "Unexpected separator"
+                    | CmiSeparator | CmiSection _ | CmiNote _ | CmiInput _ -> failwith "Unexpected menu item"
                 let parts = text.Split([|'\t'|],2)
                 let entry = new ToolStripMenuItem(parts.[0])
-                target.Add(entry) |> ignore
+                insert index entry
                 if stackWidth.IsSome then
                     entry.Padding <- Padding(0,Dpi.scale 6,0,Dpi.scale 6)
                 entry.ForeColor <- palette.text
@@ -552,7 +696,7 @@ type ThemedContextMenu(items:List2<ContextMenuItem>,closed:unit -> unit,?ownsFor
                 let stays = flags |> List.contains MenuItemFlags.staysOpen
                 click |> Option.iter(fun run ->
                     if stays then
-                        staying.[entry] <- run
+                        staying.[entry] <- fun () -> run(); true
                         entry.Click.Add(fun _ -> this.runStaying(entry,target))
                     else entry.Click.Add(fun _ -> action <- Some run))
                 // Nested deferred menus decode icon previews. Give the pointer time to cross them.
@@ -632,7 +776,9 @@ type ThemedContextMenu(items:List2<ContextMenuItem>,closed:unit -> unit,?ownsFor
         // the item's Click runs, and kept open, the menu held back the command until the next click.
         this.Closing.Add(fun e ->
             if e.CloseReason=ToolStripDropDownCloseReason.AppFocusChange && not chosen then
-                ownsForeground |> Option.iter(fun owns -> if owns (WinUserApi.GetForegroundWindow()) then e.Cancel <- true))
+                let foreground = WinUserApi.GetForegroundWindow()
+                if inputMenus.Contains foreground || (ownsForeground |> Option.exists(fun owns -> owns foreground)) then
+                    e.Cancel <- true)
         // Put back what WinForms had, so no later menu inherits a strip that may be gone.
         this.Closed.Add(fun _ ->
             releaseRow()
@@ -655,13 +801,14 @@ type ThemedContextMenu(items:List2<ContextMenuItem>,closed:unit -> unit,?ownsFor
     /// they are now, so its tick and what it made possible show at once.
     member private this.runStaying(entry:ToolStripItem, target:ToolStripItemCollection) =
         try
-            match staying.TryGetValue entry with
-            | true,run ->
-                runningChoice <- true
-                try (try run() with _ -> ())
-                finally runningChoice <- false
-            | _ -> ()
-            rebuild |> Option.iter(fun rebuild ->
+            let changed =
+                match staying.TryGetValue entry with
+                | true,run ->
+                    runningChoice <- true
+                    try (try run() with _ -> false)
+                    finally runningChoice <- false
+                | _ -> false
+            if changed then rebuild |> Option.iter(fun rebuild ->
                 let sources = ResizeArray<Img>()
                 try
                     let fresh = rebuild sources
@@ -682,17 +829,26 @@ type ThemedContextMenu(items:List2<ContextMenuItem>,closed:unit -> unit,?ownsFor
                     let owner = entry.Owner
                     find (pathTo owner) fresh.list |> Option.iter(fun items ->
                         owner.SuspendLayout()
-                        let old = target |> Seq.cast<ToolStripItem> |> List.ofSeq
-                        target.Clear()
-                        for item in old do
-                            staying.Remove item |> ignore
-                            item.Dispose()
-                        hovered <- None
-                        add target items
-                        owner.ResumeLayout(true)
+                        try
+                            let old = target |> Seq.cast<ToolStripItem> |> List.ofSeq
+                            let mutable editors = items |> List.sumBy(function CmiInput _ -> 1 | _ -> 0)
+                            for item in old do
+                                if item :? MenuInputHost && editors>0 then editors <- editors-1
+                                else
+                                    staying.Remove item |> ignore
+                                    item.Dispose()
+                            hovered <- None
+                            add target items
+                        finally owner.ResumeLayout(true)
                         owner.PerformLayout())
                 finally for source in sources do source.bitmap.Dispose())
         finally keepOpen <- false
+    /// Only menus opened explicitly for text entry should take keyboard focus.
+    member internal this.FocusInput() =
+        this.Items |> Seq.cast<ToolStripItem>
+        |> Seq.tryPick(function :? MenuInputHost as host -> Some host | _ -> None)
+        |> Option.iter(fun host -> host.FocusInput())
+
     /// Only the part of the owner that opened this menu acts as its toggle.
     member internal this.ToggleOn(owner:IntPtr,hit:Pt -> bool) =
         PopupToggle.bind this (fun hwnd point -> hwnd=owner && hit point)

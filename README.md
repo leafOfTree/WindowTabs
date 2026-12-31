@@ -134,6 +134,127 @@ Pinned tabs can join a stack manually. Split panes stay separate.
   and choose **Merge into another stack**. Choose **Save** to apply the changes.
   Opening a stack in the editor leaves its desktop view unchanged.
 
+## Tags and focus mode
+
+Available in development builds. A tag is a virtual group. A window can have several tags and keep its place in a tab group or split view.
+For example, tag a browser tab, an editor and an ungrouped terminal with **Atlas**.
+
+1. Right-click a tab and open **Tags**. Type a name in **New tag…** and
+   press **Enter** or click **Add**. This applies the tag to the selected tabs.
+   An existing name reuses the same tag. Click a tag to add or remove it.
+   A check inside the colored dot shows which tags are applied. The submenu
+   stays open for further edits. To tag several tabs, select them first.
+   For a window without tabs, bring it to the front, press **Ctrl + Alt + P**
+   and choose **Assign tags…**.
+2. Look for up to three colored dots in the margin to the left of the app
+   icon. Adding a tag leaves the icon and title in place. If the background
+   darkens on an inactive tab, the dots dim with it.
+   Click or drag over the dots to select or move the tab as usual. Right-click
+   anywhere on the tab and choose **Tags** to change its tags.
+3. Choose **Tags → Search by tag…** to see the windows on this desktop
+   under each tag. Tags start expanded. Click a tag to fold or unfold it and
+   click a window to switch to it. Type a tag name, window title or app name
+   to filter the list. Use the back button or **Esc** to return from one tag to all tags.
+
+Choose **Tags → Manage tags…** to see all tags, including those with no open
+windows. Type to filter the list. Use **New tag…** or **Ctrl + N** to create one.
+
+- Click a tag to see its windows. Click a window to switch to it or **×** to
+  remove its tag. **Add an existing window** lets you pick several windows
+  in succession. **Back** and **Esc** keep your filter and selection.
+- Click the pencil or press **F2** to rename the tag, change its color or
+  edit automatic rules. Each color change takes effect immediately.
+- Click the trash can to delete the tag from all windows immediately.
+  The windows stay open. You can create a new tag even if the list is empty.
+- Press **Alt + Enter** on a tag to set a global shortcut to cycle through
+  its windows.
+
+The command palette also lets you show,
+minimize or group tagged windows. **Move tagged windows to a new group** asks for
+confirmation before changing physical groups.
+
+WindowTabs remembers manual tags while the same window is open, including across a WindowTabs
+restart. To tag reopened windows, use **Automatic tags…**. Match the app's executable name,
+part of its path, part of a title, or an exact app and title pair. Any rule can match.
+Removing a tag manually overrides matching rules for that window.
+
+### Switch within a tag
+
+Open the WindowTabs switcher and click **All windows** to choose a tag.
+You can also choose **Tags → Alt+Tab scope… → Atlas** from a tab, even if
+you normally use the Windows switcher. **Alt + Tab** now cycles through
+**Atlas** on this desktop. Press **Alt + Shift + Tab** to go backward.
+Each tagged tab gets its own entry, even when tabs normally share a switcher
+icon. The switcher shows the tag's name and color. If no matching windows are
+available, the selection stays in place until a window matches again.
+
+To pick windows directly in the switcher, right-click a window and choose
+a tag or **New tag…**. The clicked window and existing members are selected.
+Click more windows to toggle their colored dots. Click **Done** or press
+**Enter** to save and switch within that tag. **Space** toggles the highlighted
+window and **Esc** cancels. A new tag gets an available name such as **Tag 1**.
+You can rename it in **Manage tags…**.
+
+Click the active tag and choose **Choose windows…** to change its members,
+or choose **All windows** to restore your usual Alt+Tab.
+You can also open **Alt+Tab scope…** from the tray menu or command palette.
+The selection lasts until you clear it, delete the tag or restart WindowTabs.
+It works independently of focus mode and leaves your saved Alt+Tab preference
+unchanged. Window search and mouse gestures can still reach other windows.
+
+### Focus without rearranging your desktop
+
+Press **Ctrl + Alt + F** to focus the current window and any tabs in its
+group. Press the same shortcut again to exit, even after switching apps.
+You can also choose **Toggle focus mode** in the command palette.
+
+Right-click a tab and choose **Focus mode → This group** to start with
+that tab in front. Closing it keeps the remaining members in focus.
+Multi-selecting tabs still focuses the whole group.
+
+Choose **By tag…** to focus windows that share a tag across groups. When
+there are no tags, **Focus mode** starts directly.
+
+By default a black mask fades in and dims the working area of each monitor by 75%. Background
+windows keep their positions, sizes and minimized states. The taskbar and
+always-on-top windows remain available, and you can still switch to other apps.
+A pinned app can join a virtual group and stay pinned. Unpin it before moving
+it into a new physical tab group.
+
+- Hold **Ctrl + Alt + Space** to see behind the mask. Releasing the shortcut
+  restores the same mask without switching tabs. **Peek through the mask** in
+  the command palette shows the background for 1.5 seconds.
+- Switch to another window and press **Ctrl + Alt + Shift + F** to add it
+  and its tabs. Your previous selections stay in focus.
+- The floating bar starts at the bottom right and collapses after a moment.
+  Hover over the handle to bring it back. Drag the six dots on the left,
+  the collapsed handle or the small clock to move it. WindowTabs remembers
+  the position when you let go.
+- For a countdown, click **Timer**, type the number of minutes and press
+  **Enter**. Choose **Pomodoro** for one 25-minute focus period followed
+  by a 5-minute break. The collapsed bar shows the remaining time.
+  Click the clock to pause, resume or stop. A notice marks the break and
+  the end of the timer. Focus stays on until you exit.
+- Use **Add** on that bar or **Focus mode → Add to focus** on a tab.
+  Each tab group appears once with the titles of its windows. The tab menu
+  puts your group first if it can be added. Independent windows and tags
+  are also available. Focus includes the matching windows open on the current
+  desktop when you add them. Split panes stay together.
+- Click a name to return to that selection. Click its **×** to remove it. A window
+  shared with another selection stays in focus. Use **+N** to manage an overflowing list.
+- Click the mask or **Exit** to finish, or choose **Focus mode → Exit focus mode**
+  on a tab. The mask absorbs that click. Removing the last
+  selection, closing its last window or quitting WindowTabs also ends focus.
+
+In **Settings → General → Tags and focus**, set **Mask opacity (%)** to 100 for a
+black background. Windows animation effects control the fade. You can also
+hide the dots or set **Focus background** to **Minimize other windows**.
+Peek is available only with a mask. On exit, WindowTabs restores windows it minimized
+and returns initially minimized targets to their previous state.
+
+Focus starts without a timer. You can also open **Focus timer…** from the
+command palette during focus. Leaving focus cancels any running timer.
+
 ## Shortcuts
 
 | Action | Default |
@@ -142,6 +263,9 @@ Pinned tabs can join a stack manually. Split panes stay separate.
 | Tab 1–9 | Ctrl + 1–9 |
 | Search tabs | Ctrl + Alt + T; Alt + Enter on a window gives it a key of its own |
 | New window of the current app | Ctrl + Alt + N |
+| Toggle focus mode | Ctrl + Alt + F |
+| Peek through the mask | Hold Ctrl + Alt + Space |
+| Add the current window and its tabs to focus | Ctrl + Alt + Shift + F |
 | Switch tabs with the mouse | Scroll over the tab bar, or Shift + scroll over the window |
 | Move the current tab | Ctrl + scroll over the tab bar |
 | Close a tab | Ctrl + Alt + W, or middle-click |
@@ -187,8 +311,9 @@ or **Shift+Tab** to cycle them, then release **Alt** to switch or press
 to its app. **←** and **→** cycle through the current layer. You can also
 point to a tab and scroll.
 
-Right-click an outer tab to close it, or right-click an inner group icon to
-close all unpinned tabs in that group, including tabs outside the search results.
+Right-click an outer tab for its tags and close command. The close command on
+an inner group icon closes all unpinned tabs in that group, including tabs
+outside the search results.
 The wheel stays open as windows close so you can close another group. Pinned tabs
 and windows that decline to close remain available.
 
@@ -308,6 +433,11 @@ Run the same commands from PowerShell in the folder containing `WindowTabs.exe`:
 .\WindowTabs.exe --command next-tab
 .\WindowTabs.exe --command tab-color Blue
 .\WindowTabs.exe --command browse-tab-themes
+.\WindowTabs.exe --command alt-tab-scope "Atlas"
+.\WindowTabs.exe --command alt-tab-scope "All windows"
+.\WindowTabs.exe --command focus-tag "Atlas"
+.\WindowTabs.exe --command add-tag-to-focus "Review"
+.\WindowTabs.exe --command end-focus
 .\WindowTabs.exe --workspace "Project A"
 .\WindowTabs.exe --group "C:\Program Files\App\app.exe" notepad.exe
 .\WindowTabs.exe --commands
@@ -317,7 +447,9 @@ Run the same commands from PowerShell in the folder containing `WindowTabs.exe`:
 `--group` starts the programs and puts the windows they open into one group, and
 `--workspace` restores a saved workspace; either also starts WindowTabs when it is not
 running. `--commands` lists every command with its id, and `--workspaces` lists every saved
-workspace name.
+workspace name. For a tag command, quote names containing spaces. For example,
+`--command cycle-tag "Project Atlas"` switches to the next window tagged **Project Atlas**.
+To reset `alt-tab-scope`, use the **All windows** label shown in your interface language.
 
 ## Settings and updates
 

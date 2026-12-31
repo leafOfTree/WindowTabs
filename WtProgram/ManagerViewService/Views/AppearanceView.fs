@@ -426,7 +426,7 @@ type AppearanceView(?settings:ISettings) =
                 textFont=(if weight="All" || (weight="Active" && index=1) then boldFont else font)
                 tint=tint index; colorStyle=settings.getValue("tabColorStyle") :?> string
                 selected=false; stack=stack index; pinnedStack=false; numberBadge=None; bgColor=None; text=caption; icon=SystemIcons.Application
-                textBrush=SystemBrushes.MenuText; splitOwner=System.IntPtr.Zero; splitTrail=None; isPinned=false
+                textBrush=SystemBrushes.MenuText; tagDots=[]; splitOwner=System.IntPtr.Zero; splitTrail=None; isPinned=false
                 activeIndicator=settings.getValue("activeTabIndicator") :?> string
                 closeButton=settings.getValue("tabCloseButton") :?> string }
             let appearance = TabGlass.centered tabs.Size appearance

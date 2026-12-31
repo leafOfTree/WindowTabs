@@ -127,6 +127,9 @@ type GroupInfo(enableSuperBar, settings:ISettings, desktopDispatcher:IDispatcher
 
     let mutable switchActivation = 0
 
+    /// A newer focus selection or bulk minimize supersedes a switcher's delayed activation.
+    /// Called on the group STA, alongside the activation it cancels.
+    member internal _.cancelSwitchRetry() = switchActivation <- switchActivation+1
     member this.invokeGroup = invoker.asyncInvoke
     member _.hasPendingAdds = pendingAdds.Count<>0 || stagedAdds.Count<>0
     /// Apply the latest saved order and split only after native membership catches up.

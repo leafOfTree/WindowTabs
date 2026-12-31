@@ -1581,3 +1581,81 @@ Themes.limeGradient	ライムのグラデーション
 Themes.moonlightGradient	月光のグラデーション
 Themes.highContrastMono	高コントラストの白黒
 Themes.retroTerminal	レトロな端末
+FocusTimer.command	集中タイマー…
+FocusTimer.timer	タイマー
+FocusTimer.minutes	タイマー（分）
+FocusTimer.start	開始
+FocusTimer.range	1～1440 の整数を入力してください。
+FocusTimer.pomodoro	ポモドーロ
+FocusTimer.cycle	25 ＋ 5 分
+FocusTimer.rest	休憩
+FocusTimer.takeBreak	5 分間休憩しましょう。
+FocusTimer.finished	時間になりました。
+FocusTimer.pause	一時停止
+FocusTimer.resume	再開
+FocusTimer.stop	タイマーを停止
+Tags.section	タグと集中モード
+Tags.titleMenu	タグ
+Tags.keywords	ウィンドウのタグ 仮想グループ
+Tags.focus	集中モード
+Tags.dots	タブにタグの色を表示
+Tags.dotsHelp	アプリのアイコンの左に色付きの丸を表示します。タグはタブを右クリックして変更できます。
+Tags.minimizeOnFocus	他のウィンドウを最小化
+Tags.minimizeHelp	既定ではマスクで背景を暗くします。他のウィンドウの状態は変わりません。
+Tags.edit	タグを編集…
+Tags.assign	タグを割り当て…
+Tags.manage	タグを管理…
+Tags.search	タグで検索…
+Tags.altTab	Alt+Tab の範囲…
+Tags.altTabHelp	「すべてのウィンドウ」を選択するか WindowTabs を再起動するまで、同じタグのウィンドウ間で切り替えます。
+Tags.tagHelp	タグを使うと、タブグループを変えずにウィンドウをまとめて検索できます。
+Tags.toggleFocus	集中モードの切り替え
+Tags.toggleHelp	現在のウィンドウと同じグループのタブに集中します。もう一度押すと終了します。
+Tags.addCurrent	現在のウィンドウを集中対象に追加
+Tags.addCurrentHelp	別のウィンドウに切り替えてから、そのウィンドウと同じグループのタブを追加します。
+Tags.peek	背景を一時表示
+Tags.peekHelp	押している間は背景を表示し、離すとマスクを元に戻します。
+Tags.focusWindow	このウィンドウに集中
+Tags.focusGroup	このグループに集中
+Tags.focusTag	タグを選んで集中…
+Tags.thisGroup	このグループ
+Tags.byTag	タグで選択…
+Tags.extendWindow	ウィンドウを集中対象に追加
+Tags.extendGroup	グループを集中対象に追加
+Tags.extendTag	タグを集中対象に追加…
+Tags.stop	集中モードを終了
+Tags.exitHint	マスクをクリックするか、集中バーの「終了」を選択します。
+Tags.create	新しいタグ…
+Tags.rename	タグ名を変更…
+Tags.color	タグの色…
+Tags.delete	タグを削除
+Tags.nameHint	「プロジェクト A」など、1～48 文字の名前を入力してください。
+Tags.duplicate	このタグは既に存在します。
+Tags.empty	タグがありません。
+Tags.cannotEdit	一部のウィンドウを更新できませんでした。
+Tags.noWindows	このデスクトップに該当するウィンドウがありません。
+Tags.needTwo	このデスクトップにウィンドウが 2 つ以上あるタグを選んでください。
+Tags.find	ウィンドウを検索
+Tags.cycle	同じタグの次のウィンドウに切り替え
+Tags.show	該当するグループとウィンドウを表示
+Tags.minimize	該当するグループとウィンドウを最小化
+Tags.merge	タグ付きウィンドウを新しいグループに移動
+Tags.rules	自動タグ付け…
+Tags.app	アプリのファイル名
+Tags.title	ウィンドウタイトルに含まれる文字列
+Tags.path	プログラムのパスに含まれる文字列
+Tags.document	このアプリとタイトルを記憶
+Tags.removeRule	ルールを削除
+Tags.ruleHint	検索する文字列を入力します。いずれかのルールに一致するとタグが付きます。
+Tags.removeWindow	このウィンドウからタグを外す
+Tags.chooseWindows	ウィンドウを選択…
+Tags.done	完了
+Tags.maskOpacity	マスクの不透明度 (%)
+Tags.maskHelp	100% では背景が黒くなります。マスクをクリックすると集中モードを終了します。
+Tags.addFocus	集中対象に追加
+Tags.removeFocus	集中対象から除外
+Tags.exit	終了
+Tags.add	追加
+Tags.window	ウィンドウ
+Tags.background	集中モードの背景
+Tags.mask	マスク

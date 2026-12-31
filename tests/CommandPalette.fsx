@@ -281,8 +281,9 @@ let main() =
         let needsSplit = set ["split-focus-left";"split-focus-right";"split-focus-up";"split-focus-down";"split-focus-other";"split-swap";"split-equalize";"split-turn";"split-close-pane";"split-end"]
         let needsTab = set [TabCommands;GroupCommands;SplitCommands]
         // Listed with the tab and group commands, but open a box wherever the user is.
-        let anywhere = set ["open-window-switcher";"close-windows";"search-tabs";"switch-groups";"command-palette";"edit-groups";"new-group";"manage-title-colors"]
+        let anywhere = set ["open-window-switcher";"close-windows";"search-tabs";"switch-groups";"command-palette";"edit-groups";"new-group";"manage-title-colors";"manage-tags";"edit-tags";"search-tags"]
         // Dimmed while there is no workspace or group template to choose.
+        let needsFocusOrTags = set ["alt-tab-scope";"cycle-tag";"show-tag-windows";"minimize-tag-windows";"merge-tag-windows";"focus-tag";"add-to-focus";"peek-focus";"focus-timer";"add-window-to-focus";"add-group-to-focus";"add-tag-to-focus";"end-focus"]
         let needsWorkspace = set ["restore-workspace-named";"delete-workspace";"new-group-from-template";"manage-group-templates"]
         // Open a system dialog and wait on the user: listed, but not run unattended.
         let interactive = set ["custom-tab-color";"change-group-icon";"change-tab-icon";"new-group";"open-system-screenshot";"manage-title-colors"]
@@ -296,6 +297,8 @@ let main() =
             else note withNone (sprintf "%s is dimmed with no tab in front, though it needs none" command.id)
             // These wait on the tab's colour or the group's combined taskbar button.
             if command.id="setting-freehand-similarity" then note (not withTab) "An active tab alone enabled similarity"
+            elif needsFocusOrTags.Contains command.id then
+                note (not withTab) (sprintf "%s offered without tags or a focus session" command.id)
             elif command.id.StartsWith "switch-to-tab-" then
                 let position = int (command.id.Substring("switch-to-tab-".Length))
                 note (withTab=(position<=(lorderOf active).Length)) (sprintf "%s availability ignored the group size" command.id)
@@ -320,6 +323,91 @@ let main() =
         while not calls.IsEmpty do calls.TryDequeue() |> ignore
 
         // 2. Every command with a tab in front, its effect checked where one can be seen.
+        attempt "tags and focus" (fun () ->
+            note ((Commands.find "edit-group-tags").IsNone) "The palette still offers a whole-group tag edit"
+            for id in ["focus-group";"add-group-to-focus"] do
+                note ((Commands.find id).Value.scope=TabbedWindow) (id+" took shortcuts away from independent windows")
+            for id in ["edit-window-tags";"edit-tags";"focus-mode";"peek-focus";"focus-timer";"add-to-focus";"focus-window";"focus-tag";"add-tag-to-focus";"end-focus"] do
+                note ((Commands.find id).Value.scope=WhileEnabled) (id+" held a shortcut while disabled")
+            let tag = WindowTags.create "Alpha project" WindowTags.empty
+            let mutable state = WindowTags.update tag WindowTags.empty
+            let mutable focusing = false
+            let mutable altTabTag = None
+            let changed = Event<unit>()
+            let actions = ResizeArray<TagAction>()
+            Services.register<IWindowTags>({new IWindowTags with
+                member _.Snapshot = state
+                member _.Dots = false
+                member _.Focusing = focusing
+                member _.AltTabTag = altTabTag
+                member _.CreateAndAssign(_,_) = failwith "Unexpected inline tag edit"
+                member _.FocusChanged = changed.Publish
+                member _.Run action =
+                    actions.Add action
+                    match action with
+                    | StartFocus _ -> focusing <- true
+                    | EndFocus -> focusing <- false
+                    | SetAltTabTag id -> altTabTag <- id
+                    | _ -> ()})
+            let expect id action =
+                note ((Commands.find id).Value.enabled active) (id+" was disabled")
+                actions.Clear()
+                match run id active with
+                | Choose [row] ->
+                    note (row.label="Alpha project" && row.swatch=Some tag.tintColor) (id+" listed the wrong tag")
+                    row.run() |> ignore
+                | Done -> ()
+                | _ -> issues.Add(id+" did not run or offer the tag")
+                note (Seq.toList actions=[action]) (sprintf "%s sent %A" id (Seq.toList actions))
+            expect "edit-window-tags" (EditTags [active])
+            expect "edit-tags" (ManageTags active)
+            note (tr (Commands.find "edit-window-tags").Value.text.caption<>tr (Commands.find "edit-tags").Value.text.caption)
+                "Assigning tags and editing their properties share a caption"
+            expect "manage-tags" (ManageTags active)
+            note (Commands.forPalette active |> List.filter(fun item -> item.id="manage-tags" || item.id="edit-tags")
+                  |> List.map(fun item -> item.id) = ["manage-tags"]) "The palette offered more than one tag manager"
+            expect "search-tags" (BrowseTags None)
+            let setScope enabled =
+                match run "alt-tab-scope" active with
+                | Choose [all;project] ->
+                    note (all.label=tr Strings.AppRules.allWindows && project.label=tag.tagName && project.swatch=Some tag.tintColor)
+                        "Alt+Tab scope lost its reset row or the tag color"
+                    note ((if enabled then all else project).detail="✓") "Alt+Tab scope did not mark the current choice"
+                    (if enabled then project else all).run() |> ignore
+                    note (altTabTag=(if enabled then Some tag.tagId else None) && not focusing) "Setting Alt+Tab scope affected focus"
+                | _ -> issues.Add "Alt+Tab scope must offer all windows and each tag"
+            setScope true
+            setScope false
+            for id,op in ["cycle-tag",NextTagged; "show-tag-windows",ShowTagged
+                          "minimize-tag-windows",MinimizeTagged; "merge-tag-windows",MergeTagged] do
+                expect id (ApplyTagOperation(tag.tagId,op))
+            let focusCommands hwnd =
+                Commands.forPalette hwnd |> List.map(fun item -> item.id) |> List.filter(fun id ->
+                    List.contains id ["focus-mode";"add-to-focus";"peek-focus";"end-focus";"focus-window";"focus-group";"add-window-to-focus";"add-group-to-focus"])
+            for hwnd in [active;IntPtr.Zero] do
+                note (focusCommands hwnd=["focus-mode";"peek-focus";"add-to-focus"]) "The palette offered duplicate or missing focus shortcuts"
+            hotKeys.["focus-group"] <- 0x0771
+            note (List.contains "focus-group" (focusCommands active)) "A saved start-only shortcut was no longer editable"
+            hotKeys.["focus-group"] <- 0
+            expect "focus-mode" (StartFocus(FocusGroup active))
+            note ((Commands.find "focus-mode").Value.enabled IntPtr.Zero) "Toggle could not exit over the desktop"
+            expect "peek-focus" (PeekFocus None)
+            expect "focus-timer" ShowFocusTimer
+            api.setValue("focusBackground",box "Minimize")
+            note (not ((Commands.find "peek-focus").Value.enabled active)) "Peek held a key without a mask"
+            api.setValue("focusBackground",box "Mask")
+            expect "add-to-focus" (ExtendFocus(FocusGroup active))
+            expect "focus-mode" EndFocus
+            expect "focus-window" (StartFocus(FocusGroup active))
+            expect "focus-group" (StartFocus(FocusGroup active))
+            expect "focus-tag" (StartFocus(FocusTag tag.tagId))
+            expect "add-window-to-focus" (ExtendFocus(FocusGroup active))
+            expect "add-group-to-focus" (ExtendFocus(FocusGroup active))
+            expect "add-tag-to-focus" (ExtendFocus(FocusTag tag.tagId))
+            expect "end-focus" EndFocus
+            state <- WindowTags.empty
+            for id in needsFocusOrTags do
+                note (not ((Commands.find id).Value.enabled active)) (id+" stayed enabled"))
         attempt "next-tab" (fun () -> runDone "next-tab" active; settle active)
         attempt "previous-tab" (fun () -> runDone "previous-tab" active; settle active)
         attempt "switch to a numbered tab" (fun () ->
@@ -2019,7 +2107,7 @@ let main() =
                 note (not (settingNames.Contains (bare caption)) || (Commands.find command.id).Value.category=SettingsCommands)
                      (sprintf "%s is named \"%s\" as a setting is" command.id caption)
         let turkish = Globalization.CultureInfo.GetCultureInfo("tr-TR")
-        for command in Commands.all |> List.filter(fun command -> command.listed) do
+        for command in Commands.forPalette active do
             note (List.contains (tr command.text.caption) titles) (sprintf "%s is not on the Actions page" command.id)
             let entry = page.entries |> List.find(fun entry -> entry.title=tr command.text.caption)
             let label = command.text.caption
@@ -2184,6 +2272,11 @@ let main() =
             | None -> ()
         // Keys: every row that takes one is given one, and a key another action has is refused by name.
         // Incrementing an encoded shortcut past VK 255 spills into its modifiers.
+        let defaults = SettingsCatalog.all |> List.choose(fun item ->
+            match item.binding with Shortcut(_,code) when code<>0 -> Some code | _ -> None) |> set
+        for key in ["focus-mode";"add-to-focus";"peek-focus"] do
+            note ((Commands.anyHolderOf "" (SettingsCatalog.shortcutDefault key)) |> Option.exists(fun owner -> owner.key=key))
+                ("Could not identify the focus shortcut "+key)
         let testKeys =
             [| for win,mods in [false,Keys.Control ||| Keys.Alt ||| Keys.Shift
                                 true,Keys.Control ||| Keys.Alt ||| Keys.Shift
@@ -2191,7 +2284,8 @@ let main() =
                                 true,Keys.Alt ||| Keys.Shift
                                 true,Keys.Control ||| Keys.Alt] do
                    for vk in [int Keys.A..int Keys.Z] @ [int Keys.D0..int Keys.D9] @ [int Keys.F1..int Keys.F24] do
-                       yield SettingsShortcut.encodeWithWin (mods ||| enum<Keys> vk) win |]
+                       let code = SettingsShortcut.encodeWithWin (mods ||| enum<Keys> vk) win
+                       if not (defaults.Contains code) then yield code |]
         let mutable keyIndex = 0
         for entry in page.entries do
             match page.shortcut entry with
@@ -2287,6 +2381,11 @@ let main() =
         palette.Query <- ""
         palette.SwitchScope()
         note (palette.Scope=ActionScope) "Tab left the palette's one page"
+        for query in ["virtual groups";"虚拟分组";"window tags";"窗口标记"] do
+            palette.Query <- query
+            for item in [Strings.Tags.manage;Strings.Tags.search] do
+                note (palette.Results |> List.exists(fun entry -> entry.title=tr item.caption))
+                     (sprintf "Searching %s did not find %s" query (tr item.caption))
         // The tabs' text is found as tab text, in English and as one Chinese word.
         for query in ["tab text";"标签文本"] do
             palette.Query <- query
@@ -2341,7 +2440,7 @@ let main() =
             | Some firstDimmed,Some lastLive when lastLive>firstDimmed ->
                 issues.Add(sprintf "Searching \"%s\" listed a dimmed row above one that can act: %A" query (palette.Results |> List.map(fun entry -> entry.title)))
             | _ -> ()
-        for command in Commands.all |> List.filter(fun command -> command.listed) do
+        for command in Commands.forPalette active do
             palette.Query <- tr command.text.caption
             match palette.Results with
             | first::_ -> note (first.title=tr command.text.caption) (sprintf "Searching \"%s\" put %s first" (tr command.text.caption) first.title)
@@ -2359,19 +2458,29 @@ let main() =
             | Choose options -> note (options.Length=3) (sprintf "Switch tabs by number's key listed %d choices" options.Length)
             | other -> issues.Add(sprintf "Switch tabs by number's key left %A instead of its choices" other)
         | None -> issues.Add "Switch tabs by number has no command for a key of its own"
+        let paletteForm () =
+            Application.OpenForms |> Seq.cast<Form> |> Seq.find(fun form -> form.Controls |> Seq.cast<Control> |> Seq.exists(fun control -> control :? SettingsSearchBox))
         palette.Query <- tr Strings.Commands.tabColor.caption
         palette.Accept()
         note (palette.Depth=1 && not palette.IsClosed) "Tab color… did not list its colours in the palette"
         note palette.ScopeLineShown "A command's choices show no way back"
-        palette.Back()
-        note (palette.Depth=0 && palette.Query=tr Strings.Commands.tabColor.caption && palette.Caret=palette.Query.Length) "Esc did not come back to the search, the caret at its end"
+        let back = (paletteForm()).Controls.Find("palette-back",true) |> Array.exactlyOne :?> SettingsActionButton
+        note (back.Visible && back.Kind=SettingsButtonKind.Subtle && back.Width>=Dpi.scale 24 &&
+              back.AccessibleName=tr Strings.MouseGestures.back) "Missing outlined back button"
+        let checkEscape() =
+            let line = back.Parent
+            use image = new Bitmap(line.Width,line.Height)
+            line.DrawToBitmap(image,Rectangle(Point.Empty,image.Size))
+            let x = line.Width-Dpi.scale 4-1
+            let ink = image.GetPixel(x,line.Height/2)
+            note (ink.ToArgb()<>line.BackColor.ToArgb()) "Esc did not stay at the right edge of the header"
+        checkEscape()
+        back.PerformClick()
+        note (palette.Depth=0 && palette.Query=tr Strings.Commands.tabColor.caption && palette.Caret=palette.Query.Length) "Back did not restore the search with the caret at its end"
         note (not palette.ScopeLineShown) "The way back stayed after going back"
         palette.Query <- tr Strings.Settings.tabHeight.caption
         // The name stays where the row had it as its box opens under it: where the line above the
         // box set it higher, it jumped up as Enter was pressed.
-        let paletteForm () =
-            Application.OpenForms |> Seq.cast<Form> |> Seq.find(fun form -> form.Controls |> Seq.cast<Control> |> Seq.exists(fun control -> control :? SettingsSearchBox))
-        // A short caption leaves the Esc key inside a fixed pixel range.
         let form = paletteForm()
         let tree = trees form |> List.find(fun tree -> tree.Visible)
         let left = form.PointToClient(tree.PointToScreen(Point(tree.NameLeft(tree.SelectedItem),0))).X
@@ -2381,12 +2490,15 @@ let main() =
             let form = paletteForm()
             use image = new Bitmap(form.Width,form.Height)
             form.DrawToBitmap(image,Rectangle(Point.Empty,image.Size))
+            // The outlined back button can occupy the previous row's text inset.
+            let start = if back.Visible then form.PointToClient(back.PointToScreen(Point(back.Width,0))).X else left
             let distance (a:Color) (b:Color) = abs(int a.R-int b.R)+abs(int a.G-int b.G)+abs(int a.B-int b.B)
             [Dpi.scale 54..Dpi.scale 100] |> List.tryFind(fun y ->
                 let background = image.GetPixel(form.Width/2,y)
-                [left..left+width-1] |> List.exists(fun x -> distance (image.GetPixel(x,y)) background>120))
+                [start..start+width-1] |> List.exists(fun x -> distance (image.GetPixel(x,y)) background>120))
         let onRow = nameTop()
         palette.Accept()
+        checkEscape()
         let onLine = nameTop()
         note (onRow.IsSome && onRow=onLine) (sprintf "The setting's name moved as its box opened: its top at %A on the row, %A above the box" onRow onLine)
         note (palette.AskBox |> Option.exists(fun box -> box :? SettingsNumberInput)) "Tab height did not ask for a number in the number box"
@@ -2580,11 +2692,12 @@ let main() =
                 let rowText = inked (rowTop+Dpi.scale 6) (rowTop+Dpi.scale 30) selection (rowLeft+Dpi.scale 4) |> List.head
                 let surface = image.GetPixel(middle,rowTop-Dpi.scale 17).ToArgb()
                 let line = inked (rowTop-Dpi.scale 28) (rowTop-Dpi.scale 6) surface 1
-                // The arrow is the first run of ink; the name begins after the gap behind it.
-                match line |> List.pairwise |> List.tryFind(fun (a,b) -> b-a>1) with
-                | Some(arrowEnd,nameStart) ->
+                let button = form.Controls.Find("palette-back",true) |> Array.exactlyOne
+                let right = form.PointToClient(button.PointToScreen(Point(button.Width,0))).X
+                match line |> List.tryFind(fun x -> x>=right) with
+                | Some nameStart ->
                     note (abs(nameStart-rowText)<=Dpi.scale 2) (sprintf "The name over the values starts at %d, their names at %d" nameStart rowText)
-                    note (List.head line<nameStart-Dpi.scale 4) "The arrow back is not before the name"
+                    note (List.head line<right && right<=nameStart-Dpi.scale 4) "The back button overlaps the title"
                 | None -> issues.Add "The line over the values shows no arrow apart from its name"
             | None -> issues.Add "The list of values shows no chosen row")
         trial.Back()

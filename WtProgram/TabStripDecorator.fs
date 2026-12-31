@@ -233,9 +233,14 @@ type TabStripDecorator(group:WindowGroup) as this =
                     group.bb.write("contextMenuVisible", false)
                 // Choices that keep the menu open refresh their checks immediately.
                 let sources = ResizeArray<Img>()
+                // While the inline editor releases focus, the foreground can be
+                // unset even though this thread has already returned to a group member.
+                let ownsFocus hwnd =
+                    let active = if hwnd=IntPtr.Zero then WinUserApi.GetActiveWindow() else hwnd
+                    active=IntPtr.Zero || group.windows.contains active
                 let menu =
                     try
-                        new ThemedContextMenu(items sources,menuClosed,group.windows.contains,rebuild=items,
+                        new ThemedContextMenu(items sources,menuClosed,ownsFocus,rebuild=items,
                                               ?stackWidth=(anchor |> Option.map(fun (_,r,_) -> r.Width)),
                                               ?stackRoom=(anchor |> Option.map(fun (_,_,area) -> ThemedContextMenu.stackRoom area this.ts.dock strip)),
                                               animateStack=(stack.IsSome && TabReveal.enabled()))
@@ -1187,9 +1192,48 @@ type TabStripDecorator(group:WindowGroup) as this =
                         (fun path -> if group.windows.contains hwnd then Services.program.setGroupIcon(hwnd,path)) None)
 
         let stackMenu = CmiDeferred(tr Strings.TabMenu.stack,fun _ -> this.stackItems(hwnd,selected))
+        let tagMenus =
+            Services.tryGet<IWindowTags>() |> Option.map(fun service ->
+                let item label action =
+                    CmiRegular {text=tr label; image=None; flags=List2(); click=fun () -> service.Run action}
+                let tags = CmiDeferred(tr Strings.Tags.titleMenu,fun images ->
+                    let state = service.Snapshot
+                    let targets = live()
+                    let assigned = targets |> List.map(WindowTags.onWindow state)
+                    [ for tag in state.tags do
+                          let chosen = not targets.IsEmpty && List.forall (List.contains tag) assigned
+                          yield CmiRegular {text=(WindowTags.label tag).Replace("&","&&"); image=TagDot.menuIcon images tag
+                                            flags=(checkedFlag chosen).append(MenuItemFlags.staysOpen)
+                                            click=fun () -> service.Run(ToggleTag(tag.tagId,targets))}
+                      if not state.tags.IsEmpty then yield CmiSeparator
+                      yield item Strings.Tags.search.caption (BrowseTags None)
+                      yield CmiInput {prompt=tr Strings.Tags.create; submit=tr Strings.Tags.add
+                                      accept=fun text -> service.CreateAndAssign(text,targets |> List.filter group.windows.contains)
+                                      fallback=fun () -> service.Run(CreateTag targets)}
+                      yield item Strings.Tags.manage.caption (ManageTags hwnd)
+                      if not state.tags.IsEmpty then
+                          yield CmiRegular {text=WindowTags.altTabMenu service; image=None; flags=List2()
+                                            click=fun () -> service.Run ChooseAltTabTag} ])
+                let focusMenu =
+                    let start = StartFocus(FocusGroup hwnd)
+                    if not service.Focusing && service.Snapshot.tags.IsEmpty then
+                        item Strings.Tags.focus start
+                    else
+                        CmiDeferred(tr Strings.Tags.focus,fun _ ->
+                            [ if service.Focusing then
+                                  yield item Strings.Tags.addFocus (ChooseFocusAddition hwnd)
+                                  yield item Strings.Tags.stop.caption EndFocus
+                              else
+                                  yield item Strings.Tags.thisGroup start
+                                  if not service.Snapshot.tags.IsEmpty then
+                                      yield item Strings.Tags.byTag (ChooseFocusTag false) ])
+                [ if background then yield item Strings.Tags.search.caption (BrowseTags None)
+                  else yield tags
+                  yield focusMenu ]) |> Option.defaultValue []
         if multiple then
             List2([
                 yield CmiSection(String.Format(tr Strings.TabMenu.selectedTabs,selected.Length))
+                yield! tagMenus
                 yield colorMenu
                 yield iconMenu
                 if selected |> List.exists group.isRenamed then yield restoreTabNameItem
@@ -1212,6 +1256,7 @@ type TabStripDecorator(group:WindowGroup) as this =
                 yield Some splitMenu
                 // Read the group's current stack choices when the submenu opens.
                 yield Some stackMenu
+            yield! List.map Some tagMenus
             yield Some CmiSeparator
             yield Some positionItem
             yield Some alignmentItem

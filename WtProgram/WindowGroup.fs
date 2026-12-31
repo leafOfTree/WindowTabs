@@ -1290,6 +1290,9 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
     let mutable reconcileMinimizeState = false
     let mutable restoringMinimizeState = false
     let mutable externalRestorePending = false
+    // Activation must follow a focus restore. Activating an iconic member would queue another
+    // restore which could arrive after the next focus selection has minimized the group again.
+    let mutable pendingFocusTab : (IntPtr * bool) option = None
     let mutable lastExternalRestoredAt : int64 option = None
     let mutable lastRestoreStartedAt : int64 option = None
     let mutable reconcilePlacementState = false
@@ -1396,6 +1399,10 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
                     if not allMinimized || wasRestoring then this.checkRestoredOrder(order))
                 if this.isSplit && not allMinimized then this.applyLayout()
                 if not allMinimized && not this.isEmpty then this.restoreTabStrip()
+                let show = pendingFocusTab
+                pendingFocusTab <- None
+                if wasRestoring && not allMinimized then
+                    show |> Option.iter(fun (hwnd,active) -> this.presentTab(hwnd,active))
                 if this.isPlacementIdle then placementSettledEvent.Trigger()
             if reconcilePlacementState && FollowerPlacement.queue.isIdle(placementOwner) then
                 if groupLayout=GroupLayout.Single && not this.isEmpty then
@@ -1910,6 +1917,11 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
             capture (TabCaptures.renderSize size scale).Size minimized (frontWindow=hwnd) (placeholder size scale) (printWindow hwnd) notify
         {
             text = this.tabName hwnd
+            tagDots =
+                match Services.tryGet<IWindowTags>() with
+                | Some service when service.Dots ->
+                    WindowTags.onWindow service.Snapshot hwnd |> List.truncate 3 |> List.map(fun tag -> tag.tintColor)
+                | _ -> []
             isRenamed = this.isRenamed hwnd
             splitOwner = layout |> SplitView.paneOrder |> List.tryHead |> Option.defaultValue IntPtr.Zero
             splitTrail = SplitView.trail hwnd layout
@@ -1999,7 +2011,7 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
         if isNew then this.refreshTabColor(hwnd)
         let info = this.getTabInfo(hwnd)
         let previous = this.ts.tabInfo(Tab(hwnd))
-        if isNew || info.text <> previous.text || info.isRenamed <> previous.isRenamed || info.splitOwner <> previous.splitOwner || info.splitTrail <> previous.splitTrail || info.isPinned <> previous.isPinned ||
+        if isNew || info.text <> previous.text || info.tagDots <> previous.tagDots || info.isRenamed <> previous.isRenamed || info.splitOwner <> previous.splitOwner || info.splitTrail <> previous.splitTrail || info.isPinned <> previous.isPinned ||
            not(obj.ReferenceEquals(info.iconSmall,previous.iconSmall)) ||
            not(obj.ReferenceEquals(info.iconBig,previous.iconBig)) then
             this.ts.setTabInfo(Tab(hwnd),info)
@@ -4435,6 +4447,7 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
         this.finishPlacementReconciliation()
 
     member this.minimizeAll = fun() ->
+        pendingFocusTab <- None
         restoringMinimizeState <- false
         externalRestorePending <- false
         lastExternalRestoredAt <- None
@@ -4529,6 +4542,14 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
     member private this.activateSuccessor(hwnd, force) =
         if DebugLog.enabled then DebugLog.writef "Closed tab followed by %A (force %b), %A in front" hwnd force this.os.foreground.hwnd
         this.activate(hwnd,force,false)
+
+    /// A secondary focus group presents its matching tab without taking keyboard focus.
+    member this.presentTab(hwnd,active) =
+        if this.windows.contains hwnd && not isDestroyed.value then
+            if this.isRestoringInFlight then pendingFocusTab <- Some(hwnd,active)
+            elif not (this.isMinimizingInFlight || isMinimized hwnd) then
+                if active then this.activate(hwnd,true,false)
+                else this.activate(hwnd,false,false,aboveTarget=WindowHandleTypes.HWND_TOP)
 
     member this.tabActivate(Tab(hwnd), force) = this.activate(hwnd,force,true)
 

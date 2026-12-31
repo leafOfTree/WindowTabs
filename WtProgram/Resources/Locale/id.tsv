@@ -1581,3 +1581,81 @@ Themes.limeGradient	Gradien jeruk nipis
 Themes.moonlightGradient	Gradien cahaya bulan
 Themes.highContrastMono	Monokrom kontras tinggi
 Themes.retroTerminal	Terminal retro
+FocusTimer.command	Pengatur waktu fokus…
+FocusTimer.timer	Pewaktu
+FocusTimer.minutes	Pewaktu (menit)
+FocusTimer.start	Mulai
+FocusTimer.range	Masukkan bilangan bulat dari 1 hingga 1440.
+FocusTimer.pomodoro	Pomodoro
+FocusTimer.cycle	25 + 5 menit
+FocusTimer.rest	Istirahat
+FocusTimer.takeBreak	Saatnya beristirahat selama 5 menit.
+FocusTimer.finished	Waktu habis.
+FocusTimer.pause	Jeda
+FocusTimer.resume	Lanjutkan
+FocusTimer.stop	Hentikan pewaktu
+Tags.section	Tag dan fokus
+Tags.titleMenu	Tag
+Tags.keywords	Tag jendela Grup virtual
+Tags.focus	Mode fokus
+Tags.dots	Tampilkan warna tag pada tab
+Tags.dotsHelp	Titik berwarna muncul di kiri ikon aplikasi. Klik kanan tab untuk mengubah tagnya.
+Tags.minimizeOnFocus	Minimalkan jendela lain
+Tags.minimizeHelp	Secara default, penutup meredupkan latar belakang dan jendela lain tetap di tempatnya.
+Tags.edit	Edit tag…
+Tags.assign	Tetapkan tag…
+Tags.manage	Kelola tag…
+Tags.search	Cari berdasarkan tag…
+Tags.altTab	Cakupan Alt+Tab…
+Tags.altTabHelp	Beralih hanya di antara jendela dengan tag yang sama hingga Anda memilih semua jendela atau memulai ulang WindowTabs.
+Tags.tagHelp	Gunakan tag untuk mengelompokkan dan menemukan jendela tanpa mengubah grup tabnya.
+Tags.toggleFocus	Aktifkan atau nonaktifkan mode fokus
+Tags.toggleHelp	Fokus pada jendela saat ini dan tabnya. Tekan lagi untuk keluar.
+Tags.addCurrent	Tambahkan jendela saat ini ke fokus
+Tags.addCurrentHelp	Beralih ke jendela lain, lalu tambahkan jendela beserta tabnya ke sesi saat ini.
+Tags.peek	Intip latar belakang
+Tags.peekHelp	Tahan untuk melihat latar belakang. Lepaskan untuk mengembalikan lapisan redup.
+Tags.focusWindow	Fokus pada jendela ini
+Tags.focusGroup	Fokus pada grup ini
+Tags.focusTag	Fokus pada tag…
+Tags.thisGroup	Grup ini
+Tags.byTag	Berdasarkan tag…
+Tags.extendWindow	Tambahkan jendela ke fokus
+Tags.extendGroup	Tambahkan grup ke fokus
+Tags.extendTag	Tambahkan tag ke fokus…
+Tags.stop	Keluar dari mode fokus
+Tags.exitHint	Klik penutup atau pilih Keluar di bilah fokus.
+Tags.create	Tag baru…
+Tags.rename	Ganti nama tag…
+Tags.color	Warna tag…
+Tags.delete	Hapus tag
+Tags.nameHint	Masukkan nama sepanjang 1–48 karakter, misalnya “Proyek A”.
+Tags.duplicate	Tag ini sudah ada.
+Tags.empty	Belum ada tag.
+Tags.cannotEdit	Beberapa jendela tidak dapat diperbarui.
+Tags.noWindows	Tidak ada jendela yang cocok di desktop ini.
+Tags.needTwo	Pilih tag dengan minimal dua jendela di desktop ini.
+Tags.find	Cari jendela
+Tags.cycle	Beralih ke jendela berikutnya dengan tag ini
+Tags.show	Tampilkan grup dan jendela yang cocok
+Tags.minimize	Minimalkan grup dan jendela yang cocok
+Tags.merge	Pindahkan jendela bertag ke grup baru
+Tags.rules	Tag otomatis…
+Tags.app	Nama berkas aplikasi
+Tags.title	Judul jendela berisi
+Tags.path	Jalur program berisi
+Tags.document	Ingat aplikasi dan judul ini
+Tags.removeRule	Hapus aturan
+Tags.ruleHint	Masukkan teks yang dicari. Tag ditambahkan jika ada aturan yang cocok.
+Tags.removeWindow	Hapus tag dari jendela ini
+Tags.chooseWindows	Pilih jendela…
+Tags.done	Selesai
+Tags.maskOpacity	Opasitas penutup (%)
+Tags.maskHelp	Pada 100%, latar belakang menjadi hitam. Klik penutup untuk keluar dari mode fokus.
+Tags.addFocus	Tambahkan ke fokus
+Tags.removeFocus	Hapus dari fokus
+Tags.exit	Keluar
+Tags.add	Tambah
+Tags.window	Jendela
+Tags.background	Latar belakang mode fokus
+Tags.mask	Penutup

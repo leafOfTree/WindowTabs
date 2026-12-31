@@ -1581,3 +1581,81 @@ Themes.limeGradient	تدرج الليمون الأخضر
 Themes.moonlightGradient	تدرج ضوء القمر
 Themes.highContrastMono	أحادي اللون عالي التباين
 Themes.retroTerminal	طرفية كلاسيكية
+FocusTimer.command	مؤقّت التركيز…
+FocusTimer.timer	المؤقّت
+FocusTimer.minutes	المؤقّت بالدقائق
+FocusTimer.start	بدء
+FocusTimer.range	أدخل عددًا صحيحًا من 1 إلى 1440.
+FocusTimer.pomodoro	بومودورو
+FocusTimer.cycle	25 + 5 دقائق
+FocusTimer.rest	استراحة
+FocusTimer.takeBreak	حان وقت استراحة لمدة 5 دقائق.
+FocusTimer.finished	انتهى الوقت.
+FocusTimer.pause	إيقاف مؤقت
+FocusTimer.resume	استئناف
+FocusTimer.stop	إيقاف المؤقّت
+Tags.section	الوسوم والتركيز
+Tags.titleMenu	الوسوم
+Tags.keywords	وسوم النافذة المجموعات الافتراضية
+Tags.focus	وضع التركيز
+Tags.dots	إظهار ألوان الوسوم على علامات التبويب
+Tags.dotsHelp	تظهر نقاط ملوّنة إلى يسار أيقونة التطبيق. انقر بزر الفأرة الأيمن على علامة تبويب لإدارة الوسوم.
+Tags.minimizeOnFocus	تصغير النوافذ الأخرى
+Tags.minimizeHelp	يعتّم القناع الخلفية افتراضيًا ويترك النوافذ الأخرى في مكانها.
+Tags.edit	تعديل الوسوم…
+Tags.assign	تعيين الوسوم…
+Tags.manage	إدارة الوسوم…
+Tags.search	البحث حسب الوسم…
+Tags.altTab	نطاق Alt+Tab…
+Tags.altTabHelp	التبديل بين النوافذ التي تحمل الوسم نفسه فقط إلى أن تختار كل النوافذ أو تعيد تشغيل WindowTabs.
+Tags.tagHelp	استخدم الوسوم لتجميع النوافذ والبحث عنها دون تغيير مجموعات علامات التبويب.
+Tags.toggleFocus	تبديل وضع التركيز
+Tags.toggleHelp	ركّز على النافذة الحالية وعلامات تبويبها. اضغط مجددًا للخروج.
+Tags.addCurrent	إضافة النافذة الحالية إلى التركيز
+Tags.addCurrentHelp	انتقل إلى نافذة أخرى وأضفها مع علامات تبويبها إلى الجلسة الحالية.
+Tags.peek	إظهار الخلفية مؤقتًا
+Tags.peekHelp	اضغط باستمرار لرؤية الخلفية. حرر المفاتيح لاستعادة القناع.
+Tags.focusWindow	التركيز على هذه النافذة
+Tags.focusGroup	التركيز على هذه المجموعة
+Tags.focusTag	التركيز على وسم…
+Tags.thisGroup	هذه المجموعة
+Tags.byTag	حسب الوسم…
+Tags.extendWindow	إضافة النافذة إلى نطاق التركيز
+Tags.extendGroup	إضافة المجموعة إلى نطاق التركيز
+Tags.extendTag	إضافة وسم إلى نطاق التركيز…
+Tags.stop	الخروج من وضع التركيز
+Tags.exitHint	انقر على القناع أو اختر «خروج» من شريط التركيز.
+Tags.create	وسم جديد…
+Tags.rename	إعادة تسمية الوسم…
+Tags.color	لون الوسم…
+Tags.delete	حذف الوسم
+Tags.nameHint	أدخل اسمًا من 1 إلى 48 حرفًا، مثل «المشروع أ».
+Tags.duplicate	هذا الوسم موجود بالفعل.
+Tags.empty	لا توجد وسوم بعد.
+Tags.cannotEdit	تعذّر تحديث بعض النوافذ.
+Tags.noWindows	لا توجد نوافذ مطابقة على سطح المكتب هذا.
+Tags.needTwo	اختر وسمًا له نافذتان على الأقل على سطح المكتب هذا.
+Tags.find	البحث عن نوافذ
+Tags.cycle	التبديل إلى النافذة التالية التي تحمل هذا الوسم
+Tags.show	إظهار المجموعات والنوافذ المطابقة
+Tags.minimize	تصغير المجموعات والنوافذ المطابقة
+Tags.merge	نقل النوافذ الموسومة إلى مجموعة جديدة
+Tags.rules	الوسم التلقائي…
+Tags.app	اسم ملف التطبيق
+Tags.title	عنوان النافذة يحتوي على
+Tags.path	مسار البرنامج يحتوي على
+Tags.document	تذكّر هذا التطبيق والعنوان
+Tags.removeRule	إزالة القاعدة
+Tags.ruleHint	أدخل النص المطلوب. يُضاف الوسم عند مطابقة أي قاعدة.
+Tags.removeWindow	إزالة الوسم من هذه النافذة
+Tags.chooseWindows	اختيار النوافذ…
+Tags.done	تم
+Tags.maskOpacity	عتامة القناع (%)
+Tags.maskHelp	عند 100% تصبح الخلفية سوداء. انقر على القناع للخروج من وضع التركيز.
+Tags.addFocus	إضافة إلى التركيز
+Tags.removeFocus	إزالة من التركيز
+Tags.exit	خروج
+Tags.add	إضافة
+Tags.window	نافذة
+Tags.background	خلفية وضع التركيز
+Tags.mask	قناع

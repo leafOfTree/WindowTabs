@@ -1581,3 +1581,81 @@ Themes.limeGradient	青柠渐变
 Themes.moonlightGradient	月光渐变
 Themes.highContrastMono	高对比度黑白
 Themes.retroTerminal	复古终端
+FocusTimer.command	专注计时…
+FocusTimer.timer	计时器
+FocusTimer.minutes	计时器（分钟）
+FocusTimer.start	开始
+FocusTimer.range	请输入 1 到 1440 之间的整数。
+FocusTimer.pomodoro	番茄钟
+FocusTimer.cycle	25 + 5 分钟
+FocusTimer.rest	休息
+FocusTimer.takeBreak	专注完成，休息 5 分钟吧。
+FocusTimer.finished	时间到。
+FocusTimer.pause	暂停
+FocusTimer.resume	继续
+FocusTimer.stop	停止计时
+Tags.section	标记与专注
+Tags.titleMenu	标记
+Tags.keywords	窗口标记 虚拟分组
+Tags.focus	专注模式
+Tags.dots	在标签页上显示标记色点
+Tags.dotsHelp	彩色圆点显示在应用图标左侧。右键点击标签页即可更改标记。
+Tags.minimizeOnFocus	最小化其他窗口
+Tags.minimizeHelp	默认使用遮罩压暗背景，其他窗口保持原状。
+Tags.edit	编辑标记…
+Tags.assign	添加或移除标记…
+Tags.manage	管理标记…
+Tags.search	按标记搜索…
+Tags.altTab	Alt+Tab 范围…
+Tags.altTabHelp	用 WindowTabs 在同一标记的窗口间切换，直到选回「全部窗口」或重启 WindowTabs。
+Tags.tagHelp	用标记给窗口分组、查找窗口，保留原有的标签页分组。
+Tags.toggleFocus	开关专注模式
+Tags.toggleHelp	专注当前窗口及其同组标签，再按一次退出。
+Tags.addCurrent	将当前窗口加入专注范围
+Tags.addCurrentHelp	切换到另一个窗口后，按下快捷键即可连同整组标签一起加入。
+Tags.peek	临时查看背景
+Tags.peekHelp	按住快捷键暂时移开遮罩，松开后恢复。
+Tags.focusWindow	专注此窗口
+Tags.focusGroup	专注此分组
+Tags.focusTag	按标记专注…
+Tags.thisGroup	此分组
+Tags.byTag	按标记…
+Tags.extendWindow	将窗口加入专注范围
+Tags.extendGroup	将分组加入专注范围
+Tags.extendTag	将标记加入专注范围…
+Tags.stop	退出专注模式
+Tags.exitHint	点击遮罩或悬浮条上的“退出”即可退出专注。
+Tags.create	新建标记…
+Tags.rename	重命名标记…
+Tags.color	标记颜色…
+Tags.delete	删除标记
+Tags.nameHint	请输入 1–48 个字符，例如「项目 A」。
+Tags.duplicate	此标记已存在。
+Tags.empty	暂无标记。
+Tags.cannotEdit	部分窗口无法更新。
+Tags.noWindows	当前桌面上没有匹配的窗口。
+Tags.needTwo	请选择当前桌面上至少有两个窗口的标记。
+Tags.find	查找窗口
+Tags.cycle	切换到带此标记的下一个窗口
+Tags.show	显示匹配的分组和窗口
+Tags.minimize	最小化匹配的分组和窗口
+Tags.merge	将带标记的窗口移入新分组
+Tags.rules	自动标记规则…
+Tags.app	应用程序文件名
+Tags.title	窗口标题包含
+Tags.path	程序路径包含
+Tags.document	记住此应用和窗口标题
+Tags.removeRule	移除规则
+Tags.ruleHint	输入要匹配的文字。符合任一规则即自动加上标记。
+Tags.removeWindow	从此窗口移除标记
+Tags.chooseWindows	选择窗口…
+Tags.done	完成
+Tags.maskOpacity	遮罩深度 (%)
+Tags.maskHelp	100% 为全黑。点击遮罩即可退出专注。
+Tags.addFocus	加入专注范围
+Tags.removeFocus	移出专注范围
+Tags.exit	退出
+Tags.add	添加
+Tags.window	窗口
+Tags.background	专注时的背景
+Tags.mask	遮罩

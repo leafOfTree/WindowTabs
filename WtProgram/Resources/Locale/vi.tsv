@@ -1581,3 +1581,81 @@ Themes.limeGradient	Chuyển sắc chanh xanh
 Themes.moonlightGradient	Chuyển sắc ánh trăng
 Themes.highContrastMono	Đơn sắc tương phản cao
 Themes.retroTerminal	Thiết bị đầu cuối cổ điển
+FocusTimer.command	Hẹn giờ tập trung…
+FocusTimer.timer	Hẹn giờ
+FocusTimer.minutes	Hẹn giờ (phút)
+FocusTimer.start	Bắt đầu
+FocusTimer.range	Nhập số nguyên từ 1 đến 1440.
+FocusTimer.pomodoro	Pomodoro
+FocusTimer.cycle	25 + 5 phút
+FocusTimer.rest	Nghỉ
+FocusTimer.takeBreak	Đã đến lúc nghỉ 5 phút.
+FocusTimer.finished	Đã hết giờ.
+FocusTimer.pause	Tạm dừng
+FocusTimer.resume	Tiếp tục
+FocusTimer.stop	Dừng hẹn giờ
+Tags.section	Thẻ và chế độ tập trung
+Tags.titleMenu	Thẻ
+Tags.keywords	Thẻ cửa sổ Nhóm ảo
+Tags.focus	Chế độ tập trung
+Tags.dots	Hiện màu thẻ trên tab
+Tags.dotsHelp	Các chấm màu nằm bên trái biểu tượng ứng dụng. Nhấp chuột phải vào tab để đổi thẻ.
+Tags.minimizeOnFocus	Thu nhỏ các cửa sổ khác
+Tags.minimizeHelp	Theo mặc định, lớp phủ làm tối nền và giữ nguyên các cửa sổ khác.
+Tags.edit	Chỉnh sửa thẻ…
+Tags.assign	Gán thẻ…
+Tags.manage	Quản lý thẻ…
+Tags.search	Tìm theo thẻ…
+Tags.altTab	Phạm vi Alt+Tab…
+Tags.altTabHelp	Chỉ chuyển giữa các cửa sổ có cùng thẻ cho đến khi bạn chọn tất cả cửa sổ hoặc khởi động lại WindowTabs.
+Tags.tagHelp	Dùng thẻ để nhóm và tìm cửa sổ mà không thay đổi nhóm tab.
+Tags.toggleFocus	Bật hoặc tắt chế độ tập trung
+Tags.toggleHelp	Tập trung vào cửa sổ hiện tại và các thẻ cùng nhóm. Nhấn lần nữa để thoát.
+Tags.addCurrent	Thêm cửa sổ hiện tại vào chế độ tập trung
+Tags.addCurrentHelp	Chuyển sang cửa sổ khác rồi thêm cửa sổ đó cùng các thẻ vào phiên hiện tại.
+Tags.peek	Xem nhanh nền
+Tags.peekHelp	Giữ phím tắt để xem nền. Thả ra để khôi phục lớp phủ.
+Tags.focusWindow	Tập trung vào cửa sổ này
+Tags.focusGroup	Tập trung vào nhóm này
+Tags.focusTag	Tập trung theo thẻ…
+Tags.thisGroup	Nhóm này
+Tags.byTag	Theo thẻ…
+Tags.extendWindow	Thêm cửa sổ vào chế độ tập trung
+Tags.extendGroup	Thêm nhóm vào chế độ tập trung
+Tags.extendTag	Thêm thẻ vào chế độ tập trung…
+Tags.stop	Thoát chế độ tập trung
+Tags.exitHint	Nhấp vào lớp phủ hoặc chọn Thoát trên thanh tập trung.
+Tags.create	Thẻ mới…
+Tags.rename	Đổi tên thẻ…
+Tags.color	Màu thẻ…
+Tags.delete	Xóa thẻ
+Tags.nameHint	Nhập tên dài từ 1 đến 48 ký tự, chẳng hạn như “Dự án A”.
+Tags.duplicate	Thẻ này đã tồn tại.
+Tags.empty	Chưa có thẻ.
+Tags.cannotEdit	Không cập nhật được một số cửa sổ.
+Tags.noWindows	Không có cửa sổ phù hợp trên màn hình nền này.
+Tags.needTwo	Chọn thẻ có ít nhất hai cửa sổ trên màn hình nền này.
+Tags.find	Tìm cửa sổ
+Tags.cycle	Chuyển đến cửa sổ tiếp theo có thẻ này
+Tags.show	Hiện các nhóm và cửa sổ phù hợp
+Tags.minimize	Thu nhỏ các nhóm và cửa sổ phù hợp
+Tags.merge	Chuyển cửa sổ có thẻ sang nhóm mới
+Tags.rules	Gắn thẻ tự động…
+Tags.app	Tên tệp ứng dụng
+Tags.title	Tiêu đề cửa sổ chứa
+Tags.path	Đường dẫn chương trình chứa
+Tags.document	Ghi nhớ ứng dụng và tiêu đề này
+Tags.removeRule	Xóa quy tắc
+Tags.ruleHint	Nhập văn bản cần tìm. Thẻ được thêm khi có bất kỳ quy tắc nào khớp.
+Tags.removeWindow	Gỡ thẻ khỏi cửa sổ này
+Tags.chooseWindows	Chọn cửa sổ…
+Tags.done	Xong
+Tags.maskOpacity	Độ đục của lớp phủ (%)
+Tags.maskHelp	Ở mức 100%, nền chuyển sang màu đen. Nhấp vào lớp phủ để thoát chế độ tập trung.
+Tags.addFocus	Thêm vào phạm vi tập trung
+Tags.removeFocus	Bỏ khỏi phạm vi tập trung
+Tags.exit	Thoát
+Tags.add	Thêm
+Tags.window	Cửa sổ
+Tags.background	Nền chế độ tập trung
+Tags.mask	Lớp phủ

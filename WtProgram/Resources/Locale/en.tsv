@@ -1581,3 +1581,81 @@ Themes.limeGradient	Lime Gradient
 Themes.moonlightGradient	Moonlight Gradient
 Themes.highContrastMono	High Contrast Mono
 Themes.retroTerminal	Retro Terminal
+FocusTimer.command	Focus timer…
+FocusTimer.timer	Timer
+FocusTimer.minutes	Timer (minutes)
+FocusTimer.start	Start
+FocusTimer.range	Enter 1–1440 whole minutes.
+FocusTimer.pomodoro	Pomodoro
+FocusTimer.cycle	25 + 5 min
+FocusTimer.rest	Break
+FocusTimer.takeBreak	Time for a 5-minute break.
+FocusTimer.finished	Time’s up.
+FocusTimer.pause	Pause
+FocusTimer.resume	Resume
+FocusTimer.stop	Stop timer
+Tags.section	Tags and focus
+Tags.titleMenu	Tags
+Tags.keywords	Window tags Virtual groups
+Tags.focus	Focus mode
+Tags.dots	Show tag colors on tabs
+Tags.dotsHelp	Colored dots appear to the left of the app icon. Right-click a tab to change its tags.
+Tags.minimizeOnFocus	Minimize other windows
+Tags.minimizeHelp	By default a mask dims the background and leaves other windows in place.
+Tags.edit	Edit tags…
+Tags.assign	Assign tags…
+Tags.manage	Manage tags…
+Tags.search	Search by tag…
+Tags.altTab	Alt+Tab scope…
+Tags.altTabHelp	Use WindowTabs to switch within one tag until you choose All windows or restart WindowTabs.
+Tags.tagHelp	Use tags to group and find windows without changing their tab groups.
+Tags.toggleFocus	Toggle focus mode
+Tags.toggleHelp	Focus the current window and its tabs. Press again to exit.
+Tags.addCurrent	Add current window to focus
+Tags.addCurrentHelp	Switch to another window, then add it and its tabs to the current session.
+Tags.peek	Peek through the mask
+Tags.peekHelp	Hold to see the background. Release to restore the mask.
+Tags.focusWindow	Focus on this window
+Tags.focusGroup	Focus on this group
+Tags.focusTag	Focus on a tag…
+Tags.thisGroup	This group
+Tags.byTag	By tag…
+Tags.extendWindow	Add window to focus
+Tags.extendGroup	Add group to focus
+Tags.extendTag	Add tag to focus…
+Tags.stop	Exit focus mode
+Tags.exitHint	Click the mask or choose Exit on the focus bar.
+Tags.create	New tag…
+Tags.rename	Rename tag…
+Tags.color	Tag color…
+Tags.delete	Delete tag
+Tags.nameHint	Enter a name of 1–48 characters, such as “Project A”.
+Tags.duplicate	This tag already exists.
+Tags.empty	No tags yet.
+Tags.cannotEdit	Some windows could not be updated.
+Tags.noWindows	No matching windows on this desktop.
+Tags.needTwo	Select a tag with at least two windows on this desktop.
+Tags.find	Find windows
+Tags.cycle	Switch to next tagged window
+Tags.show	Show matching groups and windows
+Tags.minimize	Minimize matching groups and windows
+Tags.merge	Move tagged windows to a new group
+Tags.rules	Automatic tags…
+Tags.app	Application name
+Tags.title	Window title contains
+Tags.path	Program path contains
+Tags.document	Remember this app and title
+Tags.removeRule	Remove rule
+Tags.ruleHint	Enter text to match. Any matching rule adds the tag.
+Tags.removeWindow	Remove tag from this window
+Tags.chooseWindows	Choose windows…
+Tags.done	Done
+Tags.maskOpacity	Mask opacity (%)
+Tags.maskHelp	100% gives a black background. Click the mask to exit focus.
+Tags.addFocus	Add to focus
+Tags.removeFocus	Remove from focus
+Tags.exit	Exit
+Tags.add	Add
+Tags.window	Window
+Tags.background	Focus background
+Tags.mask	Mask

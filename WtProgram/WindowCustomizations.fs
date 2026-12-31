@@ -4,7 +4,7 @@ open Bemo.Json
 
 /// HWND plus process lifetime prevents a reused handle inheriting another window's name or colour.
 module WindowCustomizations =
-    let private marker = "WindowTabs.Customization.v1"
+    let private marker = WindowIdentity.marker
     let private random = Random()
     let identity hwnd =
         try

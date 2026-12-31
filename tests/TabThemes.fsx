@@ -132,7 +132,7 @@ let testGlassPixels (picture:GlassWallpaper) =
         { id=1; isTop=true; appearance=a; size=Sz(912,36); dock=TabDockTop; direction=TabUp; onlyIcon=true
           displayInfo={ tint=None; colorStyle="Stripe"; bgColor=None; numberBadge=None; activeIndicator="Off"; closeButton="Never"
                         selected=false; stack=None; pinnedStack=false; text=""; textFont=SystemFonts.DefaultFont
-                        textBrush=SystemBrushes.MenuText; icon=SystemIcons.Application; splitOwner=IntPtr.Zero; splitTrail=None; isPinned=false }
+                        textBrush=SystemBrushes.MenuText; icon=SystemIcons.Application; tagDots=[]; splitOwner=IntPtr.Zero; splitTrail=None; isPinned=false }
           hover=None; captured=None; showLeftSeparator=false; omitLeftStroke=false; omitRightStroke=false
           roundLeft=false; roundRight=false }
     let render (t:TabSprite<int>) = (t :> ISprite).image.bitmap
@@ -2191,7 +2191,7 @@ let testImageFill() =
     let info : TabDisplayInfo =
         { tint=None; colorStyle="Stripe"; bgColor=None; numberBadge=None; activeIndicator="Off"; closeButton="Never"
           selected=false; stack=None; pinnedStack=false; text=""; textFont=SystemFonts.DefaultFont
-          textBrush=SystemBrushes.MenuText; icon=icon; splitOwner=IntPtr.Zero; splitTrail=None; isPinned=false }
+          textBrush=SystemBrushes.MenuText; icon=icon; tagDots=[]; splitOwner=IntPtr.Zero; splitTrail=None; isPinned=false }
     let strip dark layout : TabStripSprite<int> =
         let palette,effects = ThemeRegistry.resolve dark (variant dark layout)
         let geometry = {Theme.defaultGeometry with height=31;maxWidth=180;style=JoinedTabs;indentNormal=0;overlap=0}

@@ -135,6 +135,8 @@ module UnifiedBar =
         result
 
 module private TabTitle =
+    open System.Runtime.CompilerServices
+
     // Cache pixels only. A redraw must not create a DirectWrite target for each
     // symbol, and group threads must never share a live bitmap.
     let private pixels = Collections.Generic.Dictionary<string * int * int,byte[]>()
@@ -197,6 +199,7 @@ module private TabTitle =
         use format = lineFormat()
         g.MeasureString(text,font,(RectangleF.op_Implicit bounds).Size,format)
 
+    /// Without a brush, measure the full line with the same emoji advances used for drawing.
     let layout (g:Graphics) (text:string) (font:Font) (bounds:Rectangle) (brush:SolidBrush option) (background:(Color * float32) option) =
         let emoji =
             EmojiChoice.matches text
@@ -210,8 +213,8 @@ module private TabTitle =
                 | Some(color,width) -> backing g font bounds width color
                 | _ -> ()
                 g.DrawString(text,font,ink,rect,format)
-                false
-            | None -> g.MeasureString(text,font,PointF.Empty,format).Width>rect.Width
+                0.f
+            | None -> g.MeasureString(text,font,PointF.Empty,format).Width
         else
             use runFormat = StringFormat.GenericTypographic
             runFormat.FormatFlags <- StringFormatFlags.NoWrap ||| StringFormatFlags.MeasureTrailingSpaces
@@ -253,7 +256,21 @@ module private TabTitle =
                             else g.DrawString(part,font,ink,RectangleF(left,rect.Top,rect.Right-left,rect.Height),runFormat)
                             left <- left+width
                 g.Restore(state))
-            clipped
+            width
+
+    // Mouse moves rebuild the sprites but keep the same text and font. Weak
+    // keys let both go on rename or a DPI change. Height sets the emoji size.
+    let private widths = ConditionalWeakTable<Font,ConditionalWeakTable<string,(int * int) ref>>()
+    let measure text font height =
+        if String.IsNullOrEmpty text then 0 else
+        let cached = widths.GetOrCreateValue(font).GetValue(text,fun _ -> ref (-1,0))
+        let previous,width = cached.Value
+        if previous=height then width else
+        use image = new Bitmap(1,1)
+        use g = Graphics.FromImage(image)
+        let width = layout g text font (Rectangle(0,0,0,height)) None None |> ceil |> int
+        cached.Value <- height,width
+        width
 
 module TabDimming =
     /// Blend the finished surface so icons and glyphs soften equally; preserve edge alpha. The
@@ -351,6 +368,8 @@ module TabMetrics =
         | TabDockTop | TabDockBottom -> direction=TabDown
 
     let stripeThickness depth = min depth (Dpi.scale 2)
+    let indicatorInset frame = max (Dpi.scale 2) (frame+Dpi.scale 1)
+    let sideIndicatorWidth() = Dpi.scale 3
 
     let sideHoverTolerance = 16
     let logicalIconSide = 16
@@ -438,6 +457,56 @@ module IconRim =
         let data = bitmap.LockBits(Rectangle(0,0,w,h),ImageLockMode.WriteOnly,PixelFormat.Format32bppArgb)
         try Runtime.InteropServices.Marshal.Copy(result,0,data.Scan0,result.Length)
         finally bitmap.UnlockBits(data)
+
+/// Painted into the tab so the whole marker behaves like the surrounding tab.
+module TagDot =
+    /// Follow the tab's loss of perceived lightness without picking up its hue.
+    let dimming active inactive =
+        let top,_,_ = Theme.OkLab.ofColor active
+        let idle,_,_ = Theme.OkLab.ofColor inactive
+        max 0.0 (top-idle)
+
+    let private shade drop color =
+        let light,a,b = Theme.OkLab.ofColor color
+        if light<=0.0 then color else
+        // Keep at least two thirds of a small dot's lightness on very dark themes.
+        let keep = max (2.0/3.0) (1.0-drop/light)
+        Theme.OkLab.ofLch (light*keep) (sqrt(a*a+b*b)*keep) (atan2 b a)
+
+    let draw (g:Graphics) surface drop (bounds:Rectangle) (color:Color) =
+        let tint =
+            if SystemInformation.HighContrast then SystemColors.WindowText
+            elif drop>0.0 then shade drop color
+            else color
+        let paint inset (ink:Color) =
+            use fill = new SolidBrush(ink)
+            // Center on GDI+'s 8 by 4 antialiasing samples. A half pixel alone
+            // leaves the top edge visibly fainter than the bottom at small sizes.
+            let x = float32 bounds.X-0.5f-0.5f/8.f+inset
+            let y = float32 bounds.Y-0.5f-0.5f/4.f+inset
+            g.FillEllipse(fill,x,y,float32 bounds.Width-2.f*inset,float32 bounds.Height-2.f*inset)
+        let smoothing = g.SmoothingMode
+        g.SmoothingMode <- SmoothingMode.AntiAlias
+        try
+            // Equal luminance alone doesn't make two different colours hard to tell
+            // apart. Only separate the inside edge on a near match, leaving the core intact.
+            if not SystemInformation.HighContrast && bounds.Width>=5 &&
+               TextContrast.ratio tint surface<1.6 && Theme.OkLab.distance tint surface<0.10 then
+                paint 0.f (TextContrast.readable tint surface)
+                paint (min (float32 (Dpi.scale 1)) (float32 bounds.Width/6.f)) tint
+            else paint 0.f tint
+        finally g.SmoothingMode <- smoothing
+
+    /// The menu renderer adds the tick to square images.
+    let menuIcon (images:ResizeArray<Img>) (tag:WindowTag) =
+        let side = Dpi.scale 16
+        let image = Img(Sz(side,side))
+        images.Add image
+        use g = image.graphics
+        let d = Dpi.scale 12
+        let start = (side-d)/2
+        draw g (SettingsColors.current()).surface 0.0 (Rectangle(start,start,d,d)) tag.tintColor
+        Some image
 
 type IconSprite = {
     glyphColor: Color
@@ -793,6 +862,7 @@ type private SelectionTick(size:int,surface:Color) =
         member _.children = List2()
 
 type TabDisplayInfo = {
+    tagDots: Color list
     selected: bool
     stack: StackMark option
     /// The block stays at the front even when an unpinned member represents it.
@@ -854,6 +924,9 @@ type TabSprite<'id> = {
     roundRight: bool
     } with
 
+    member private this.dimIcon =
+        not (SystemInformation.HighContrast || this.isTop || this.hover.IsSome || this.captured.IsSome)
+
     member private this.iconSprite =
         let background = this.fillColor
         let icon = TabIconImage.onBackground this.displayInfo.icon background
@@ -862,7 +935,7 @@ type TabSprite<'id> = {
             glyphColor = if glyph then GroupIconFile.glyphColor icon background (this.inkAt (Rect(this.iconLocation,this.iconSize).Rectangle)) else Color.Empty
             IconSprite.icon = icon
             size = this.iconSize
-            opacity = if glyph || SystemInformation.HighContrast || this.isTop || this.hover.IsSome || this.captured.IsSome then 1.0f else 0.68f
+            opacity = if not glyph && this.dimIcon then 0.68f else 1.0f
             rim = not glyph && this.filled && not SystemInformation.HighContrast
         } :> ISprite
     
@@ -937,7 +1010,7 @@ type TabSprite<'id> = {
         let dark = Theme.light.tabTextColor
         if TextContrast.ratio Color.White tint >= TextContrast.ratio dark tint then Color.White else dark
 
-    member this.fillColor =
+    member private this.fillColorFor isTop =
         match this.displayInfo.bgColor with
         | Some(color) -> color
         | None ->
@@ -945,17 +1018,19 @@ type TabSprite<'id> = {
             let inactive = this.appearance.tabNormalBgColor
             let highlight = this.appearance.tabHighlightBgColor
             let hovered = this.hover.IsSome || this.captured.IsSome
-            let basis = if this.isTop then active elif hovered then highlight else inactive
+            let basis = if isTop then active elif hovered then highlight else inactive
             // A fill colours the whole tab in its colour as chosen, the tabs behind in darker shades
             // of it with less colour. The text gives way to the colour rather than the other way
             // round: colours pushed lighter or darker for one text colour came out uneven and muddy.
             // A stripe leaves the tab as it was.
             match this.tint with
             | Some tint when this.displayInfo.colorStyle="Fill" ->
-                if this.isTop then tint
+                if isTop then tint
                 elif hovered then Theme.hoveredTabShade tint
                 else Theme.inactiveTabShade tint
             | _ -> basis
+
+    member this.fillColor = this.fillColorFor this.isTop
 
     /// What a raised tab sits on in its slot: the bar, in the shade a filled tab's colour has when
     /// not raised, so a strip of coloured tabs reads as one coloured bar with the active tab on it
@@ -1227,6 +1302,43 @@ type TabSprite<'id> = {
                 else this.edgeWidth
             Pt(x,this.contentTop+(this.contentHeight-side)/2)
 
+    /// Fit the dots into existing padding. Tagging never changes the icon, stack or title layout.
+    member this.tagDots =
+        let tags = this.displayInfo.tagDots
+        if tags.IsEmpty then [] else
+        let scaled = TabMetrics.scaled this.appearance.tabHeight
+        let gap = scaled 2
+        let left,right =
+            match this.stackButton with
+            | Some button when button.buttonBounds.x<=gap ->
+                // A compact stack leaves only the gap between the count and the icon.
+                button.buttonBounds.right,button.iconBounds.x
+            | stack ->
+                let right = match stack with Some button -> button.buttonBounds.x | None -> this.iconLocation.x
+                let inset = if this.style=FloatingTabs then this.floatingSideGap else 0
+                let side = Theme.activeIndicator this.displayInfo.activeIndicator this.appearance.tabEffects.indicator
+                let beforeOrAfter x width =
+                    if right-x-width>=scaled 3 then x+width,right else 0,min x right
+                if side="Side" then
+                    let edge = if this.style=FolderTabs && this.roundLeft then this.raisedInset else inset
+                    let frame = this.stroke |> Option.map fst |> Option.defaultValue 0
+                    beforeOrAfter (edge+TabMetrics.indicatorInset frame) (TabMetrics.sideIndicatorWidth())
+                elif this.inColumn && this.stripeColor.IsSome then beforeOrAfter (Dpi.scale 2) (Dpi.scale 3)
+                elif right-inset>=scaled 4 then inset,right
+                else 0,right
+        let room = right-left
+        let padding =
+            if room>=scaled 9 then gap
+            elif room>=scaled 5 then scaled 1
+            else 0
+        let diameter = min (scaled 6) ((this.contentHeight-scaled 3-2*gap)/3)
+        let size = min diameter (room-2*padding)
+        if size<2 then [] else
+        let x = right-padding-size
+        let step = size+gap
+        let y = this.contentTop+(this.contentHeight-size-(tags.Length-1)*step)/2
+        tags |> List.mapi(fun index color -> Rectangle(x,y+index*step,size,size),color)
+
     /// Float beside the icon, aligned to its vertical centre.
     member private this.hintSprite =
         match this.displayInfo.numberBadge with
@@ -1239,14 +1351,17 @@ type TabSprite<'id> = {
                     use graphics = Graphics.FromImage(bitmap)
                     use font = TabMetrics.font (side-2) FontStyle.Bold
                     max side (int (ceil (graphics.MeasureString(label,font).Width)))
-            let x = max 0 (this.iconLocation.x - width - Dpi.scale 1)
+            let x =
+                if this.displayInfo.tagDots.IsEmpty then max 0 (this.iconLocation.x-width-Dpi.scale 1)
+                else this.iconLocation.x
             let point = Pt(x,this.iconLocation.y+(this.iconSize.height-side)/2)
             Some(point,NumberBadgeSprite.create label (Sz(width,side)) this.fillColor :> ISprite)
         | None when this.displayInfo.selected ->
             // A stack's count and arrow have their own leading space.
             let start = this.stackButton |> Option.map(fun button -> button.buttonBounds.right) |> Option.defaultValue 0
             let side = min (max 1 (this.size.width-start)) (min this.contentHeight (TabMetrics.scaled this.appearance.tabHeight 12))
-            let x = min (this.size.width-side) (max start (this.iconLocation.x-side/2))
+            let left = if this.displayInfo.tagDots.IsEmpty then this.iconLocation.x-side/2 else this.iconLocation.x
+            let x = min (this.size.width-side) (max start left)
             let y = max this.contentTop (this.iconLocation.y-side/3)
             Some(Pt(x,y),SelectionTick(side,this.fillColor) :> ISprite)
         | _ -> None
@@ -1272,10 +1387,6 @@ type TabSprite<'id> = {
             this.closeButtonLocation.x >= button.iconBounds.right + space
         | None -> not this.onlyIcon || this.closeButtonLocation.x >= this.iconLocation.x + this.iconSize.width + scaled 2
 
-    member this.textLocation =
-        let x = this.iconLocation.x + this.iconSize.width + TabMetrics.scaled this.appearance.tabHeight 5
-        Pt(x, this.contentTop)
-
     // Ordinary tabs reserve Close's space so titles stay still on hover. With icons only
     // it shows on the pointed-at tab alone, so the strip stays a row of icons.
     /// A pinned tab has a pin there instead: it closes from its menu, by middle-click or from
@@ -1291,20 +1402,23 @@ type TabSprite<'id> = {
     member private this.closeButtonRoom =
         if this.displayInfo.closeButton="Never" && not this.displayInfo.isPinned then 0 else this.closeButtonSize.width
 
+    member private this.titleWidth = TabTitle.measure this.displayInfo.text this.displayInfo.textFont this.contentHeight
+
+    member this.textLocation =
+        let x = this.iconLocation.x + this.iconSize.width + TabMetrics.scaled this.appearance.tabHeight 5
+        Pt(x,this.contentTop)
+
     member this.textSize =
         let reserve =
             if this.displayInfo.stack.IsSome && not this.displayInfo.isPinned && not this.showCloseButton then 0
             else this.closeButtonRoom
         let width = this.size.width-this.edgeWidth-reserve-this.textLocation.x
-        Sz(max 1 width, this.contentHeight)
+        Sz(max 0 width,this.contentHeight)
 
     /// Whether the title shows only in part: cut by the ellipsis, or not drawn beside the icon.
     member this.titleCut =
         if this.onlyIcon then this.displayInfo.text<>""
-        else
-            use image = new Bitmap(1,1)
-            use g = Graphics.FromImage(image)
-            TabTitle.layout g this.displayInfo.text this.displayInfo.textFont (Rect(this.textLocation,this.textSize).Rectangle) None None
+        else this.titleWidth > this.textSize.width
 
     member internal this.photo =
         match this.appearance.tabEffects.fill with
@@ -1404,7 +1518,7 @@ type TabSprite<'id> = {
             let thickness = max 1 (min (Dpi.scale 2) (min w h))
             // Leave the theme's frame visible, including when it uses a different colour.
             let frame = this.stroke |> Option.map fst |> Option.defaultValue 0
-            let inset = max (Dpi.scale 2) (frame+Dpi.scale 1)
+            let inset = TabMetrics.indicatorInset frame
             let edge gap = if this.straightEdgeAtStart then y+gap else y+h-thickness-gap
             match style with
             | "Edge" when this.sketch && this.inColumn ->
@@ -1430,7 +1544,7 @@ type TabSprite<'id> = {
                 TabSketch.underline g accent (float32 start) (float32 finish) (float32 baseline)
             | "Side" ->
                 // Stay beside the leading icon regardless of where the strip is docked.
-                let width = min (Dpi.scale 3) (right-left-inset-frame)
+                let width = min (TabMetrics.sideIndicatorWidth()) (right-left-inset-frame)
                 let length = min (Dpi.scale 16) (bottom-top-2*inset)
                 if width>0 && length>width then
                     let radius = float32 width/2.f
@@ -1645,32 +1759,38 @@ type TabSprite<'id> = {
                 g.Restore(state)
             | _ -> ()
             if not (stacked && indicator="Edge") then this.drawIndicator(g)
+            match this.tagDots with
+            | [] -> ()
+            | dots ->
+                let surface = this.fillColor
+                let drop = if this.dimIcon then TagDot.dimming (this.fillColorFor true) surface else 0.0
+                for bounds,color in dots do
+                    TagDot.draw g surface drop bounds color
             if this.onlyIcon.not && not (String.IsNullOrWhiteSpace this.displayInfo.text) then
                 let bounds = Rect(this.textLocation,this.textSize).Rectangle
-                if this.glass || this.photo then g.TextRenderingHint <- Text.TextRenderingHint.AntiAliasGridFit
-                let ink,background =
-                    if this.photo then this.photoTitleInk g bounds
-                    else this.solidTextColor,None
-                use brush = new SolidBrush(ink)
-                TabTitle.layout g this.displayInfo.text this.displayInfo.textFont bounds (Some brush) background |> ignore
+                if bounds.Width>0 then
+                    if this.glass || this.photo then g.TextRenderingHint <- Text.TextRenderingHint.AntiAliasGridFit
+                    let ink,background =
+                        if this.photo then this.photoTitleInk g bounds
+                        else this.solidTextColor,None
+                    use brush = new SolidBrush(ink)
+                    TabTitle.layout g this.displayInfo.text this.displayInfo.textFont bounds (Some brush) background |> ignore
             img
         member this.children =
             // A member just entering the row can be narrower than its icon for a few frames.
             if this.onlyIcon && this.size.width<TabMetrics.iconSide this.appearance.tabHeight &&
                this.displayInfo.stack=Some ExpandedMember then List2() else
             List2([
-                this.stackButton |> Option.map(fun button ->
+                yield this.stackButton |> Option.map(fun button ->
                     button.buttonBounds.location,StackButtonSprite(button,this.fillColor,this.hover=Some TabStack) :> ISprite)
-                this.hintSprite
-                (let icon = this.iconSprite
-                 let pad = (icon :?> IconSprite).padding
-                 Some(this.iconLocation.add(Pt(-pad,-pad)),icon))
-                (if this.showCloseButton then Some(this.closeButtonLocation, this.closeButtonSprite)
-                 // A row of icons stays a row of icons.
-                 elif this.displayInfo.isPinned && not this.onlyIcon then
-                     let ink = this.inkAt (Rect(this.closeButtonLocation,this.closeButtonSize).Rectangle)
-                     Some(this.closeButtonLocation, ({ foreColor=ink; size=this.closeButtonSize } : PinMarkSprite) :> ISprite)
-                 else None)
+                yield this.hintSprite
+                let icon = this.iconSprite
+                let pad = (icon :?> IconSprite).padding
+                yield Some(this.iconLocation.add(Pt(-pad,-pad)),icon)
+                if this.showCloseButton then yield Some(this.closeButtonLocation, this.closeButtonSprite)
+                elif this.displayInfo.isPinned && not this.onlyIcon then
+                    let ink = this.inkAt (Rect(this.closeButtonLocation,this.closeButtonSize).Rectangle)
+                    yield Some(this.closeButtonLocation, ({ foreColor=ink; size=this.closeButtonSize } : PinMarkSprite) :> ISprite)
                 ]).choose(id)
 
 /// The concave foot where an active folder tab meets the bar beside it. It is drawn over
@@ -2944,14 +3064,14 @@ type TabStripSprite<'id> when 'id : equality = {
         maybe {
             let! tab = path.tryPick <| fun sprite ->
                 match sprite with
-                | :? TabSprite<'id> as ts -> Some(ts.id)
-                | _ -> None 
-            let part : TabPart = 
+                | :? TabSprite<'id> as ts -> Some ts
+                | _ -> None
+            let part : TabPart =
                 match path.head with
                 | :? TabSprite<'id> -> TabBackground
                 | :? IconSprite -> TabIcon
                 | :? StackButtonSprite -> TabStack
                 | :? CloseButtonSprite -> TabClose
                 | _ -> TabBackground
-            return tab,part
+            return tab.id,part
         }

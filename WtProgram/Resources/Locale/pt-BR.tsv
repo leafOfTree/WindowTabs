@@ -1581,3 +1581,81 @@ Themes.limeGradient	Gradiente de limão
 Themes.moonlightGradient	Gradiente do luar
 Themes.highContrastMono	Monocromático de alto contraste
 Themes.retroTerminal	Terminal retrô
+FocusTimer.command	Temporizador de foco…
+FocusTimer.timer	Temporizador
+FocusTimer.minutes	Temporizador (minutos)
+FocusTimer.start	Iniciar
+FocusTimer.range	Digite um número inteiro de 1 a 1440.
+FocusTimer.pomodoro	Pomodoro
+FocusTimer.cycle	25 + 5 min
+FocusTimer.rest	Pausa
+FocusTimer.takeBreak	Hora de fazer uma pausa de 5 minutos.
+FocusTimer.finished	O tempo acabou.
+FocusTimer.pause	Pausar
+FocusTimer.resume	Retomar
+FocusTimer.stop	Parar temporizador
+Tags.section	Tags e foco
+Tags.titleMenu	Tags
+Tags.keywords	Tags da janela Grupos virtuais
+Tags.focus	Modo de foco
+Tags.dots	Mostrar cores das tags nas abas
+Tags.dotsHelp	Os pontos coloridos aparecem à esquerda do ícone do aplicativo. Clique com o botão direito na aba para alterar as tags.
+Tags.minimizeOnFocus	Minimizar outras janelas
+Tags.minimizeHelp	Por padrão, uma máscara escurece o fundo e mantém as outras janelas no lugar.
+Tags.edit	Editar tags…
+Tags.assign	Atribuir tags…
+Tags.manage	Gerenciar tags…
+Tags.search	Pesquisar por tag…
+Tags.altTab	Escopo de Alt+Tab…
+Tags.altTabHelp	Alterne apenas entre janelas com a mesma tag até escolher todas as janelas ou reiniciar o WindowTabs.
+Tags.tagHelp	Use tags para agrupar e localizar janelas sem alterar os grupos de abas.
+Tags.toggleFocus	Alternar modo de foco
+Tags.toggleHelp	Coloque a janela atual e suas abas em foco. Pressione de novo para sair.
+Tags.addCurrent	Adicionar janela atual ao foco
+Tags.addCurrentHelp	Alterne para outra janela e adicione-a com suas abas à sessão atual.
+Tags.peek	Ver o fundo temporariamente
+Tags.peekHelp	Mantenha pressionado para ver o fundo. Solte para restaurar a máscara.
+Tags.focusWindow	Focar nesta janela
+Tags.focusGroup	Focar neste grupo
+Tags.focusTag	Focar em uma tag…
+Tags.thisGroup	Este grupo
+Tags.byTag	Por tag…
+Tags.extendWindow	Adicionar janela ao foco
+Tags.extendGroup	Adicionar grupo ao foco
+Tags.extendTag	Adicionar tag ao foco…
+Tags.stop	Sair do modo de foco
+Tags.exitHint	Clique na máscara ou escolha Sair na barra de foco.
+Tags.create	Nova tag…
+Tags.rename	Renomear tag…
+Tags.color	Cor da tag…
+Tags.delete	Excluir tag
+Tags.nameHint	Digite um nome de 1 a 48 caracteres, como “Projeto A”.
+Tags.duplicate	Esta tag já existe.
+Tags.empty	Ainda não há tags.
+Tags.cannotEdit	Não foi possível atualizar algumas janelas.
+Tags.noWindows	Nenhuma janela correspondente nesta área de trabalho.
+Tags.needTwo	Selecione uma tag com pelo menos duas janelas nesta área de trabalho.
+Tags.find	Localizar janelas
+Tags.cycle	Alternar para a próxima janela com esta tag
+Tags.show	Mostrar grupos e janelas correspondentes
+Tags.minimize	Minimizar grupos e janelas correspondentes
+Tags.merge	Mover janelas com a tag para um novo grupo
+Tags.rules	Tags automáticas…
+Tags.app	Nome do arquivo do aplicativo
+Tags.title	O título da janela contém
+Tags.path	O caminho do programa contém
+Tags.document	Lembrar deste aplicativo e título
+Tags.removeRule	Remover regra
+Tags.ruleHint	Digite o texto a procurar. Se alguma regra corresponder, a tag será adicionada.
+Tags.removeWindow	Remover a tag desta janela
+Tags.chooseWindows	Escolher janelas…
+Tags.done	Concluído
+Tags.maskOpacity	Opacidade da máscara (%)
+Tags.maskHelp	Com 100%, o fundo fica preto. Clique na máscara para sair do modo de foco.
+Tags.addFocus	Adicionar ao foco
+Tags.removeFocus	Remover do foco
+Tags.exit	Sair
+Tags.add	Adicionar
+Tags.window	Janela
+Tags.background	Fundo do modo de foco
+Tags.mask	Máscara

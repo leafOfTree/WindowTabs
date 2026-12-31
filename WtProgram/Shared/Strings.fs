@@ -35,6 +35,87 @@ module Strings =
     let private inlineLoc = LocalizedText.ofRecord
     let private none = LocalizedText.empty
 
+    module FocusTimer =
+        let timer = loc "FocusTimer.timer"
+        let minutes = loc "FocusTimer.minutes"
+        let start = loc "FocusTimer.start"
+        let range = loc "FocusTimer.range"
+        let pomodoro = loc "FocusTimer.pomodoro"
+        let cycle = loc "FocusTimer.cycle"
+        let rest = loc "FocusTimer.rest"
+        let takeBreak = loc "FocusTimer.takeBreak"
+        let finished = loc "FocusTimer.finished"
+        let pause = loc "FocusTimer.pause"
+        let resume = loc "FocusTimer.resume"
+        let stop = loc "FocusTimer.stop"
+        let command = { caption=loc "FocusTimer.command"; description=loc "Tags.focus"; keywords=pomodoro }
+
+    module Tags =
+        let section = loc "Tags.section"
+        let titleMenu = loc "Tags.titleMenu"
+        let private searchTerms = loc "Tags.keywords"
+        let focus = loc "Tags.focus"
+        let dots = { caption=loc "Tags.dots"; description=loc "Tags.dotsHelp"; keywords=focus }
+        let background = { caption=loc "Tags.background"; description=loc "Tags.minimizeHelp"; keywords=focus }
+        let mask = loc "Tags.mask"
+        let minimizeOnFocus = loc "Tags.minimizeOnFocus"
+        let maskOpacity = { caption=loc "Tags.maskOpacity"; description=loc "Tags.maskHelp"; keywords=focus }
+        let addFocus = loc "Tags.addFocus"
+        let removeFocus = loc "Tags.removeFocus"
+        let exit = loc "Tags.exit"
+        let add = loc "Tags.add"
+        let window = loc "Tags.window"
+        let edit = { caption=loc "Tags.edit"; description=loc "Tags.tagHelp"; keywords=searchTerms }
+        let assign = { edit with caption=loc "Tags.assign" }
+        let manage = { caption=loc "Tags.manage"; description=loc "Tags.tagHelp"; keywords=searchTerms }
+        let search = { caption=loc "Tags.search"; description=loc "Tags.tagHelp"; keywords=searchTerms }
+        let altTab = { caption=loc "Tags.altTab"; description=loc "Tags.altTabHelp"; keywords=searchTerms }
+        let toggleFocus = { caption=loc "Tags.toggleFocus"; description=loc "Tags.toggleHelp"; keywords=loc "Tags.stop" }
+        let addCurrent = { caption=loc "Tags.addCurrent"; description=loc "Tags.addCurrentHelp"; keywords=focus }
+        let peek = { caption=loc "Tags.peek"; description=loc "Tags.peekHelp"; keywords=focus }
+        let focusWindow = { caption=loc "Tags.focusWindow"; description=loc "Tags.exitHint"; keywords=focus }
+        let focusGroup = { caption=loc "Tags.focusGroup"; description=loc "Tags.exitHint"; keywords=focus }
+        let focusTag = { caption=loc "Tags.focusTag"; description=loc "Tags.exitHint"; keywords=focus }
+        let thisGroup = loc "Tags.thisGroup"
+        let byTag = loc "Tags.byTag"
+        let extendWindow = { caption=loc "Tags.extendWindow"; description=loc "Tags.exitHint"; keywords=focus }
+        let extendGroup = { caption=loc "Tags.extendGroup"; description=loc "Tags.exitHint"; keywords=focus }
+        let extendTag = { caption=loc "Tags.extendTag"; description=loc "Tags.exitHint"; keywords=focus }
+        let stop = { caption=loc "Tags.stop"; description=loc "Tags.exitHint"; keywords=focus }
+        let exitHint = loc "Tags.exitHint"
+        let create = loc "Tags.create"
+        let rename = loc "Tags.rename"
+        let color = loc "Tags.color"
+        let delete = loc "Tags.delete"
+        let nameHint = loc "Tags.nameHint"
+        let duplicate = loc "Tags.duplicate"
+        let empty = loc "Tags.empty"
+        let cannotEdit = loc "Tags.cannotEdit"
+        let noWindows = loc "Tags.noWindows"
+        let needTwo = loc "Tags.needTwo"
+        let removeWindow = loc "Tags.removeWindow"
+        let chooseWindows = loc "Tags.chooseWindows"
+        let doneLabel = loc "Tags.done"
+        let defaultName number = { ar=sprintf "وسم %d" number; de=sprintf "Tag %d" number; en=sprintf "Tag %d" number;
+                                   es=sprintf "Etiqueta %d" number; fr=sprintf "Étiquette %d" number; hi=sprintf "टैग %d" number;
+                                   id=sprintf "Tag %d" number; it=sprintf "Tag %d" number; ja=sprintf "タグ %d" number;
+                                   ko=sprintf "태그 %d" number; nl=sprintf "Tag %d" number; pl=sprintf "Tag %d" number;
+                                   pt=sprintf "Tag %d" number; ru=sprintf "Метка %d" number; th=sprintf "แท็ก %d" number;
+                                   tr=sprintf "Etiket %d" number; uk=sprintf "Мітка %d" number; vi=sprintf "Thẻ %d" number;
+                                   zhHant=sprintf "標記 %d" number; zh=sprintf "标记 %d" number } |> inlineLoc
+        let find = loc "Tags.find"
+        let cycle = loc "Tags.cycle"
+        let show = loc "Tags.show"
+        let minimize = loc "Tags.minimize"
+        let merge = loc "Tags.merge"
+        let rules = loc "Tags.rules"
+        let app = loc "Tags.app"
+        let title = loc "Tags.title"
+        let path = loc "Tags.path"
+        let document = loc "Tags.document"
+        let removeRule = loc "Tags.removeRule"
+        let ruleHint = loc "Tags.ruleHint"
+
     module GroupTemplates =
         let unreadable = loc "GroupTemplates.unreadable"
         let locationUnavailable =
