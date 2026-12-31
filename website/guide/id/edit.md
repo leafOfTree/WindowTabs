@@ -18,7 +18,7 @@ Jika tab dinonaktifkan untuk suatu aplikasi, Anda tetap bisa menambahkan jendela
 
 ## Memindahkan jendela atau grup ke desktop lain {#desktops}
 
-Pada versi Windows yang didukung, tab desktop muncul di bawah bilah alat. Garis bawah menandai desktop Windows saat ini. Warna latar menandai halaman yang sedang diedit. Setiap tab menampilkan jumlah grup. Jika tidak ada grup, tab menampilkan jumlah jendela tanpa grup atau tulisan **Kosong**.
+Pada versi Windows yang didukung, tab desktop muncul di bawah bilah alat. Garis bawah menandai desktop Windows saat ini. Warna latar menandai halaman yang sedang diedit. Setiap tab menampilkan jumlah grup. Jika tidak ada grup, tab menampilkan jumlah jendela tanpa grup. Jika desktop kosong, hanya namanya yang ditampilkan.
 
 Gulirkan roda mouse di atas bilah untuk melihat tab lain tanpa berpindah desktop. Klik **+** untuk membuat desktop. Untuk menghapusnya, klik kanan tab lalu pilih **Hapus desktop**. Windows menghapus desktop tanpa meminta konfirmasi dan memindahkan jendela yang terbuka ke desktop di sebelahnya. Kedua tindakan ini langsung berlaku di Windows. Perubahan grup yang belum disimpan tetap ada. Desktop terakhir tidak dapat dihapus.
 

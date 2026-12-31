@@ -18,7 +18,7 @@ If tabs are off for an app, you can still add a window from that app temporarily
 
 ## Move a window or group to another desktop {#desktops}
 
-On supported versions of Windows, desktop tabs appear below the toolbar. The underline marks your current Windows desktop. The highlighted tab shows the page you're editing. Each tab shows its group count. If it has no groups, it shows the number of ungrouped windows or **Empty**.
+On supported versions of Windows, desktop tabs appear below the toolbar. The underline marks your current Windows desktop. The highlighted tab shows the page you're editing. Each tab shows its group count. If it has no groups, it shows the number of ungrouped windows. An empty desktop shows only its name.
 
 Scroll over the bar to see more tabs without switching desktops. Click **+** to create a desktop. To remove one, right-click its tab and choose **Remove desktop**. Windows removes the desktop without asking for confirmation and moves its open windows to a neighboring desktop. Changes take effect immediately in Windows and keep your unsaved group edits. You can’t remove the last desktop.
 

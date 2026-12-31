@@ -930,6 +930,16 @@ let checkDesktopPages() =
     check ((button c).AccessibleDescription=tr Strings.GroupEditor.emptyDesktop &&
            (button b).AccessibleDescription=tr (Strings.GroupEditor.desktopCount 1 1))
           "Desktop labels did not distinguish a group from an empty page"
+    let hasBadge id =
+        let tab = button id
+        use image = new Bitmap(tab.Width,tab.Height)
+        tab.DrawToBitmap(image,tab.ClientRectangle)
+        let background = image.GetPixel(tab.Width-Dpi.scale 5,tab.Height/2)
+        seq { for y in Dpi.scale 9..tab.Height-Dpi.scale 9 do
+                  for x in tab.Width-Dpi.scale 32..tab.Width-Dpi.scale 10 do
+                      yield image.GetPixel(x,y) }
+        |> Seq.exists (sameColor background >> not)
+    check (not (hasBadge c) && hasBadge b) "An empty desktop drew a badge or a populated one lost its count"
     let hasIcon id =
         let tab = button id
         use image = new Bitmap(tab.Width,tab.Height)
@@ -992,11 +1002,13 @@ let checkDesktopPages() =
     drop go c
     check (requests.Count=1 && go.DesktopMoves.Length=1) "A row drop requested a Windows desktop switch"
     check (not(hasIcon b) && hasIcon c) "Dropping a group left its app icon on the source desktop"
+    check (hasBadge b && hasBadge c) "A loose window or a group dropped on an empty desktop lost its count"
     check ((button b).AccessibleDescription.EndsWith(tr (Strings.GroupEditor.windows 1)))
           "A desktop with a loose window was marked empty after a group moved away"
     undo go
     check (requests.Count=1 && go.DesktopMoves.IsEmpty) "Undo navigated the Windows desktop"
     check (hasIcon b && not(hasIcon c)) "Undo did not restore the desktop tab icons"
+    check (not (hasBadge c)) "Undo left a count on the newly empty desktop"
     go.ObserveDesktop a
     check (List.ofSeq confirmed=[b;a]) "An external switch missed the taskbar check or a draft edit triggered one"
     check (go.SystemDesktop=a && go.ActiveDesktop=a && marked a && requests.Count=1)

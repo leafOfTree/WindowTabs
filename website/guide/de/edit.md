@@ -18,7 +18,7 @@ Auch wenn Tabs für eine App ausgeschaltet sind, kannst du ein Fenster vorüberg
 
 ## Ein Fenster oder eine Gruppe auf einen anderen Desktop verschieben {#desktops}
 
-Auf unterstützten Windows-Versionen erscheinen unter der Symbolleiste Desktop-Tabs. Die Unterstreichung markiert den aktuellen Windows-Desktop, die Hintergrundfarbe die geöffnete Seite. Jeder Tab zeigt die Anzahl der Gruppen. Ohne Gruppen zeigt er die Zahl der einzelnen Fenster oder **Leer**.
+Auf unterstützten Windows-Versionen erscheinen unter der Symbolleiste Desktop-Tabs. Die Unterstreichung markiert den aktuellen Windows-Desktop, die Hintergrundfarbe die geöffnete Seite. Jeder Tab zeigt die Anzahl der Gruppen. Ohne Gruppen zeigt er die Zahl der einzelnen Fenster. Bei einem leeren Desktop siehst du nur den Namen.
 
 Drehen Sie das Mausrad über der Leiste, um weitere Tabs zu sehen, ohne den Desktop zu wechseln. Mit **+** erstellen Sie einen Desktop. Zum Entfernen klicken Sie mit der rechten Maustaste auf seinen Tab und wählen **Desktop entfernen**. Windows entfernt den Desktop ohne Rückfrage und verschiebt die geöffneten Fenster auf einen benachbarten Desktop. Beide Aktionen wirken sich sofort auf Windows aus. Ungespeicherte Gruppenänderungen bleiben erhalten. Der letzte Desktop lässt sich nicht entfernen.
 

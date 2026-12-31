@@ -31,7 +31,7 @@ type private EditorDesktopButton(id:Guid,number:int,original:string,body:Font,hi
     let scale = Dpi.scale
     let mutable over = false
     let mutable drop : EditorDesktopTarget option = None
-    let mutable badge = ""
+    let mutable badge : string option = None
     let mutable pickedWithMouse = false
     let mutable applications : Image list * bool = [],false
     let mutable visibleDesktop = false
@@ -45,6 +45,7 @@ type private EditorDesktopButton(id:Guid,number:int,original:string,body:Font,hi
         this.UseMnemonic <- false
         this.Name <- "Desktop-" + id.ToString("N")
         this.AccessibleRole <- AccessibleRole.PageTab
+        this.AccessibleDescription <- tr Strings.GroupEditor.emptyDesktop
         this.SetStyle(ControlStyles.UserPaint ||| ControlStyles.OptimizedDoubleBuffer ||| ControlStyles.AllPaintingInWmPaint ||| ControlStyles.StandardDoubleClick,true)
 
     member val Original = original with get,set
@@ -58,7 +59,8 @@ type private EditorDesktopButton(id:Guid,number:int,original:string,body:Font,hi
             if visibleDesktop<>visible || badge<>count then
                 visibleDesktop <- visible
                 badge <- count
-                this.AccessibleDescription <- if visible then tr Strings.GroupEditor.currentDesktop + " · " + badge else badge
+                let description = defaultArg badge (tr Strings.GroupEditor.emptyDesktop)
+                this.AccessibleDescription <- if visible then tr Strings.GroupEditor.currentDesktop + " · " + description else description
             this.Checked <- selected
             this.TabStop <- selected
             applications <- sample
@@ -116,18 +118,23 @@ type private EditorDesktopButton(id:Guid,number:int,original:string,body:Font,hi
             g.DrawPath(pen,outline)
         if not this.Editing then
             let flags = TextFormatFlags.SingleLine ||| TextFormatFlags.VerticalCenter ||| TextFormatFlags.NoPadding ||| TextFormatFlags.NoPrefix
-            let numberWidth = min (w/2) (max (scale 20) (TextRenderer.MeasureText(g,badge,hint,Size.Empty,flags).Width+scale 12))
-            let r = Rectangle(w-numberWidth-scale 9,(h-scale 18)/2,numberWidth,scale 18)
-            let color = if strong then p.onAccent elif selected then p.accent else p.muted
-            if not SystemInformation.HighContrast then
-                use bubble = SettingsShapes.rounded (RectangleF.op_Implicit r) (float32 r.Height/2.f)
-                use tint = new SolidBrush(Color.FromArgb(26,color))
-                g.FillPath(tint,bubble)
-            TextRenderer.DrawText(g,badge,hint,r,(if strong then p.onAccent elif selected then p.accentText else p.muted),
-                                  flags ||| TextFormatFlags.HorizontalCenter ||| TextFormatFlags.EndEllipsis)
             let textLeft = scale 11
+            let contentRight =
+                match badge with
+                | None -> w-textLeft
+                | Some count ->
+                    let numberWidth = min (w/2) (max (scale 20) (TextRenderer.MeasureText(g,count,hint,Size.Empty,flags).Width+scale 12))
+                    let r = Rectangle(w-numberWidth-scale 9,(h-scale 18)/2,numberWidth,scale 18)
+                    if not contrast then
+                        let color = if strong then p.onAccent elif selected then p.accent else p.muted
+                        use bubble = SettingsShapes.rounded (RectangleF.op_Implicit r) (float32 r.Height/2.f)
+                        use tint = new SolidBrush(Color.FromArgb(26,color))
+                        g.FillPath(tint,bubble)
+                    TextRenderer.DrawText(g,count,hint,r,(if strong then p.onAccent elif selected then p.accentText else p.muted),
+                                          flags ||| TextFormatFlags.HorizontalCenter ||| TextFormatFlags.EndEllipsis)
+                    r.Left-scale 7
             // Keep the name legible as the bar narrows. Drop icons before clipping it.
-            let room = r.Left-textLeft-scale 7
+            let room = contentRight-textLeft
             let size,pitch = scale 16,scale 19
             let nameWidth = TextRenderer.MeasureText(g,this.Text,body,Size(Int32.MaxValue,Int32.MaxValue),flags).Width+scale 3
             let icons,more = applications
@@ -137,13 +144,13 @@ type private EditorDesktopButton(id:Guid,number:int,original:string,body:Font,hi
             let textWidth = if shown=0 then room else room-shown*pitch-extra-scale 4
             TextRenderer.DrawText(g,this.Text,body,Rectangle(textLeft,0,max 1 textWidth,h),fg,bg,flags ||| TextFormatFlags.EndEllipsis)
             for i in 0..shown-1 do
-                let x = r.Left-scale 7-extra-size-(shown-1-i)*pitch
+                let x = contentRight-extra-size-(shown-1-i)*pitch
                 g.DrawImage(icons.[i],Rectangle(x,(h-size)/2,size,size))
             if shown>0 && extra>0 then
                 use ink = new SolidBrush(if strong then p.onAccent else p.muted)
                 let dot = scale 2
                 for i in 0..2 do
-                    g.FillEllipse(ink,r.Left-scale (17-4*i),(h-dot)/2,dot,dot)
+                    g.FillEllipse(ink,contentRight-scale (10-4*i),(h-dot)/2,dot,dot)
         let keyboard = this.Focused && this.ShowFocusCues && (not pickedWithMouse || SystemInformation.HighContrast)
         if keyboard then
             SettingsShapes.drawFocusRing g (RectangleF.op_Implicit this.ClientRectangle) (float32 (scale 6)) p
@@ -200,7 +207,7 @@ type EditorDesktopBar(desktops:EditorDesktops,body:Font,hint:Font,canRename:bool
     let mutable capacity = 0
     let mutable wheelRest = 0
     let mutable lastWheel = 0
-    let mutable contents = Map.empty<Guid,DesktopDraft * string * (Image list * bool)>
+    let mutable contents = Map.empty<Guid,DesktopDraft * string option * (Image list * bool)>
     let mutable target : EditorDesktopTarget option = None
     let labels() =
         let counts = items |> List.countBy(fun (_,b) -> b.Title) |> Map.ofList
@@ -391,10 +398,11 @@ type EditorDesktopBar(desktops:EditorDesktops,body:Font,hint:Font,canRename:bool
         this.Bounds <- bounds
         active <- id
         visible <- systemDesktop
-        contents <- pages |> Map.map(fun key page ->
+        contents <- pages |> Map.map(fun key (page:DesktopDraft) ->
             match contents.TryFind key with
             | Some((old,_,_) as cached) when obj.ReferenceEquals(old,page) -> cached
-            | _ -> page,tr (Strings.GroupEditor.desktopCount page.groups.Length page.loose.Length),collect page)
+            | _ when page.groups.IsEmpty && page.loose.IsEmpty -> page,None,([],false)
+            | _ -> page,Some(tr (Strings.GroupEditor.desktopCount page.groups.Length page.loose.Length)),collect page)
         if reveal then this.Arrange(true)
         update()
 
