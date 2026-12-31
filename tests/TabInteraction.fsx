@@ -2842,6 +2842,32 @@ let main() =
                 check (alpha()=1uy && strip.bounds.height=Dpi.scale 4) "The hidden edge must still accept hover without showing a bar"
                 strip.hideCollapsedBar <- false
                 check (alpha()=255uy) "Ordinary auto-hide lost its visible bar"
+                // Windows may hide an owned popup as the previous tab minimizes.
+                // Transfer it before the queued window notifications are dispatched.
+                do
+                    use old = new Form(ShowInTaskbar=false,StartPosition=FormStartPosition.Manual,Location=Point(-20000,-20000))
+                    let owner = os.windowFromHwnd old.Handle
+                    let native = os.windowFromHwnd strip.hwnd
+                    owner.showNoActivate()
+                    native.setOwner owner
+                    Application.DoEvents()
+                    owner.showWindow(ShowWindowCommands.SW_SHOWMINNOACTIVE)
+                    check (owner.isMinimized && not native.isVisible && strip.visible) "Minimizing the owner did not hide its popup"
+                    native.setOwner (os.windowFromHwnd grab.Handle)
+                    let focus = WinUserApi.GetForegroundWindow()
+                    let before = frames strip
+                    Application.DoEvents()
+                    check (native.isVisible && strip.isShrunk && alpha()=255uy) "A late hide from the previous owner lost the thin strip"
+                    check (frames strip=before && WinUserApi.GetForegroundWindow()=focus) "Recovering the thin strip repainted or activated it"
+                    native.hide()
+                    Application.DoEvents()
+                    check (not native.isVisible) "An explicit hide was mistaken for the previous owner minimizing"
+                    strip.visible <- true
+                    strip.setMergePreview true
+                    Application.DoEvents()
+                    check (not native.isVisible) "A deferred refresh exposed the strip during a merge preview"
+                    strip.setMergePreview false
+                    native.setOwner os.nullWindow
                 // Expanding and collapsing run over a few frames that only move outwards or inwards,
                 // and turning back part way starts from where the strip is, not from either end.
                 TabReveal.forced <- Some true
