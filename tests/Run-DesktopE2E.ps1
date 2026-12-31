@@ -9,7 +9,7 @@ param([switch]$Interactive, [switch]$BuildOnly, [switch]$Describe, [switch]$Virt
       [ValidateRange(60, 7200)][int]$TimeoutSeconds = 600)
 $ErrorActionPreference = 'Stop'
 if ($VirtualDesktops -and (@('Profile','Switches','Cycles','DurationMinutes','Seed','RandomBatchesPerCycle') | Where-Object { $PSBoundParameters.ContainsKey($_) })) {
-    throw 'VirtualDesktops is a separate four-scenario workload; do not combine it with profile/switching options.'
+    throw 'VirtualDesktops runs separately from profile and switching options.'
 }
 $repo = Split-Path $PSScriptRoot -Parent
 $defaults = switch ($Profile) {
@@ -31,7 +31,7 @@ if ($DurationMinutes -gt 0 -and $TimeoutSeconds -lt ($DurationMinutes * 60 + 60)
 $randomize = $Profile -eq 'Soak'
 if ($randomize -and -not $PSBoundParameters.ContainsKey('Seed')) { $Seed = Get-Random -Minimum 1 -Maximum ([int]::MaxValue) }
 $configuration = if ($VirtualDesktops) {
-    [pscustomobject]@{ Workload='VirtualDesktops'; Scenarios=4; TemporaryDesktops=2; TimeoutSeconds=$TimeoutSeconds }
+    [pscustomobject]@{ Workload='VirtualDesktops'; Scenarios=4; EditorMoves=2; TemporaryDesktops=2; TimeoutSeconds=$TimeoutSeconds }
 } else {
     [pscustomobject]@{ Profile=$Profile; Switches=$Switches; Cycles=$Cycles; DurationMinutes=$DurationMinutes; TimeoutSeconds=$TimeoutSeconds; Randomize=$randomize; Seed=$Seed; RandomBatchesPerCycle=$RandomBatchesPerCycle }
 }
@@ -120,11 +120,12 @@ $report = Get-Content -LiteralPath (Join-Path $stage 'result.json') -Raw | Conve
 if ($VirtualDesktops) {
     $scenarios = @($report.virtualDesktopScenarios)
     if ($report.status -ne 'passed' -or -not $report.virtualDesktops -or $scenarios.Count -ne 4 -or
+        $report.editorMoveModes -notcontains $true -or $report.editorMoveModes -notcontains $false -or
         (@($scenarios | Where-Object { $_.status -ne 'passed' }).Count -ne 0) -or
         (@($scenarios | Where-Object { -not $_.taskbarRestored -or -not $_.stylesRestored }).Count -ne 0) -or
         (@($scenarios | ForEach-Object { "$($_.grouping):$($_.combinedIcons)" } | Select-Object -Unique).Count -ne 4) -or
         $report.verifiedSwitches -lt 336 -or -not $report.temporaryDesktopsRemoved -or -not $report.originalDesktopRestored) {
-        throw 'Virtual desktop E2E did not complete all four scenarios and restore the desktop.'
+        throw 'Virtual desktop E2E did not complete the grouping and editor checks and restore the desktop.'
     }
     return
 }

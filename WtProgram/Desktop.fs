@@ -92,12 +92,15 @@ type GroupInfo(enableSuperBar, settings:ISettings, desktopDispatcher:IDispatcher
     let mutable stackStyles = Map.empty<IntPtr,StackStyle>
     let mutable onlyFoldedStack = false
     let initialAppearance = ThemeService.currentAppearance()
-    let (_group, invoker) = ThreadHelper.startOnThreadAndWait <| fun() ->
+    let (_group, invoker, taskbar) = ThreadHelper.startOnThreadAndWait <| fun() ->
+        let bar =
+            if enableSuperBar then (defaultArg taskbarPlugin (fun () -> SuperBarPlugin().cast<IPlugin>()))()
+            else TaskbarRestorePlugin().cast<IPlugin>()
         let plugins = List2<_>([
             Some(MouseScrollPlugin().cast<IPlugin>())
             Some(NumericTabHotKeyPlugin().cast<IPlugin>())
             Some(HideTabsOnInactiveGroupPlugin().cast<IPlugin>())
-            Some(if enableSuperBar then (defaultArg taskbarPlugin (fun () -> SuperBarPlugin().cast<IPlugin>()))() else TaskbarRestorePlugin().cast<IPlugin>())
+            Some bar
             ])
         let plugins = plugins.choose(id)
 
@@ -105,7 +108,7 @@ type GroupInfo(enableSuperBar, settings:ISettings, desktopDispatcher:IDispatcher
         _group.exited.Add <| fun _ ->
             System.Threading.Volatile.Write(&_isExited,1)
             Application.ExitThread()
-        (_group, InvokerService.invoker)
+        (_group, InvokerService.invoker, bar)
 
     do
         // Insertion and restart restoration can reorder tabs before the added notification.
@@ -201,25 +204,69 @@ type GroupInfo(enableSuperBar, settings:ISettings, desktopDispatcher:IDispatcher
                 read()))
     /// Read a consistent snapshot on the group's thread. Complete on the main STA even if
     /// the group exits before the queued read.
-    member private this.captureSnapshot(read:unit -> 'T,callback:'T option -> unit) =
+    member private this.onGroup(start:('T -> unit) -> unit,callback:'T option -> unit,?timeout:int) =
         let mutable completed = false
         let mutable subscription : IDisposable option = None
+        let mutable deadline : IDisposable option = None
         let complete result =
             if not completed then
                 completed <- true
                 subscription |> Option.iter(fun value -> value.Dispose())
+                deadline |> Option.iter(fun value -> value.Dispose())
                 callback result
         subscription <- Some(_group.exited.Subscribe(fun () -> desktopDispatcher.Post(fun () -> complete None)))
+        deadline <- timeout |> Option.map(fun ms -> ThreadHelper.cancelablePostBack ms (fun () -> complete None))
         if this.isExited then complete None
         else this.invokeGroup(fun () ->
-            let layout = read()
-            desktopDispatcher.Post(fun () -> complete (Some layout)))
+            try start (fun result -> desktopDispatcher.Post(fun () -> complete (Some result)))
+            with ex ->
+                DebugLog.writef "Group operation failed: %s" ex.Message
+                desktopDispatcher.Post(fun () -> complete None))
+
+    member private this.captureSnapshot(read:unit -> 'T,callback:'T option -> unit) =
+        this.onGroup((fun finish -> finish (read())),callback)
+
+    member internal this.prepareDesktopMove(members:Set<IntPtr>,callback) =
+        let watch = Diagnostics.Stopwatch.StartNew()
+        let prepare ready =
+            if watch.ElapsedMilliseconds>=1200L || Set.ofList _group.lorder.list<>members ||
+               members |> Set.exists(fun h -> not (_group.ownsWindow h) || _group.isHeldByDrag h) then
+                ready (Some false)
+            elif _group.isChangingMinimizeState || not _group.isPlacementIdle then ready None
+            else
+                match taskbar with
+                | :? SuperBarPlugin as bar -> bar.beginDesktopMove (Some >> ready)
+                | _ -> ready (Some true)
+        // A follower can still be settling when Save is pressed. Wait on the main
+        // message loop so an exiting group never retains an outstanding timer.
+        let rec attempt() =
+            let finished = function
+                | Some None when watch.ElapsedMilliseconds<1200L ->
+                    ThreadHelper.cancelablePostBack 50 attempt |> ignore
+                | result -> callback (result=Some(Some true))
+            this.onGroup(prepare,finished,timeout=max 1 (4500-int watch.ElapsedMilliseconds))
+        attempt()
+
+    member internal this.finishDesktopMove(confirmed,leaving,callback) =
+        // Always leave the cleanup queued, even if a slow group misses the deadline.
+        this.onGroup((fun finish ->
+            match taskbar with
+            | :? SuperBarPlugin as bar -> bar.endDesktopMove(confirmed,leaving)
+            | _ -> ()
+            finish()),(fun result -> callback result.IsSome),timeout=1500)
+
+    /// Queue the revised handoff before any member is detached on the group STA.
+    member internal this.recoverDesktopMove(expected,leaving) =
+        match taskbar with
+        | :? SuperBarPlugin as bar -> this.invokeGroup(fun () -> bar.recoverDesktopMove(expected,leaving))
+        | _ -> ()
 
     member this.captureLayout(callback) =
         this.captureSnapshot((fun () -> _group.tabLayout,_group.behavior,_group.lorder.list,_group.savedSplit),callback)
 
     member internal this.captureEditorLayout(callback) =
-        this.captureSnapshot((fun () -> _group.lorder.list,_group.savedSplit,_group.ts.stackSnapshot,_group.zorder.value.list),callback)
+        this.onGroup((fun finish -> finish (_group.lorder.list,_group.savedSplit,_group.ts.stackSnapshot,_group.zorder.value.list)),
+                     callback,timeout=2000)
 
     member this.captureTabLayout(callback:GroupTabLayout option -> unit) =
         this.captureLayout(fun captured -> callback (captured |> Option.map(fun (layout,_,_,_) -> layout)))
@@ -233,6 +280,8 @@ type GroupInfo(enableSuperBar, settings:ISettings, desktopDispatcher:IDispatcher
     member this.taskbarChoice = if this.isTaskbarChosen then Some enableSuperBar else None
     /// Its windows are moving to a group that replaces it. Main thread only.
     member val isRetiring = false with get, set
+    /// The shell can briefly cloak clients while taskbar ownership changes. Main STA only.
+    member val isMovingDesktop = false with get,set
     /// Explicit rules claim only groups they created; manual groups remain untouched.
     member val ruleGroupId : string option = None with get,set
     /// The colour chosen this run for a group made by hand, as `Theme.formatTabColor` writes it
@@ -241,6 +290,11 @@ type GroupInfo(enableSuperBar, settings:ISettings, desktopDispatcher:IDispatcher
     /// A temporary singleton can join its automatic target once its desktop is known.
     member val awaitsGroupingDesktop = false with get,set
     member this.isExited = System.Threading.Volatile.Read(&_isExited)=1
+    member internal this.recheckTaskbarDesktop() =
+        match taskbar with
+        | :? SuperBarPlugin as bar when not this.isExited && not this.isRetiring && not this.isMovingDesktop ->
+            this.invokeGroup bar.recheckDesktop
+        | _ -> ()
     member this.exited = _group.exited
     member this.removed = _group.removed
     member this.group = _group

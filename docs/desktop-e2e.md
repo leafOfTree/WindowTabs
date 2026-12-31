@@ -170,8 +170,9 @@ WindowTabs' cached desktop resolver or undocumented shell COM interfaces.
 Explorer's `VirtualDesktopIDs` and `CurrentVirtualDesktop` registry diagnostics
 record the original topology and identify each newly created desktop before
 window registration can fail. The test refuses to create desktops if these
-diagnostics are unavailable or disagree with public COM. These registry reads
-belong only to the driver; production desktop behavior is unchanged.
+diagnostics are unavailable or disagree with public COM. The editor uses
+registry change notifications to trigger a fresh shell query. It does not
+read the current desktop ID from the diagnostic value.
 
 Every scenario checks:
 
@@ -193,7 +194,21 @@ Every scenario checks:
    desktop. There are 336 individually checked numeric switches across the matrix,
    plus mouse selection of every tab.
 
-Success requires all four scenarios, removal of both temporary desktops,
+After the four grouping scenarios, the driver checks **Edit groups** with
+separate and combined buttons. Use a Windows build that supports
+[desktop moves](group-editor-virtual-desktops.md). With B in view, the driver
+hovers over A and checks that no popup appears or takes focus. It drags
+one tab from B to A, checks the source count and editor bounds, and undoes
+the edit. It then drags the B group onto A, checks that Windows stayed on B,
+then clicks A and B. The same editor window must stay visible with the
+same draft. A pinned editor must retain its bounds and also follow both
+Windows desktop shortcuts. The group must remain on B until Ctrl+S. Both strips must
+survive an automatic merge pass on A.
+The driver checks the original active window, native desktop and taskbar styles
+after Exit. It returns only its own fixtures to the baseline before checking
+Explorer's buttons again.
+
+Success requires all four grouping scenarios, both editor moves, removal of both temporary desktops,
 unchanged original topology and return to the original desktop. Cleanup runs
 after failures too and only closes recorded new desktop IDs. Cancellation uses
 `stop-requested` to let the driver restore desktops before the runner force-stops

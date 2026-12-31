@@ -858,15 +858,33 @@ GroupEditor.noNewWindow	Aplikasi tidak membuka jendela baru. Aplikasi ini mungki
 GroupEditor.temporaryTab	Tab sementara. Aturan aplikasi tidak berubah.
 GroupEditor.undo	Urungkan (Ctrl+Z)
 GroupEditor.redo	Ulangi (Ctrl+Y)
-GroupEditor.moveLeft	Pindahkan ke kiri (Alt+←)
-GroupEditor.moveRight	Pindahkan ke kanan (Alt+→)
-GroupEditor.multiSelect	Pilih beberapa
+GroupEditor.previousDesktops	Tampilkan tab desktop sebelumnya
+GroupEditor.nextDesktops	Tampilkan tab desktop berikutnya
 GroupEditor.groupByApp	Kelompokkan menurut aplikasi
 GroupEditor.previews	Tampilkan pratinjau
 GroupEditor.previewSetting.caption	Pratinjau jendela di editor grup
 GroupEditor.previewSetting.description	Tampilkan pratinjau jendela di editor grup dalam beberapa baris jika perlu.
 GroupEditor.previewSetting.keywords	editor grup gambar mini pratinjau
 GroupEditor.title	Edit grup
+GroupEditor.addDesktop	Desktop baru
+GroupEditor.removeDesktop	Hapus desktop
+GroupEditor.lastDesktop	Sisakan setidaknya satu desktop.
+GroupEditor.desktopChangeFailed	Perubahan tidak dapat dikonfirmasi. Periksa melalui Win+Tab lalu buka lagi editor grup.
+GroupEditor.desktopHint	Klik untuk beralih desktop. Seret tab atau baris ke desktop lalu simpan untuk memindahkannya.
+GroupEditor.compactDesktopHint	Seret tab untuk memindahkan atau baris untuk menggabungkan. Seret ke desktop lalu simpan.
+GroupEditor.switchFailed	Windows tidak dapat beralih desktop. Anda tetap dapat melihat dan mengedit grup di sini.
+GroupEditor.saveOnDesktop	Kembali ke desktop tempat Anda menambahkan tab baru sebelum menyimpan.
+GroupEditor.currentDesktop	Desktop Windows saat ini
+GroupEditor.emptyDesktop	Kosong
+GroupEditor.renameDesktop	Ganti nama desktop
+GroupEditor.renameDesktopHint	Tekan Enter untuk langsung mengganti nama desktop Windows atau Esc untuk membatalkan.
+GroupEditor.renameDesktopFailed	Nama desktop tidak dapat diubah. Periksa namanya dengan Win+Tab dan coba lagi.
+GroupEditor.saveGroupFirst	Simpan dahulu perubahan pada jendela dalam grup.
+GroupEditor.desktopUnavailable	Windows tidak dapat memindahkan semua jendela dalam grup ini.
+GroupEditor.desktopPending	Simpan untuk menerapkan perubahan di semua desktop.
+GroupEditor.moveToDesktop	Pindahkan seluruh grup ke desktop
+GroupEditor.desktopFailed	Perubahan tidak dapat disimpan. Periksa jendela dan desktop, lalu coba lagi.
+GroupEditor.desktopIncomplete	Beberapa jendela mungkin berada di desktop lain. Periksa dengan Win+Tab sebelum mengedit lagi.
 GroupEditor.save	Simpan
 GroupEditor.hint	Seret tab untuk mengubah urutan atau letakkan di panel. Gunakan tombol di sudut untuk membagi panel. Klik kanan tab untuk opsi lainnya. Tekan Esc untuk kembali.
 GroupEditor.noGroup	Tidak ada grup atau jendela yang dapat diedit di desktop ini.

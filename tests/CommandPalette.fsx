@@ -1942,7 +1942,11 @@ let main() =
             pumpUntil "Maximizing scratch" (fun () -> OS().windowFromHwnd(h).isMaximized)
             runDone "maximize-window" h
             pumpUntil "Restoring scratch" (fun () -> not (OS().windowFromHwnd(h).isMaximized))
+            // The queued move can restore a minimized window. Verify the move before testing Minimize.
+            let beforeMove = Screen.FromHandle(h).DeviceName
             runDone "move-window-next-monitor" h
+            if Screen.AllScreens.Length>1 then
+                pumpUntil "Moving scratch to another monitor" (fun () -> Screen.FromHandle(h).DeviceName<>beforeMove)
             runDone "minimize-window" h
             pumpUntil "Minimizing scratch" (fun () -> OS().windowFromHwnd(h).isMinimized)
             runDone "close-window" h

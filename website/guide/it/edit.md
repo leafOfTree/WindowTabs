@@ -16,6 +16,20 @@ Anche se le schede sono disattivate per un’app, puoi aggiungere temporaneament
 
 <GuideDiagram kind="merge-rows" caption="Trascina lo spazio libero a destra di A e B sulla riga di C e D per riunire le quattro schede." />
 
+## Spostare una finestra o un gruppo su un altro desktop {#desktops}
+
+Nelle versioni di Windows supportate, sotto la barra degli strumenti appaiono le schede dei desktop. La sottolineatura indica il desktop Windows attuale e lo sfondo evidenzia la pagina in modifica. L’icona della cartella indica il numero di gruppi. Se ci sono solo finestre non raggruppate, il loro numero appare accanto all’icona di una singola finestra. Se il desktop è vuoto, compare solo il suo nome.
+
+Usa la rotellina sulla barra per vedere altre schede senza cambiare desktop. Fai clic su **+** per creare un desktop. Per rimuoverlo, fai clic con il pulsante destro sulla scheda e scegli **Rimuovi desktop**. Windows rimuove il desktop senza chiedere conferma e sposta le finestre aperte su un desktop adiacente. Le due operazioni hanno effetto immediato in Windows e mantengono le modifiche ai gruppi non ancora salvate. Non puoi rimuovere l’ultimo desktop.
+
+Nelle versioni compatibili di Windows 11, fai doppio clic sul nome del desktop per modificarlo. Per rinominare un desktop senza passare a quel desktop, fai clic con il pulsante destro sulla scheda e scegli **Rinomina…**. Premi **Invio** per cambiarlo subito in Windows o **Esc** per annullare.
+
+1. Ogni scheda mostra fino a tre icone delle app. I puntini di sospensione indicano che sono aperte altre app. Fai clic per cambiare desktop. Se Windows lo consente, l’editor resta visibile su tutti i desktop. Premi **Ctrl+Tab** per sfogliare le pagine senza cambiare desktop.
+2. Per spostare una sola finestra, trascina la sua scheda su quella del desktop di destinazione. Per spostare l’intero gruppo, trascina la riga da uno spazio vuoto. Puoi anche fare clic con il pulsante destro sulla riga e scegliere **Sposta l’intero gruppo sul desktop**. Puoi scegliere anche un desktop vuoto.
+3. La pagina di origine rimane aperta. Controlla la destinazione o premi **Ctrl+Z** per tornare indietro. **Salva** o **Ctrl+S** applica le modifiche a tutte le pagine. Annulla le scarta tutte.
+
+Trascinando un gruppo si spostano le finestre della sua riga, comprese quelle appena aggiunte. Tutte le finestre devono poter essere spostate. Una finestra fissata su tutti i desktop o permessi diversi possono impedirlo. Usa **Win+Tab** per creare o cambiare desktop e controllare le finestre dopo un’interruzione. Sui sistemi non supportati puoi sempre modificare il desktop attuale.
+
 ## Organizzare le pile {#stacks}
 
 Fai clic sul pulsante con il numero e la freccia a sinistra della scheda per vedere le schede nella riga, anche se usi un elenco a discesa. Apri due pile e trascina una scheda nel punto desiderato dell’altra. Per spostarle tutte, fai clic con il pulsante destro sul pulsante della pila e scegli **Unisci a un’altra pila**. Fai clic su **Salva** per applicare le modifiche. Aprire una pila qui non ne cambia lo stato sul desktop.

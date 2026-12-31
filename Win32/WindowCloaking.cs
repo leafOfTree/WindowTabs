@@ -31,6 +31,7 @@ namespace Bemo
         [ThreadStatic] private static IVirtualDesktopManager desktops;
 
         private const int RPC_E_CANTCALLOUT_ININPUTSYNCCALL = unchecked((int)0x8001010D);
+        private const int TYPE_E_ELEMENTNOTFOUND = unchecked((int)0x8002802B);
         private static readonly Guid AppOnAllDesktops = new Guid("BB64D5B7-4DE3-4AB2-A87C-DB7601AEA7DC");
         private static readonly Guid WindowOnAllDesktops = new Guid("C2DDEA68-66F2-4CF9-8264-1BFD00FBBBAC");
 
@@ -49,8 +50,10 @@ namespace Bemo
         /// Pinned windows/apps report sentinel IDs, not desktops a proxy can move to.
         public static bool IsConcreteDesktopId(Guid id)
         {
-            return id != Guid.Empty && id != AppOnAllDesktops && id != WindowOnAllDesktops;
+            return id != Guid.Empty && !IsPinnedDesktopId(id);
         }
+
+        public static bool IsPinnedDesktopId(Guid id) => id == AppOnAllDesktops || id == WindowOnAllDesktops;
 
         /// <summary>
         /// The virtual desktop the window is on. False when that cannot be told: on systems without
@@ -72,7 +75,6 @@ namespace Bemo
         // Only the last one warrants rebuilding a native button. Call on a worker.
         public static bool MissingTaskbarRegistration(IntPtr hwnd)
         {
-            const int TYPE_E_ELEMENTNOTFOUND = unchecked((int)0x8002802B);
             try
             {
                 int current;

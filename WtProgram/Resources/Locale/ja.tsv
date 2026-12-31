@@ -858,15 +858,33 @@ GroupEditor.noNewWindow	アプリが新しいウィンドウを開きません�
 GroupEditor.temporaryTab	一時的なタブです。アプリのルールは変わりません。
 GroupEditor.undo	元に戻す (Ctrl+Z)
 GroupEditor.redo	やり直す (Ctrl+Y)
-GroupEditor.moveLeft	左に移動 (Alt+←)
-GroupEditor.moveRight	右に移動 (Alt+→)
-GroupEditor.multiSelect	複数選択
+GroupEditor.previousDesktops	前のデスクトップのタブを表示
+GroupEditor.nextDesktops	次のデスクトップのタブを表示
 GroupEditor.groupByApp	アプリごとにグループ化
 GroupEditor.previews	プレビューを表示
 GroupEditor.previewSetting.caption	グループ編集時のウィンドウプレビュー
 GroupEditor.previewSetting.description	グループの編集中にウィンドウのプレビューを表示します。1 行に収まらない場合は複数行に並べます。
 GroupEditor.previewSetting.keywords	グループ 編集 サムネイル プレビュー
 GroupEditor.title	グループを編集
+GroupEditor.addDesktop	新しいデスクトップ
+GroupEditor.removeDesktop	デスクトップを削除
+GroupEditor.lastDesktop	デスクトップを少なくとも 1 つ残してください。
+GroupEditor.desktopChangeFailed	変更を確認できません。Win+Tab で確認し、グループ編集を開き直してください。
+GroupEditor.desktopHint	クリックでデスクトップを切り替えます。タブや行をデスクトップにドラッグして保存すると移動します。
+GroupEditor.compactDesktopHint	タブをドラッグして移動、行をドラッグして結合。デスクトップにドロップして保存すると移動します。
+GroupEditor.switchFailed	Windows のデスクトップを切り替えられませんでした。ここでグループの確認と編集を続けられます。
+GroupEditor.saveOnDesktop	新しいタブを追加したデスクトップに戻ってから保存してください。
+GroupEditor.currentDesktop	現在の Windows デスクトップ
+GroupEditor.emptyDesktop	空
+GroupEditor.renameDesktop	デスクトップ名を変更
+GroupEditor.renameDesktopHint	Enter で Windows のデスクトップ名をすぐに変更します。Esc で取り消します。
+GroupEditor.renameDesktopFailed	デスクトップ名を変更できませんでした。Win+Tab で名前を確認してからもう一度お試しください。
+GroupEditor.saveGroupFirst	先にグループ内のウィンドウの変更を保存してください。
+GroupEditor.desktopUnavailable	このグループには Windows が移動できないウィンドウがあります。
+GroupEditor.desktopPending	保存すると、すべてのデスクトップの変更が反映されます。
+GroupEditor.moveToDesktop	グループ全体をデスクトップに移動
+GroupEditor.desktopFailed	変更を保存できませんでした。ウィンドウとデスクトップを確認し、もう一度お試しください。
+GroupEditor.desktopIncomplete	一部のウィンドウが別のデスクトップにある可能性があります。再編集の前に Win+Tab で確認してください。
 GroupEditor.save	保存
 GroupEditor.hint	タブをドラッグして並べ替えたり、ペインに移動したりできます。ペインは隅のボタンで分割できます。タブを右クリックすると他の操作が表示されます。Esc キーで戻ります。
 GroupEditor.noGroup	このデスクトップには編集できるグループやウィンドウがありません。

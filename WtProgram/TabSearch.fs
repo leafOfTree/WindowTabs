@@ -497,7 +497,7 @@ type TabSearchForm(tabs:TabSearchEntry list, group:IntPtr list, ?settings:ISetti
                     | first::rest ->
                         item.Icon <- first
                         item.MoreIcons <- rest
-                    | [] -> item.Glyph <- WindowGlyph
+                    | [] -> () // Keep the page's glyph until app icons are available.
                 item,entry) |> Array.ofList)
         |> Map.ofList
     do
@@ -1102,7 +1102,7 @@ type TabSearchForm(tabs:TabSearchEntry list, group:IntPtr list, ?settings:ISetti
                 | first::rest ->
                     item.Icon <- first
                     item.MoreIcons <- rest
-                | [] -> if not option.windows.IsEmpty then item.Glyph <- WindowGlyph
+                | [] -> if not option.windows.IsEmpty then item.Glyph <- GroupGlyph
                 item,entry)
             |> Array.ofList
         choiceItems.AddRange(Array.map fst rows)
@@ -1621,8 +1621,8 @@ type TabSearchForm(tabs:TabSearchEntry list, group:IntPtr list, ?settings:ISetti
     member _.FooterNote = footerNote |> Option.map fst
     /// What each shown row has beside its name, and at its right end.
     member _.RowNotes = list.Roots |> Seq.map(fun item -> item.Suffix,item.value 1) |> List.ofSeq
-    /// How many icons each shown row has before its name, a window's glyph in place of none counted.
-    member _.RowIcons = list.Roots |> Seq.map(fun item -> if not (isNull item.Icon) then 1+item.MoreIcons.Length elif item.Glyph=WindowGlyph then 1 else 0) |> List.ofSeq
+    /// How many icons precede each name, including a fallback glyph.
+    member _.RowIcons = list.Roots |> Seq.map(fun item -> if not (isNull item.Icon) then 1+item.MoreIcons.Length elif item.Glyph<>NoGlyph then 1 else 0) |> List.ofSeq
     /// Where each shown row's name starts.
     member _.RowNameLefts = list.Roots |> Seq.map list.NameLeft |> List.ofSeq
     member _.Selected =

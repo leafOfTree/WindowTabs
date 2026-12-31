@@ -858,15 +858,33 @@ GroupEditor.noNewWindow	Die App hat kein neues Fenster geöffnet. Möglicherweis
 GroupEditor.temporaryTab	Temporärer Tab. Die Anwendungsregeln bleiben unverändert.
 GroupEditor.undo	Rückgängig (Ctrl+Z)
 GroupEditor.redo	Wiederholen (Ctrl+Y)
-GroupEditor.moveLeft	Nach links verschieben (Alt+←)
-GroupEditor.moveRight	Nach rechts verschieben (Alt+→)
-GroupEditor.multiSelect	Mehrfachauswahl
+GroupEditor.previousDesktops	Vorherige Desktop-Tabs anzeigen
+GroupEditor.nextDesktops	Nächste Desktop-Tabs anzeigen
 GroupEditor.groupByApp	Nach App gruppieren
 GroupEditor.previews	Vorschauen anzeigen
 GroupEditor.previewSetting.caption	Fenstervorschauen im Gruppeneditor
 GroupEditor.previewSetting.description	Zeigt Vorschaukarten im Gruppeneditor an, bei Bedarf in mehreren Zeilen.
 GroupEditor.previewSetting.keywords	Gruppeneditor Miniaturansicht Vorschau
 GroupEditor.title	Gruppen bearbeiten
+GroupEditor.addDesktop	Neuer Desktop
+GroupEditor.removeDesktop	Desktop entfernen
+GroupEditor.lastDesktop	Mindestens ein Desktop muss bleiben.
+GroupEditor.desktopChangeFailed	Änderung unbestätigt. Prüfe sie mit Win+Tab und öffne den Gruppeneditor erneut.
+GroupEditor.desktopHint	Klicken wechselt den Desktop. Ziehen Sie einen Tab oder eine Zeile auf einen Desktop und speichern Sie die Änderung.
+GroupEditor.compactDesktopHint	Tabs zum Verschieben, Zeilen zum Verbinden ziehen. Auf einen Desktop ziehen und speichern.
+GroupEditor.switchFailed	Windows konnte den Desktop nicht wechseln. Du kannst die Gruppen hier weiter ansehen und bearbeiten.
+GroupEditor.saveOnDesktop	Wechsle vor dem Speichern zum Desktop mit den neu hinzugefügten Tabs zurück.
+GroupEditor.currentDesktop	Aktueller Windows-Desktop
+GroupEditor.emptyDesktop	Leer
+GroupEditor.renameDesktop	Desktop umbenennen
+GroupEditor.renameDesktopHint	Enter benennt den Windows-Desktop sofort um. Esc bricht die Eingabe ab.
+GroupEditor.renameDesktopFailed	Der Desktop konnte nicht umbenannt werden. Prüfen Sie den Namen mit Win+Tab und versuchen Sie es erneut.
+GroupEditor.saveGroupFirst	Speichere zuerst die Änderungen an den Fenstern der Gruppe.
+GroupEditor.desktopUnavailable	Windows kann nicht alle Fenster dieser Gruppe verschieben.
+GroupEditor.desktopPending	Beim Speichern werden die Änderungen auf allen Desktops übernommen.
+GroupEditor.moveToDesktop	Ganze Gruppe auf Desktop verschieben
+GroupEditor.desktopFailed	Speichern fehlgeschlagen. Fenster und Desktops prüfen und erneut versuchen.
+GroupEditor.desktopIncomplete	Einige Fenster sind möglicherweise auf einem anderen Desktop. Vor dem Bearbeiten die Taskansicht prüfen.
 GroupEditor.save	Speichern
 GroupEditor.hint	Ziehen Sie Tabs innerhalb der Leiste oder auf einen Bereich. Die Schaltfläche in der Ecke teilt den Bereich. Ein Rechtsklick auf einen Tab zeigt weitere Optionen. Mit Esc gehen Sie zurück.
 GroupEditor.noGroup	Auf diesem Desktop gibt es keine Gruppen oder Fenster zum Bearbeiten.

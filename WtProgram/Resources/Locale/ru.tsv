@@ -858,15 +858,33 @@ GroupEditor.noNewWindow	Приложение не открыло новое ок
 GroupEditor.temporaryTab	Временная вкладка. Правила приложения не изменятся.
 GroupEditor.undo	Отменить (Ctrl+Z)
 GroupEditor.redo	Повторить (Ctrl+Y)
-GroupEditor.moveLeft	Переместить влево (Alt+←)
-GroupEditor.moveRight	Переместить вправо (Alt+→)
-GroupEditor.multiSelect	Выбрать несколько
+GroupEditor.previousDesktops	Показать предыдущие вкладки рабочих столов
+GroupEditor.nextDesktops	Показать следующие вкладки рабочих столов
 GroupEditor.groupByApp	Группировать по приложениям
 GroupEditor.previews	Показывать эскизы
 GroupEditor.previewSetting.caption	Предпросмотр окон в редакторе групп
 GroupEditor.previewSetting.description	Показывает миниатюры окон в редакторе групп. Если места мало, они располагаются в несколько рядов.
 GroupEditor.previewSetting.keywords	редактор групп миниатюра предпросмотр
 GroupEditor.title	Редактировать группы
+GroupEditor.addDesktop	Новый рабочий стол
+GroupEditor.removeDesktop	Удалить рабочий стол
+GroupEditor.lastDesktop	Должен остаться хотя бы один рабочий стол.
+GroupEditor.desktopChangeFailed	Не удалось подтвердить изменение. Проверьте рабочие столы через Win+Tab и снова откройте редактор групп.
+GroupEditor.desktopHint	Щелчок переключает рабочий стол. Перетащите вкладку или строку на рабочий стол и сохраните изменения.
+GroupEditor.compactDesktopHint	Тяните вкладки для переноса, строки для слияния. Перетащите на рабочий стол и сохраните.
+GroupEditor.switchFailed	Windows не удалось сменить рабочий стол. Вы по-прежнему можете просматривать и редактировать группы.
+GroupEditor.saveOnDesktop	Перед сохранением вернитесь на рабочий стол, где вы добавили новые вкладки.
+GroupEditor.currentDesktop	Текущий рабочий стол Windows
+GroupEditor.emptyDesktop	Пусто
+GroupEditor.renameDesktop	Переименовать рабочий стол
+GroupEditor.renameDesktopHint	Нажмите Enter, чтобы сразу переименовать рабочий стол Windows, или Esc для отмены.
+GroupEditor.renameDesktopFailed	Не удалось переименовать рабочий стол. Проверьте имя с помощью Win+Tab и повторите попытку.
+GroupEditor.saveGroupFirst	Сначала сохраните изменения состава группы.
+GroupEditor.desktopUnavailable	Windows не удаётся переместить все окна этой группы.
+GroupEditor.desktopPending	Сохраните изменения, чтобы применить их на всех рабочих столах.
+GroupEditor.moveToDesktop	Переместить всю группу на рабочий стол
+GroupEditor.desktopFailed	Не удалось сохранить изменения. Проверьте окна и рабочие столы и повторите попытку.
+GroupEditor.desktopIncomplete	Некоторые окна могут быть на другом рабочем столе. Проверьте их с помощью Win+Tab перед редактированием.
 GroupEditor.save	Сохранить
 GroupEditor.hint	Перетаскивайте вкладки вдоль полосы или на нужную панель. Кнопка в углу делит панель. Щёлкните вкладку правой кнопкой мыши для других действий. Нажмите Esc, чтобы вернуться.
 GroupEditor.noGroup	На этом рабочем столе нет групп или окон для редактирования.

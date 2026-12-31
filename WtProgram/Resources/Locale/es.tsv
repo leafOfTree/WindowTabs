@@ -858,15 +858,33 @@ GroupEditor.noNewWindow	La aplicación no abrió una ventana nueva. Es posible q
 GroupEditor.temporaryTab	Pestaña temporal. Las reglas de la aplicación no cambian.
 GroupEditor.undo	Deshacer (Ctrl+Z)
 GroupEditor.redo	Rehacer (Ctrl+Y)
-GroupEditor.moveLeft	Mover a la izquierda (Alt+←)
-GroupEditor.moveRight	Mover a la derecha (Alt+→)
-GroupEditor.multiSelect	Selección múltiple
+GroupEditor.previousDesktops	Mostrar escritorios anteriores
+GroupEditor.nextDesktops	Mostrar escritorios siguientes
 GroupEditor.groupByApp	Agrupar por aplicación
 GroupEditor.previews	Mostrar vistas previas
 GroupEditor.previewSetting.caption	Vistas previas de ventanas al editar grupos
 GroupEditor.previewSetting.description	Muestra tarjetas de vista previa en el editor de grupos, distribuidas en varias filas si es necesario.
 GroupEditor.previewSetting.keywords	editor grupos miniatura vista previa
 GroupEditor.title	Editar grupos
+GroupEditor.addDesktop	Nuevo escritorio
+GroupEditor.removeDesktop	Eliminar escritorio
+GroupEditor.lastDesktop	Debe quedar al menos un escritorio.
+GroupEditor.desktopChangeFailed	No se pudo confirmar el cambio. Comprueba los escritorios con Win+Tab y vuelve a abrir el editor.
+GroupEditor.desktopHint	Haz clic para cambiar de escritorio. Arrastra una pestaña o fila a un escritorio y guarda para moverla.
+GroupEditor.compactDesktopHint	Arrastra pestañas para moverlas o filas para unirlas. Suelta en un escritorio y guarda.
+GroupEditor.switchFailed	Windows no pudo cambiar de escritorio. Puedes seguir consultando y editando grupos aquí.
+GroupEditor.saveOnDesktop	Vuelve al escritorio donde añadiste pestañas antes de guardar.
+GroupEditor.currentDesktop	Escritorio actual de Windows
+GroupEditor.emptyDesktop	Vacío
+GroupEditor.renameDesktop	Cambiar nombre del escritorio
+GroupEditor.renameDesktopHint	Pulsa Enter para cambiar el nombre del escritorio de Windows de inmediato o Esc para cancelar.
+GroupEditor.renameDesktopFailed	No se pudo cambiar el nombre del escritorio. Compruébalo con Win+Tab e inténtalo de nuevo.
+GroupEditor.saveGroupFirst	Guarda primero los cambios en las ventanas del grupo.
+GroupEditor.desktopUnavailable	Windows no puede mover todas las ventanas de este grupo.
+GroupEditor.desktopPending	Guarda para aplicar los cambios en todos los escritorios.
+GroupEditor.moveToDesktop	Mover todo el grupo al escritorio
+GroupEditor.desktopFailed	No se pudieron guardar los cambios. Comprueba las ventanas y los escritorios e inténtalo de nuevo.
+GroupEditor.desktopIncomplete	Puede que algunas ventanas estén en otro escritorio. Pulsa Win+Tab para comprobarlo antes de volver a editar.
 GroupEditor.save	Guardar
 GroupEditor.hint	Arrastra las pestañas por la barra o suéltalas en un panel. El botón de la esquina divide el panel. Haz clic con el botón derecho en una pestaña para ver más opciones. Pulsa Esc para volver.
 GroupEditor.noGroup	No hay grupos ni ventanas que editar en este escritorio.

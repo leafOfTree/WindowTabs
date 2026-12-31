@@ -858,15 +858,33 @@ GroupEditor.noNewWindow	ऐप ने नई विंडो नहीं खो
 GroupEditor.temporaryTab	यह टैब अस्थायी है। ऐप के नियम नहीं बदलेंगे।
 GroupEditor.undo	पूर्ववत करें (Ctrl+Z)
 GroupEditor.redo	फिर से करें (Ctrl+Y)
-GroupEditor.moveLeft	बाईं ओर ले जाएँ (Alt+←)
-GroupEditor.moveRight	दाईं ओर ले जाएँ (Alt+→)
-GroupEditor.multiSelect	एक से अधिक चुनें
+GroupEditor.previousDesktops	पिछले डेस्कटॉप टैब दिखाएँ
+GroupEditor.nextDesktops	अगले डेस्कटॉप टैब दिखाएँ
 GroupEditor.groupByApp	ऐप के अनुसार समूह बनाएँ
 GroupEditor.previews	पूर्वावलोकन दिखाएँ
 GroupEditor.previewSetting.caption	समूह संपादक में विंडो का पूर्वावलोकन
 GroupEditor.previewSetting.description	समूह संपादक में विंडो के पूर्वावलोकन दिखाएँ। जगह कम होने पर वे कई पंक्तियों में दिखेंगे।
 GroupEditor.previewSetting.keywords	समूह संपादक थंबनेल पूर्वावलोकन
 GroupEditor.title	समूह संपादित करें
+GroupEditor.addDesktop	नया डेस्कटॉप
+GroupEditor.removeDesktop	डेस्कटॉप हटाएँ
+GroupEditor.lastDesktop	कम से कम एक डेस्कटॉप रखें।
+GroupEditor.desktopChangeFailed	बदलाव की पुष्टि नहीं हो सकी। Win+Tab से जाँचें और समूह संपादक फिर से खोलें।
+GroupEditor.desktopHint	डेस्कटॉप बदलने के लिए क्लिक करें। टैब या पंक्ति को डेस्कटॉप पर खींचें और सहेजें।
+GroupEditor.compactDesktopHint	टैब बदलने या पंक्तियाँ मिलाने के लिए खींचें। डेस्कटॉप पर खींचकर सहेजें।
+GroupEditor.switchFailed	Windows डेस्कटॉप नहीं बदल सका। आप यहाँ समूह देख और बदल सकते हैं।
+GroupEditor.saveOnDesktop	सहेजने से पहले उस डेस्कटॉप पर लौटें जहाँ आपने नए टैब जोड़े थे।
+GroupEditor.currentDesktop	वर्तमान Windows डेस्कटॉप
+GroupEditor.emptyDesktop	खाली
+GroupEditor.renameDesktop	डेस्कटॉप का नाम बदलें
+GroupEditor.renameDesktopHint	Windows डेस्कटॉप का नाम तुरंत बदलने के लिए Enter या रद्द करने के लिए Esc दबाएँ।
+GroupEditor.renameDesktopFailed	डेस्कटॉप का नाम नहीं बदला जा सका। Win+Tab दबाकर नाम जाँचें और फिर कोशिश करें।
+GroupEditor.saveGroupFirst	पहले समूह की विंडो में किए बदलाव सहेजें।
+GroupEditor.desktopUnavailable	Windows इस समूह की सभी विंडो नहीं ले जा सकता।
+GroupEditor.desktopPending	सभी डेस्कटॉप पर बदलाव लागू करने के लिए सहेजें।
+GroupEditor.moveToDesktop	पूरा समूह डेस्कटॉप पर ले जाएँ
+GroupEditor.desktopFailed	बदलाव सहेजे नहीं जा सके। विंडो और डेस्कटॉप जाँचें और फिर कोशिश करें।
+GroupEditor.desktopIncomplete	कुछ विंडो दूसरे डेस्कटॉप पर हो सकती हैं। फिर से संपादन करने से पहले Win+Tab दबाकर जाँचें।
 GroupEditor.save	सहेजें
 GroupEditor.hint	टैब को खींचकर उनका क्रम बदलें या उन्हें किसी फलक में छोड़ें। फलक बाँटने के लिए कोने का बटन दबाएँ। और विकल्पों के लिए टैब पर राइट-क्लिक करें। वापस जाने के लिए Esc दबाएँ।
 GroupEditor.noGroup	इस डेस्कटॉप पर संपादित करने के लिए कोई समूह या विंडो नहीं है।

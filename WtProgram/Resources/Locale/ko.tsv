@@ -858,15 +858,33 @@ GroupEditor.noNewWindow	앱에서 새 창이 열리지 않았습니다. 한 번�
 GroupEditor.temporaryTab	임시 탭입니다. 앱 규칙은 바뀌지 않습니다.
 GroupEditor.undo	실행 취소 (Ctrl+Z)
 GroupEditor.redo	다시 실행 (Ctrl+Y)
-GroupEditor.moveLeft	왼쪽으로 이동 (Alt+←)
-GroupEditor.moveRight	오른쪽으로 이동 (Alt+→)
-GroupEditor.multiSelect	다중 선택
+GroupEditor.previousDesktops	이전 데스크톱 탭 표시
+GroupEditor.nextDesktops	다음 데스크톱 탭 표시
 GroupEditor.groupByApp	앱별로 그룹화
 GroupEditor.previews	미리 보기 표시
 GroupEditor.previewSetting.caption	그룹 편집기의 창 미리 보기
 GroupEditor.previewSetting.description	그룹 편집기에서 창 미리 보기를 표시합니다. 한 줄에 다 들어가지 않으면 여러 줄로 표시합니다.
 GroupEditor.previewSetting.keywords	그룹 편집기 썸네일 미리 보기
 GroupEditor.title	그룹 편집
+GroupEditor.addDesktop	새 데스크톱
+GroupEditor.removeDesktop	데스크톱 삭제
+GroupEditor.lastDesktop	데스크톱을 하나 이상 남겨 두세요.
+GroupEditor.desktopChangeFailed	변경 사항을 확인할 수 없습니다. Win+Tab으로 확인한 후 그룹 편집을 다시 여세요.
+GroupEditor.desktopHint	클릭하면 데스크톱이 전환됩니다. 탭이나 행을 데스크톱 탭으로 끌어 놓고 저장하면 이동합니다.
+GroupEditor.compactDesktopHint	탭을 끌어 옮기거나 행을 끌어 합칩니다. 데스크톱 탭에 끌어 놓고 저장하면 이동합니다.
+GroupEditor.switchFailed	Windows 데스크톱을 전환할 수 없습니다. 여기서 그룹을 보고 편집할 수 있습니다.
+GroupEditor.saveOnDesktop	새 탭을 추가한 데스크톱으로 돌아가 저장하세요.
+GroupEditor.currentDesktop	현재 Windows 데스크톱
+GroupEditor.emptyDesktop	비어 있음
+GroupEditor.renameDesktop	데스크톱 이름 바꾸기
+GroupEditor.renameDesktopHint	Enter를 누르면 Windows 데스크톱 이름이 즉시 바뀝니다. Esc를 누르면 취소됩니다.
+GroupEditor.renameDesktopFailed	데스크톱 이름을 변경할 수 없습니다. Win+Tab으로 이름을 확인한 후 다시 시도하세요.
+GroupEditor.saveGroupFirst	먼저 그룹의 창 구성 변경 사항을 저장하세요.
+GroupEditor.desktopUnavailable	Windows에서 이 그룹의 모든 창을 이동할 수 없습니다.
+GroupEditor.desktopPending	저장하면 모든 데스크톱의 변경 사항이 적용됩니다.
+GroupEditor.moveToDesktop	그룹 전체를 데스크톱으로 이동
+GroupEditor.desktopFailed	변경 사항을 저장하지 못했습니다. 창과 데스크톱을 확인하고 다시 시도하세요.
+GroupEditor.desktopIncomplete	일부 창이 다른 데스크톱에 있을 수 있습니다. 다시 편집하기 전에 Win+Tab으로 확인하세요.
 GroupEditor.save	저장
 GroupEditor.hint	탭을 끌어서 순서를 바꾸거나 창 영역에 놓으세요. 모서리 버튼을 누르면 창 영역이 분할됩니다. 탭을 마우스 오른쪽 버튼으로 클릭하면 다른 옵션이 표시됩니다. Esc 키를 누르면 돌아갑니다.
 GroupEditor.noGroup	이 데스크톱에는 편집할 그룹이나 창이 없습니다.

@@ -13,6 +13,24 @@ let disposed (bitmap:Bitmap) =
     with :? ArgumentException -> true
 
 let main() =
+    // AddTab alone doesn't replace a blank copy on the other taskbar.
+    let owner = IntPtr 73
+    let renew remove add =
+        let calls = ResizeArray<string * IntPtr>()
+        TaskbarRegistration.renew
+            (fun h -> calls.Add("remove",h); remove())
+            (fun h -> calls.Add("add",h); add())
+            (fun h -> calls.Add("restore",h)) owner
+        check (calls |> Seq.forall(fun (_,h) -> h=owner)) "Renewal touched a member instead of its group"
+        calls |> Seq.map fst |> Seq.toList
+    let ok() = 0
+    check (renew ok ok = ["remove";"add"]) "Desktop return did not replace the stale taskbar entry exactly once"
+    check (renew (fun () -> failwith "Explorer restarted") ok = ["remove";"add"]) "A removal error skipped AddTab"
+    let mutable failed = false
+    let retry() = if failed then 0 else failed <- true; -1
+    check (renew ok retry = ["remove";"add";"add"]) "A failed add removed the taskbar entry twice"
+    check (renew ok (fun () -> failwith "Explorer unavailable") = ["remove";"add";"add";"restore"])
+          "An unavailable shell left the host without a fallback"
     let strip = [IntPtr(4);IntPtr(1);IntPtr(2);IntPtr(3)]
     let previews = ResizeArray<IntPtr>([IntPtr(1);IntPtr(2);IntPtr(3);IntPtr(4)])
     let place hwnd next =

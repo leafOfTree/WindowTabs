@@ -1991,7 +1991,7 @@ otepad.exe"]},
             handMade.Value <- [4712,"",[Path.Combine(Environment.GetFolderPath Environment.SpecialFolder.Windows,"notepad.exe"),"Closed notes",IntPtr.Zero,GroupRestoreStatus.Remembered;
                                         "NOT-RUNNING-APP.EXE","",IntPtr.Zero,GroupRestoreStatus.Remembered]]
             groupView.Reload()
-            let row = draggedTree.Roots |> Seq.find(fun row -> row.Glyph=TabsGlyph)
+            let row = draggedTree.Roots |> Seq.exactlyOne
             assertTrue (row.Chips |> List.map(fun chip -> chip.Text)=["Closed notes";"NOT-RUNNING-APP.EXE"]
                         && row.Chips |> List.forall(fun chip -> not(isNull chip.Icon) && isGrey chip.Icon))
                        "A closed window of an app not running had no icon, or not a grey one"
@@ -2006,12 +2006,14 @@ otepad.exe"]},
             handMade.Value <- dragged
         menu.UpdateApplications [Path.Combine(Environment.GetFolderPath Environment.SpecialFolder.Windows,"notepad.exe")]
         groupView.Reload()
-        let handMadeRow = draggedTree.Roots |> Seq.find(fun row -> row.Glyph=TabsGlyph)
+        let handMadeRow = draggedTree.Roots |> Seq.exactlyOne
+        assertTrue (handMadeRow.Glyph=GroupGlyph && tree.Roots |> Seq.forall(fun row -> row.Glyph=GroupGlyph))
+                   "Manual groups and groups across apps did not share the group icon"
         // In a panel of their own under the named groups, folded to its heading until opened,
         // the heading counting them; nothing of them is in the named groups' list.
         assertTrue (draggedHeader.Visible && not draggedCard.Visible && not groupView.DraggedOpen
                     && (descendants draggedHeader |> Seq.exists(fun control -> control.Name="dragged-caption" && control.Text=tr (Strings.AppRules.handMadeHeading 1)))
-                    && tree.Roots |> Seq.forall(fun row -> row.Glyph<>TabsGlyph))
+                    && tree.Roots |> Seq.forall(fun row -> row.ChipAdd))
                    "Dragged groups are not in a folded panel of their own with a counted heading"
         // The heading's chevron is a button of its own, pointing the way the panel is.
         let caption = descendants draggedHeader |> Seq.find(fun control -> control.Name="dragged-caption")
@@ -2123,7 +2125,7 @@ otepad.exe"]},
         chooseCondition 5
         assertTrue (saved().IsEmpty && targets().Length=2) "Removing an app's chip deleted the group or kept the app"
         groupView.Reload()
-        assertTrue (tree.Roots |> Seq.filter(fun row -> row.Glyph<>TabsGlyph) |> Seq.length=2 && tree.Roots.[1].Chips.IsEmpty) "An empty group was lost on reload"
+        assertTrue (tree.Roots.Count=2 && tree.Roots.[1].Chips.IsEmpty) "An empty group was lost on reload"
         clickAdd tree.Roots.[1]
         pick selectedPath
         // Deleting the first group closes the numbers up: the second becomes Group 1, with its app.
@@ -2160,7 +2162,7 @@ otepad.exe"]},
         saveManual() |> ignore
         assertTrue (targets().Length=2 && saved().Length=2 && ungrouped.Count=0) "Saving again duplicated or removed a group"
         // Taking a group made by hand apart forgets it, through the program, and drops its row.
-        let handMadeRow = draggedTree.Roots |> Seq.find(fun row -> row.Glyph=TabsGlyph)
+        let handMadeRow = draggedTree.Roots |> Seq.exactlyOne
         // The button said what it does while the pointer was on it.
         let tip = clickActionIn draggedTree handMadeRow 1
         assertTrue (tip=tr Strings.AppRules.ungroup) (sprintf "The ungroup button has no hover tip: %A" tip)

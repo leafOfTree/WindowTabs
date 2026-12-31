@@ -240,7 +240,13 @@ right-drag asks, and **Ctrl + Z** in Explorer undoes it.
   by default; find a command in the palette and press **Alt + Enter** to assign one.
 - **Group editor:** **Edit groups…** in the palette shows every group as a row of tabs, with
   the loose windows below. Drag tabs between rows, onto a window to split it, or onto **New
-  group**; nothing moves until **Save**.
+  group**. On supported Windows versions, click a
+  [desktop tab](https://windowtabs.app/guide/edit.html#desktops) to switch desktops
+  with the editor. Drag a window tab or the blank part of a group row onto a desktop
+  tab to move one window or the whole group on **Save**. Use **+** to create a
+  desktop or right-click a desktop tab to remove it. Removal takes effect
+  immediately and moves open windows to a neighboring desktop. Both actions
+  preserve unsaved group edits. Scroll over the bar to see more tabs.
 - **Workspaces:** save groups and window positions, then restore them onto open windows;
   apps that are not running can be launched and their windows restored. **Save workspace**
   and **Restore workspace** have no shortcuts by default; assign them with

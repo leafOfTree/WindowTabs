@@ -411,7 +411,7 @@ type TaskBarButton(info, ?thumbnailPopupVisible:unit -> bool, ?reportPreviews:st
         badges |> Option.iter(fun monitor -> (monitor :> IDisposable).Dispose())
         badges <- None
     let addTab hwnd =
-        StartupTrace.measure "taskbar.proxy.add" (fun () -> taskbar.AddTab(hwnd))
+        StartupTrace.measure "taskbar.proxy.add" (fun () -> taskbar.AddTab(hwnd) |> ignore)
     let registerTab hwndTab =
         let hr = StartupTrace.measure "taskbar.preview.register" (fun () -> taskbar.RegisterTab(hwndTab, this.window.hwnd))
         TaskbarPreviewTrace.write "register" hwndTab "" (sprintf "host=%d hr=0x%08X" (this.window.hwnd.ToInt64()) hr)
@@ -581,10 +581,6 @@ type TaskBarButton(info, ?thumbnailPopupVisible:unit -> bool, ?reportPreviews:st
         } 
                 
         window.setAppId(appId)
-        //the taskbar button does not appear consistently unless the window is visible
-        //need to show here instead of setting WS_VISIBLE so that the invisible preview window doesn't steal active focus
-        window.showNoActivate()
-        addTab(window.hwnd)
         window)
 
     do 
@@ -652,6 +648,11 @@ type TaskBarButton(info, ?thumbnailPopupVisible:unit -> bool, ?reportPreviews:st
         let unchanged (read:TbButton -> 'a) = prevInfo |> Option.exists(fun previous -> read previous = read info)
         if not(unchanged(fun i -> i.bounds)) then this.window.move(info.bounds)
         if not(unchanged(fun i -> i.text)) then this.window.setText(info.text)
+        // Explorer can sample the icon and choose a monitor as soon as the
+        // host becomes visible. Publish only after both sizes and bounds exist.
+        if prevInfo.IsNone then
+            this.window.showNoActivate()
+            addTab this.window.hwnd
         
         info.tabs.iter <| fun (tab, tabConfig) ->
             let isNew = not(tabWindowsCell.value.contains tab)
@@ -725,7 +726,7 @@ type TaskBarButton(info, ?thumbnailPopupVisible:unit -> bool, ?reportPreviews:st
                         Win32Helper.ClearWindowAppId hwnd
                 with _ -> ()
                 if this.ownsApplication hwnd then
-                    try taskbar.DeleteTab(hwnd) with _ -> ()
+                    try taskbar.DeleteTab(hwnd) |> ignore with _ -> ()
         | _ -> ()
 
     member this.restoreMembers() =
@@ -991,6 +992,39 @@ module TaskbarRegistration =
                     if current &&& tool<>0L then
                         write ((current &&& ~~~(app ||| tool)) ||| (original &&& app))
 
+    /// Either taskbar can lose the copy of a group on the other monitor.
+    /// The host's own screen does not tell us which copy needs repair.
+    let mirroredOn primaryBar secondaryBar hwnd =
+        primaryBar<>IntPtr.Zero && secondaryBar<>IntPtr.Zero && primaryBar<>secondaryBar && independent hwnd
+
+    let mirrored hwnd =
+        Environment.OSVersion.Version.Build>=22000 &&
+        mirroredOn (WinUserApi.FindWindow("Shell_TrayWnd",null)) (WinUserApi.FindWindow("Shell_SecondaryTrayWnd",null)) hwnd
+
+    /// WM_SETICON and AddTab alone leave the stale entry intact. Always
+    /// restore the same host, including when Explorer fails during removal.
+    let renew remove add fallback hwnd =
+        let invoke call = try call hwnd with error -> error.HResult
+        let removed = invoke remove
+        let added = invoke add
+        TaskbarPreviewTrace.write "desktop-return" hwnd "" (sprintf "remove=0x%08X add=0x%08X" removed added)
+        if added<0 && invoke add<0 then fallback hwnd
+
+    /// All members share their owner's desktop. Only the first notification
+    /// after the shell reveals that owner starts the one-shot repair.
+    type DesktopReturn(repair:unit -> unit) =
+        let mutable away = false
+        let pending = new CoalescedAction(120,repair)
+        member _.Observe hidden =
+            if hidden then pending.Cancel()
+            elif away then pending.Request()
+            away <- hidden
+        member _.Reset() =
+            pending.Cancel()
+            away <- false
+        interface IDisposable with
+            member _.Dispose() = (pending :> IDisposable).Dispose()
+
     /// Let Explorer finish AddTab first. A transfer may have installed a new owner meanwhile.
     let verify hwnd (stillCurrent:unit -> bool) complete =
         let original = identity hwnd
@@ -1011,7 +1045,7 @@ type TaskbarRestorePlugin(restoreWindow:IntPtr -> unit) =
 
     new() =
         let taskbar = OS().getTaskbar()
-        TaskbarRestorePlugin(fun hwnd -> taskbar |> Option.iter(fun bar -> bar.AddTab(hwnd)))
+        TaskbarRestorePlugin(fun hwnd -> taskbar |> Option.iter(fun bar -> bar.AddTab(hwnd) |> ignore))
 
     interface IPlugin with
         member _.init() =
@@ -1053,10 +1087,10 @@ type SuperBarPlugin(canShareInput:IntPtr -> bool, ?desktopOf:IntPtr -> Guid opti
     let _taskbar = _os.getTaskbar().Value
     let taskbarVisibility = TaskbarVisibility(fun (hwnd,visible) ->
         StartupTrace.measure (if visible then "taskbar.window.show" else "taskbar.window.hide") (fun () ->
-            if visible then _taskbar.AddTab(hwnd) else _taskbar.DeleteTab(hwnd)))
+            (if visible then _taskbar.AddTab(hwnd) else _taskbar.DeleteTab(hwnd)) |> ignore))
 
     let previewInvoker = InvokerService.invoker
-    let mutable taskbarButton = null
+    let mutable taskbarButton : TaskBarButton = null
     /// Each member's program, looked up once: the icon is rebuilt on every title change.
     let apps = Collections.Generic.Dictionary<IntPtr,string>()
     /// The picture chosen for this group's button and its file, looked up again when the group's
@@ -1096,8 +1130,20 @@ type SuperBarPlugin(canShareInput:IntPtr -> bool, ?desktopOf:IntPtr -> Guid opti
     let mutable placementDesktop : Guid option = None
     let mutable desktopSubscription : IDisposable option = None
     let mutable disposed = false
+    let mutable movingDesktop = false
+    let mutable restoringButtons = false
+    let mutable pendingRestore = None
+    let mutable pendingExit : (unit -> unit) option = None
+    let mutable unconfirmedMembers = Set.empty<IntPtr>
+    let mutable departingMembers = Set.empty<IntPtr>
     let mutable exitCleanedUp = false
     let mutable currentCombineState = SingleWindow
+    let desktopReturn = new TaskbarRegistration.DesktopReturn(fun () ->
+        let owner = placedOwner
+        if not disposed && not movingDesktop && not restoringButtons && currentCombineState=Combined &&
+           taskbarButton<>null && not taskbarButton.arePreviewsReleased && owner<>IntPtr.Zero &&
+           owner=taskbarButton.window.hwnd && TaskbarProxies.contains owner && TaskbarRegistration.mirrored owner then
+            TaskbarRegistration.renew _taskbar.DeleteTab _taskbar.AddTab TaskbarRegistration.refresh owner)
 
     new() = SuperBarPlugin(fun hwnd -> Services.get<WindowGroup>().canShareInput hwnd)
 
@@ -1141,6 +1187,11 @@ type SuperBarPlugin(canShareInput:IntPtr -> bool, ?desktopOf:IntPtr -> Guid opti
             taskbarVisibility.forget hwnd
         else taskbarVisibility.set(hwnd,false)
 
+    /// Member events can be missed while Explorer moves a group between desktops.
+    member internal _.recheckDesktop() =
+        if not disposed && not movingDesktop && not restoringButtons && placedOwner<>IntPtr.Zero then
+            desktopReturn.Observe(WindowCloaking.IsCloakedByShell placedOwner)
+
     member _.taskbarVisibilityChanges = taskbarVisibility.changeCount
     member _.isAwaitingDesktopPlacement = placementRetry.Enabled
     member _.combineState = currentCombineState
@@ -1160,6 +1211,7 @@ type SuperBarPlugin(canShareInput:IntPtr -> bool, ?desktopOf:IntPtr -> Guid opti
                          (desktop |> Option.exists(fun target ->
                              WindowCloaking.IsConcreteDesktopId target && placeDesktop(owner,target)))
             if placed then
+                if owner<>placedOwner then desktopReturn.Observe(WindowCloaking.IsCloakedByShell owner)
                 placedOwner <- owner
                 // Each application follows the desktop of the preview that owns it, so the
                 // previews go to the group's desktop before they take their applications.
@@ -1204,7 +1256,7 @@ type SuperBarPlugin(canShareInput:IntPtr -> bool, ?desktopOf:IntPtr -> Guid opti
         if adopted.Remove hwnd then
             if taskbarButton<>null && taskbarButton.ownsApplication hwnd then
                 WinUserApi.SetWindowLong(hwnd, WindowLongFieldOffset.GWL_HWNDPARENT, IntPtr.Zero) |> ignore
-            if not disposed then TaskbarRegistration.verify hwnd (fun () -> not disposed && not (adopted.Contains hwnd)) ignore
+            if not disposed && not movingDesktop then TaskbarRegistration.verify hwnd (fun () -> not disposed && not (adopted.Contains hwnd)) ignore
 
     member private this.releaseAll() =
         for hwnd in List.ofSeq adopted do this.release hwnd
@@ -1212,6 +1264,7 @@ type SuperBarPlugin(canShareInput:IntPtr -> bool, ?desktopOf:IntPtr -> Guid opti
 
     member private this.clearTaskbarButton() =
         if taskbarButton<>null then
+            desktopReturn.Reset()
             this.releaseAll()
             (taskbarButton :> IDisposable).Dispose()
             taskbarButton <- null
@@ -1227,18 +1280,23 @@ type SuperBarPlugin(canShareInput:IntPtr -> bool, ?desktopOf:IntPtr -> Guid opti
             placementRetry.Start())
 
     member this.updateTaskbar(?refreshDesktop:bool) =
-        if not disposed then
+        if not disposed && not movingDesktop then
             StartupTrace.measure "taskbar.update" (fun () -> this.updateTaskbarCore(defaultArg refreshDesktop false))
 
     member private this.updateTaskbarCore(refreshDesktop) =
         if this.os.isWin7OrHigher then
             let members = this.members
             let memberSet = Set.ofSeq members.list
+            if memberSet<>unconfirmedMembers then unconfirmedMembers <- Set.empty
+            // Save moves the native windows before handing tabs to their new strips.
+            // Adopting a departing window here would pull it back across desktops.
+            if not departingMembers.IsEmpty then departingMembers <- Set.intersect departingMembers memberSet
             if refreshDesktop || memberSet<>placementMembers then placementDesktop <- members.tryPick desktopOf
             placementMembers <- memberSet
             let desktop = placementDesktop
             placementAttempts.Observe(memberSet,desktop,this.canCombine)
-            if not this.canCombine || (desktop.IsNone && placedOwner=IntPtr.Zero) then
+            if not this.canCombine || not unconfirmedMembers.IsEmpty || not departingMembers.IsEmpty ||
+               (desktop.IsNone && placedOwner=IntPtr.Zero) then
                 this.setCombineState(
                     if members.count<=1 then SingleWindow
                     elif not this.canCombine then DifferentPermissions
@@ -1271,20 +1329,23 @@ type SuperBarPlugin(canShareInput:IntPtr -> bool, ?desktopOf:IntPtr -> Guid opti
                         members.list |> List.filter(fun hwnd -> this.appOf hwnd <> topApp)
                         |> List.distinctBy this.appOf |> List.truncate TaskbarBadgedIcon.maxStacked
                         |> List.map(fun hwnd -> this.ts.tabInfo(Tab(hwnd)).iconBig)
-                    activate = fun() -> this.invokeAsync <| fun() ->
-                        let current = this.members
-                        if not disposed && current.isEmpty.not then
-                            TaskbarPreviewTrace.write "group-proxy-activate" current.head "" (sprintf "foreground=%d" (WinUserApi.GetForegroundWindow().ToInt64()))
-                            this.tabActivate(Tab(current.head), true)
+                    activate = fun() ->
+                        let source = taskbarButton
+                        this.invokeAsync(fun () ->
+                            let current = this.members
+                            if not disposed && not movingDesktop && source<>null && obj.ReferenceEquals(source,taskbarButton) && current.isEmpty.not then
+                                TaskbarPreviewTrace.write "group-proxy-activate" current.head "" (sprintf "foreground=%d" (WinUserApi.GetForegroundWindow().ToInt64()))
+                                this.tabActivate(Tab(current.head), true))
                     setMinimized = fun minimized ->
-                        // Capture foreground on WM_SYSCOMMAND before Explorer or a queued activation moves it.
+                        // A queued Explorer retry can outlive the restore grace period or its proxy.
                         let foreground = getForeground()
-                        let proxyHwnd = if taskbarButton<>null then taskbarButton.window.hwnd else IntPtr.Zero
+                        let externalAtArrival = this.wtGroup.wasRecentlyExternallyRestored
+                        let button = taskbarButton
+                        let proxyHwnd = if button<>null then button.window.hwnd else IntPtr.Zero
                         let restoreMode = ShowDesktopCoordinator.observeProxyCommand(proxyHwnd, minimized, foreground)
                         this.invokeAsync(fun () ->
-                            let button = taskbarButton
                             let current = this.members
-                            if not disposed && button<>null && current.isEmpty.not then
+                            if not disposed && not movingDesktop && button<>null && obj.ReferenceEquals(button,taskbarButton) && current.isEmpty.not then
                                 let anyMinimized = current.any(fun hwnd -> WinUserApi.IsIconic hwnd)
                                 let allMinimized = current.all(fun hwnd -> WinUserApi.IsIconic hwnd)
                                 let rec ownsForeground depth hwnd =
@@ -1298,7 +1359,7 @@ type SuperBarPlugin(canShareInput:IntPtr -> bool, ?desktopOf:IntPtr -> Guid opti
                                 let minimizingInFlight = this.wtGroup.isMinimizingInFlight
                                 let restoringInFlight = this.wtGroup.isRestoringInFlight
                                 let restoreDebouncing = this.wtGroup.isRestoreDebouncing
-                                let recentlyExternallyRestored = this.wtGroup.wasRecentlyExternallyRestored
+                                let recentlyExternallyRestored = externalAtArrival || this.wtGroup.wasRecentlyExternallyRestored
                                 let isBulkRestore =
                                     restoreMode = BulkRestore ||
                                     ShowDesktopCoordinator.isBulkRestoring() ||
@@ -1328,7 +1389,7 @@ type SuperBarPlugin(canShareInput:IntPtr -> bool, ?desktopOf:IntPtr -> Guid opti
                                             let targetButton = button
                                             Threading.Tasks.Task.Delay(40).ContinueWith((fun (_:Threading.Tasks.Task) ->
                                                 this.invokeAsync(fun () ->
-                                                    if not disposed && obj.ReferenceEquals(taskbarButton,targetButton) &&
+                                                    if not disposed && not movingDesktop && obj.ReferenceEquals(taskbarButton,targetButton) &&
                                                        not (ShowDesktopCoordinator.isBulkTransition()) && this.members.isEmpty.not then
                                                         ShowDesktopCoordinator.notifyUserActivated()
                                                         activateViaProxy())),
@@ -1379,11 +1440,13 @@ type SuperBarPlugin(canShareInput:IntPtr -> bool, ?desktopOf:IntPtr -> Guid opti
                                 with _ -> None
                             activate = fun() ->
                                 let (Tab(hwnd)) = tab
+                                let source = taskbarButton
                                 TaskbarPreviewTrace.write "tab-activate" hwnd "" ""
                                 this.invokeAsync <| fun() ->
-                                    this.tabActivate(tab, false)
-                                    TaskbarPreviewTrace.write "tab-activated" hwnd ""
-                                        (sprintf "foreground=%d" (WinUserApi.GetForegroundWindow().ToInt64()))
+                                    if not disposed && not movingDesktop && source<>null && obj.ReferenceEquals(source,taskbarButton) then
+                                        this.tabActivate(tab, false)
+                                        TaskbarPreviewTrace.write "tab-activated" hwnd ""
+                                            (sprintf "foreground=%d" (WinUserApi.GetForegroundWindow().ToInt64()))
                             text = this.ts.tabInfo(tab).text
                             icon = this.ts.tabInfo(tab).iconSmall
                         }
@@ -1479,7 +1542,7 @@ type SuperBarPlugin(canShareInput:IntPtr -> bool, ?desktopOf:IntPtr -> Guid opti
         if taskbarButton<>null then taskbarButton.verifyAfterTabSwitch()
 
     member private this.syncPreviewOrder() =
-        if not disposed && taskbarButton<>null && this.wtGroup.isPlacementIdle && not this.wtGroup.isChangingMinimizeState then
+        if not disposed && not movingDesktop && taskbarButton<>null && this.wtGroup.isPlacementIdle && not this.wtGroup.isChangingMinimizeState then
             for hwnd in this.members.list do
                 if adopted.Contains hwnd && WinUserApi.IsWindow hwnd && not(WinUserApi.IsIconic hwnd) && this.wtGroup.ownsWindow hwnd then
                     taskbarButton.adoptWindow(hwnd,true,allowTakeover=false) |> ignore
@@ -1488,11 +1551,14 @@ type SuperBarPlugin(canShareInput:IntPtr -> bool, ?desktopOf:IntPtr -> Guid opti
         this.updateTaskbar()
 
     /// Explorer registers restored buttons asynchronously; their owners carry the desktop until then.
-    member private this.prepareExit(complete:unit -> unit) =
-        disposed <- true
+    member private this.restoreButtons(exiting:bool,complete:bool -> unit) =
         placementRetry.Stop()
-        if taskbarButton=null || adopted.Count=0 then complete()
+        desktopReturn.Reset()
+        if taskbarButton=null || adopted.Count=0 then
+            if not exiting then this.clearTaskbarButton()
+            complete true
         else
+            restoringButtons <- true
             let button = taskbarButton
             let owner = button.window.hwnd
             button.restoreMembers()
@@ -1514,19 +1580,28 @@ type SuperBarPlugin(canShareInput:IntPtr -> bool, ?desktopOf:IntPtr -> Guid opti
             let timer = new System.Windows.Forms.Timer(Interval=50)
             let mutable released = false
             let mutable completed = false
-            let finish() =
+            let restoreStyles() =
+                for hwnd in registrationStyles do
+                    if alive hwnd then TaskbarStyle.setButton hwnd false |> ignore
+            let finish ok =
                 if not completed then
                     completed <- true
                     timer.Dispose()
-                    complete()
+                    restoringButtons <- false
+                    let exit = pendingExit
+                    pendingExit <- None
+                    complete (ok && exit.IsNone)
+                    let restore = pendingRestore
+                    pendingRestore <- None
+                    match exit with
+                    | Some resume -> this.prepareExit resume
+                    | None -> restore |> Option.iter this.endDesktopMove
             let release() =
                 if not released then
                     released <- true
                     for hwnd in owner::members do lookup.Forget hwnd
-                    this.onGroupExited()
-                    for hwnd in registrationStyles do
-                        if alive hwnd then
-                            TaskbarStyle.setButton hwnd false |> ignore
+                    if exiting then this.onGroupExited() else this.clearTaskbarButton()
+                    restoreStyles()
                     // Owner/style changes can discard the earlier button; publish it once after teardown.
                     for hwnd in members do
                         if alive hwnd && WinUserApi.GetWindow(hwnd,GetWindowConstants.GW_OWNER)=IntPtr.Zero then
@@ -1536,14 +1611,14 @@ type SuperBarPlugin(canShareInput:IntPtr -> bool, ?desktopOf:IntPtr -> Guid opti
                     let mutable remaining = members.Length
                     let checkedOne() =
                         remaining <- remaining-1
-                        if remaining=0 then finish()
-                    if remaining=0 then finish()
+                        if remaining=0 then finish true
+                    if remaining=0 then finish true
                     for hwnd in members do
                         if alive hwnd then TaskbarRegistration.verify hwnd (fun () -> not completed && alive hwnd) checkedOne
                         else checkedOne()
             let check() =
                 if released then
-                    if watch.ElapsedMilliseconds>=3000L then finish()
+                    if watch.ElapsedMilliseconds>=3000L then finish false
                 else
                 let desktop = lookup.TryGet owner
                 let answers = members |> List.map(fun hwnd ->
@@ -1558,10 +1633,43 @@ type SuperBarPlugin(canShareInput:IntPtr -> bool, ?desktopOf:IntPtr -> Guid opti
                 // Reserve the last half second for checking the unowned records.
                 elif watch.ElapsedMilliseconds>=2500L then
                     TaskbarPreviewTrace.write "restore-timeout" owner "" (sprintf "members=%d" members.Length)
-                    release()
+                    if exiting then release()
+                    else
+                        // A move can be cancelled while the original owner is still intact.
+                        restoreStyles()
+                        finish false
             timer.Tick.Add(fun _ -> check())
             timer.Start()
             check()
+
+    member private this.prepareExit(complete:unit -> unit) =
+        disposed <- true
+        if restoringButtons then pendingExit <- Some complete
+        else this.restoreButtons(true,fun _ -> complete())
+
+    /// Each application must have a real shell view before a cross-process move.
+    member internal this.beginDesktopMove(ready:bool -> unit) =
+        if disposed || movingDesktop then ready false
+        else
+            movingDesktop <- true
+            this.restoreButtons(false,ready)
+
+    /// Never adopt members onto a guessed desktop after a partial rollback.
+    member internal this.endDesktopMove(confirmed:bool,leaving:Set<IntPtr>) =
+        if restoringButtons then pendingRestore <- Some(confirmed,leaving)
+        elif movingDesktop && not disposed then
+            movingDesktop <- false
+            unconfirmedMembers <- if confirmed then Set.empty else Set.ofSeq this.members.list
+            departingMembers <- leaving
+            placementMembers <- Set.empty
+            this.updateTaskbar(refreshDesktop=true)
+
+    /// A failed save may hand off fewer windows than the draft requested.
+    member internal this.recoverDesktopMove(expected,leaving) =
+        if not disposed && not movingDesktop && not restoringButtons && departingMembers<>leaving &&
+           Set.ofSeq this.members.list=expected then
+            departingMembers <- leaving
+            this.updateTaskbar(refreshDesktop=true)
 
     member this.onGroupExited() =
         if not exitCleanedUp then
@@ -1575,6 +1683,7 @@ type SuperBarPlugin(canShareInput:IntPtr -> bool, ?desktopOf:IntPtr -> Guid opti
             this.wtGroup.windows.items.iter(fun hwnd ->
                 if WinUserApi.IsWindow hwnd then this.showInTaskbar(hwnd,true))
             placementRetry.Dispose()
+            (desktopReturn :> IDisposable).Dispose()
             this.releaseAll()
             if taskbarButton <> null then
                 (taskbarButton :> IDisposable).Dispose()
@@ -1600,6 +1709,7 @@ type SuperBarPlugin(canShareInput:IntPtr -> bool, ?desktopOf:IntPtr -> Guid opti
                         this.updateTaskbar()))
             group.exited.Add(fun _ -> theme.Dispose())
             this.wtGroup.foregroundChanged.Add this.onForegroundChanged
+            group.cloakingChanged.Add this.recheckDesktop
             this.wtGroup.tabInfoChanged.Add(fun _ -> this.updateTaskbar())
             this.wtGroup.added.Add this.onAdded
             // A tab carried in is taken over once it is let go.

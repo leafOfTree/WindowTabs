@@ -858,15 +858,33 @@ GroupEditor.noNewWindow	لم يفتح التطبيق نافذة جديدة. قد
 GroupEditor.temporaryTab	علامة تبويب مؤقتة. لن تتغيّر قواعد التطبيقات.
 GroupEditor.undo	تراجع (Ctrl+Z)
 GroupEditor.redo	إعادة (Ctrl+Y)
-GroupEditor.moveLeft	نقل إلى اليسار (Alt+←)
-GroupEditor.moveRight	نقل إلى اليمين (Alt+→)
-GroupEditor.multiSelect	تحديد متعدد
+GroupEditor.previousDesktops	عرض علامات تبويب أسطح المكتب السابقة
+GroupEditor.nextDesktops	عرض علامات تبويب أسطح المكتب التالية
 GroupEditor.groupByApp	تجميع حسب التطبيق
 GroupEditor.previews	عرض المعاينات
 GroupEditor.previewSetting.caption	معاينات النوافذ في محرر المجموعات
 GroupEditor.previewSetting.description	يعرض معاينات النوافذ في محرر المجموعات ويوزّعها على عدة صفوف عند الحاجة.
 GroupEditor.previewSetting.keywords	مجموعة محرر مصغرة معاينة
 GroupEditor.title	تحرير المجموعات
+GroupEditor.addDesktop	سطح مكتب جديد
+GroupEditor.removeDesktop	إزالة سطح المكتب
+GroupEditor.lastDesktop	يجب الإبقاء على سطح مكتب واحد على الأقل.
+GroupEditor.desktopChangeFailed	تعذر تأكيد التغيير. تحقق عبر Win+Tab ثم أعد فتح محرر المجموعات.
+GroupEditor.desktopHint	انقر لتبديل سطح المكتب. اسحب علامة تبويب أو صفًا إلى سطح مكتب واحفظ لنقله.
+GroupEditor.compactDesktopHint	اسحب علامات التبويب لنقلها والصفوف لدمجها. أسقط على سطح مكتب واحفظ للنقل.
+GroupEditor.switchFailed	تعذر على Windows تبديل سطح المكتب. لا يزال بإمكانك عرض المجموعات وتعديلها هنا.
+GroupEditor.saveOnDesktop	عُد إلى سطح المكتب الذي أضفت إليه علامات تبويب جديدة قبل الحفظ.
+GroupEditor.currentDesktop	سطح مكتب Windows الحالي
+GroupEditor.emptyDesktop	فارغ
+GroupEditor.renameDesktop	إعادة تسمية سطح المكتب
+GroupEditor.renameDesktopHint	اضغط على Enter لتغيير اسم سطح مكتب Windows فورًا، أو Esc للإلغاء.
+GroupEditor.renameDesktopFailed	تعذّرت إعادة تسمية سطح المكتب. تحقّق من اسمه عبر Win+Tab ثم حاول مجددًا.
+GroupEditor.saveGroupFirst	احفظ التغييرات على نوافذ المجموعة أولاً.
+GroupEditor.desktopUnavailable	يتعذر على Windows نقل كل نوافذ هذه المجموعة.
+GroupEditor.desktopPending	عند الحفظ، تُطبَّق التغييرات على جميع أسطح المكتب.
+GroupEditor.moveToDesktop	نقل المجموعة بأكملها إلى سطح المكتب
+GroupEditor.desktopFailed	تعذّر حفظ التغييرات. تحقّق من النوافذ وأسطح المكتب ثم أعد المحاولة.
+GroupEditor.desktopIncomplete	قد تكون بعض النوافذ على سطح مكتب آخر. اضغط على Win+Tab للتحقق قبل التحرير مجددًا.
 GroupEditor.save	حفظ
 GroupEditor.hint	اسحب علامات التبويب على طول الشريط أو إلى أحد الأجزاء. يقسم الزر في الزاوية الجزء إلى قسمين. انقر بزر الفأرة الأيمن على علامة تبويب لعرض خيارات إضافية. اضغط على Esc للرجوع.
 GroupEditor.noGroup	لا توجد على سطح المكتب هذا مجموعات أو نوافذ يمكن تحريرها.
