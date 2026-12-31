@@ -2784,11 +2784,11 @@ let main() =
             onGroup combined (fun group -> group.minimizeAll())
             pumpUntil "A combined group did not minimize" (fun () -> before |> List.forall WinUserApi.IsIconic)
             pumpUntil "A minimized combined group lost its tab order" (fun () -> zorder() = before)
-            let groupCommand (command:int) =
-                onGroup combined (fun _ ->
-                    let host = owner(owner before.Head)
-                    check (TaskbarProxies.contains host) "Missing combined taskbar host"
-                    WinUserApi.SendMessage(host,WindowMessages.WM_SYSCOMMAND,IntPtr(command),IntPtr.Zero) |> ignore)
+            let sendGroupCommand (command:int) =
+                let host = owner(owner before.Head)
+                check (TaskbarProxies.contains host) "Missing combined taskbar host"
+                WinUserApi.SendMessage(host,WindowMessages.WM_SYSCOMMAND,IntPtr(command),IntPtr.Zero) |> ignore
+            let groupCommand command = onGroup combined (fun _ -> sendGroupCommand command)
             try
                 pumpUntil "Combined minimize did not finish" (fun () -> onGroup combined (fun group -> group.isPlacementIdle))
                 groupCommand SystemMenuCommandValues.SC_MINIMIZE
@@ -2797,10 +2797,16 @@ let main() =
                 check (before |> List.forall WinUserApi.IsIconic) "A repeated taskbar minimize restored a grouped window"
                 WinUserApi.ShowWindow(before.Head, ShowWindowCommands.SW_RESTORE) |> ignore
                 pumpUntil "A combined group did not restore with its tab" (fun () -> before |> List.forall (WinUserApi.IsIconic >> not))
-                pumpUntil (sprintf "Restoring a combined group changed its tab order: %A, was %A" (zorder()) before) (fun () -> zorder() = before)
-                pumpUntil "Combined restore did not finish" (fun () -> onGroup combined (fun group -> group.isPlacementIdle))
-                simulatedForeground <- Some before.Head
-                groupCommand SystemMenuCommandValues.SC_RESTORE
+                // Issue the duplicate on the same turn that observes the restored group.
+                // Several dispatcher round trips can consume the entire 150 ms grace period.
+                pumpUntilShowing "Combined restore did not settle in its original order"
+                    (fun () -> sprintf "order %A, expected %A" (zorder()) before) (fun () ->
+                        onGroup combined (fun group ->
+                            if not group.isPlacementIdle || group.zorder.value.list<>before then false else
+                            check group.wasRecentlyExternallyRestored "External restore did not arm the taskbar retry guard"
+                            simulatedForeground <- Some before.Head
+                            sendGroupCommand SystemMenuCommandValues.SC_RESTORE
+                            true))
                 onGroup combined (fun _ -> ())
                 pumpUntil "Repeated taskbar restore did not settle" (fun () -> onGroup combined (fun group -> group.isPlacementIdle))
                 check (before |> List.forall (WinUserApi.IsIconic >> not)) "A repeated taskbar restore minimized a grouped window"
