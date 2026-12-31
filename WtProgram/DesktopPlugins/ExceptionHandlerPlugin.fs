@@ -56,7 +56,7 @@ type ExceptionHandlerPlugin() as this =
                 text.AppendLine(String.Format("Time    : {0:yyyy-MM-dd HH:mm:ss}", DateTime.Now)).ignore
                 text.AppendLine("Source  : " + source).ignore
                 text.AppendLine("Version : " + AssemblyInfo.informationalVersion).ignore
-                text.AppendLine("OS      : " + RuntimeDiagnostics.windowsVersion() + " / .NET " + RuntimeDiagnostics.dotNetVersion()).ignore
+                text.AppendLine("OS      : " + RuntimeDiagnostics.windowsVersion() + " / .NET " + RuntimeDiagnostics.dotNetVersion() + " (" + RuntimeDiagnostics.processArchitecture() + ")").ignore
                 text.AppendLine(this.describe(error)).ignore
                 // Newest first, so the log opens on the latest crash. The file stays bounded,
                 // so a crash loop cannot fill the disk: the oldest entries go first.
