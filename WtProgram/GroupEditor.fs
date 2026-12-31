@@ -2012,6 +2012,12 @@ type GroupEditorForm(draft:DesktopDraft, rows:GroupEditorRow list, windows:Group
         f
 
     let mutable pinnedEditor = false
+    let slideRefreshRequested = Event<unit>()
+    // A single desktop has no slide destination. Adding a second one need
+    // not change the current desktop, so the pin may send no notification.
+    let refreshBackground() =
+        if pinnedEditor && createDesktopSlide.IsSome && not pages.others.IsEmpty && EditorDesktopMotion.enabled() then
+            slideRefreshRequested.Trigger()
     let mutable backgroundSlide : EditorSlideRequest option = None
     let mutable preparedDesktop = None
     let stopBackground() =
@@ -2703,7 +2709,7 @@ type GroupEditorForm(draft:DesktopDraft, rows:GroupEditorRow list, windows:Group
         match createDesktopSlide,desktopBar with
         | Some create,Some bar when pinnedEditor && switchDesktop.IsSome && not (switching || renamingDesktop) ->
             EditorDesktopMotion.direction systemDesktop id bar.RawTitles
-            |> Option.bind(fun step -> create(form,step))
+            |> Option.bind(fun step -> try create(form,step) with _ -> None)
         | _ -> None
 
     let slideActive() = backgroundSlide |> Option.exists(fun slide -> not slide.Stopped)
@@ -3158,6 +3164,7 @@ type GroupEditorForm(draft:DesktopDraft, rows:GroupEditorRow list, windows:Group
                             let known = prior |> Map.ofList
                             let id = updated.tabs |> List.map fst |> List.find(known.ContainsKey >> not)
                             changePages (EditorPages.addEmpty id)
+                            if prior.Length=1 then refreshBackground()
                             bar.Reveal id
                         | RemoveDesktop(id,next) ->
                             changePages (EditorPages.remove id next pages)
@@ -4025,6 +4032,7 @@ type GroupEditorForm(draft:DesktopDraft, rows:GroupEditorRow list, windows:Group
     member _.SystemDesktop = systemDesktop
     member _.SystemDesktopChanged = systemDesktopChanged.Publish
     member _.RecheckDesktop = recheckDesktop.Publish
+    member _.SlideRefreshRequested = slideRefreshRequested.Publish
     /// Follow an external desktop change without sending another switch request.
     member _.ObserveDesktop(id:Guid) =
         // EditorPin sends its first observation only after confirming the view pin.
@@ -4032,6 +4040,7 @@ type GroupEditorForm(draft:DesktopDraft, rows:GroupEditorRow list, windows:Group
         if hasDesktopBar && not closed && id<>Guid.Empty then
             if saving || switching then observedDesktop <- Some id
             else followDesktop id
+            refreshBackground()
     member _.SwitchingDesktop = switching || saving
     member _.Previews = previews
     member _.SetPreviews(value) = setPreviews value

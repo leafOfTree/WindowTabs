@@ -139,10 +139,11 @@ without overriding an application AppID. Explorer-only groups have no badge time
   for inline stack transitions when Windows animations are enabled. Each click
   moves the tabs and live thumbnails for up to 150 ms. A second click starts
   from the displayed positions. Settling, dragging, relayout or closing stops it.
-- The optional [desktop slide preview](../WtProgram/GroupEditorDesktopSlide.fs)
-  starts a renderer STA when the editor pin is confirmed and stops it on
-  editor close. It prepares a hidden layer on mouse down without starting a
-  timer. A click starts one clock for all monitors. On Windows 11
+- The [desktop slide](../WtProgram/GroupEditorDesktopSlide.fs) is on by default.
+  A pinned editor starts a renderer STA when there are at least two desktops
+  and stops it on close. Remote sessions, high contrast and reduced motion
+  skip preparation. Mouse down prepares a hidden layer without starting
+  a timer. A click starts one clock for all monitors. On Windows 11
   a pool worker waits for compositor signals with a 50 ms timeout and posts
   at most one outstanding frame to the renderer STA. A 60 ms timer there checks
   for a stalled worker. A wait failure, missing signals or an older OS selects
@@ -155,7 +156,6 @@ without overriding an application AppID. Explorer-only groups have no badge time
   cancellation, close or a failed frame on either monitor stops it early.
   A failed thumbnail for a destroyed layered window drops out individually.
   Pin notifications trigger secondary wallpaper preparation without polling.
-  Standard builds use direct switching.
 - [Stack dropdowns](../WtProgram/Shared/ThemedMenu.fs) fade in every 15 ms
   for 120 ms from opening. Closing or disposing the menu stops the fade.
   Both stack effects respect the Windows animation preference.

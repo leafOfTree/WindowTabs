@@ -1552,6 +1552,7 @@ type Program(lifetime:LifetimeScope, ?settings:Settings, ?readMergeDesktop:IntPt
                         editor.PreviewChanged.Add(fun value -> Services.settings.setValue("groupEditorPreviews",box value))
                         let previewSubscription = Services.settings.notifyValue "groupEditorPreviews" (fun value -> editor.SetPreviews(unbox value))
                         editor.Ended.Add(fun () -> previewSubscription.Dispose())
+                        editor.SlideRefreshRequested.Add refreshSlide
                         editor.Ended.Add releaseSlide
                         editor.Ended.Add(fun () -> groupEditorCell.set None)
                         editor.SaveTemplate.Add(fun tabs -> groupTemplates.Capture(tabs,true))
@@ -1563,9 +1564,7 @@ type Program(lifetime:LifetimeScope, ?settings:Settings, ?readMergeDesktop:IntPt
                         let ui = InvokerService.invoker
                         if not editor.IsClosed && not desktops.tabs.IsEmpty then
                             let pin = VirtualDesktopSession.KeepEditorVisible(editor.Handle,fun id ->
-                                ui.asyncInvoke(fun () ->
-                                    editor.ObserveDesktop id
-                                    if not editor.IsClosed then refreshSlide()))
+                                ui.asyncInvoke(fun () -> editor.ObserveDesktop id))
                             if not(isNull pin) then
                                 editor.RecheckDesktop.Add pin.Recheck
                                 editor.Ended.Add(fun () -> pin.Dispose())

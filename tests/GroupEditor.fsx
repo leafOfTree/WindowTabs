@@ -880,7 +880,10 @@ let checkDesktopPages() =
         requests.Clear()
         GroupEditorForm(draft,[],windows,None,desktops=desktops,previews=false,switchDesktop=visit)
     let starts = ResizeArray<int>()
-    let skip (_,step) = starts.Add step; None
+    let skip (_,step) =
+        starts.Add step
+        if step>0 then failwith "Simulated animation setup failure"
+        None
     let trial = GroupEditorForm(draft,[],windows,None,desktops=desktops,previews=false,switchDesktop=visit,createDesktopSlide=skip)
     try
         trial.Show()
@@ -898,6 +901,10 @@ let checkDesktopPages() =
               "A failed slide changed the direct switch or replayed a queued slide"
         trial.ObserveDesktop a
         check (starts.Count=1 && requests.Count=3) "An external switch started an animation or repeated the switch"
+        click trial b
+        respond 3 b (Some b)
+        check (List.ofSeq starts=[-1;1] && requests.Count=4 && trial.SystemDesktop=b && not trial.SwitchingDesktop)
+              "A slide setup exception blocked or repeated the direct desktop switch"
     finally trial.Close()
     let go = createVisitor()
     go.Show()
@@ -1615,13 +1622,26 @@ let checkDesktopManagement() =
               "An unverified change left a phantom desktop or discarded the draft"
     finally editor.Close()
 
-    let fresh = create()
+    let fresh = GroupEditorForm(before,[],windows,None,desktops=live,manageDesktops=management,previews=false,
+                                createDesktopSlide=(fun _ -> None),switchDesktop=(fun _ _ _ _ _ -> failwith "Unexpected desktop switch"))
+    let effects = TabReveal.forced
+    let mutable refreshes = 0
+    fresh.SlideRefreshRequested.Add(fun () -> refreshes <- refreshes+1)
     try
         fresh.Show()
         Application.DoEvents()
+        TabReveal.forced <- Some true
+        fresh.ObserveDesktop b
+        check (refreshes=0) "A single desktop started the background renderer"
         check (fresh.DesktopTabs.Length=1 && (plus fresh).Visible) "A single supported desktop had no way to create a second"
         (plus fresh).PerformClick()
         respond AddDesktop d b [b,"Reading";d,""]
+        let expected = if SystemInformation.HighContrast || SystemInformation.TerminalServerSession then 0 else 1
+        check (refreshes=expected) "Adding the second desktop did not respect the Windows animation preference"
+        TabReveal.forced <- Some false
+        fresh.ObserveDesktop b
+        check (not (EditorDesktopMotion.enabled()) && refreshes=expected)
+              "Reduced motion still prepared a desktop slide"
         check (fresh.DesktopTabs.Length=2 && fresh.Draft=before && not (disabled fresh d))
               "Creation from a single desktop did not enable desktop editing"
         fresh.TakeOut x
@@ -1649,7 +1669,9 @@ let checkDesktopManagement() =
         undo fresh
         check (fresh.Draft=before && fresh.DesktopTabs.Length=1 && fresh.SystemDesktop=d)
               "Undo after direct removal changed the Windows desktop"
-    finally fresh.Close()
+    finally
+        TabReveal.forced <- effects
+        fresh.Close()
     let many = baseTabs @ [for i in 3..32 -> Guid.NewGuid(),string i]
     let overflow = GroupEditorForm(before,[],windows,None,desktops={original with tabs=many},manageDesktops=management,previews=false)
     try

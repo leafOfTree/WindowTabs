@@ -82,6 +82,10 @@ module EditorDesktopMotion =
     let duration = 210.0
     let waitLimit = 250L
 
+    let enabled() =
+        try not SystemInformation.TerminalServerSession && not SystemInformation.HighContrast && TabReveal.enabled()
+        with _ -> false
+
     module private Native =
         [<Runtime.InteropServices.DllImport("dcomp.dll", ExactSpelling=true)>]
         extern uint32 DCompositionWaitForCompositorClock(uint32 count, IntPtr handles, uint32 timeout)
@@ -486,7 +490,7 @@ type EditorDesktopSlide(owner:IntPtr,origin:Rectangle,screens:Screen[],shell:Int
     static member TryCreate(owner,origin,step,live,wallpaper) =
         try
             let mutable composed = false
-            if SystemInformation.TerminalServerSession || SystemInformation.HighContrast || not (TabReveal.enabled()) ||
+            if not (EditorDesktopMotion.enabled()) ||
                DwmApi.DwmIsCompositionEnabled(&composed)<>0 || not composed then None else
             let active() = live() && WinUserApi.GetForegroundWindow()=owner
             Some(new EditorDesktopSlide(owner,origin,Screen.AllScreens,WinUserApi.GetShellWindow(),step,active,wallpaper))

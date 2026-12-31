@@ -23,6 +23,7 @@
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
     <WarningLevel>3</WarningLevel>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <DesktopSlidePreview Condition="'$(DesktopSlidePreview)' == ''">true</DesktopSlidePreview>
     <DefineConstants Condition="'$(DesktopSlidePreview)' == 'true'">$(DefineConstants);DESKTOP_SLIDE_PREVIEW</DefineConstants>
   </PropertyGroup>
 

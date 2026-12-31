@@ -84,14 +84,18 @@ can use that observation immediately. If a reply conflicts with an observation,
 the pinning thread reads the current desktop again, even if the ID it last
 reported has stayed the same. This read never issues another switch.
 
-A full-screen animation can move even a pinned editor. Clicking a tab
-displays the new rows immediately and requests a direct desktop switch.
-Standard builds create no transition window. Windows controls the animation
-for external switches, including Win+Ctrl+Left/Right.
+A full-screen Windows animation can move even a pinned editor. Clicking a tab
+displays the new rows immediately and requests a direct desktop switch. By
+default, a [background slide](../WtProgram/GroupEditorDesktopSlide.fs) runs
+behind the fixed editor when possible. Windows controls the animation for
+external switches, including Win+Ctrl+Left/Right. Build with
+`-p:DesktopSlidePreview=false` to diagnose a switch without the slide.
 
-Build with `-p:DesktopSlidePreview=true` to try a [background slide](../WtProgram/GroupEditorDesktopSlide.fs).
-Only a tab click after the first pin observation can start it. Pinning
-starts a renderer STA with its own message loop for this editor. The main
+Only a tab click after the first pin observation can start the slide.
+The editor prepares the renderer after pinning when at least two desktops
+exist and Windows allows animation. Creating a second desktop in the editor
+can also start preparation without a switch. The renderer runs on a
+dedicated STA with its own message loop for this editor. The main
 STA handles mouse input and posts the editor handle, bounds and direction.
 The renderer enumerates windows, prepares the hidden layer, submits all
 frames and releases the thumbnails. Losing mouse capture without a click
@@ -144,7 +148,7 @@ This wallpaper has no desktop icons and may show the previous desktop's
 image until the slide ends. No screen captures are made. Closing the editor
 releases the images and cancels pending work.
 
-The preview skips remote sessions, high contrast, reduced motion and
+The slide skips remote sessions, high contrast, reduced motion and
 maximized or spanning editors. If any screen is unready, a frame fails,
 the switch takes over 250 ms or the user interrupts the transition, dispose
 the entire layer and allow all screens to switch directly. The slide ends
