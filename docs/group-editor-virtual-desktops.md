@@ -78,6 +78,12 @@ intact. Closing the editor signals the worker to remove only the pin it created
 and release the same view reference. A pre-existing window or app pin is
 preserved. The pin never applies to a group, a taskbar proxy or the whole app.
 
+The editor remembers the latest desktop notification during a switch, a
+desktop change or Save. If the request times out or fails, the open editor
+can use that observation immediately. If a reply conflicts with an observation,
+the pinning thread reads the current desktop again, even if the ID it last
+reported has stayed the same. This read never issues another switch.
+
 A full-screen animation can move even a pinned editor. Clicking a tab
 displays the new rows immediately and requests a direct desktop switch.
 Standard builds create no transition window. Windows controls the animation
@@ -226,6 +232,10 @@ keeps desktop browsing and moves without the inline name editor. The
 registry is a read-only fallback for names.
 
 ## Save and recovery
+
+Save checks the window identities and locations from a supported shell
+snapshot even when there is only one desktop left. The local fallback
+remains available when opening the editor yielded no desktop snapshot.
 
 1. Check the full original membership even if only one tab is leaving.
    Verify group tokens and confirm that loose windows still have no group.

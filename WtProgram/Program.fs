@@ -1566,7 +1566,9 @@ type Program(lifetime:LifetimeScope, ?settings:Settings, ?readMergeDesktop:IntPt
                                 ui.asyncInvoke(fun () ->
                                     editor.ObserveDesktop id
                                     if not editor.IsClosed then refreshSlide()))
-                            if not(isNull pin) then editor.Ended.Add(fun () -> pin.Dispose())
+                            if not(isNull pin) then
+                                editor.RecheckDesktop.Add pin.Recheck
+                                editor.Ended.Add(fun () -> pin.Dispose())
                         Threading.ThreadPool.QueueUserWorkItem(fun _ ->
                             let icons = windows |> List.choose(fun w ->
                                 try ImgHelper.knownWindowIcon(os.windowFromHwnd w.hwnd) |> Option.map(fun image -> w.hwnd,image)

@@ -349,6 +349,8 @@ type GroupEditorForm(draft:DesktopDraft, rows:GroupEditorRow list, windows:Group
     let mutable pages = initialPages
     let mutable systemDesktop = desktops.visible
     let systemDesktopChanged = Event<unit>()
+    let recheckDesktop = Event<unit>()
+    let mutable observedDesktop = None
     let confirmDesktop id =
         if id<>Guid.Empty && id<>systemDesktop then
             systemDesktop <- id
@@ -2452,32 +2454,6 @@ type GroupEditorForm(draft:DesktopDraft, rows:GroupEditorRow list, windows:Group
                 if not (isNull bitmap) then bitmap.Dispose()
             if form.IsHandleCreated then form.BeginInvoke(Action dispose) |> ignore else dispose()
 
-    let save() =
-        stopBackground()
-        if (switching || renamingDesktop) && not closed then saveAfterDesktop <- true
-        elif not closed && not saving && drag.IsNone && rowDrag.IsNone && pendingButton.IsNone && scrollDrag.IsNone then
-            finishName true
-            let edits = {original=before;draft=EditorPages.combine current pages;pending=pending;names=names}
-            match commitDesktops with
-            | _ when launchesElsewhere() ->
-                switchFailed <- false
-                layoutKey <- None
-                refresh()
-            | Some commit when not pages.others.IsEmpty ->
-                saving <- true
-                form.Enabled <- false
-                form.UseWaitCursor <- true
-                commit edits pages.moves (fun result ->
-                    saving <- false
-                    form.Enabled <- true
-                    form.UseWaitCursor <- false
-                    match result with
-                    | MovedToDesktop -> finish (Some edits)
-                    | DesktopMoveFailed -> refresh()
-                    | DesktopMoveIncomplete _ -> finish None)
-            | _ -> finish (Some edits)
-    let cancel() = if not saving then finish None
-
     /// The row the window is in, with the tab to select instead once it has left.
     let nextAfter hwnd =
         match DesktopDraft.find hwnd current with
@@ -2630,6 +2606,55 @@ type GroupEditorForm(draft:DesktopDraft, rows:GroupEditorRow list, windows:Group
 
     let selectDesktop id =
         if prepareDesktop id then refresh()
+
+    let followDesktop id =
+        if id<>systemDesktop then
+            stopBackground()
+            confirmDesktop id
+            switchFailed <- false
+            if canBrowse() && pages.others.ContainsKey id then selectDesktop id
+            else
+                layoutKey <- None
+                refresh()
+
+    // Shell replies and pin notifications arrive on different threads. Keep the
+    // latest observation for a failed operation. Resolve conflicts on the pin thread.
+    let takeObservation (answer:Guid option) =
+        let seen = observedDesktop
+        observedDesktop <- None
+        if pinnedEditor && (nextDesktop.IsNone || nextDesktop=answer) &&
+           (answer.IsNone || (seen.IsSome && seen<>answer)) then
+            recheckDesktop.Trigger()
+        seen
+
+    let save() =
+        stopBackground()
+        if (switching || renamingDesktop) && not closed then saveAfterDesktop <- true
+        elif not closed && not saving && drag.IsNone && rowDrag.IsNone && pendingButton.IsNone && scrollDrag.IsNone then
+            finishName true
+            let edits = {original=before;draft=EditorPages.combine current pages;pending=pending;names=names}
+            match commitDesktops with
+            | _ when launchesElsewhere() ->
+                switchFailed <- false
+                layoutKey <- None
+                refresh()
+            | Some commit when not desktops.tabs.IsEmpty ->
+                saving <- true
+                form.Enabled <- false
+                form.UseWaitCursor <- true
+                commit edits pages.moves (fun result ->
+                    saving <- false
+                    form.Enabled <- true
+                    form.UseWaitCursor <- false
+                    match result with
+                    | MovedToDesktop -> finish (Some edits)
+                    | DesktopMoveFailed ->
+                        takeObservation None |> Option.iter followDesktop
+                        refresh()
+                    | DesktopMoveIncomplete _ -> finish None)
+            | _ -> finish (Some edits)
+    let cancel() = if not saving then finish None
+
     // Only an explicit click follows the page into Windows. Browsing, undo and
     // dragging stay local. Keep only the latest click while Explorer is busy.
     let rec visit id =
@@ -2642,8 +2667,12 @@ type GroupEditorForm(draft:DesktopDraft, rows:GroupEditorRow list, windows:Group
                 switching <- false
                 if not closed then
                     let wasFailed = switchFailed
-                    actual |> Option.iter confirmDesktop
-                    switchFailed <- actual<>Some id && pages.active=id
+                    let seen = takeObservation actual
+                    let confirmed = actual |> Option.orElse seen
+                    match actual,seen with
+                    | None,Some observed when nextDesktop.IsNone -> followDesktop observed
+                    | _ -> confirmed |> Option.iter confirmDesktop
+                    switchFailed <- confirmed<>Some id && pages.active=id
                     // The click has already drawn the target page. Usually only
                     // the current-desktop underline changes on confirmation.
                     if wasFailed<>switchFailed || not pending.IsEmpty then
@@ -3113,12 +3142,14 @@ type GroupEditorForm(draft:DesktopDraft, rows:GroupEditorRow list, windows:Group
                     saving <- false
                     form.Enabled <- true
                     form.UseWaitCursor <- false
-                    desktopChangeFailed <- actual=DesktopChangeFailed
+                    desktopChangeFailed <- false
                     switchFailed <- false
                     renameFailed <- false
                     layoutKey <- None
                     match actual with
                     | DesktopUpdated updated ->
+                        let seen = takeObservation (Some updated.visible)
+                        let follow = seen=Some updated.visible && systemDesktop<>updated.visible
                         desktops <- updated
                         confirmDesktop updated.visible
                         bar.SetTabs updated.tabs
@@ -3130,7 +3161,11 @@ type GroupEditorForm(draft:DesktopDraft, rows:GroupEditorRow list, windows:Group
                             bar.Reveal id
                         | RemoveDesktop(id,next) ->
                             changePages (EditorPages.remove id next pages)
-                    | DesktopChangeFailed -> refresh())
+                        if follow then selectDesktop updated.visible
+                    | DesktopChangeFailed ->
+                        takeObservation None |> Option.iter followDesktop
+                        desktopChangeFailed <- true
+                        refresh())
         | _ -> ()
 
     let desktopActions id =
@@ -3989,18 +4024,14 @@ type GroupEditorForm(draft:DesktopDraft, rows:GroupEditorRow list, windows:Group
     member _.ActiveDesktop = pages.active
     member _.SystemDesktop = systemDesktop
     member _.SystemDesktopChanged = systemDesktopChanged.Publish
+    member _.RecheckDesktop = recheckDesktop.Publish
     /// Follow an external desktop change without sending another switch request.
     member _.ObserveDesktop(id:Guid) =
         // EditorPin sends its first observation only after confirming the view pin.
         if id<>Guid.Empty then pinnedEditor <- true
-        if hasDesktopBar && not closed && not saving && not switching && id<>Guid.Empty && id<>systemDesktop then
-            stopBackground()
-            confirmDesktop id
-            switchFailed <- false
-            if canBrowse() && pages.others.ContainsKey id then selectDesktop id
-            else
-                layoutKey <- None
-                refresh()
+        if hasDesktopBar && not closed && id<>Guid.Empty then
+            if saving || switching then observedDesktop <- Some id
+            else followDesktop id
     member _.SwitchingDesktop = switching || saving
     member _.Previews = previews
     member _.SetPreviews(value) = setPreviews value

@@ -22,7 +22,7 @@ namespace Bemo
 
         /// Keep only the editor's view on every desktop. Its original COM reference
         /// is released on the same worker, even if the window handle has been reused.
-        public static IDisposable KeepEditorVisible(IntPtr hwnd, Action<Guid> currentChanged)
+        public static EditorPin KeepEditorVisible(IntPtr hwnd, Action<Guid> currentChanged)
         {
             if (!KnownBuild(Environment.OSVersion.Version.Build)) return null;
             int thread = WinUserApi.GetWindowThreadProcessId(hwnd, out int pid);
@@ -30,15 +30,16 @@ namespace Bemo
             return new EditorPin(hwnd, thread, currentChanged);
         }
 
-        private sealed class EditorPin : IDisposable
+        public sealed class EditorPin : IDisposable
         {
             private readonly ManualResetEvent stop = new ManualResetEvent(false);
+            private readonly AutoResetEvent refresh = new AutoResetEvent(false);
             private readonly IntPtr hwnd;
             private readonly int thread;
             private readonly Action<Guid> currentChanged;
             private bool finished;
 
-            public EditorPin(IntPtr hwnd, int thread, Action<Guid> currentChanged)
+            internal EditorPin(IntPtr hwnd, int thread, Action<Guid> currentChanged)
             {
                 this.hwnd = hwnd;
                 this.thread = thread;
@@ -102,7 +103,7 @@ namespace Bemo
                 {
                     if (ours) try { pins.UnpinView(view); } catch (Exception) { }
                     if (view != IntPtr.Zero) Marshal.Release(view);
-                    lock (stop) { finished = true; stop.Dispose(); }
+                    lock (stop) { finished = true; refresh.Dispose(); stop.Dispose(); }
                 }
             }
 
@@ -132,20 +133,32 @@ namespace Bemo
                 using (var key = OpenDesktopKey())
                 using (var signal = new AutoResetEvent(false))
                 {
-                    var handles = new WaitHandle[] { stop, signal };
+                    var handles = new WaitHandle[] { stop, signal, refresh };
                     Guid last = Guid.Empty;
+                    bool listening = false;
                     while (Live())
                     {
-                        bool listening = key != null &&
-                            RegNotifyChangeKeyValue(key.Handle, false, lastSet, signal.SafeWaitHandle, true) == 0;
+                        // An explicit recheck keeps the outstanding registry watch armed.
+                        if (!listening && key != null)
+                            listening = RegNotifyChangeKeyValue(key.Handle, false, lastSet, signal.SafeWaitHandle, true) == 0;
                         // A desktop created after opening has no draft page. Clear
                         // the old local actions until a known desktop is selected.
                         var id = session.ReadCurrentId();
                         if (id != Guid.Empty && last != id && Live()) { last = id; currentChanged(id); }
-                        if (!listening) { stop.WaitOne(); return; }
-                        if (WaitHandle.WaitAny(handles) == 0) return;
+                        switch (WaitHandle.WaitAny(handles))
+                        {
+                            case 0: return;
+                            case 1: listening = false; break;
+                            case 2: last = Guid.Empty; break;
+                        }
                     }
                 }
+            }
+
+            /// A switch reply can cross a notification already delivered to the editor.
+            public void Recheck()
+            {
+                lock (stop) { if (!finished) refresh.Set(); }
             }
 
             public void Dispose()

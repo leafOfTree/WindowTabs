@@ -1026,6 +1026,32 @@ let checkDesktopPages() =
     failed.ObserveDesktop b
     check (lifetime.IsCancellationRequested && failed.SystemDesktop=a && failed.IsClosed)
           "A late switch response revived a cancelled editor"
+    let delayed = createVisitor()
+    try
+        let mutable checks = 0
+        delayed.RecheckDesktop.Add(fun () -> checks <- checks+1)
+        delayed.Show()
+        delayed.ObserveDesktop a
+        click delayed b
+        delayed.ObserveDesktop c
+        delayed.ObserveDesktop b
+        check (delayed.SystemDesktop=a && delayed.ActiveDesktop=b) "A notification overtook the pending switch"
+        respond 0 b None
+        check (delayed.SystemDesktop=b && delayed.ActiveDesktop=b && checks=1 && (launch delayed z).IsSome)
+              "A timeout lost the most recent desktop reported by the pinned editor"
+        click delayed a
+        check (requests.Count=2) "A stale current desktop suppressed the return click"
+        delayed.ObserveDesktop c
+        respond 1 a (Some a)
+        check (checks=2 && delayed.SystemDesktop=a) "A conflicting reply did not request a fresh desktop observation"
+        delayed.ObserveDesktop c
+        check (delayed.ActiveDesktop=c && delayed.SystemDesktop=c && requests.Count=2)
+              "The fresh observation replayed a switch or left local actions on a stale desktop"
+        click delayed b
+        delayed.ObserveDesktop b
+        respond 2 b (Some b)
+        check (checks=2 && delayed.SystemDesktop=b) "Matching replies caused unnecessary desktop checks"
+    finally delayed.Close()
     let launching = createVisitor()
     (launch launching x).Value()
     drop launching b
@@ -1424,6 +1450,52 @@ let checkDesktopManagement() =
         editor.DesktopMenu id |> List.pick(function CmiRegular item when item.text=tr Strings.GroupEditor.removeDesktop -> Some item | _ -> None)
     let disabled editor id = (remove editor id).flags.list |> List.contains MenuFlags.MF_GRAYED
     let undo (editor:GroupEditorForm) = editor.Press(Keys.Control ||| Keys.Z)
+    let checkSave model delete =
+        let mutable pending = None
+        let mutable saved = false
+        let commit _ _ reply = pending <- Some reply
+        let change _ action _ reply =
+            check (action=RemoveDesktop(b,a)) "The wrong desktop was removed before saving"
+            reply (DesktopUpdated (EditorDesktopChange.verify model action b a [a,"Work"]).Value)
+        let guard = GroupEditorForm(before,[],windows,None,desktops=model,manageDesktops=change,commitDesktops=commit,previews=false)
+        try
+            guard.Saved.Add(fun _ -> saved <- true)
+            guard.Show()
+            let close = guard.TabMenu x |> List.pick(function CmiRegular item when item.text=tr Strings.GroupEditor.closeOnSave -> Some item | _ -> None)
+            close.click()
+            if delete then (remove guard b).click()
+            guard.Save()
+            check (pending.IsSome && not saved && not guard.IsClosed) "Save skipped window validation on the last desktop"
+            guard.ObserveDesktop c
+            pending.Value DesktopMoveFailed
+            check (guard.SystemDesktop=c && guard.Plan.closing=[x] && not saved && not guard.IsClosed)
+                  "An unsuccessful save forwarded Close or lost an external desktop change"
+            guard.Save()
+            pending.Value MovedToDesktop
+            check (saved && guard.IsClosed) "A verified retry did not save the single desktop"
+        finally if not guard.IsClosed then guard.Close()
+    checkSave {original with tabs=[a,"Work"];locations=original.locations.Add(z,a)} false
+    checkSave original true
+    checkSave original false
+    let fallback = GroupEditorForm(before,[],windows,None,desktops=EditorPages.single,previews=false,
+                                   commitDesktops=(fun _ _ _ -> failwith "Local fallback called the unavailable desktop manager"))
+    fallback.Save()
+    check fallback.IsClosed "An unsupported shell blocked ordinary local editing"
+    let interrupted = create()
+    try
+        interrupted.Show()
+        (plus interrupted).PerformClick()
+        interrupted.ObserveDesktop b
+        snd requests.[0] DesktopChangeFailed
+        check (interrupted.SystemDesktop=b && interrupted.ActiveDesktop=b && interrupted.Draft.groups=[second])
+              "A failed desktop creation swallowed an external desktop switch"
+        (plus interrupted).PerformClick()
+        interrupted.ObserveDesktop a
+        snd requests.[1] (DesktopUpdated {original with tabs=baseTabs@[d,""]})
+        check (interrupted.SystemDesktop=a && interrupted.ActiveDesktop=a && interrupted.Draft.groups=[first])
+              "A confirmed creation updated the desktop marker without following the external switch"
+    finally interrupted.Close()
+    requests.Clear()
     let editor = create()
     try
         editor.Show()
