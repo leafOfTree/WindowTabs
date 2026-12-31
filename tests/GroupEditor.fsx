@@ -571,6 +571,49 @@ let checkBackgroundSlide() =
             Application.DoEvents()
             check (held.Start() && not held.Stopped) "A long mouse press consumed the shell's switch timeout"
             held.Stop()
+            let previous hwnd = WinUserApi.GetWindow(hwnd,GetWindowConstants.GW_HWNDPREV)
+            let interruptOrder layer =
+                let flags = SetWindowPosFlags.SWP_NOACTIVATE ||| SetWindowPosFlags.SWP_NOMOVE ||| SetWindowPosFlags.SWP_NOSIZE
+                check (WinUserApi.SetWindowPos(background.Handle,editor.Handle,0,0,0,0,flags) && previous layer=background.Handle)
+                      "Could not insert a window behind the editor during the switch"
+            for repeated in [false;true] do
+                use back = new EditorDesktopSlide(editor.Handle,frame,[|screen|],shell.Handle,-1,(fun () -> true),fun _ -> None)
+                check (back.Start()) "Could not start a return slide"
+                let layer = back.Handle
+                interruptOrder layer
+                pumpUntil "The pending slide did not recover its position" (fun () -> back.Stopped || previous layer=editor.Handle)
+                check (not back.Stopped && editor.Bounds=frame && WinUserApi.GetForegroundWindow()<>layer)
+                      "A stacking change before the shell reply cancelled the return slide or disturbed the editor"
+                if repeated then
+                    interruptOrder layer
+                    pumpUntil "The renderer kept competing for stacking order" (fun () -> back.Stopped || previous layer=editor.Handle)
+                    check back.Stopped "The same pending slide tried to realign twice"
+                else
+                    let elapsed = Diagnostics.Stopwatch.StartNew()
+                    back.Complete true
+                    pumpUntil "The recovered return slide did not end" (fun () -> back.Stopped)
+                    check (elapsed.Elapsed.TotalMilliseconds>=EditorDesktopMotion.duration && editor.Bounds=frame)
+                          "The recovered return slide ended early or moved the editor"
+                check (not (WinUserApi.IsWindow layer)) "The return slide leaked its layer"
+            printfn "PASS: a return slide recovers one stacking change while waiting for the shell."
+
+            use overlay = new Form(FormBorderStyle=FormBorderStyle.None,StartPosition=FormStartPosition.Manual,
+                                   Bounds=Rectangle(area.Left+10,area.Top+10,200,36),Opacity=0.8,ShowInTaskbar=false)
+            overlay.Show()
+            editor.BringToFront()
+            Application.DoEvents()
+            use transient = make (fun () -> true)
+            check (transient.Start()) "Could not prepare a desktop with a temporary overlay"
+            let snapshot = EditorDesktopMotion.snapshot editor.Handle transient.Handle shell.Handle [|area|]
+            check (snapshot.[0] |> Array.exists(fun (hwnd,_,opaque) -> hwnd=overlay.Handle && not opaque))
+                  "The temporary overlay was missing or suppressed the windows behind it"
+            let elapsed = Diagnostics.Stopwatch.StartNew()
+            transient.Complete true
+            overlay.Close()
+            pumpUntil "A disappearing overlay left the slide running" (fun () -> transient.Stopped)
+            check (elapsed.Elapsed.TotalMilliseconds>=EditorDesktopMotion.duration && transient.Handle=IntPtr.Zero && editor.Bounds=frame)
+                  "A destroyed overlay cancelled the remaining desktop thumbnails"
+            printfn "PASS: the slide finishes when a temporary layered window disappears."
             for outcome in ["slide";"cancel";"focus";"timeout"] do
                 let mutable active = true
                 use slide = make (fun () -> active)

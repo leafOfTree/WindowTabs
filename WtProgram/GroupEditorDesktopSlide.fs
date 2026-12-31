@@ -174,7 +174,7 @@ module EditorDesktopMotion =
                     | _ -> yield hwnd,Win32Helper.GetVisibleWindowRectangle hwnd,style &&& WindowsExtendedStyles.WS_EX_LAYERED=0 }
 
     let private onMonitor (ordered:seq<IntPtr * Rectangle * bool>) (area:Rectangle) =
-        let visible = ResizeArray<IntPtr * Rectangle>()
+        let visible = ResizeArray<IntPtr * Rectangle * bool>()
         let covered = ResizeArray<Rectangle>()
         use source = ordered.GetEnumerator()
         let mutable full = false
@@ -182,7 +182,7 @@ module EditorDesktopMotion =
             let hwnd,rect,opaque = source.Current
             let part = Rectangle.Intersect(rect,area)
             if part.Width>0 && part.Height>0 && not (covered |> Seq.exists(fun r -> r.Contains part)) then
-                visible.Add(hwnd,rect)
+                visible.Add(hwnd,rect,opaque)
                 if opaque then
                     covered.Add part
                     full <- part=area
@@ -194,6 +194,7 @@ module EditorDesktopMotion =
 
     let windows editor layer shell area =
         onMonitor (candidates editor layer shell) area
+        |> Array.map(fun (hwnd,bounds,_) -> hwnd,bounds)
 
 /// Coalesce refreshes so the renderer never has a backlog of old frames.
 type EditorSlideClock(ui:IDispatcher,waitForFrame:(unit -> bool) option,tick:unit -> unit) =
@@ -250,6 +251,7 @@ type private SlidePart = Leaving | PendingEdge | Arriving
 
 type private SlideThumbnail = {
     handle: IntPtr
+    overlay: IntPtr option
     area: Rectangle
     bounds: Rectangle
     inset: Point
@@ -268,6 +270,7 @@ type EditorDesktopSlide(owner:IntPtr,origin:Rectangle,screens:Screen[],shell:Int
     let watch = Diagnostics.Stopwatch.StartNew()
     let mutable stopped = false
     let mutable confirmed = None
+    let mutable realigned = false
     let mutable displayChanged = false
     let mutable prepared = None
     let first = EditorDesktopMotion.progress 0.0 None
@@ -295,9 +298,18 @@ type EditorDesktopSlide(owner:IntPtr,origin:Rectangle,screens:Screen[],shell:Int
         WinUserApi.GetWindow(this.Handle,GetWindowConstants.GW_HWNDPREV)=owner &&
         Win32Helper.GetWindowRectangle(this.Handle)=canvas && not (WindowCloaking.IsCloaked this.Handle)
 
-    let registerMonitor incoming (screen:Screen) (sources:(IntPtr * Rectangle)[]) =
+    /// Explorer can insert a window between the editor and the layer before
+    /// replying. Restore only the layer, once, while the editor still has focus.
+    let aligned() =
+        if WinUserApi.GetWindow(this.Handle,GetWindowConstants.GW_HWNDPREV)=owner then true
+        elif realigned || confirmed.IsSome then false
+        else
+            realigned <- true
+            behind()
+
+    let registerMonitor incoming (screen:Screen) (sources:(IntPtr * Rectangle * bool)[]) =
         let area = screen.WorkingArea
-        let add part (hwnd,rect:Rectangle) =
+        let add part (hwnd,rect:Rectangle,opaque) =
             let mutable thumb = IntPtr.Zero
             if DwmApi.DwmRegisterThumbnail(this.Handle,hwnd,&thumb)<>0 then false else
             let mutable kept = false
@@ -311,7 +323,8 @@ type EditorDesktopSlide(owner:IntPtr,origin:Rectangle,screens:Screen[],shell:Int
                 match bounds with
                 | None -> false
                 | Some(r,inset) ->
-                    frames.Add {handle=thumb;area=area;bounds=r;inset=inset;part=part;last=None}
+                    let overlay = if opaque then None else Some hwnd
+                    frames.Add {handle=thumb;overlay=overlay;area=area;bounds=r;inset=inset;part=part;last=None}
                     kept <- true
                     true
             finally
@@ -319,7 +332,7 @@ type EditorDesktopSlide(owner:IntPtr,origin:Rectangle,screens:Screen[],shell:Int
         let background() =
             // Register both wallpaper edges before any applications. Only the
             // destination windows depend on the shell's reply.
-            let source = shell,Win32Helper.GetWindowRectangle shell
+            let source = shell,Win32Helper.GetWindowRectangle shell,true
             if add Leaving source then add Arriving source
             else
                 match wallpaper screen.Bounds with
@@ -328,7 +341,7 @@ type EditorDesktopSlide(owner:IntPtr,origin:Rectangle,screens:Screen[],shell:Int
                     backdrops.Add(area,screen.Bounds,image)
                     true
                 | _ -> false
-        let application ((_,bounds) as source) =
+        let application ((_,bounds,_) as source) =
             if incoming then add Arriving source else
             add Leaving source &&
             (not (EditorDesktopMotion.touchesEdge area bounds step) || add PendingEdge source)
@@ -376,7 +389,18 @@ type EditorDesktopSlide(owner:IntPtr,origin:Rectangle,screens:Screen[],shell:Int
             if DwmApi.DwmUpdateThumbnailProperties(thumb.handle,&props)<>0 then false else
             thumb.last <- frame
             true
-        paintWallpapers progress && (frames |> Seq.forall update)
+        let rec submit i =
+            if i=frames.Count then true else
+            let thumb = frames.[i]
+            if update thumb then submit (i+1)
+            // A destroyed layered window hid no other sources in the snapshot.
+            // A failed live source or a missing opaque window still ends the slide.
+            elif thumb.overlay |> Option.exists (WinUserApi.IsWindow >> not) then
+                DwmApi.DwmUnregisterThumbnail thumb.handle |> ignore
+                frames.RemoveAt i
+                submit i
+            else false
+        paintWallpapers progress && submit 0
 
     let tick() =
         try
@@ -385,8 +409,7 @@ type EditorDesktopSlide(owner:IntPtr,origin:Rectangle,screens:Screen[],shell:Int
                 match confirmed with
                 | None -> watch.ElapsedMilliseconds>=EditorDesktopMotion.waitLimit
                 | Some at -> ms-at>=EditorDesktopMotion.duration
-            if finished || not (stationary()) || WindowCloaking.IsCloaked this.Handle ||
-               WinUserApi.GetWindow(this.Handle,GetWindowConstants.GW_HWNDPREV)<>owner ||
+            if finished || not (stationary()) || WindowCloaking.IsCloaked this.Handle || not (aligned()) ||
                not (draw (EditorDesktopMotion.progress ms confirmed)) then this.Stop()
         with _ -> this.Stop()
     let clock = new EditorSlideClock(InvokerService.invoker,EditorDesktopMotion.compositor,fun () -> if not stopped then tick())

@@ -147,11 +147,15 @@ without overriding an application AppID. Explorer-only groups have no badge time
   at most one outstanding frame to the renderer STA. A 60 ms timer there checks
   for a stalled worker. A wait failure, missing signals or an older OS selects
   the 15 ms renderer timer for the rest of this slide. The outgoing desktop moves
-  up to 1% while Explorer responds. The clock stops and releases the layer
-  after 250 ms without confirmation or 210 ms after success. Interruption,
-  loss of focus, geometry change, cancellation, close or a failed frame on
-  either monitor stops it early. Secondary wallpaper preparation follows pin
-  notifications without polling. Standard builds use direct switching.
+  up to 1% while Explorer responds. If Explorer changes the stacking order
+  during that wait, the renderer can restore the layer behind the focused
+  editor once.
+  The clock stops and releases the layer after 250 ms without confirmation
+  or 210 ms after success. Interruption, loss of focus, geometry change,
+  cancellation, close or a failed frame on either monitor stops it early.
+  A failed thumbnail for a destroyed layered window drops out individually.
+  Pin notifications trigger secondary wallpaper preparation without polling.
+  Standard builds use direct switching.
 - [Stack dropdowns](../WtProgram/Shared/ThemedMenu.fs) fade in every 15 ms
   for 120 ms from opening. Closing or disposing the menu stops the fade.
   Both stack effects respect the Windows animation preference.

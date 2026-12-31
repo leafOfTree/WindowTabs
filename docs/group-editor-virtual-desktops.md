@@ -110,6 +110,10 @@ replaces the strip. Both pages and their windows use the same rounded
 boundary so two maximized windows meet without a gap.
 
 A non-activating, click-through tool window sits behind the editor.
+Explorer can insert a cloaked window between the two before confirming
+the switch. While the editor still has focus and its bounds are unchanged,
+the renderer can put the layer back behind it once. Another interruption
+or a change in stacking order after confirmation ends the slide.
 Its region joins all monitor work areas and excludes the entire editor
 rectangle, every taskbar and any gaps between monitors. One clock advances
 all displays by the same fraction of their own widths. The renderer samples
@@ -125,6 +129,10 @@ at its visible bounds. It measures the invisible border from the full
 window rectangle and adds that inset to the DWM source crop. This keeps
 the first frame aligned with the application, even when DWM reports only
 the visible size. The slide never moves the application windows.
+The renderer keeps the windows behind layered surfaces in the snapshot.
+If a temporary layered window closes during the slide and its thumbnail
+update fails, the renderer can discard that thumbnail alone. A failed
+update for a live window, opaque source or wallpaper ends the whole slide.
 
 Some shells expose just the primary monitor as a live desktop image.
 After pinning, a worker prepares secondary wallpapers from the shell's
