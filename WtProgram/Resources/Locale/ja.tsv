@@ -196,7 +196,7 @@ TabMenu.windowBehavior	ウィンドウの動作
 TabMenu.groupTopmost	グループを常に手前に表示
 TabMenu.keepWindowSizes	各ウィンドウのサイズと位置を保持
 TabMenu.transparentMode	グループ内の非アクティブなウィンドウを画面外に置く
-TabMenu.transparentModeNote	半透明のウィンドウに便利です。
+TabMenu.transparentModeNote	ウィンドウの影の重なりや、透明なウィンドウの背後に他のウィンドウが透けて見えるのを防ぎます。
 TabMenu.dragToPlace	タブを右ボタンでウィンドウの端に沿ってドラッグ
 TabMenu.dragToChangePosition	タブを右ボタンでウィンドウの別の端までドラッグ
 TabMenu.draggedPlace	カスタム位置

@@ -196,7 +196,7 @@ TabMenu.windowBehavior	Fensterverhalten
 TabMenu.groupTopmost	Gruppe immer im Vordergrund halten
 TabMenu.keepWindowSizes	Größe und Position jedes Fensters beibehalten
 TabMenu.transparentMode	Inaktive Fenster außerhalb des Bildschirms halten
-TabMenu.transparentModeNote	Nützlich für transparente Fenster.
+TabMenu.transparentModeNote	Verhindert überlagerte Schatten und das Durchscheinen anderer Fenster durch transparente Fenster.
 TabMenu.dragToPlace	Tab mit gedrückter rechter Maustaste am Fensterrand entlangziehen
 TabMenu.dragToChangePosition	Tab mit gedrückter rechter Maustaste an einen anderen Fensterrand ziehen
 TabMenu.draggedPlace	Benutzerdefinierte Position

@@ -196,7 +196,7 @@ TabMenu.windowBehavior	ลักษณะการทำงานของหน
 TabMenu.groupTopmost	ให้กลุ่มอยู่ด้านบนเสมอ
 TabMenu.keepWindowSizes	คงขนาดและตำแหน่งของแต่ละหน้าต่าง
 TabMenu.transparentMode	เก็บหน้าต่างที่ไม่ได้ใช้งานไว้นอกหน้าจอ
-TabMenu.transparentModeNote	มีประโยชน์สำหรับหน้าต่างโปร่งใส
+TabMenu.transparentModeNote	ป้องกันเงาหน้าต่างซ้อนกันและซ่อนหน้าต่างอื่นที่อยู่หลังหน้าต่างโปร่งใส
 TabMenu.dragToPlace	กดปุ่มขวาของเมาส์ค้างไว้แล้วลากแท็บไปตามขอบหน้าต่าง
 TabMenu.dragToChangePosition	กดปุ่มขวาของเมาส์ค้างไว้แล้วลากแท็บไปที่ขอบด้านอื่นของหน้าต่าง
 TabMenu.draggedPlace	ตำแหน่งที่กำหนดเอง

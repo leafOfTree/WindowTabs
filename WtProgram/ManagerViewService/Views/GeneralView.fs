@@ -10,6 +10,7 @@ type GeneralView() =
         SettingsBindings.choiceRow startup "restore-session" |> ignore
         let behaviour = SettingsUi.sectionCard table (tr Strings.General.tabBehavior)
         SettingsBindings.toggleRow behaviour "dim-inactive-groups"
+        SettingsBindings.toggleRow behaviour "keep-inactive-off-screen"
         let position = SettingsBindings.choiceRow behaviour "tab-position"
         let alignment = SettingsBindings.choiceRow behaviour "tab-alignment"
         let updateAlignmentLabels() =

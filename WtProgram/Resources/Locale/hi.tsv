@@ -196,7 +196,7 @@ TabMenu.windowBehavior	विंडो व्यवहार
 TabMenu.groupTopmost	समूह को हमेशा सबसे ऊपर रखें
 TabMenu.keepWindowSizes	प्रत्येक विंडो का आकार और स्थिति बनाए रखें
 TabMenu.transparentMode	निष्क्रिय विंडो को स्क्रीन के बाहर रखें
-TabMenu.transparentModeNote	पारदर्शी विंडो के लिए उपयोगी।
+TabMenu.transparentModeNote	परछाइयों को एक-दूसरे पर पड़ने से रोकता है और पारदर्शी विंडो के पीछे की अन्य विंडो छिपाता है।
 TabMenu.dragToPlace	माउस का दायाँ बटन दबाए रखकर टैब को विंडो के किनारे के साथ-साथ खींचें
 TabMenu.dragToChangePosition	माउस का दायाँ बटन दबाए रखकर टैब को विंडो के किसी दूसरे किनारे तक खींचें
 TabMenu.draggedPlace	कस्टम स्थान

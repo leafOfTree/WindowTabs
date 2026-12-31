@@ -196,7 +196,7 @@ TabMenu.windowBehavior	窗口行为
 TabMenu.groupTopmost	分组置顶
 TabMenu.keepWindowSizes	保留各窗口的大小和位置
 TabMenu.transparentMode	将同组后台窗口移出屏幕
-TabMenu.transparentModeNote	适合透明窗口。
+TabMenu.transparentModeNote	避免窗口阴影叠加，也能防止透明窗口透出同组的其他窗口。
 TabMenu.dragToPlace	按住鼠标右键，沿窗口边缘拖动标签
 TabMenu.dragToChangePosition	按住鼠标右键，将标签拖到窗口的另一条边
 TabMenu.draggedPlace	自定义位置

@@ -196,7 +196,7 @@ TabMenu.windowBehavior	Venstergedrag
 TabMenu.groupTopmost	Groep altijd op de voorgrond houden
 TabMenu.keepWindowSizes	Grootte en positie van elk venster behouden
 TabMenu.transparentMode	Inactieve vensters buiten het scherm houden
-TabMenu.transparentModeNote	Handig voor transparante vensters.
+TabMenu.transparentModeNote	Voorkomt overlappende schaduwen en houdt andere vensters achter transparante vensters uit beeld.
 TabMenu.dragToPlace	Sleep een tabblad met de rechtermuisknop ingedrukt langs de vensterrand
 TabMenu.dragToChangePosition	Sleep een tabblad met de rechtermuisknop ingedrukt naar een andere vensterrand
 TabMenu.draggedPlace	Aangepaste positie

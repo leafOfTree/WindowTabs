@@ -196,7 +196,7 @@ TabMenu.windowBehavior	Zachowanie okien
 TabMenu.groupTopmost	Zawsze wyświetlaj grupę na wierzchu
 TabMenu.keepWindowSizes	Zachowaj rozmiar i położenie każdego okna
 TabMenu.transparentMode	Utrzymuj nieaktywne okna poza ekranem
-TabMenu.transparentModeNote	Przydatne w przypadku przezroczystych okien.
+TabMenu.transparentModeNote	Zapobiega nakładaniu się cieni i prześwitywaniu innych okien przez przezroczyste okna.
 TabMenu.dragToPlace	Przytrzymaj prawy przycisk myszy i przeciągnij kartę wzdłuż krawędzi okna
 TabMenu.dragToChangePosition	Przytrzymaj prawy przycisk myszy i przeciągnij kartę do innej krawędzi okna
 TabMenu.draggedPlace	Położenie niestandardowe

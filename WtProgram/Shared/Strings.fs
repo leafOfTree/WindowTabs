@@ -666,6 +666,7 @@ module Strings =
         let dimInactiveGroups = { caption=loc "Settings.dimInactiveGroups.caption"
                                   description=loc "Settings.dimInactiveGroups.description"
                                   keywords=loc "Settings.dimInactiveGroups.keywords" }
+        let inactiveOffScreen = { caption=TabMenu.transparentMode; description=TabMenu.transparentModeNote; keywords=TabMenu.windowBehavior }
         /// Said as what it does, in the page's own word for them, as its per-app command is; a
         /// search for mouse gestures finds it by its keywords.
         let mouseGestures = { caption=loc "Settings.mouseGestures.caption"
@@ -1780,7 +1781,7 @@ module Strings =
         let groupTopmost = { caption=loc "Commands.groupTopmost.caption"; description=loc "Commands.groupTopmost.description"; keywords=loc "Commands.groupTopmost.keywords" }
         let keepWindowSizes = { caption=TabMenu.keepWindowSizes; description=loc "Commands.keepWindowSizes.description"
                                 keywords=loc "Commands.keepWindowSizes.keywords" }
-        let inactiveOffScreen = { caption=TabMenu.transparentMode; description=TabMenu.transparentModeNote; keywords=TabMenu.windowBehavior }
+        let inactiveOffScreen = { Settings.inactiveOffScreen with caption=forThisGroup TabMenu.transparentMode "" }
         let groupTabPosition = { caption=forThisGroup Settings.tabPosition.caption "…"; description=groupNote; keywords=loc "Commands.groupTabPosition.keywords" }
         let groupTabAlignment = { caption=forThisGroup Settings.tabAlignment.caption "…"; description=groupNote; keywords=loc "Commands.groupTabAlignment.keywords" }
         let stackByApp = { caption=TabMenu.stackByApp; description=groupNote; keywords=Settings.tabStacking.caption }

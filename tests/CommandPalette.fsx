@@ -1134,6 +1134,10 @@ let main() =
                 let command = (Commands.find id).Value
                 palettePage.entries |> List.find(fun entry -> entry.title=tr command.text.caption)
             let keep,hide = behaviorRow keepId,behaviorRow hideId
+            let globalHide = behaviorRow "toggle-keep-inactive-off-screen"
+            for entry in [hide;globalHide] do
+                note (TabSearch.matches "shadow" entry && TabSearch.matches "阴影" entry)
+                     "Window shadow settings were missing from palette search"
             let turn id row =
                 commandsRun.Add id |> ignore
                 match palettePage.choose row with Stay -> () | _ -> issues.Add(id+" closed the palette")

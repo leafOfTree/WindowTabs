@@ -46,6 +46,7 @@ type SettingsRec = {
     appearance: AppearancePreferences
     runAtStartup: bool
     hideInactiveTabs: bool
+    keepInactiveOffScreen: bool
     /// Tabs without titles, in every group until a group's tab menu chooses otherwise.
     showIconsOnly: bool
     tabStacking: string

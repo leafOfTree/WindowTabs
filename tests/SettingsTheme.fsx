@@ -1051,6 +1051,7 @@ let main() =
         checkMinimalDefaults()
         check (api.getValue("runAtStartup")=box true) "Fresh installs lost their existing startup default"
         check (api.getValue("hideInactiveTabs")=box true) "Fresh installs lost their existing inactive-group default"
+        check (api.getValue("keepInactiveOffScreen")=box false) "Off-screen placement should be opt-in"
         check (api.getValue("enableTabbingByDefault")=box true) "Fresh installs lost the core tabbing feature"
         let defaults = api.root.DeepClone() :?> JObject
         api.setValue("showTabsOnSwitch",box false)

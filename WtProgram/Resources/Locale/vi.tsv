@@ -196,7 +196,7 @@ TabMenu.windowBehavior	Hoạt động của cửa sổ
 TabMenu.groupTopmost	Luôn hiển thị nhóm trên cùng
 TabMenu.keepWindowSizes	Giữ nguyên kích thước và vị trí của từng cửa sổ
 TabMenu.transparentMode	Giữ các cửa sổ không hoạt động ở ngoài màn hình
-TabMenu.transparentModeNote	Hữu ích cho cửa sổ trong suốt.
+TabMenu.transparentModeNote	Tránh bóng cửa sổ chồng lên nhau và ẩn các cửa sổ khác phía sau cửa sổ trong suốt.
 TabMenu.dragToPlace	Giữ nút chuột phải và kéo thẻ dọc theo mép cửa sổ
 TabMenu.dragToChangePosition	Giữ nút chuột phải và kéo thẻ đến một mép khác của cửa sổ
 TabMenu.draggedPlace	Vị trí tùy chỉnh

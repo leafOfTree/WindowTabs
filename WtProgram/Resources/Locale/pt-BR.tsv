@@ -196,7 +196,7 @@ TabMenu.windowBehavior	Comportamento das janelas
 TabMenu.groupTopmost	Manter o grupo sempre em primeiro plano
 TabMenu.keepWindowSizes	Manter o tamanho e a posição de cada janela
 TabMenu.transparentMode	Manter janelas inativas fora da tela
-TabMenu.transparentModeNote	Útil para janelas transparentes.
+TabMenu.transparentModeNote	Evita a sobreposição de sombras e que outras janelas apareçam atrás das transparentes.
 TabMenu.dragToPlace	Com o botão direito pressionado, arraste uma aba ao longo da borda da janela
 TabMenu.dragToChangePosition	Com o botão direito pressionado, arraste uma aba até outra borda da janela
 TabMenu.draggedPlace	Posição personalizada

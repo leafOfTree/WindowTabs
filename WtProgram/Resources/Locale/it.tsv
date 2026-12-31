@@ -196,7 +196,7 @@ TabMenu.windowBehavior	Comportamento delle finestre
 TabMenu.groupTopmost	Mantieni il gruppo in primo piano
 TabMenu.keepWindowSizes	Mantieni dimensioni e posizione di ogni finestra
 TabMenu.transparentMode	Mantieni le finestre inattive fuori dallo schermo
-TabMenu.transparentModeNote	Utile per le finestre trasparenti.
+TabMenu.transparentModeNote	Evita che le ombre si sovrappongano e che altre finestre siano visibili dietro quelle trasparenti.
 TabMenu.dragToPlace	Tieni premuto il pulsante destro e trascina una scheda lungo il bordo della finestra
 TabMenu.dragToChangePosition	Tieni premuto il pulsante destro e trascina una scheda su un altro bordo della finestra
 TabMenu.draggedPlace	Posizione personalizzata

@@ -1561,6 +1561,11 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
                     this.updateGroupFrame()))
         exitedEvent.Publish.Add(fun _ -> borderSubscription.Dispose())
         bordersEnabled <- Services.settings.getValue "showGroupBorders" :?> bool
+        let offScreenSubscription = Services.settings.notifyValue "keepInactiveOffScreen" (fun value ->
+            this.invokeAsync(fun () ->
+                if not isDestroyed.value then this.transparentMode <- unbox value))
+        exitedEvent.Publish.Add(fun _ -> offScreenSubscription.Dispose())
+        transparentModeChosen <- Services.settings.getValue "keepInactiveOffScreen" :?> bool
         let appColorsSubscription = Services.settings.notifyValue "appTabColors" (fun _ ->
             this.invokeAsync(fun() -> if not isDestroyed.value then this.refreshTabColors()))
         exitedEvent.Publish.Add(fun _ -> appColorsSubscription.Dispose())

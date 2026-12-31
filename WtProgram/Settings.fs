@@ -205,6 +205,7 @@ type Settings(isStandAlone, ?saveDelay:int) as this =
                         tabSearchScope = settingsJson.getString("tabSearchScope").def(SettingsCatalog.tabSearchScopeDefault) |> SettingsCatalog.normalizeTabSearchScope
                         runAtStartup = settingsJson.getBool("runAtStartup").def(SettingsCatalog.toggleDefault "runAtStartup" hasExistingSettings)
                         hideInactiveTabs = settingsJson.getBool("hideInactiveTabs").def(SettingsCatalog.toggleDefault "hideInactiveTabs" hasExistingSettings)
+                        keepInactiveOffScreen = settingsJson.getBool("keepInactiveOffScreen").def(SettingsCatalog.toggleDefault "keepInactiveOffScreen" hasExistingSettings)
                         showIconsOnly = settingsJson.getBool("showIconsOnly").def(SettingsCatalog.toggleDefault "showIconsOnly" hasExistingSettings)
                         groupBorderStyle =
                             let style = BorderSettings.read settingsJson.["groupBorderStyle"] |> Option.defaultValue GroupBorderStyle.Default
@@ -368,6 +369,7 @@ type Settings(isStandAlone, ?saveDelay:int) as this =
             settingsJson.setObject("tabColorSources",AppearanceJson.writeSources settings.appearance.colorSources)
             settingsJson.setBool("runAtStartup", settings.runAtStartup)
             settingsJson.setBool("hideInactiveTabs", settings.hideInactiveTabs)
+            settingsJson.setBool("keepInactiveOffScreen", settings.keepInactiveOffScreen)
             settingsJson.setBool("showIconsOnly", settings.showIconsOnly)
             settingsJson.["groupBorderStyle"] <- BorderSettings.write settings.groupBorderStyle
             settingsJson.setString("unifiedBackground", settings.unifiedBackground)
