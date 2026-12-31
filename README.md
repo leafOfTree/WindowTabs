@@ -244,9 +244,9 @@ right-drag asks, and **Ctrl + Z** in Explorer undoes it.
   [desktop tab](https://windowtabs.app/guide/edit.html#desktops) to switch desktops
   with the editor. Drag a window tab or the blank part of a group row onto a desktop
   tab to move one window or the whole group on **Save**. Use **+** to create a
-  desktop or right-click a desktop tab to remove it. Only verified empty
-  desktops skip the confirmation. Scroll over the bar to see more tabs.
-  Desktop creation and removal take effect immediately and keep your group edits.
+  desktop or right-click a desktop tab to remove it. Removal takes effect
+  immediately and moves open windows to a neighboring desktop. Both actions
+  preserve unsaved group edits. Scroll over the bar to see more tabs.
 - **Workspaces:** save groups and window positions, then restore them onto open windows;
   apps that are not running can be launched and their windows restored. **Save workspace**
   and **Restore workspace** have no shortcuts by default; assign them with

@@ -20,7 +20,7 @@ Même si les onglets sont désactivés pour une application, vous pouvez ajouter
 
 Si votre version de Windows le permet, les onglets des bureaux apparaissent sous la barre d’outils. Le soulignement indique le bureau Windows actuel. Le fond coloré indique la page en cours de modification. Chaque onglet affiche le nombre de groupes ou, en l’absence de groupes, le nombre de fenêtres non groupées ou la mention **Vide**.
 
-Faites défiler la barre avec la molette pour voir plus d’onglets sans changer de bureau. Cliquez sur **+** pour créer un bureau. Pour en supprimer un, faites un clic droit sur son onglet et choisissez **Supprimer le bureau**. La suppression se fait sans confirmation uniquement si l’application a vérifié que le bureau est vide. Ces actions prennent effet immédiatement dans Windows. Les modifications des groupes non enregistrées sont conservées. Vous ne pouvez pas supprimer le dernier bureau.
+Faites défiler la barre avec la molette pour voir plus d’onglets sans changer de bureau. Cliquez sur **+** pour créer un bureau. Pour en supprimer un, faites un clic droit sur son onglet et choisissez **Supprimer le bureau**. Windows supprime le bureau sans demander de confirmation et déplace les fenêtres ouvertes vers un bureau voisin. Ces actions prennent effet immédiatement dans Windows. Les modifications des groupes non enregistrées sont conservées. Vous ne pouvez pas supprimer le dernier bureau.
 
 Sur les versions compatibles de Windows 11, double-cliquez sur le nom du bureau pour le modifier. Pour le renommer sans y accéder, faites un clic droit sur son onglet et choisissez **Renommer le bureau**. Appuyez sur **Entrée** pour le changer immédiatement dans Windows ou sur **Échap** pour annuler.
 

@@ -175,8 +175,11 @@ type private EditorDesktopArrow(step:int) =
 type EditorDesktopBar(desktops:EditorDesktops,body:Font,hint:Font,canRename:bool,canManage:bool) as this =
     inherit Panel()
     let scale = Dpi.scale
+    let leading = scale 32
     let mutable items : (Guid * EditorDesktopButton) list = []
     let chosen = Event<Guid>()
+    let pressed = Event<Guid>()
+    let released = Event<Guid>()
     let rename = Event<Guid * string * string>()
     let context = Event<Guid * Point>()
     let plus = CustomIcon(fun g r color ->
@@ -250,7 +253,11 @@ type EditorDesktopBar(desktops:EditorDesktops,body:Font,hint:Font,canRename:bool
     let makeButton id number title =
         let b = new EditorDesktopButton(id,number,title,body,hint)
         b.Click.Add(fun _ -> if editing.IsNone then chosen.Trigger id)
-        b.MouseDown.Add(fun e -> if e.Button=MouseButtons.Left && e.Clicks=2 then edit id b)
+        b.MouseDown.Add(fun e ->
+            if e.Button=MouseButtons.Left then
+                if e.Clicks=2 then edit id b
+                elif editing.IsNone then pressed.Trigger id)
+        b.MouseCaptureChanged.Add(fun _ -> if not b.Capture then released.Trigger id)
         if canManage || canRename then
             b.MouseUp.Add(fun e ->
                 if e.Button=MouseButtons.Right && b.ClientRectangle.Contains e.Location then
@@ -295,10 +302,20 @@ type EditorDesktopBar(desktops:EditorDesktops,body:Font,hint:Font,canRename:bool
         nameBox.Leave.Add(fun _ -> finishName false false)
         setTabs desktops.tabs
 
-    static member ConfirmRemoval owner message =
-        let action = tr Strings.GroupEditor.removeDesktop
-        use dialog = new SettingsAlertDialog(AlertKind.Warning,action,message,true,action)
-        dialog.ShowDialog(Control.FromHandle(owner))=DialogResult.OK
+    // The monitor labels the whole strip. It never moves with selection or takes a drop.
+    override this.OnPaint(e) =
+        base.OnPaint(e)
+        let p = SettingsColors.current()
+        let ink = if SystemInformation.HighContrast then p.text else p.muted
+        let size = scale 16
+        let x,y = (leading-size)/2,(scale 32-size)/2
+        let box = Rectangle(x,y,size,size)
+        if not (UiFace.glyph e.Graphics 0xE7F4 (RectangleF.op_Implicit box) ink) then
+            use pen = new Pen(ink,float32 (scale 1))
+            let middle = x+size/2
+            e.Graphics.DrawRectangle(pen,x,y+scale 1,size-1,scale 10)
+            e.Graphics.DrawLine(pen,middle,y+scale 11,middle,y+scale 14)
+            e.Graphics.DrawLine(pen,middle-scale 4,y+scale 14,middle+scale 4,y+scale 14)
 
     member _.Titles = items |> List.map(fun (id,b) -> id,b.Text)
     member _.RawTitles = items |> List.map(fun (id,b) -> id,b.Original)
@@ -328,8 +345,9 @@ type EditorDesktopBar(desktops:EditorDesktops,body:Font,hint:Font,canRename:bool
     member private _.Arrange(reveal) =
         if not items.IsEmpty then
             let gap,side = scale 6,scale 32
-            let minimum = scale 136+gap
-            let available = this.Width-(if canManage then scale 32+gap else 0)
+            // Leave room for two drop targets even on a 420 px strip with both arrows.
+            let minimum = scale 128+gap
+            let available = this.Width-leading-(if canManage then side+gap else 0)
             let overflow = items.Length*minimum>available+gap
             let room = if overflow then available-2*(side+gap) else available
             capacity <- if overflow then max 1 ((room+gap)/minimum) else items.Length
@@ -338,14 +356,15 @@ type EditorDesktopBar(desktops:EditorDesktops,body:Font,hint:Font,canRename:bool
                 let index = items |> List.findIndex(fun (id,_) -> id=active)
                 first <- min index (max first (index-capacity+1))
             first <- max 0 (min first (items.Length-capacity))
-            left.Bounds <- Rectangle(0,0,side,scale 32)
-            right.Bounds <- Rectangle(available-side,0,side,scale 32)
-            add.Bounds <- Rectangle((if overflow then available+gap else items.Length*(width+gap)),0,scale 32,scale 32)
+            left.Bounds <- Rectangle(leading,0,side,side)
+            right.Bounds <- Rectangle(leading+available-side,0,side,side)
+            let addX = if overflow then available+gap else items.Length*(width+gap)
+            add.Bounds <- Rectangle(leading+addX,0,side,side)
             // Keep both slots reserved during overflow so the tabs stay under the pointer.
             left.Visible <- overflow && first>0
             right.Visible <- overflow && first+capacity<items.Length
             for i,(_,b) in List.indexed items do
-                let x = (if overflow then side+gap else 0)+(i-first)*(width+gap)
+                let x = leading+(if overflow then side+gap else 0)+(i-first)*(width+gap)
                 let visible = i>=first && i<first+capacity
                 b.Bounds <- if visible then Rectangle(x,0,width,scale 32) else Rectangle.Empty
                 b.Visible <- visible
@@ -380,6 +399,8 @@ type EditorDesktopBar(desktops:EditorDesktops,body:Font,hint:Font,canRename:bool
         update()
 
     member _.Choose = chosen.Publish
+    member _.Pressed = pressed.Publish
+    member _.Released = released.Publish
     member _.Step(direction:int,preview:Guid -> unit) =
         if not items.IsEmpty then
             let i = items |> List.findIndex(fun (id,_) -> id=active)

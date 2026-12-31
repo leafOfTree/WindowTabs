@@ -1,9 +1,7 @@
 using System;
 using System.Collections.Concurrent;
-using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using System.Text;
-using System.Threading;
 using System.Threading.Tasks;
 
 namespace Bemo
@@ -68,34 +66,6 @@ namespace Bemo
             {
                 if (desktops == null) desktops = (IVirtualDesktopManager)new VirtualDesktopManager();
                 return desktops.GetWindowDesktopId(hwnd, out desktopId) == 0 && IsConcreteDesktopId(desktopId);
-            }
-            catch (COMException) { return false; }
-            catch (InvalidCastException) { return false; }
-        }
-
-        /// <summary>Check the live shell before removing an apparently empty desktop.
-        /// Include minimized windows, taskbar proxies and apps the editor filters out.</summary>
-        public static bool IsDesktopEmpty(Guid desktopId, IntPtr editor, CancellationToken cancellation)
-        {
-            if (!IsConcreteDesktopId(desktopId) || editor == IntPtr.Zero || cancellation.IsCancellationRequested)
-                return false;
-            try
-            {
-                // Snapshot first. Don't make blocking shell calls from the enumeration callback.
-                var windows = new List<IntPtr>();
-                if (!WinUserApi.EnumWindows((hwnd, _) => { windows.Add(hwnd); return true; }, IntPtr.Zero)
-                    || !windows.Remove(editor)) return false;
-                if (desktops == null) desktops = (IVirtualDesktopManager)new VirtualDesktopManager();
-                foreach (var hwnd in windows)
-                {
-                    if (cancellation.IsCancellationRequested) return false;
-                    int hr = desktops.GetWindowDesktopId(hwnd, out var id);
-                    // Unregistered windows have no desktop of their own. An owned
-                    // window's taskbar root is checked separately in the same list.
-                    if (hr == TYPE_E_ELEMENTNOTFOUND) continue;
-                    if (hr != 0 || id == desktopId) return false;
-                }
-                return !cancellation.IsCancellationRequested;
             }
             catch (COMException) { return false; }
             catch (InvalidCastException) { return false; }

@@ -1698,6 +1698,9 @@ let main() =
                 group.flashTab(Tab(hwnd),false)
                 check (icon()=before) "Stopping a flash replaced the combined taskbar icon")
             let cloakTarget = onGroup permissionProbe (fun group -> group.topWindow)
+            let combinedButton = owner (owner permissionHandles.[1])
+            let combinedIcon() = Win32Helper.GetWindowIcon(combinedButton,IconTypeCodes.ICON_BIG)
+            let beforeCloak = combinedIcon()
             let mutable cloak = 1
             check (DwmApi.DwmSetWindowAttribute(cloakTarget,13,&cloak,4)=0) "Could not cloak input-isolation fixture"
             try
@@ -1708,6 +1711,8 @@ let main() =
                 DwmApi.DwmSetWindowAttribute(cloakTarget,13,&cloak,4) |> ignore
             onGroup permissionProbe (fun group -> group.main(cloakTarget,WinEvent.EVENT_OBJECT_UNCLOAKED))
             pumpUntil "An uncloaked application did not restore its tab strip" (fun () -> onGroup permissionProbe (fun group -> group.ts.visible))
+            check (owner (owner permissionHandles.[1])=combinedButton && combinedIcon()=beforeCloak)
+                  "An app cloaking its own window replaced the group's button or icon"
             Win32Helper.SetWindowAppId(first,"WindowTabs.Tests.Changed")
             onGroup permissionProbe (fun _ -> compatible <- false;permissionPlugin.onZorderChanged())
             check (hasBit first && isNull(Win32Helper.GetWindowAppId second))
@@ -3201,6 +3206,46 @@ let main() =
                         cleared && not (WinUserApi.IsWindow hwnd)
                 let hostCleared,remainingCleared =
                     use groupButton = new TaskBarButton(info ["a";"b";"c"])
+                    let hwnd = groupButton.window.hwnd
+                    // Read the icons stored by Windows, bypassing the proxy's WM_GETICON handler.
+                    let nativeIcon (kind:int) = WinUserApi.DefWindowProc(hwnd,WindowMessages.WM_GETICON,IntPtr kind,IntPtr.Zero)
+                    let initial = nativeIcon 1
+                    check (initial<>0 && nativeIcon 0=initial) "The combined button was missing a native icon"
+                    let firstBar,otherBar = IntPtr 11,IntPtr 12
+                    check (not (TaskbarRegistration.mirroredOn firstBar IntPtr.Zero hwnd) &&
+                           not (TaskbarRegistration.mirroredOn firstBar firstBar hwnd))
+                          "A single taskbar triggered a mirrored button repair"
+                    let original = groupButton.window.bounds
+                    for display in Screen.AllScreens do
+                        let at = display.WorkingArea.Location
+                        groupButton.window.move(Rect(Pt(at.X,at.Y),Sz(160,100)))
+                        check (TaskbarRegistration.mirroredOn firstBar otherBar hwnd)
+                              (sprintf "A visible group on %s could not renew its other taskbar copy" display.DeviceName)
+                    groupButton.window.move original
+                    let mutable renewals = 0
+                    use desktopReturn = new TaskbarRegistration.DesktopReturn(fun () -> renewals <- renewals+1)
+                    desktopReturn.Observe false
+                    desktopReturn.Observe true
+                    for _ in 1..12 do desktopReturn.Observe false
+                    pumpUntil "Returning to the desktop missed the group" (fun () -> renewals=1)
+                    for _ in 1..3 do
+                        WinUserApi.SendMessage(hwnd,TaskbarPreview.buttonCreated,IntPtr.Zero,IntPtr.Zero) |> ignore
+                        desktopReturn.Observe false
+                    let mutable cancelled = 0
+                    use leaving = new TaskbarRegistration.DesktopReturn(fun () -> cancelled <- cancelled+1)
+                    leaving.Observe true
+                    leaving.Observe false
+                    leaving.Observe true
+                    use moving = new TaskbarRegistration.DesktopReturn(fun () -> cancelled <- cancelled+1)
+                    moving.Observe true
+                    moving.Observe false
+                    moving.Reset()
+                    let mutable elapsed = false
+                    use delay = new CoalescedAction(240,fun () -> elapsed <- true)
+                    delay.Request()
+                    pumpUntil "Desktop return did not settle" (fun () -> elapsed)
+                    check (cancelled=0 && renewals=1 && nativeIcon 1=initial && nativeIcon 0=initial)
+                          "A duplicate, cancelled or recreated button renewed the group again"
                     let watch key = observeAppId (groupButton.tryTabWindow key).Value.hwnd
                     let removed = watch "c"
                     groupButton.update(info ["a";"b"])

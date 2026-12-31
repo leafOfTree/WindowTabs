@@ -23,6 +23,7 @@
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
     <WarningLevel>3</WarningLevel>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <DefineConstants Condition="'$(DesktopSlidePreview)' == 'true'">$(DefineConstants);DESKTOP_SLIDE_PREVIEW</DefineConstants>
   </PropertyGroup>
 
   <PropertyGroup Condition="'$(Configuration)' == 'Debug'">
@@ -194,6 +195,7 @@
     <Compile Include="GroupEditorPreview.fs" />
     <Compile Include="GroupEditorStacks.fs" />
     <Compile Include="GroupEditorDesktops.fs" />
+    <Compile Include="GroupEditorDesktopSlide.fs" />
     <Compile Include="GroupEditorDesktopBar.fs" />
     <Compile Include="GroupEditor.fs" />
     <Compile Include="WindowCustomizations.fs" />

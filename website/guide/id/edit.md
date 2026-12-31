@@ -20,7 +20,7 @@ Jika tab dinonaktifkan untuk suatu aplikasi, Anda tetap bisa menambahkan jendela
 
 Pada versi Windows yang didukung, tab desktop muncul di bawah bilah alat. Garis bawah menandai desktop Windows saat ini. Warna latar menandai halaman yang sedang diedit. Setiap tab menampilkan jumlah grup. Jika tidak ada grup, tab menampilkan jumlah jendela tanpa grup atau tulisan **Kosong**.
 
-Gulirkan roda mouse di atas bilah untuk melihat tab lain tanpa berpindah desktop. Klik **+** untuk membuat desktop. Untuk menghapusnya, klik kanan tab lalu pilih **Hapus desktop**. Hanya desktop yang sudah dipastikan kosong yang dihapus tanpa konfirmasi. Kedua tindakan ini langsung berlaku di Windows. Perubahan grup yang belum disimpan tetap ada. Desktop terakhir tidak dapat dihapus.
+Gulirkan roda mouse di atas bilah untuk melihat tab lain tanpa berpindah desktop. Klik **+** untuk membuat desktop. Untuk menghapusnya, klik kanan tab lalu pilih **Hapus desktop**. Windows menghapus desktop tanpa meminta konfirmasi dan memindahkan jendela yang terbuka ke desktop di sebelahnya. Kedua tindakan ini langsung berlaku di Windows. Perubahan grup yang belum disimpan tetap ada. Desktop terakhir tidak dapat dihapus.
 
 Pada versi Windows 11 yang didukung, klik dua kali nama desktop untuk mengeditnya. Untuk mengganti nama tanpa berpindah desktop, klik kanan tab lalu pilih **Ganti nama desktop**. Tekan **Enter** untuk langsung mengubah nama di Windows atau **Esc** untuk membatalkan.
 

@@ -20,7 +20,7 @@ If tabs are off for an app, you can still add a window from that app temporarily
 
 On supported versions of Windows, desktop tabs appear below the toolbar. The underline marks your current Windows desktop. The highlighted tab shows the page you're editing. Each tab shows its group count. If it has no groups, it shows the number of ungrouped windows or **Empty**.
 
-Scroll over the bar to see more tabs without switching desktops. Click **+** to create a desktop. To remove one, right-click its tab and choose **Remove desktop**. Only a verified empty desktop is removed without confirmation. Changes take effect immediately in Windows and keep your unsaved group edits. You can’t remove the last desktop.
+Scroll over the bar to see more tabs without switching desktops. Click **+** to create a desktop. To remove one, right-click its tab and choose **Remove desktop**. Windows removes the desktop without asking for confirmation and moves its open windows to a neighboring desktop. Changes take effect immediately in Windows and keep your unsaved group edits. You can’t remove the last desktop.
 
 On supported versions of Windows 11, double-click a desktop name to edit it. To rename a desktop without switching to it, right-click its tab and choose **Rename desktop**. Press **Enter** to rename the desktop in Windows immediately or **Esc** to cancel.
 

@@ -20,7 +20,7 @@ Anche se le schede sono disattivate per un’app, puoi aggiungere temporaneament
 
 Nelle versioni di Windows supportate, sotto la barra degli strumenti appaiono le schede dei desktop. La sottolineatura indica il desktop Windows attuale e lo sfondo evidenzia la pagina in modifica. Ogni scheda mostra il numero di gruppi. Se non ci sono gruppi, mostra il numero di finestre non raggruppate o la dicitura **Vuoto**.
 
-Usa la rotellina sulla barra per vedere altre schede senza cambiare desktop. Fai clic su **+** per creare un desktop. Per rimuoverlo, fai clic con il pulsante destro sulla scheda e scegli **Rimuovi desktop**. La conferma viene saltata solo se il desktop risulta vuoto dopo la verifica. Le due operazioni hanno effetto immediato in Windows e mantengono le modifiche ai gruppi non ancora salvate. Non puoi rimuovere l’ultimo desktop.
+Usa la rotellina sulla barra per vedere altre schede senza cambiare desktop. Fai clic su **+** per creare un desktop. Per rimuoverlo, fai clic con il pulsante destro sulla scheda e scegli **Rimuovi desktop**. Windows rimuove il desktop senza chiedere conferma e sposta le finestre aperte su un desktop adiacente. Le due operazioni hanno effetto immediato in Windows e mantengono le modifiche ai gruppi non ancora salvate. Non puoi rimuovere l’ultimo desktop.
 
 Nelle versioni compatibili di Windows 11, fai doppio clic sul nome del desktop per modificarlo. Per rinominare un desktop senza passare a quel desktop, fai clic con il pulsante destro sulla scheda e scegli **Rinomina desktop**. Premi **Invio** per cambiarlo subito in Windows o **Esc** per annullare.
 

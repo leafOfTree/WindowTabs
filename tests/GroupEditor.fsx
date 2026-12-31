@@ -297,9 +297,9 @@ let checkDesktopRename() =
     let writes = ResizeArray<Guid * string * string * CancellationToken * (string option -> unit)>()
     let rename id current name token done' = writes.Add(id,current,name,token,done')
     let switches = ResizeArray<Guid * (Guid option -> unit)>()
-    let visit _ id _ done' = switches.Add(id,done')
+    let visit _ id _ _ done' = switches.Add(id,done')
     let create request =
-        let manage = {confirm=(fun _ _ -> failwith "Unexpected removal");change=(fun _ _ _ _ -> failwith "Unexpected desktop change")}
+        let manage _ _ _ _ = failwith "Unexpected desktop change"
         let editor = GroupEditorForm(draft,[],windows,None,desktops=desktops,manageDesktops=manage,previews=false,switchDesktop=visit,?renameDesktop=request)
         editor.Show()
         Application.DoEvents()
@@ -411,6 +411,386 @@ let checkDesktopRename() =
     fallback.Close()
     printfn "PASS: inline desktop editing, duplicate names, shell confirmation, failure and cancellation."
 
+[<Runtime.InteropServices.DllImport("gdi32.dll")>]
+extern uint32 GetPixel(IntPtr dc,int x,int y)
+
+let checkSlideClock() =
+    let ui = InvokerService.invoker :> IDispatcher
+    for wait in [None; Some(fun () -> false); Some(fun () -> raise (EntryPointNotFoundException()))] do
+        let mutable frames = 0
+        use clock = new EditorSlideClock(ui,wait,fun () ->
+            check ui.CheckAccess "An animation frame left the editor STA"
+            frames <- frames+1)
+        clock.Start()
+        pumpUntil "No timer fallback for a missing compositor clock" (fun () -> frames>=2)
+    let mutable signals = 0
+    let mutable pulses = 0
+    let pulse() =
+        Thread.Sleep 8
+        Interlocked.Increment(&signals) |> ignore
+        true
+    do
+        use clock = new EditorSlideClock(ui,Some pulse,fun () ->
+            check ui.CheckAccess "The compositor worker tried to draw a frame"
+            pulses <- pulses+1)
+        clock.Start()
+        pumpUntil "The compositor clock never drove the slide" (fun () -> pulses>=3)
+        check (Volatile.Read(&signals)>=3) "The timer ran ahead of compositor signals"
+    // Hold the UI thread until a frame has been queued, then cancel before
+    // dispatch. A late signal must never touch a released thumbnail.
+    use queued = new ManualResetEventSlim(false)
+    let mutable waits = 0
+    let mutable rendered = false
+    let signal() =
+        if Interlocked.Increment(&waits)=1 then true else
+        queued.Set()
+        false
+    use pending = new EditorSlideClock(ui,Some signal,fun () -> rendered <- true)
+    pending.Start()
+    check (queued.Wait 2500) "The frame worker blocked on the editor"
+    (pending :> IDisposable).Dispose()
+    Application.DoEvents()
+    check (not rendered) "A compositor callback repainted a cancelled slide"
+    printfn "PASS: slide clock fallback, editor thread delivery and pending frame cancellation."
+
+let checkBackgroundSlide() =
+    checkSlideClock()
+    let a,b,c = Guid.NewGuid(),Guid.NewGuid(),Guid.NewGuid()
+    let direction x y = EditorDesktopMotion.direction x y [a,"A";b,"B";c,"C"]
+    check (direction a c=Some 1 && direction c b=Some -1 && direction a a=None && direction Guid.Empty c=None)
+          "A slide followed a preview page or guessed an unknown desktop"
+    let area = Rectangle(-2573,80,2573,1361)
+    let right = Rectangle(0,-150,1920,1024)
+    let canvas = Rectangle.Union(area,right)
+    let spanning = Rectangle(-3100,10,3500,1700)
+    // DWM's size can describe the visible frame but rcSource uses outer-window coordinates.
+    let maximized = Rectangle.Inflate(area,9,9)
+    let normal = Rectangle(-2460,150,784,532)
+    let restored = Rectangle(normal.X-8,normal.Y,800,540)
+    for visible,outer,inset in [area,maximized,Point(9,9);normal,restored,Point(8,0);right,right,Point.Empty] do
+        for size in [visible.Size;outer.Size] do
+            let bounds,margin = (EditorDesktopMotion.windowSource visible outer size).Value
+            check (bounds=visible && inset=margin) "The slide confused the DWM source size with its origin"
+            let work = if visible=right then right else area
+            for delta in [0; -317; 251] do
+                let dest,crop = (EditorDesktopMotion.thumbnailFrame canvas work bounds margin delta).Value
+                check (dest.X+canvas.X=outer.X+crop.X+delta && dest.Y+canvas.Y=outer.Y+crop.Y &&
+                       dest.Size=crop.Size && Rectangle(Point.Empty,outer.Size).Contains crop)
+                      "An application jumped at the start of a slide or while clipping its border"
+    check ((EditorDesktopMotion.windowSource area maximized (Size(300,260))).IsNone)
+          "An incompatible DWM image was stretched into the slide"
+    for step in [-1;1] do
+        let offsets ms reply = EditorDesktopMotion.offsets area.Width step (EditorDesktopMotion.progress ms reply)
+        let initial,_ = offsets 0.0 None
+        check (step*initial<0 && abs initial<=area.Width/100) "The click did not submit a small moving first frame"
+        let adjacent (a:Rectangle) (b:Rectangle) =
+            if step=1 then a.Right=b.Left else a.Left=b.Right
+        for delay in [0.0;15.0;65.0;220.0] do
+            let pending,edge = offsets delay None
+            check (abs pending>=abs initial && abs pending<=area.Width/100 && edge-pending=step*area.Width)
+                  "Waiting for Explorer uncovered too much of the desktop"
+            for bounds,inset in [area,Point(9,9);spanning,Point.Empty] do
+                let moving,_ = (EditorDesktopMotion.thumbnailFrame canvas area bounds inset pending).Value
+                let strip,crop = (EditorDesktopMotion.edgeFrame canvas area bounds inset pending).Value
+                let column = if step=1 then area.Right-1 else area.Left
+                check (adjacent moving strip && strip.Width+moving.Width=area.Width &&
+                       strip.Top=moving.Top && strip.Height=area.Height &&
+                       crop=Rectangle(column-bounds.Left+inset.X,area.Top-bounds.Top+inset.Y,1,area.Height))
+                      "The pending desktop leaked wallpaper or sampled pixels outside this display"
+            check ((EditorDesktopMotion.edgeFrame canvas area normal Point.Empty pending).IsNone)
+                  "A window away from the edge was stretched into the wallpaper"
+            check (offsets delay (Some delay)=(pending,edge))
+                  "Confirmation restarted the slide or jumped to a different frame"
+            let mutable last = abs pending
+            let mutable remaining = abs edge
+            for ms in 1..int EditorDesktopMotion.duration do
+                let old,windows = offsets (delay+float ms) (Some delay)
+                check (abs old>=last && abs windows<=remaining && windows-old=step*area.Width)
+                      "A frame reversed direction or opened a seam between maximized windows"
+                if abs old<area.Width then
+                    let a,_ = (EditorDesktopMotion.thumbnailFrame canvas area area (Point(9,9)) old).Value
+                    let b,_ = (EditorDesktopMotion.thumbnailFrame canvas area spanning Point.Empty windows).Value
+                    check (adjacent a b && a.Width+b.Width=area.Width)
+                          "The window crops exposed wallpaper at the moving boundary"
+                last <- abs old
+                remaining <- abs windows
+            check (last=area.Width && remaining=0) "A delayed reply left the slide short of its destination"
+        for percent in 0..100 do
+            let time = EditorDesktopMotion.duration * float percent/100.0
+            let progress = EditorDesktopMotion.progress time (Some 0.0)
+            let first,second = EditorDesktopMotion.offsets area.Width step progress
+            check (second-first=step*area.Width && step*first<=0 && step*second>=0)
+                  "A background slide opened a gap or moved the wrong way"
+            let pieces = [first;second] |> List.choose(EditorDesktopMotion.project area spanning)
+            check (pieces |> List.sumBy(fun (r,_) -> r.Width) |> (=) area.Width)
+                  "The old and new backgrounds did not cover exactly one monitor"
+            let neighbour,_ = EditorDesktopMotion.offsets right.Width step progress
+            check (abs(float neighbour/float right.Width-float first/float area.Width)<0.001)
+                  "Monitors of different widths got out of sync"
+            for work,delta in [area,first;right,neighbour] do
+                match EditorDesktopMotion.frame canvas work spanning delta with
+                | Some (dest,crop) ->
+                    let at = Rectangle(dest.X+canvas.X,dest.Y+canvas.Y,dest.Width,dest.Height)
+                    let src = Rectangle(crop.X+spanning.X,crop.Y+spanning.Y,crop.Width,crop.Height)
+                    check (work.Contains at && work.Contains src && at.X=src.X+delta && at.Y=src.Y)
+                          "A spanning window crossed into another display or the taskbar"
+                | None -> ()
+            for toRect,fromRect in pieces do
+                let source = Rectangle(spanning.X+fromRect.X,spanning.Y+fromRect.Y,fromRect.Width,fromRect.Height)
+                check (source.Size=toRect.Size && area.Contains source && Rectangle(Point.Empty,area.Size).Contains toRect)
+                      "A slide scaled a window or exposed pixels from another monitor"
+    // Only create the synthetic shell and compositor on the isolated test desktop.
+    if WinUserApi.GetShellWindow()=IntPtr.Zero then
+        let screen = Screen.PrimaryScreen
+        let area = screen.WorkingArea
+        use shell = new Form(FormBorderStyle=FormBorderStyle.None,StartPosition=FormStartPosition.Manual,Bounds=screen.Bounds)
+        use background = new Form(StartPosition=FormStartPosition.Manual,Bounds=Rectangle(area.Left+20,area.Top+30,310,250))
+        use editor = new Form(StartPosition=FormStartPosition.Manual,Bounds=Rectangle(area.Left+100,area.Top+90,380,280))
+        shell.Show()
+        background.Show()
+        editor.Show()
+        Application.DoEvents()
+        let frame = editor.Bounds
+        let make active = new EditorDesktopSlide(editor.Handle,editor.Bounds,[|screen|],shell.Handle,1,active,fun _ -> None)
+        use inactive = make (fun () -> false)
+        check (not (inactive.Start()) && inactive.Stopped && inactive.Handle=IntPtr.Zero) "An inactive editor created a desktop layer"
+        let mutable sample = IntPtr.Zero
+        if DwmApi.DwmRegisterThumbnail(editor.Handle,shell.Handle,&sample)=0 then
+            DwmApi.DwmUnregisterThumbnail sample |> ignore
+            use stale = make (fun () -> true)
+            check (stale.Prepare() && not (WinUserApi.IsWindowVisible stale.Handle))
+                  "The hidden first frame was displayed during preparation"
+            background.Left <- background.Left+8
+            check (not (stale.Start()) && stale.Stopped && stale.Handle=IntPtr.Zero && editor.Bounds=frame)
+                  "A window moved during the press but its stale position was shown"
+            background.Left <- background.Left-8
+            use held = make (fun () -> true)
+            check (held.Prepare()) "A held press could not prepare a slide"
+            Thread.Sleep(int EditorDesktopMotion.waitLimit+10)
+            Application.DoEvents()
+            check (held.Start() && not held.Stopped) "A long mouse press consumed the shell's switch timeout"
+            held.Stop()
+            for outcome in ["slide";"cancel";"focus";"timeout"] do
+                let mutable active = true
+                use slide = make (fun () -> active)
+                check (slide.Start()) "Could not present a background layer on the isolated desktop"
+                let layer = slide.Handle
+                let styles = WinUserApi.GetWindowLong(layer,WindowLongFieldOffset.GWL_EXSTYLE).ToInt64()
+                let has style = styles &&& int64 style <> 0L
+                check (has WindowsExtendedStyles.WS_EX_TOOLWINDOW && has WindowsExtendedStyles.WS_EX_NOACTIVATE &&
+                       not (has WindowsExtendedStyles.WS_EX_APPWINDOW))
+                      "A slide layer could acquire its own taskbar button or take focus"
+                let sources = EditorDesktopMotion.windows editor.Handle layer shell.Handle area |> Array.map fst
+                check (Array.contains background.Handle sources && not (Array.contains editor.Handle sources || Array.contains layer sources))
+                      "The background included a second copy of the editor or its own layer"
+                check (WinUserApi.GetWindow(layer,GetWindowConstants.GW_HWNDPREV)=editor.Handle &&
+                       WinUserApi.GetForegroundWindow()<>layer && Win32Helper.GetWindowRectangle(layer)=area)
+                      "The background covered the editor, took focus or covered the taskbar"
+                let region = WinGdiApi.CreateRectRgn(0,0,0,0)
+                try
+                    let intersects r =
+                        let mutable rect = RECT.FromRectangle r
+                        WinGdiApi.RectInRegion(region,&rect)
+                    check (WinUserApi.GetWindowRgn(layer,region)>0 && intersects (Rectangle(5,5,10,10)) &&
+                           not (intersects (Rectangle(frame.X-area.X,frame.Y-area.Y,frame.Width,frame.Height))))
+                          "The animation region did not protect every pixel of the editor"
+                finally WinGdiApi.DeleteObject region |> ignore
+                let elapsed = Diagnostics.Stopwatch.StartNew()
+                match outcome with
+                | "slide" ->
+                    background.Hide()
+                    slide.Complete true
+                    check (not slide.Stopped) "A successful switch lost its first frame"
+                | "cancel" ->
+                    slide.Complete false
+                    check slide.Stopped "A rejected switch kept its slide"
+                | "focus" -> active <- false
+                | _ -> ()
+                pumpUntil "A desktop layer outlived its switch" (fun () -> slide.Stopped)
+                if outcome="slide" then
+                    check (elapsed.Elapsed.TotalMilliseconds>=EditorDesktopMotion.duration) "A frame failed during the slide"
+                if outcome="timeout" then
+                    check (elapsed.ElapsedMilliseconds>=EditorDesktopMotion.waitLimit) "The background disappeared before the switch timeout"
+                slide.Complete true
+                check (editor.Bounds=frame && not (WinUserApi.IsWindow layer) && slide.Handle=IntPtr.Zero)
+                      "A late reply moved the editor or leaked the animation layer"
+                if not background.Visible then
+                    background.Show()
+                    editor.Activate()
+                    Application.DoEvents()
+            printfn "PASS: DWM slide stays behind the editor, clips its bounds and releases on completion, failure, timeout or focus loss."
+            let screens = Screen.AllScreens
+            if screens.Length>1 then
+                let second = screens |> Array.find(fun s -> not s.Primary)
+                let displays = [|screen;second|]
+                let union = Rectangle.Union(area,second.WorkingArea)
+                let work = second.WorkingArea
+                use picture = new Bitmap(second.Bounds.Width,second.Bounds.Height)
+                do
+                    use g = Graphics.FromImage picture
+                    g.Clear Color.DarkGreen
+                    g.FillRectangle(Brushes.White,work.Right-second.Bounds.Left-work.Width/4,0,work.Width/4,picture.Height)
+                use wallpaper = new EditorSlideWallpaper(picture)
+                let create lookup = new EditorDesktopSlide(editor.Handle,editor.Bounds,displays,shell.Handle,-1,(fun () -> true),lookup)
+                use unsupported = create (fun _ -> None)
+                check (not (unsupported.Start()) && unsupported.Handle=IntPtr.Zero) "Missing secondary wallpaper left a partial slide"
+                let mutable found = 0
+                use both = create (fun bounds ->
+                    check (bounds=second.Bounds) "The primary desktop borrowed the other display's wallpaper"
+                    found <- found+1
+                    Some wallpaper)
+                check (both.Start() && found=1) "An available secondary wallpaper did not join the slide"
+                check (Win32Helper.GetWindowRectangle(both.Handle)=union) "The surface did not span both monitors"
+                // Before any timer tick or shell reply the white right edge
+                // must already wrap around to the left of the moving page.
+                let dc = WinUserApi.GetDC both.Handle
+                try
+                    let pixel x = GetPixel(dc,work.Left-union.Left+x,work.Top-union.Top+work.Height/2)
+                    check (pixel 0=0xffffffu && pixel (work.Width/2)<>0xffffffu)
+                          "The click left a stationary first frame or exposed an unpainted edge"
+                finally WinUserApi.ReleaseDC(both.Handle,dc) |> ignore
+                let mask = WinGdiApi.CreateRectRgn(0,0,0,0)
+                try
+                    check (WinUserApi.GetWindowRgn(both.Handle,mask)>0) "Combined monitor mask missing"
+                    let covered (at:Rectangle) =
+                        let mutable r = RECT.FromRectangle(Rectangle(at.Left-union.Left,at.Top-union.Top,at.Width,at.Height))
+                        WinGdiApi.RectInRegion(mask,&r)
+                    check (covered area && covered second.WorkingArea && not (covered frame))
+                          "The combined layer missed a screen or covered the editor"
+                finally WinGdiApi.DeleteObject mask |> ignore
+                let clock = Diagnostics.Stopwatch.StartNew()
+                (wallpaper :> IDisposable).Dispose()
+                check (wallpaper.Surface.Size=picture.Size) "A wallpaper refresh invalidated an active frame"
+                both.Complete true
+                pumpUntil "The multi-screen transition never stopped" (fun () -> both.Stopped)
+                check (clock.Elapsed.TotalMilliseconds>=EditorDesktopMotion.duration && editor.Bounds=frame && both.Handle=IntPtr.Zero)
+                      "A desktop frame failed, moved the editor or leaked the joined layer"
+                check wallpaper.Surface.Size.IsEmpty "The slide retained an obsolete wallpaper"
+                editor.Location <- Point(second.WorkingArea.Left+20,second.WorkingArea.Top+20)
+                Application.DoEvents()
+                let secondaryEditor = editor.Bounds
+                use updated = new EditorSlideWallpaper(picture)
+                use reverse = create (fun _ -> Some updated)
+                check (reverse.Start() && WinUserApi.GetWindow(reverse.Handle,GetWindowConstants.GW_HWNDPREV)=editor.Handle)
+                      "A switch from the secondary monitor lost the editor's stacking order"
+                let excluded = WinGdiApi.CreateRectRgn(0,0,0,0)
+                try
+                    let mutable protectedArea = RECT.FromRectangle(Rectangle(secondaryEditor.X-union.X,secondaryEditor.Y-union.Y,
+                                                                            secondaryEditor.Width,secondaryEditor.Height))
+                    check (WinUserApi.GetWindowRgn(reverse.Handle,excluded)>0 && not (WinGdiApi.RectInRegion(excluded,&protectedArea)))
+                          "The editor cutout was on the wrong monitor"
+                finally WinGdiApi.DeleteObject excluded |> ignore
+                reverse.Complete true
+                check (not reverse.Stopped && editor.Bounds=secondaryEditor) "Starting the slide displaced the secondary editor"
+                reverse.Stop()
+                printfn "PASS: two monitors animate together and fall back together without moving the editor."
+            editor.Hide()
+            let shellHwnd = shell.Handle
+            let ui = InvokerService.invoker :> IDispatcher
+            use renderer = new EditorSlideRenderer()
+            renderer.Refresh()
+            pumpUntil "The slide renderer did not start" (fun () -> renderer.Ready)
+            use blocked = new ManualResetEventSlim(false)
+            use resume = new ManualResetEventSlim(true)
+            use discarded = new ManualResetEventSlim(false)
+            let mutable current : EditorSlideRequest option = None
+            let mutable stagedHandle = IntPtr.Zero
+            let mutable onEditor = false
+            let createSlide (form:Form,step) =
+                let owner,origin = form.Handle,form.Bounds
+                stagedHandle <- IntPtr.Zero
+                current <- renderer.TryPrepare(fun live _ ->
+                    onEditor <- ui.CheckAccess
+                    let stalled = not resume.IsSet
+                    if stalled then
+                        blocked.Set()
+                        resume.Wait 3000 |> ignore
+                    let slide = new EditorDesktopSlide(owner,origin,[|screen|],shellHwnd,step,live,fun _ -> None)
+                    InvokerService.invoker.asyncInvoke(fun () ->
+                        Volatile.Write(&stagedHandle,slide.Handle)
+                        if stalled && slide.Stopped && slide.Handle=IntPtr.Zero then discarded.Set())
+                    Some slide)
+                current
+            let desktops = {visible=a;tabs=[a,"A";b,"B"];locations=Map.empty;movable=Set.empty}
+            let mutable count = 0
+            let visit _ id _ beforeSwitch complete =
+                count <- count+1
+                let first = count=1
+                ThreadHelper.queueBackground(fun () ->
+                    beforeSwitch()
+                    let presented = WinUserApi.IsWindowVisible(Volatile.Read(&stagedHandle))
+                    ui.Post(fun () ->
+                        if first then check presented "The first frame did not precede the desktop switch"
+                        complete (Some id)))
+            let host = GroupEditorForm(DesktopDraft.ofDesktop [] [],[],[],None,desktops=desktops,
+                                       switchDesktop=visit,createDesktopSlide=createSlide,previews=false)
+            try
+                host.Show()
+                host.ObserveDesktop a
+                let original = host.Bounds
+                let click id =
+                    let r = host.DesktopTabs |> List.find(fst >> (=) id) |> snd
+                    let p = Point(r.X+r.Width/2,r.Y+r.Height/2)
+                    host.MouseDown p
+                    host.MouseUp p
+                let button (id:Guid) = (Control.FromHandle host.Handle).Controls.Find("Desktop-"+id.ToString("N"),true).[0] :?> RadioButton
+                let target = button b
+                let xy = IntPtr((target.Height/2 <<< 16) ||| (target.Width/2))
+                let press() =
+                    WinUserApi.SendMessage(target.Handle,WindowMessages.WM_LBUTTONDOWN,IntPtr 1,xy) |> ignore
+                    pumpUntil "The renderer did not prepare the press" (fun () -> Volatile.Read(&stagedHandle)<>IntPtr.Zero)
+                    check (not onEditor && count=0 && current.IsSome && not current.Value.Stopped &&
+                           not (WinUserApi.IsWindowVisible stagedHandle) &&
+                           host.ActiveDesktop=a && host.SystemDesktop=a && host.Bounds=original)
+                          "Preparing a slide blocked the editor, revealed the layer or switched before a click"
+                    current.Value
+                let cancelled = press()
+                target.Capture <- false
+                pumpUntil "A cancelled press kept a hidden desktop layer" (fun () -> cancelled.Stopped && not (WinUserApi.IsWindow stagedHandle))
+                check (count=0) "Losing capture initiated a switch"
+                let staged = press()
+                WinUserApi.SendMessage(target.Handle,WindowMessages.WM_LBUTTONUP,IntPtr.Zero,xy) |> ignore
+                pumpUntil "The click did not finish switching" (fun () -> not host.SwitchingDesktop)
+                let outgoing = current.Value
+                check (obj.ReferenceEquals(staged,outgoing) && not outgoing.Stopped && host.Bounds=original && host.SystemDesktop=b)
+                      "The click rebuilt its prepared frame or changed the editor"
+                click a
+                pumpUntil "The interruption did not switch directly" (fun () -> not host.SwitchingDesktop && not (WinUserApi.IsWindow stagedHandle))
+                check (outgoing.Stopped && current.Value.Stopped && count=2 && host.SystemDesktop=a)
+                      "Interrupting a slide left a stale layer or replayed the switch"
+                // A stalled renderer cannot block mouse input or hold Explorer.
+                resume.Reset()
+                WinUserApi.SendMessage(target.Handle,WindowMessages.WM_LBUTTONDOWN,IntPtr 1,xy) |> ignore
+                pumpUntil "No pending render for the slow press" (fun () -> blocked.IsSet)
+                let slow = current.Value
+                let mutable moved = false
+                target.MouseMove.Add(fun _ -> moved <- true)
+                WinUserApi.SendMessage(target.Handle,WindowMessages.WM_MOUSEMOVE,IntPtr 1,xy) |> ignore
+                WinUserApi.SendMessage(target.Handle,WindowMessages.WM_LBUTTONUP,IntPtr.Zero,xy) |> ignore
+                pumpUntil "A stalled first frame held the native switch" (fun () -> not host.SwitchingDesktop)
+                check (moved && slow.Stopped && count=3 && host.SystemDesktop=b && host.Bounds=original)
+                      "A slow renderer held input, kept its layer or lost the click"
+                resume.Set()
+                pumpUntil "A timed-out frame returned after the direct switch" (fun () -> discarded.IsSet)
+                let back = button a
+                WinUserApi.SendMessage(back.Handle,WindowMessages.WM_LBUTTONDOWN,IntPtr 1,xy) |> ignore
+                pumpUntil "The renderer did not recover" (fun () -> Volatile.Read(&stagedHandle)<>IntPtr.Zero)
+                WinUserApi.SendMessage(back.Handle,WindowMessages.WM_LBUTTONUP,IntPtr.Zero,xy) |> ignore
+                let closing = current.Value
+                check (not closing.Stopped && count=4) "Animation did not recover after an interruption"
+                host.Close()
+                pumpUntil "Closing the editor left a desktop layer behind" (fun () -> closing.Stopped && not (WinUserApi.IsWindow stagedHandle))
+                printfn "PASS: independent slide rendering, live mouse handling, bounded fallback and asynchronous cancellation."
+            finally
+                resume.Set()
+                if not host.IsClosed then host.Close()
+
+let desktopMonitorPixels (bar:EditorDesktopBar) =
+    use image = new Bitmap(bar.Width,bar.Height)
+    bar.DrawToBitmap(image,bar.ClientRectangle)
+    [| for y in 0..Dpi.scale 32-1 do
+           for x in 0..Dpi.scale 32-1 do yield image.GetPixel(x,y).ToArgb() |]
+
 let checkDesktopPages() =
     let a,b,c = Guid.NewGuid(),Guid.NewGuid(),Guid.NewGuid()
     let x,y,z,loose = IntPtr 8001,IntPtr 8002,IntPtr 8003,IntPtr 8004
@@ -447,7 +827,7 @@ let checkDesktopPages() =
     let undo (editor:GroupEditorForm) = editor.Press(Keys.Control ||| Keys.Z)
     let redo (editor:GroupEditorForm) = editor.Press(Keys.Control ||| Keys.Y)
     let requests = ResizeArray<Guid * CancellationToken * (Guid option -> unit)>()
-    let visit _ id token complete = requests.Add(id,token,complete)
+    let visit _ id token _ complete = requests.Add(id,token,complete)
     let respond n target actual =
         let id,_,finish = requests.[n]
         check (id=target) "An intermediate desktop won a rapid sequence of clicks"
@@ -455,6 +835,26 @@ let checkDesktopPages() =
     let createVisitor() =
         requests.Clear()
         GroupEditorForm(draft,[],windows,None,desktops=desktops,previews=false,switchDesktop=visit)
+    let starts = ResizeArray<int>()
+    let skip (_,step) = starts.Add step; None
+    let trial = GroupEditorForm(draft,[],windows,None,desktops=desktops,previews=false,switchDesktop=visit,createDesktopSlide=skip)
+    try
+        trial.Show()
+        click trial b
+        respond 0 b (Some b)
+        check (starts.Count=0 && trial.SystemDesktop=b) "An unconfirmed editor pin started a slide"
+        trial.ObserveDesktop b
+        next trial
+        check (trial.ActiveDesktop=c && starts.Count=0) "Keyboard browsing started a background slide"
+        click trial a
+        click trial c
+        respond 1 a (Some a)
+        respond 2 c (Some c)
+        check (List.ofSeq starts=[-1] && requests.Count=3 && trial.SystemDesktop=c)
+              "A failed slide changed the direct switch or replayed a queued slide"
+        trial.ObserveDesktop a
+        check (starts.Count=1 && requests.Count=3) "An external switch started an animation or repeated the switch"
+    finally trial.Close()
     let go = createVisitor()
     go.Show()
     Application.DoEvents()
@@ -462,6 +862,14 @@ let checkDesktopPages() =
         let host = Form.FromHandle(editor.Handle)
         host.Controls.Find("Desktop-"+(id:Guid).ToString("N"),true).[0] :?> RadioButton
     let button = desktopButton go
+    let confirmed = ResizeArray<Guid>()
+    go.SystemDesktopChanged.Add(fun () -> confirmed.Add go.SystemDesktop)
+    let strip = (button a).Parent :?> EditorDesktopBar
+    let monitor = desktopMonitorPixels strip
+    check ((button a).Left>=Dpi.scale 32 && (monitor |> Array.exists((<>) (strip.BackColor.ToArgb()))))
+          "The desktop strip lost its leading monitor"
+    let marker = Point(strip.Left+Dpi.scale 16,strip.Top+Dpi.scale 16)
+    check (strip.Hit(marker).IsNone) "The monitor label became a desktop drop target"
     let desktopFill editor id =
         let b = desktopButton editor id
         use image = new Bitmap(b.Width,b.Height)
@@ -516,7 +924,11 @@ let checkDesktopPages() =
         [| for y in Dpi.scale 6..target.Height-Dpi.scale 6 do
                for x in Dpi.scale 6..target.Width-Dpi.scale 6 do yield image.GetPixel(x,y).ToArgb() |]
     let beforeSwitch = labelPixels()
+    check (confirmed.Count=0) "A page change refreshed the taskbar before shell confirmation"
     respond 0 b (Some b)
+    go.ObserveDesktop b
+    check (List.ofSeq confirmed=[b]) "Click and pin confirmations did not coalesce into a single taskbar check"
+    check (desktopMonitorPixels strip=monitor) "Changing desktops moved the strip's monitor marker"
     check (not go.SwitchingDesktop && go.SystemDesktop=b && marked b && not(marked a) && (launch go z).IsSome)
           "The current desktop marker or local actions stayed on the old desktop"
     check (beforeSwitch=labelPixels()) "Confirming the current desktop shifted its name or icons"
@@ -535,6 +947,7 @@ let checkDesktopPages() =
     check (requests.Count=1 && go.DesktopMoves.IsEmpty) "Undo navigated the Windows desktop"
     check (hasIcon b && not(hasIcon c)) "Undo did not restore the desktop tab icons"
     go.ObserveDesktop a
+    check (List.ofSeq confirmed=[b;a]) "An external switch missed the taskbar check or a draft edit triggered one"
     check (go.SystemDesktop=a && go.ActiveDesktop=a && marked a && requests.Count=1)
           "An external switch with a pinned editor sent a second switch request"
     go.ObserveDesktop b
@@ -557,6 +970,7 @@ let checkDesktopPages() =
     check (not go.IsClosed) "Save closed a window while it was moving"
     respond 2 c (Some c)
     check (go.IsClosed && go.SystemDesktop=c) "Save was lost while switching desktops"
+    check (List.ofSeq confirmed=[b;a;b;created;b;a;c]) "A stale notification or queued click changed the confirmed desktop sequence"
     let direct = createVisitor()
     let previous = TabReveal.forced
     try
@@ -991,36 +1405,10 @@ let checkDesktopManagement() =
     let original = {visible=a;tabs=baseTabs;locations=Map.ofList [x,a;y,a;z,b];movable=set [x;y;z]}
     let windows = [x;y;z] |> List.map(fun h -> {hwnd=h;name=string h;minimized=false;icon=None})
     let mutable live = original
-    let mutable accept = false
-    let prompts = ResizeArray<string>()
     let requests = ResizeArray<EditorDesktopChange * (EditorDesktopResult -> unit)>()
-    let cancelRemoval handle text =
-        let host = Control.FromHandle(handle) :?> Form
-        let mutable themed = false
-        let inspect (dialog:SettingsAlertDialog) =
-            let action = tr Strings.GroupEditor.removeDesktop
-            themed <-
-                dialog.Owner=host && not dialog.ShowInTaskbar && dialog.Text=action &&
-                match dialog.AcceptButton,dialog.CancelButton with
-                | (:? SettingsActionButton as ok),(:? SettingsActionButton as cancel) ->
-                    ok.Text=action && cancel.Text=tr Strings.Common.cancel && cancel.Focused
-                | _ -> false
-            dialog.CancelButton.PerformClick()
-        // Queue on the dialog itself, after its Shown handler has focused Cancel.
-        host.BeginInvoke(Action(fun () ->
-            let dialog = Application.OpenForms |> Seq.cast<Form> |> Seq.pick(function :? SettingsAlertDialog as d -> Some d | _ -> None)
-            dialog.BeginInvoke(Action(fun () -> inspect dialog)) |> ignore)) |> ignore
-        let result = EditorDesktopBar.ConfirmRemoval handle text
-        check (themed && not result) "Desktop removal lost the editor's themed dialog, localized actions or safe initial focus"
-        result
-    let management =
-        { confirm=(fun handle text ->
-              check (handle<>IntPtr.Zero) "The desktop confirmation had no owner"
-              prompts.Add text
-              if prompts.Count=1 then cancelRemoval handle text else accept)
-          change=(fun tabs action token complete ->
-              check (tabs=live.tabs && not token.IsCancellationRequested) "The request used labels or a stale desktop order"
-              requests.Add(action,complete)) }
+    let management tabs action (token:CancellationToken) complete =
+        check (tabs=live.tabs && not token.IsCancellationRequested) "The request used labels or a stale desktop order"
+        requests.Add(action,complete)
     let respond expected id visible tabs =
         let action,complete = requests.[requests.Count-1]
         check (action=expected) "The request targeted another desktop"
@@ -1048,16 +1436,20 @@ let checkDesktopManagement() =
         check (add.Visible && add.Enabled && add.AccessibleName=tr Strings.GroupEditor.addDesktop &&
                editor.DesktopTabs |> List.forall(fun (_,r) -> r.Right<add.Left+add.Parent.Left))
               "The new desktop button was missing or obscured the last desktop tab"
-        (remove editor b).click()
-        check (requests.Count=0 && prompts.Count=1 && prompts.[0].Contains("Reading") && prompts.[0].Contains("Work") &&
-               prompts.[0].IndexOf("Reading") < prompts.[0].IndexOf('\n') && prompts.[0].IndexOf('\n') < prompts.[0].IndexOf("Work"))
-              "Declining removal wrote to Windows or did not identify both desktops"
         editor.TakeOut x
         let edited = editor.Draft
         check (not (disabled editor b)) "A draft edit disabled removal on another desktop"
-        (remove editor b).click()
-        check (requests.Count=0 && prompts.Count=2 && editor.Draft=edited) "Cancelling removal lost a pending edit"
-        accept <- true
+        let removeBackground = remove editor b
+        removeBackground.click()
+        removeBackground.click()
+        check (requests.Count=1 && fst requests.[0]=RemoveDesktop(b,a) && not host.Enabled &&
+               editor.DesktopTabs.Length=2 && editor.Draft=edited)
+              "Removing an occupied background desktop did not issue one direct request or published an unverified change"
+        snd requests.[0] DesktopChangeFailed
+        check (requests.Count=1 && host.Enabled && editor.Draft=edited && editor.DesktopTabs.Length=2 &&
+               editor.ActiveDesktop=a && editor.SystemDesktop=a)
+              "Failed removal retried, changed desktops or lost a pending edit"
+        requests.Clear()
         add.PerformClick()
         add.PerformClick()
         editor.Press(Keys.Control ||| Keys.S)
@@ -1074,8 +1466,9 @@ let checkDesktopManagement() =
         check (editor.Draft=edited && editor.DesktopTabs.Length=3) "Redo lost the new desktop"
         undo editor
         (remove editor a).click()
-        respond (RemoveDesktop(a,b,RemovalConfirmed)) a b [b,"Reading";c,""]
-        check (prompts.Count=3) "A desktop containing a group was removed without asking"
+        check (requests.Count=2 && not host.Enabled && editor.DesktopTabs.Length=3)
+              "An occupied desktop did not go directly to Windows"
+        respond (RemoveDesktop(a,b)) a b [b,"Reading";c,""]
         let merged = {before with groups=[second;first]}
         check (editor.SystemDesktop=b && editor.ActiveDesktop=b && editor.Draft=merged &&
                editor.DesktopTabs.Length=2 && editor.Bounds=bounds && DesktopPlan.isEmpty editor.Plan)
@@ -1094,8 +1487,8 @@ let checkDesktopManagement() =
               "The editor attempted a subsequent move from a deleted desktop"
         undo editor
         (remove editor c).click()
-        respond (RemoveDesktop(c,b,OnlyIfEmpty editor.Handle)) c b [b,"Reading"]
-        check (prompts.Count=3) "Removing an empty background desktop asked for confirmation"
+        check (requests.Count=3) "An empty desktop required another removal request"
+        respond (RemoveDesktop(c,b)) c b [b,"Reading"]
         check (disabled editor b && add.Enabled && editor.DesktopTabs.Length=1 && editor.Draft=merged)
               "The last desktop could be deleted or another could no longer be created"
         (remove editor b).click()
@@ -1120,8 +1513,7 @@ let checkDesktopManagement() =
         fresh.Press(Keys.Control ||| Keys.Tab)
         check (fresh.Draft.groups.IsEmpty && not (disabled fresh d)) "An edit elsewhere blocked an empty desktop"
         (remove fresh d).click()
-        respond (RemoveDesktop(d,b,OnlyIfEmpty fresh.Handle)) d b [b,"Reading"]
-        check (prompts.Count=3) "An unrelated edit brought back the empty desktop prompt"
+        respond (RemoveDesktop(d,b)) d b [b,"Reading"]
         check (fresh.ActiveDesktop=b && fresh.Draft=adjusted && fresh.DesktopTabs.Length=1)
               "Removing the empty desktop lost an edit on the remaining page"
         undo fresh
@@ -1130,23 +1522,17 @@ let checkDesktopManagement() =
         check (fresh.Draft=adjusted && fresh.DesktopTabs.Length=1) "Redo lost the remaining page's changes"
         (plus fresh).PerformClick()
         respond AddDesktop d b [b,"Reading";d,""]
-        let appeared() =
-            let count = requests.Count
-            (remove fresh d).click()
-            let query,complete = requests.[count]
-            check (query=RemoveDesktop(d,b,OnlyIfEmpty fresh.Handle)) "An empty page bypassed the live Windows check"
-            complete DesktopNeedsConfirmation
-        accept <- false
         let start = requests.Count
-        appeared()
-        check (prompts.Count=4 && requests.Count=start+1 && fresh.DesktopTabs.Length=2 &&
-               fresh.Draft=adjusted && (Form.FromHandle fresh.Handle).Enabled)
-              "A window that appeared after opening the editor was moved despite cancelling"
-        accept <- true
-        appeared()
-        check (prompts.Count=5 && requests.Count=start+3) "An occupied desktop did not require exactly one confirmation"
-        respond (RemoveDesktop(d,b,RemovalConfirmed)) d b [b,"Reading"]
-        check (fresh.DesktopTabs.Length=1 && fresh.Draft=adjusted) "Confirmed removal lost the draft"
+        (remove fresh b).click()
+        check (requests.Count=start+1 && fresh.DesktopTabs.Length=2 && fresh.Draft=adjusted)
+              "Removing a desktop with unsaved edits changed the draft before Windows responded"
+        respond (RemoveDesktop(b,d)) b d [d,""]
+        check (fresh.DesktopTabs.Length=1 && fresh.ActiveDesktop=d && fresh.SystemDesktop=d &&
+               fresh.Draft=adjusted && fresh.DesktopMoves.IsEmpty && disabled fresh d)
+              "Removing an occupied desktop lost edits or left the wrong destination"
+        undo fresh
+        check (fresh.Draft=before && fresh.DesktopTabs.Length=1 && fresh.SystemDesktop=d)
+              "Undo after direct removal changed the Windows desktop"
     finally fresh.Close()
     let many = baseTabs @ [for i in 3..32 -> Guid.NewGuid(),string i]
     let overflow = GroupEditorForm(before,[],windows,None,desktops={original with tabs=many},manageDesktops=management,previews=false)
@@ -1156,9 +1542,13 @@ let checkDesktopManagement() =
         let left,right = arrows overflow
         let layout() = overflow.DesktopTabs |> List.map snd,(plus overflow).Bounds
         let fixedBounds = layout()
+        let strip = right.Parent :?> EditorDesktopBar
+        let marker = desktopMonitorPixels strip
         check (not left.Visible && right.Visible && right.Width=Dpi.scale 32 && right.Height=right.Width)
               "The start of the desktop list showed a dead arrow or a small scroll target"
         right.PerformClick()
+        check (left.Left>=Dpi.scale 32 && desktopMonitorPixels strip=marker && (plus overflow).Right<=strip.Width)
+              "Scrolling the desktop list obscured its monitor marker or clipped the add button"
         check (left.Visible && right.Visible && layout()=fixedBounds && fst overflow.DesktopTabs.Head=b)
               "Scrolling away from the start moved the controls or lost a direction"
         for _ in many do if right.Visible then right.PerformClick()
@@ -1199,15 +1589,16 @@ let checkDesktopManagement() =
         overflow.MouseUp over
         check (overflow.DesktopMoves=[{strip=first.group;members=first.tabs;origin=a;destination=third}])
               "Dropping without another mouse move used the previous desktop"
+        bar.Display(Rectangle(0,0,Dpi.scale 420,bar.Height),a,a,Map.empty,fun _ -> [],false)
+        check (bar.Tabs.Length=2 && (snd bar.Tabs.Head).Left>=left.Right &&
+               (snd (List.last bar.Tabs)).Right<=right.Left && (plus overflow).Right<=bar.Width)
+              "The monitor marker displaced a drop target on a narrow desktop strip"
     finally overflow.Close()
     let loose = IntPtr 9177
     let tabs = {original with tabs=baseTabs@[c,"Third"];locations=original.locations.Add(loose,c);movable=original.movable.Add loose}
     let draft = {before with loose=[loose];manual=Map.ofList [first.group.Value,501]}
     let here,book = EditorPages.split tabs draft
     let here,book = EditorPages.transfer 0 b here book
-    check (here.groups.IsEmpty && not (EditorPages.emptyForRemoval a here book) &&
-           not (EditorPages.emptyForRemoval c here book))
-          "An unsaved outbound move or a loose window was treated as an empty desktop"
     let there,book = EditorPages.select b here book
     let there,book = EditorPages.transfer 0 c there book
     let third,book = EditorPages.select c there book
@@ -1219,12 +1610,12 @@ let checkDesktopManagement() =
            book.others.[a].manual=draft.manual && book.others.[a].loose=[loose] &&
            book.sources.[z]=(second.group,a) && set book.moves=set [outbound;inbound])
           "Removal did not rebase the move source, destination and now-redundant transfer"
-    check ((EditorDesktopChange.verify original (RemoveDesktop(b,a,RemovalConfirmed)) b a [c,"Work"]).IsNone &&
+    check ((EditorDesktopChange.verify original (RemoveDesktop(b,a)) b a [c,"Work"]).IsNone &&
            (EditorDesktopChange.verify original AddDesktop c a [b,"Reading";a,"Work";c,""]).IsNone &&
            (EditorDesktopChange.verify original AddDesktop c d (baseTabs@[c,""])).IsNone &&
-           not (EditorDesktopChange.valid (RemoveDesktop(a,c,OnlyIfEmpty x)) (baseTabs@[c,""])))
+           not (EditorDesktopChange.valid (RemoveDesktop(a,c)) (baseTabs@[c,""])))
           "A changed desktop order, wrong fallback, missing current desktop or reused name passed verification"
-    printfn "PASS: desktop creation, cancellation, guarded removal, fallback, history and stale shell results."
+    printfn "PASS: desktop creation, direct removal, fallback, history and stale shell results."
 
 /// The full order can alternate between two apps even though the strip has just two stops.
 let checkInlineStacks() =
@@ -2504,6 +2895,7 @@ let main() =
             checkInlineStacks()
             checkDesktopTransfers()
             checkDesktopSwitch()
+            checkBackgroundSlide()
             checkDesktopIcons()
             checkDesktopRename()
             checkDesktopPages()
@@ -3328,6 +3720,15 @@ let main() =
             printfn "PERF group-editor rows=%d layout=%.1fms render=%.1fms layout-cached-x50=%.2fms" l.rows.Length layoutMs renderMs cachedMs
             check (cachedMs<layoutMs+5.0) "The layout was measured again with nothing changed"
             check (renderMs<2000.0) (sprintf "Drawing a desktop of 12 rows took %.0fms" renderMs)
+            // The drop targets and actions share a single GDI pass at the
+            // bottom of the full bitmap, below the visible editor viewport.
+            let lettered (r:Rectangle) =
+                let inside = Rectangle.Inflate(r,-Dpi.scale 8,-Dpi.scale 6)
+                let fill = image.GetPixel(inside.Left,inside.Top)
+                seq { for y in inside.Top..inside.Bottom-1 do
+                          for x in inside.Left..inside.Right-1 -> image.GetPixel(x,y) }
+                |> Seq.exists(fun color -> not (sameColor fill color))
+            check (List.forall lettered [l.newGroup;l.closing;l.cancel;l.save]) "A tall page lost a drop target or button label"
             editor.Press Keys.Escape
             let measureDrag previews =
                 editor.SetPreviews previews

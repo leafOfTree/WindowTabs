@@ -1501,20 +1501,18 @@ type Program(lifetime:LifetimeScope, ?settings:Settings, ?readMergeDesktop:IntPt
                         // against the confirmed new locations and original HWND identities.
                         let mutable inventory = inventory
                         let manage =
-                            inventory |> Option.map(fun _ ->
-                                let change tabs action lifetime complete =
-                                    let data = inventory.Value
-                                    EditorDesktopInventory.change {data.desktops with tabs=tabs} action lifetime (fun result ->
-                                        match result with
-                                        | DesktopUpdated updated ->
-                                            inventory <- Some {data with desktops=updated}
-                                            for KeyValue(hwnd,id) in updated.locations do
-                                                if data.desktops.locations.TryFind hwnd<>Some id then
-                                                    invalidate hwnd
-                                                    VirtualDesktop.movedTo hwnd id
-                                        | _ -> ()
-                                        complete result)
-                                {confirm=EditorDesktopBar.ConfirmRemoval;change=change})
+                            inventory |> Option.map(fun _ tabs action lifetime complete ->
+                                let data = inventory.Value
+                                EditorDesktopInventory.change {data.desktops with tabs=tabs} action lifetime (fun result ->
+                                    match result with
+                                    | DesktopUpdated updated ->
+                                        inventory <- Some {data with desktops=updated}
+                                        for KeyValue(hwnd,id) in updated.locations do
+                                            if data.desktops.locations.TryFind hwnd<>Some id then
+                                                invalidate hwnd
+                                                VirtualDesktop.movedTo hwnd id
+                                    | DesktopChangeFailed -> ()
+                                    complete result))
                         let commit (edits:GroupEditorSave) moves done' =
                             let complete result =
                                 done' result
@@ -1533,11 +1531,28 @@ type Program(lifetime:LifetimeScope, ?settings:Settings, ?readMergeDesktop:IntPt
                         let rename =
                             if VirtualDesktopSession.SupportsRename Environment.OSVersion.Version.Build then Some EditorDesktopInventory.rename
                             else None
+                        let slide,refreshSlide,releaseSlide =
+#if DESKTOP_SLIDE_PREVIEW
+                            let renderer = new EditorSlideRenderer()
+                            let create (form:Form,step) =
+                                let owner,origin = form.Handle,form.Bounds
+                                renderer.TryPrepare(fun live wallpaper -> EditorDesktopSlide.TryCreate(owner,origin,step,live,wallpaper))
+                            Some create,renderer.Refresh,(renderer :> IDisposable).Dispose
+#else
+                            None,ignore,ignore
+#endif
                         let editor = GroupEditorForm(draft,rows |> List.map fst,windows,None,?front=front,appKey=this.appKey,stackMode=settingsManager.settings.tabStacking,stackFront=List.ofSeq stackFront,originalTitle=(title >> WindowTitle.tabName),temporary=temporary,previews=(Services.settings.getValue "groupEditorPreviews" :?> bool),
-                                                     desktops=desktops,?manageDesktops=manage,switchDesktop=EditorDesktopSwitch.request,?renameDesktop=rename,commitDesktops=commit)
+                                                     desktops=desktops,?manageDesktops=manage,switchDesktop=EditorDesktopSwitch.request,?createDesktopSlide=slide,?renameDesktop=rename,commitDesktops=commit)
+                        // Sample the actual hosts on their group threads, even if a member
+                        // missed the cloak or uncloak event. Browsing draft pages stays local.
+                        if not desktops.tabs.IsEmpty then
+                            let recheckTaskbars() = for info in groups do info.recheckTaskbarDesktop()
+                            recheckTaskbars()
+                            editor.SystemDesktopChanged.Add recheckTaskbars
                         editor.PreviewChanged.Add(fun value -> Services.settings.setValue("groupEditorPreviews",box value))
                         let previewSubscription = Services.settings.notifyValue "groupEditorPreviews" (fun value -> editor.SetPreviews(unbox value))
                         editor.Ended.Add(fun () -> previewSubscription.Dispose())
+                        editor.Ended.Add releaseSlide
                         editor.Ended.Add(fun () -> groupEditorCell.set None)
                         editor.SaveTemplate.Add(fun tabs -> groupTemplates.Capture(tabs,true))
                         editor.Saved.Add(fun edits ->
@@ -1548,7 +1563,9 @@ type Program(lifetime:LifetimeScope, ?settings:Settings, ?readMergeDesktop:IntPt
                         let ui = InvokerService.invoker
                         if not editor.IsClosed && not desktops.tabs.IsEmpty then
                             let pin = VirtualDesktopSession.KeepEditorVisible(editor.Handle,fun id ->
-                                ui.asyncInvoke(fun () -> editor.ObserveDesktop id))
+                                ui.asyncInvoke(fun () ->
+                                    editor.ObserveDesktop id
+                                    if not editor.IsClosed then refreshSlide()))
                             if not(isNull pin) then editor.Ended.Add(fun () -> pin.Dispose())
                         Threading.ThreadPool.QueueUserWorkItem(fun _ ->
                             let icons = windows |> List.choose(fun w ->

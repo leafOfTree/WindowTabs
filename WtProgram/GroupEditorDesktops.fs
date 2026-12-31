@@ -17,21 +17,17 @@ type EditorDesktopMove = {
     origin: Guid
     destination: Guid }
 
-type EditorDesktopRemoval = OnlyIfEmpty of editor:IntPtr | RemovalConfirmed
-
 /// These two actions change Windows immediately and never enter the draft's undo history.
 type EditorDesktopChange =
     | AddDesktop
-    | RemoveDesktop of desktop:Guid * fallback:Guid * removal:EditorDesktopRemoval
+    | RemoveDesktop of desktop:Guid * fallback:Guid
 
 type EditorDesktopResult =
     | DesktopUpdated of EditorDesktops
-    | DesktopNeedsConfirmation
     | DesktopChangeFailed
 
-type EditorDesktopManagement = {
-    confirm: IntPtr -> string -> bool
-    change: (Guid * string) list -> EditorDesktopChange -> Threading.CancellationToken -> (EditorDesktopResult -> unit) -> unit }
+type EditorDesktopManagement =
+    (Guid * string) list -> EditorDesktopChange -> Threading.CancellationToken -> (EditorDesktopResult -> unit) -> unit
 
 module EditorDesktopChange =
     /// Windows sends the first desktop's windows right, and the others left.
@@ -43,7 +39,7 @@ module EditorDesktopChange =
     let valid action tabs =
         match action with
         | AddDesktop -> not (List.isEmpty tabs) && tabs.Length<256
-        | RemoveDesktop(id,next,_) -> id<>next && neighbor id tabs=Some next
+        | RemoveDesktop(id,next) -> id<>next && neighbor id tabs=Some next
 
     /// Accept only the requested change. Never substitute a new desktop at the
     /// same index or repeat a write whose result was lost.
@@ -55,7 +51,7 @@ module EditorDesktopChange =
         | AddDesktop when WindowCloaking.IsConcreteDesktopId changed && not (List.contains changed before) &&
                           order.Length=before.Length+1 && List.filter ((<>) changed) order=before ->
             Some {prior with tabs=tabs;visible=visible}
-        | RemoveDesktop(id,next,_) when changed=id && order=List.filter ((<>) id) before ->
+        | RemoveDesktop(id,next) when changed=id && order=List.filter ((<>) id) before ->
             let locations = prior.locations |> Map.map(fun _ origin -> if origin=id then next else origin)
             Some {prior with tabs=tabs;visible=visible;locations=locations}
         | _ -> None
@@ -111,12 +107,6 @@ module EditorPages =
         | Some next ->
             next,{pages with active=id;others=(pages.others.Remove id).Add(pages.active,current)}
         | None -> current,pages
-
-    /// A staged move can leave an empty page while its windows still live there.
-    let emptyForRemoval id current pages =
-        let page = if pages.active=id then current else pages.others.[id]
-        page.groups.IsEmpty && page.loose.IsEmpty && page.closing.IsEmpty &&
-        not (pages.moves |> List.exists(fun move -> move.origin=id))
 
     let private merge (drafts:DesktopDraft list) =
         { groups=drafts |> List.collect(fun d -> d.groups)
@@ -297,8 +287,7 @@ module EditorDesktopInventory =
     let load grouped loose complete =
         EditorDesktopWorker.run 1500 None (read (set grouped) (grouped@loose)) complete
 
-    /// Recheck the desktop list and any empty-page assumption on the worker.
-    /// An inconclusive check requests confirmation before any write is attempted.
+    /// Check the live order and names before writing once, then verify in a fresh session.
     let change (prior:EditorDesktops) action (lifetime:Threading.CancellationToken) complete =
         let write (timeout:Threading.CancellationToken) =
             use linked = Threading.CancellationTokenSource.CreateLinkedTokenSource(lifetime,timeout)
@@ -317,9 +306,7 @@ module EditorDesktopInventory =
             | session ->
                 match action with
                 | AddDesktop -> verify (session.TryCreate token)
-                | RemoveDesktop(id,_,OnlyIfEmpty editor) when not (WindowCloaking.IsDesktopEmpty(id,editor,token)) ->
-                    if token.IsCancellationRequested then DesktopChangeFailed else DesktopNeedsConfirmation
-                | RemoveDesktop(id,next,_) ->
+                | RemoveDesktop(id,next) ->
                     if session.TryRemove(id,next,token) then verify id else DesktopChangeFailed
         EditorDesktopWorker.run 3500 DesktopChangeFailed write complete
 
@@ -374,7 +361,7 @@ module EditorDesktopSwitch =
             actual
         | current -> current
 
-    let request hwnd target (lifetime:Threading.CancellationToken) complete =
+    let request hwnd target (lifetime:Threading.CancellationToken) beforeSwitch complete =
         let identity = EditorDesktopInventory.identity hwnd
         let live() =
             fst identity=WinBaseApi.GetCurrentProcessId() && WinUserApi.IsWindow hwnd &&
@@ -399,7 +386,9 @@ module EditorDesktopSwitch =
                 let place id =
                     live() && (id<>target || (not token.IsCancellationRequested && WinUserApi.GetForegroundWindow()=hwnd)) &&
                     WindowCloaking.MoveToDesktop(hwnd,id)
-                let show source id = live() && session.TrySwitch(source,id,token)
+                let show source id =
+                    beforeSwitch()
+                    not token.IsCancellationRequested && live() && session.TrySwitch(source,id,token)
                 if WinUserApi.GetForegroundWindow()<>hwnd then current()
                 else run {current=current;editor=editor;moveEditor=place;switch=show} target token
         EditorDesktopWorker.run 2000 None visit complete

@@ -30,8 +30,9 @@ An empty page opens at the same size as a populated one. The rows scroll
 above the footer. Browsing, switching desktops or toggling previews keeps
 the size chosen by the user. Without desktop tabs the editor sizes to its rows.
 
-The [desktop bar](../WtProgram/GroupEditorDesktopBar.fs) shows up to three
-distinct app icons per page. It takes one loaded icon from each group in
+A fixed monitor icon marks the start of the [desktop bar](../WtProgram/GroupEditorDesktopBar.fs).
+It stays outside the tabs and drop targets as the bar scrolls. Each page shows
+up to three distinct app icons. It takes one loaded icon from each group in
 draft order before filling remaining places from other apps and loose
 windows. It borrows the editor's loaded icons. An ellipsis follows the last
 visible icon when other apps are available. Moving a window or row updates
@@ -47,20 +48,12 @@ desktop. A drag updates the highlighted destination under the pointer
 immediately, even if the next pointer event is the release.
 
 The **+** button creates a Windows desktop without switching to it. Right-click
-a tab and choose **Remove desktop** to remove it. A verified empty desktop is
-removed immediately. Otherwise the confirmation names both desktops and
-defaults to Cancel. Open windows go to the desktop on the left,
-or the one on the right when removing the first. The last desktop cannot be
-removed. Before writing, the worker checks the desktop IDs, order and names
-again. It then opens a new session to verify the result. A timeout or stale
-snapshot never triggers an automatic retry.
-
-Groups, loose windows, pending closes and outgoing moves all require
-confirmation. For an empty draft page the worker also checks the live shell
-placements of top-level windows, including minimized windows, taskbar proxies
-and apps omitted by the editor. The editor itself is excluded. If another
-window is found or enumeration is inconclusive, ask before submitting a new
-request. A failed or timed-out write is never retried.
+a tab and choose **Remove desktop** to remove it without a confirmation prompt.
+Windows keeps the windows open and moves them to the desktop on the left,
+or to the one on the right when removing the first. The last desktop cannot
+be removed. The worker rechecks the desktop IDs, order, names and destination
+before sending one request. It then opens a fresh session to verify the result.
+A stale snapshot, failure or timeout never triggers an automatic retry.
 
 These operations take effect in Windows immediately, even with unsaved
 group edits. The editor adds the new page or merges the removed page into
@@ -87,9 +80,62 @@ preserved. The pin never applies to a group, a taskbar proxy or the whole app.
 
 A full-screen animation can move even a pinned editor. Clicking a tab
 displays the new rows immediately and requests a direct desktop switch.
-WindowTabs does not animate the background or the page, create a cover
-window or change the system animation preference. Windows controls the
-animation for external switches, including Win+Ctrl+Left/Right.
+Standard builds create no transition window. Windows controls the animation
+for external switches, including Win+Ctrl+Left/Right.
+
+Build with `-p:DesktopSlidePreview=true` to try a [background slide](../WtProgram/GroupEditorDesktopSlide.fs).
+Only a tab click after the first pin observation can start it. Pinning
+starts a renderer STA with its own message loop for this editor. The main
+STA handles mouse input and posts the editor handle, bounds and direction.
+The renderer enumerates windows, prepares the hidden layer, submits all
+frames and releases the thumbnails. Losing mouse capture without a click
+discards the layer. On click the renderer rechecks the visible window order
+and bounds before showing it. A changed layout skips the animation.
+
+The click queues both presentation and the native switch before painting
+the target rows. Only the shell worker can wait for the first frame, with
+a budget of 16 ms measured from the click. If the layer is late, the worker
+cancels it and switches directly. The editor never waits on the renderer.
+While Explorer responds, the outgoing page moves less than 1% of each
+screen's width. Where a window reaches the exposed edge, a temporary
+thumbnail extends its last visible column into that strip. The rest of
+the window keeps its original scale. After confirmation the target page
+replaces the strip. Both pages and their windows use the same rounded
+boundary so two maximized windows meet without a gap.
+
+A non-activating, click-through tool window sits behind the editor.
+Its region joins all monitor work areas and excludes the entire editor
+rectangle, every taskbar and any gaps between monitors. One clock advances
+all displays by the same fraction of their own widths. The renderer samples
+the window order once per snapshot and skips unchanged thumbnail updates.
+On Windows 11 a worker waits for the [compositor clock](https://learn.microsoft.com/en-us/windows/win32/api/dcomp/nf-dcomp-dcompositionwaitforcompositorclock).
+The renderer accepts only one outstanding frame notification. A timer on its STA
+handles older systems or missing signals.
+
+Each display uses its own clipped DWM thumbnails of the old and confirmed
+new desktops. A spanning application contributes
+only the portion that was on that monitor. The slide places each window
+at its visible bounds. It measures the invisible border from the full
+window rectangle and adds that inset to the DWM source crop. This keeps
+the first frame aligned with the application, even when DWM reports only
+the visible size. The slide never moves the application windows.
+
+Some shells expose just the primary monitor as a live desktop image.
+After pinning, a worker prepares secondary wallpapers from the shell's
+per-monitor settings and local files. It checks for changes on each
+observed switch. The renderer prepares a drawing surface for each cached
+wallpaper. If the shell thumbnail is unavailable, a slide retains that
+surface until it ends, even if a refresh replaces the cached wallpaper.
+This wallpaper has no desktop icons and may show the previous desktop's
+image until the slide ends. No screen captures are made. Closing the editor
+releases the images and cancels pending work.
+
+The preview skips remote sessions, high contrast, reduced motion and
+maximized or spanning editors. If any screen is unready, a frame fails,
+the switch takes over 250 ms or the user interrupts the transition, dispose
+the entire layer and allow all screens to switch directly. The slide ends
+210 ms after confirmation. It never retries a switch or waits to accept
+the next click.
 
 While pinned, the worker waits for Explorer's desktop registry key to change
 and then reads the current desktop from the shell. A switch made outside the
@@ -224,15 +270,27 @@ bounded checks. There is no recurring desktop enumeration.
   replies, monitoring, owner verification, editor switching and cancellation.
   It also checks app icon selection, overflow, compact counts, keyboard focus,
   duplicate names, inline editing and cancellation. Simulated additions and
-  removals check last-desktop protection, empty and occupied desktops, draft preservation,
-  undo and redo, redirected moves and stale snapshots. Native mouse messages
+  removals check direct removal of empty and occupied desktops, duplicate clicks,
+  last-desktop protection, draft preservation, undo and redo, redirected moves
+  and stale snapshots. Native mouse messages
   test the rename menu on an inactive desktop, fractional wheel turns, the
   end buttons and dropping on a new target after scrolling. Two tabs leaving one row
   for different desktops must keep separate taskbar buttons until handoff.
   The remaining tabs must then recombine. A sparse page must keep its opening
   size, with only the visible footer accepting clicks. The first paint
-  must show the target without an overlay. Confirmation must leave the
-  label, icons and editor bounds in place.
+  must show the target without covering the editor. Confirmation must leave
+  the label, icons and editor bounds in place. Geometry checks cover
+  invisible borders on restored and maximized windows, clipping in both
+  directions, edge coverage and a continuous boundary between two full
+  windows across immediate and delayed confirmations. Clock tests cover
+  delivery on the owning STA, timer fallback and cancelling a queued frame.
+  A stalled renderer exercises mouse movement, a direct switch and recovery.
+  Where DWM is available, a synthetic desktop tests cancelled and long
+  presses, stale prepared windows, layer order, the editor cutout and
+  cleanup. With two monitors it also checks the first frame before the
+  shell replies, the joined surface,
+  the editor on either display, wallpaper replacement during a slide and
+  fallback if one wallpaper is missing.
   [Reliability](../tests/Reliability.fsx)
   covers superseding an in-flight lookup.
 - The 32-bit and 64-bit Release probes checked the compiled COM slots on
@@ -259,6 +317,26 @@ bounded checks. There is no recurring desktop enumeration.
   write. All four windows returned to their starting desktops each time.
   Checks covered native IDs, tab order, selection, pins, owner release,
   restoration of mixed `WS_EX_APPWINDOW` styles and unchanged current desktop.
+- A two-monitor check on 26300.10251 compared Win+Ctrl+Left/Right with
+  direct switches between the same adjacent desktops. WindowTabs was
+  running without the desktop editor feature, slide or group return repair.
+  The probe matched taskbar buttons by application ID and checked their
+  icon rectangles on both displays. On three of six returns with each
+  method, one app icon remained blank on one monitor at the second check
+  (at least 1.5 s after the switch). The affected apps alternated. The
+  combined group icon was present on both monitors throughout the returns.
+- After the active WindowTabs instance exited normally, all four desktops
+  had zero combined taskbar hosts. Eight more round trips using only the
+  Windows shortcuts each left one of two app icons blank on the primary
+  monitor. The blank alternated between the two buttons. One tracked window
+  kept the same icon handle and showed the icon on the secondary monitor
+  every time. A residual process had no visible windows or command server.
+  Exiting changed the taskbar layout, so the two runs cannot establish
+  relative failure rates. They show the editor, slide and combined hosts
+  are unnecessary to reproduce the symptom.
+- In a separate check, re-registering one affected native button restored
+  its icon but moved the button three places on both taskbars. The window's
+  bounds, icon handle, desktop and foreground focus stayed the same.
 - The [interactive workload](desktop-e2e.md#virtual-desktops-and-combined-taskbar-icons)
   additionally checks user input, actual Explorer buttons and the full app.
   Run it only when explicitly requested on an idle Windows desktop.

@@ -20,7 +20,7 @@ Ngay cả khi đã tắt thẻ cho một ứng dụng, bạn vẫn có thể t�
 
 Trên các phiên bản Windows được hỗ trợ, các thẻ màn hình nền xuất hiện bên dưới thanh công cụ. Gạch dưới đánh dấu màn hình nền Windows hiện tại. Màu nền cho biết trang bạn đang chỉnh sửa. Mỗi thẻ hiển thị số nhóm. Nếu không có nhóm, thẻ sẽ hiển thị số cửa sổ chưa được nhóm hoặc chữ **Trống**.
 
-Cuộn con lăn chuột trên thanh để xem thêm thẻ mà không chuyển màn hình nền. Nhấp vào **+** để tạo màn hình nền. Để xóa, nhấp chuột phải vào thẻ rồi chọn **Xóa màn hình nền**. Chỉ màn hình nền đã được kiểm tra và xác định là trống mới bị xóa mà không cần xác nhận. Cả hai thao tác đều có hiệu lực ngay trong Windows. Những thay đổi chưa lưu đối với nhóm vẫn được giữ lại. Bạn không thể xóa màn hình nền cuối cùng.
+Cuộn con lăn chuột trên thanh để xem thêm thẻ mà không chuyển màn hình nền. Nhấp vào **+** để tạo màn hình nền. Để xóa, nhấp chuột phải vào thẻ rồi chọn **Xóa màn hình nền**. Windows xóa màn hình nền mà không hỏi lại và chuyển các cửa sổ đang mở sang màn hình nền bên cạnh. Cả hai thao tác đều có hiệu lực ngay trong Windows. Những thay đổi chưa lưu đối với nhóm vẫn được giữ lại. Bạn không thể xóa màn hình nền cuối cùng.
 
 Trên các phiên bản Windows 11 được hỗ trợ, hãy nhấp đúp vào tên màn hình nền để chỉnh sửa. Để đổi tên mà không chuyển màn hình nền, nhấp chuột phải vào thẻ rồi chọn **Đổi tên màn hình nền**. Nhấn **Enter** để đổi tên ngay trong Windows hoặc **Esc** để hủy.
 

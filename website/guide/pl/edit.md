@@ -20,7 +20,7 @@ Nawet jeśli karty są wyłączone dla danej aplikacji, możesz tymczasowo doda�
 
 W obsługiwanych wersjach systemu Windows pod paskiem narzędzi pojawiają się karty pulpitów. Podkreślenie oznacza bieżący pulpit Windows, a kolor tła wskazuje edytowaną stronę. Każda karta pokazuje liczbę grup. Gdy nie ma grup, widać liczbę okien bez grupy lub napis **Pusty**.
 
-Obróć kółko myszy nad paskiem, aby zobaczyć więcej kart bez przełączania pulpitów. Kliknij **+**, aby utworzyć pulpit. Aby go usunąć, kliknij jego kartę prawym przyciskiem myszy i wybierz **Usuń pulpit**. Tylko pulpit, który po sprawdzeniu okaże się pusty, zostanie usunięty bez potwierdzenia. Obie czynności są wykonywane natychmiast w systemie Windows. Niezapisane zmiany w grupach zostają zachowane. Nie można usunąć ostatniego pulpitu.
+Obróć kółko myszy nad paskiem, aby zobaczyć więcej kart bez przełączania pulpitów. Kliknij **+**, aby utworzyć pulpit. Aby go usunąć, kliknij jego kartę prawym przyciskiem myszy i wybierz **Usuń pulpit**. Windows usuwa pulpit bez pytania o potwierdzenie i przenosi otwarte okna na sąsiedni pulpit. Obie czynności są wykonywane natychmiast w systemie Windows. Niezapisane zmiany w grupach zostają zachowane. Nie można usunąć ostatniego pulpitu.
 
 W obsługiwanych wersjach Windows 11 kliknij dwukrotnie nazwę pulpitu, aby ją edytować. Aby zmienić nazwę bez przełączania pulpitu, kliknij kartę prawym przyciskiem myszy i wybierz **Zmień nazwę pulpitu**. Naciśnij **Enter**, aby od razu zmienić nazwę w systemie Windows, lub **Esc**, aby anulować.
 

@@ -20,7 +20,7 @@ Auch wenn Tabs für eine App ausgeschaltet sind, kannst du ein Fenster vorüberg
 
 Auf unterstützten Windows-Versionen erscheinen unter der Symbolleiste Desktop-Tabs. Die Unterstreichung markiert den aktuellen Windows-Desktop, die Hintergrundfarbe die geöffnete Seite. Jeder Tab zeigt die Anzahl der Gruppen. Ohne Gruppen zeigt er die Zahl der einzelnen Fenster oder **Leer**.
 
-Drehen Sie das Mausrad über der Leiste, um weitere Tabs zu sehen, ohne den Desktop zu wechseln. Mit **+** erstellen Sie einen Desktop. Zum Entfernen klicken Sie mit der rechten Maustaste auf seinen Tab und wählen **Desktop entfernen**. Nur ein nachweislich leerer Desktop wird ohne Rückfrage entfernt. Beide Aktionen wirken sich sofort auf Windows aus. Ungespeicherte Gruppenänderungen bleiben erhalten. Der letzte Desktop lässt sich nicht entfernen.
+Drehen Sie das Mausrad über der Leiste, um weitere Tabs zu sehen, ohne den Desktop zu wechseln. Mit **+** erstellen Sie einen Desktop. Zum Entfernen klicken Sie mit der rechten Maustaste auf seinen Tab und wählen **Desktop entfernen**. Windows entfernt den Desktop ohne Rückfrage und verschiebt die geöffneten Fenster auf einen benachbarten Desktop. Beide Aktionen wirken sich sofort auf Windows aus. Ungespeicherte Gruppenänderungen bleiben erhalten. Der letzte Desktop lässt sich nicht entfernen.
 
 Auf unterstützten Windows-11-Versionen können Sie auf den Desktop-Namen doppelklicken. Zum Umbenennen ohne Desktopwechsel klicken Sie mit der rechten Maustaste auf den Tab und wählen **Desktop umbenennen**. Mit **Enter** ändern Sie ihn sofort in Windows. Mit **Esc** brechen Sie die Eingabe ab.
 

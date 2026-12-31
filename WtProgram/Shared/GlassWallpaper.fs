@@ -50,7 +50,12 @@ type private WallpaperPlane(bounds:Rectangle, image:Bitmap) =
         let step = max 4 ((max bounds.Width bounds.Height+767)/768)
         let width,height = max 1 ((bounds.Width+step-1)/step),max 1 ((bounds.Height+step-1)/step)
         use reduced = new Bitmap(width,height,PixelFormat.Format32bppRgb)
-        use g = Graphics.FromImage(reduced)
+        WallpaperPlane.Draw(reduced,bounds,desktop,position,background,source)
+        WallpaperPlane(bounds,reduced)
+
+    static member Draw(target:Bitmap,bounds:Rectangle,desktop:Rectangle,position,background:Color,source:Image) =
+        let width,height = target.Width,target.Height
+        use g = Graphics.FromImage(target)
         g.Clear(background)
         g.InterpolationMode <- InterpolationMode.HighQualityBilinear
         g.PixelOffsetMode <- PixelOffsetMode.Half
@@ -76,7 +81,28 @@ type private WallpaperPlane(bounds:Rectangle, image:Bitmap) =
             edges.SetWrapMode(WrapMode.TileFlipXY)
             let points = [|PointF(x*sx,y*sy); PointF((x+dw)*sx,y*sy); PointF(x*sx,(y+dh)*sy)|]
             g.DrawImage(source,points,RectangleF(0.f,0.f,float32 source.Width,float32 source.Height),GraphicsUnit.Pixel,edges)
-        WallpaperPlane(bounds,reduced)
+
+/// Full-size wallpaper for a monitor that the shell's live thumbnail omits.
+module internal MonitorWallpaper =
+    let render (display:DesktopWallpaper) desktop =
+        let bounds = display.Bounds
+        let target = new Bitmap(bounds.Width,bounds.Height,PixelFormat.Format32bppRgb)
+        try
+            let path = display.Path
+            if String.IsNullOrWhiteSpace path then
+                use g = Graphics.FromImage target
+                g.Clear display.Background
+            else
+                if not (Path.IsPathRooted path) || path.StartsWith(@"\\",StringComparison.Ordinal) then
+                    raise (IOException("No local wallpaper"))
+                use file = new FileStream(path,FileMode.Open,FileAccess.Read,FileShare.ReadWrite ||| FileShare.Delete)
+                use source = Image.FromStream(file,false,false)
+                if int64 source.Width * int64 source.Height > 100000000L then raise (IOException("Wallpaper too large"))
+                WallpaperPlane.Draw(target,bounds,desktop,display.Position,display.Background,source)
+            target
+        with _ ->
+            target.Dispose()
+            reraise()
 
 /// Monitor coordinates may be negative. Samples outside the available wallpaper
 /// use the theme colour, including when only one monitor has a picture.

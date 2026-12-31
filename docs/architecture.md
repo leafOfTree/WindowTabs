@@ -247,6 +247,27 @@ removing their buttons. Directly owning every application with the same stand-in
 the current application over other tabs' Peek images. The per-tab ownership separates
 their Peek contents while retaining the common root owner's desktop. A preview releases
 its application before destroying its HWND, so closing a preview cannot close that app.
+
+The stand-in gets its icon, bounds and title before its first show. On Windows 11
+a group can return from another desktop with a blank icon on the other
+monitor's taskbar. This can happen in either direction. Changing the icon
+or repeating AddTab alone leaves that copy blank. The group thread checks
+the shell's cloak flag on the stand-in when it receives a member event. The
+group editor also asks each group thread to check the flag on opening and
+after a confirmed Windows desktop change.
+Both sources share one transition check. When the flag clears it waits 120 ms, checks
+that both taskbars exist and the same group is still visible, then calls
+DeleteTab and AddTab together on the stand-in. Its HWND,
+ownership chain, desktop and icons stay intact. TaskbarButtonCreated restores
+previews without triggering another renewal. A failed AddTab gets one retry
+and then the existing window-style fallback.
+
+Keep this repair tied to the combined host. An independent application can
+also have [one blank taskbar icon](group-editor-virtual-desktops.md#verification)
+with a valid desktop record. Re-registering a native button can change its
+position on both taskbars. A visible window or a missing image alone does
+not establish that the shell lost the window's registration.
+
 Explorer hands a thumbnail click to the last active window under the clicked preview's
 top owner, so while the group's thumbnails are up the previews have no owner.
 A thumbnail or Peek request briefly watches for Explorer's popup if the images

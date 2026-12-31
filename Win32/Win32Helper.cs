@@ -565,6 +565,13 @@ namespace Bemo
             finally { WinUserApi.ReleaseDC(hwnd, src); }
         }
 
+        // A slide only copies the part of the wallpaper inside this monitor's work area.
+        public bool PaintSection(IntPtr destination, Point at, Rectangle source)
+        {
+            return dc != IntPtr.Zero && original != IntPtr.Zero && new Rectangle(Point.Empty, size).Contains(source)
+                && WinGdiApi.BitBlt(destination, at.X, at.Y, source.Width, source.Height, dc, source.X, source.Y, SRCCOPY);
+        }
+
         public bool PaintOpaque(IntPtr destination, Size client)
         {
             if (client == size)

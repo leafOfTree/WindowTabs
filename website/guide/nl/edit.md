@@ -20,7 +20,7 @@ Ook als tabbladen voor een app uitstaan, kun je een venster van die app tijdelij
 
 Op ondersteunde Windows-versies verschijnen er bureaubladtabs onder de werkbalk. De onderstreping markeert het huidige Windows-bureaublad. De achtergrondkleur geeft aan welke pagina je bewerkt. Elke tab toont het aantal groepen. Zonder groepen zie je het aantal losse vensters of **Leeg**.
 
-Draai het muiswiel boven de balk om meer tabs te zien zonder van bureaublad te wisselen. Klik op **+** om een bureaublad te maken. Klik met de rechtermuisknop op een tab en kies **Bureaublad verwijderen**. Alleen als het bureaublad na controle leeg blijkt, wordt het zonder bevestiging verwijderd. Beide acties worden direct in Windows uitgevoerd. Niet-opgeslagen wijzigingen in groepen blijven behouden. Je kunt het laatste bureaublad niet verwijderen.
+Draai het muiswiel boven de balk om meer tabs te zien zonder van bureaublad te wisselen. Klik op **+** om een bureaublad te maken. Klik met de rechtermuisknop op een tab en kies **Bureaublad verwijderen**. Windows verwijdert het bureaublad zonder om bevestiging te vragen en verplaatst de open vensters naar een aangrenzend bureaublad. Beide acties worden direct in Windows uitgevoerd. Niet-opgeslagen wijzigingen in groepen blijven behouden. Je kunt het laatste bureaublad niet verwijderen.
 
 In ondersteunde versies van Windows 11 kun je de naam van een bureaublad bewerken door erop te dubbelklikken. Klik met de rechtermuisknop op de tab en kies **Bureaublad hernoemen** om de naam te wijzigen zonder van bureaublad te wisselen. Druk op **Enter** om de naam meteen in Windows te wijzigen of op **Esc** om te annuleren.
 

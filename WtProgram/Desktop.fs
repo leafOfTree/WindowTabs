@@ -284,6 +284,11 @@ type GroupInfo(enableSuperBar, settings:ISettings, desktopDispatcher:IDispatcher
     /// A temporary singleton can join its automatic target once its desktop is known.
     member val awaitsGroupingDesktop = false with get,set
     member this.isExited = System.Threading.Volatile.Read(&_isExited)=1
+    member internal this.recheckTaskbarDesktop() =
+        match taskbar with
+        | :? SuperBarPlugin as bar when not this.isExited && not this.isRetiring && not this.isMovingDesktop ->
+            this.invokeGroup bar.recheckDesktop
+        | _ -> ()
     member this.exited = _group.exited
     member this.removed = _group.removed
     member this.group = _group

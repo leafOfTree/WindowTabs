@@ -32,8 +32,8 @@ should stand alone from ones that should receive a close request.
   Each undo entry includes the other pages and their pending moves.
   Scroll over the bar to reveal more tabs without switching desktops.
   **+** creates a desktop. Right-click a desktop tab to remove it.
-  Only verified empty desktops skip confirmation. These changes take effect in Windows
-  immediately and preserve unsaved group edits and their undo history.
+  Removal needs no confirmation. Windows moves open windows to a neighboring desktop.
+  Both actions take effect immediately and preserve unsaved group edits and their undo history.
   On supported Windows 11 builds, right-click a tab and choose **Rename desktop**
   to edit the name without switching desktops. Double-click and F2 also
   start an inline edit. Enter renames the Windows desktop
