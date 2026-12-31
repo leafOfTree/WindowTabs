@@ -16,6 +16,20 @@ Nawet jeśli karty są wyłączone dla danej aplikacji, możesz tymczasowo doda�
 
 <GuideDiagram kind="merge-rows" caption="Przeciągnij puste miejsce po prawej stronie A i B na wiersz C i D. Wszystkie cztery karty znajdą się w jednej grupie." />
 
+## Przenoszenie okna lub grupy na inny pulpit {#desktops}
+
+W obsługiwanych wersjach systemu Windows pod paskiem narzędzi pojawiają się karty pulpitów. Podkreślenie oznacza bieżący pulpit Windows, a kolor tła wskazuje edytowaną stronę. Liczba obok ikony folderu oznacza liczbę grup. Jeśli na pulpicie są tylko okna bez grupy, ich liczba pojawia się obok ikony jednego okna. Na karcie pustego pulpitu widać tylko jego nazwę.
+
+Obróć kółko myszy nad paskiem, aby zobaczyć więcej kart bez przełączania pulpitów. Kliknij **+**, aby utworzyć pulpit. Aby go usunąć, kliknij jego kartę prawym przyciskiem myszy i wybierz **Usuń pulpit**. Windows usuwa pulpit bez pytania o potwierdzenie i przenosi otwarte okna na sąsiedni pulpit. Obie czynności są wykonywane natychmiast w systemie Windows. Niezapisane zmiany w grupach zostają zachowane. Nie można usunąć ostatniego pulpitu.
+
+W obsługiwanych wersjach Windows 11 kliknij dwukrotnie nazwę pulpitu, aby ją edytować. Aby zmienić nazwę bez przełączania pulpitu, kliknij kartę prawym przyciskiem myszy i wybierz **Zmień nazwę…**. Naciśnij **Enter**, aby od razu zmienić nazwę w systemie Windows, lub **Esc**, aby anulować.
+
+1. Na każdej karcie widać do trzech ikon aplikacji. Wielokropek oznacza, że otwartych jest więcej aplikacji. Kliknij kartę, aby zmienić pulpit. Jeśli system Windows na to pozwala, edytor pozostaje widoczny na wszystkich pulpitach. Naciśnij **Ctrl+Tab**, aby przeglądać strony bez zmiany pulpitu.
+2. Aby przenieść jedno okno, przeciągnij jego kartę na kartę pulpitu docelowego. Aby przenieść całą grupę, przeciągnij wiersz za puste miejsce. Możesz też kliknąć wiersz prawym przyciskiem myszy i wybrać **Przenieś całą grupę na pulpit**. Pulpit docelowy może być pusty.
+3. Strona źródłowa pozostaje otwarta. Sprawdź wynik na stronie docelowej lub naciśnij **Ctrl+Z**, aby cofnąć czynność. **Zapisz** lub **Ctrl+S** stosuje zmiany na wszystkich stronach. Anulowanie odrzuca je wszystkie.
+
+Przeciągnięcie grupy przenosi wszystkie okna w jej wierszu, także te właśnie dodane. Musi być możliwe przeniesienie każdego okna. Różne uprawnienia lub okno przypięte do wszystkich pulpitów mogą to uniemożliwić. Naciśnij **Win+Tab**, aby tworzyć i przełączać pulpity lub sprawdzić położenie okien po przerwaniu operacji. Na pozostałych systemach możesz nadal edytować bieżący pulpit.
+
 ## Porządkowanie stosów {#stacks}
 
 Kliknij przycisk z liczbą i strzałką po lewej stronie karty, aby zobaczyć karty w wierszu, nawet jeśli używasz listy rozwijanej. Rozwiń dwa stosy i przeciągnij kartę w wybrane miejsce drugiego stosu. Aby przenieść je wszystkie, kliknij przycisk stosu prawym przyciskiem myszy i wybierz **Scal z innym stosem**. Kliknij **Zapisz**, aby zastosować zmiany. Rozwinięcie stosu tutaj nie zmienia jego widoku na pulpicie.

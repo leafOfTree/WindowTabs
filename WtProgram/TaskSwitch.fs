@@ -216,7 +216,7 @@ module TaskWindowIcons =
             | None -> apps []
 
 module private TaskWindowItems =
-    let create (TaskWindowItem(hwnd,_) as item) =
+    let create (TaskWindowItem(hwnd,group) as item) =
         let window = OS().windowFromHwnd(hwnd)
         // Fetched at the size the list draws it in screen pixels; scaled up from 32 it blurs.
         let size = Dpi.scale 32
@@ -229,7 +229,7 @@ module private TaskWindowItems =
                     icon.Dispose()
                     resized
             TreeListItem(window.text,Icon=image.bitmap)
-        | None -> TreeListItem(window.text,Glyph=WindowGlyph)
+        | None -> TreeListItem(window.text,Glyph=(if group.IsSome then GroupGlyph else WindowGlyph))
 
 /// Fade the last visible rows over the new ones. Input always belongs to the new rows.
 type private SwitchGroupTransition() =

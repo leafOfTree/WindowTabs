@@ -858,15 +858,33 @@ GroupEditor.noNewWindow	Aplikacja nie otworzyła nowego okna. Być może obsług
 GroupEditor.temporaryTab	Karta tymczasowa. Reguły aplikacji pozostają bez zmian.
 GroupEditor.undo	Cofnij (Ctrl+Z)
 GroupEditor.redo	Ponów (Ctrl+Y)
-GroupEditor.moveLeft	Przenieś w lewo (Alt+←)
-GroupEditor.moveRight	Przenieś w prawo (Alt+→)
-GroupEditor.multiSelect	Wybór wielu elementów
+GroupEditor.previousDesktops	Pokaż poprzednie karty pulpitów
+GroupEditor.nextDesktops	Pokaż następne karty pulpitów
 GroupEditor.groupByApp	Grupuj według aplikacji
 GroupEditor.previews	Pokaż podglądy
 GroupEditor.previewSetting.caption	Podgląd okien w edytorze grup
 GroupEditor.previewSetting.description	Pokazuje podglądy okien w edytorze grup, w razie potrzeby w kilku wierszach.
 GroupEditor.previewSetting.keywords	edytor grup miniatura podgląd
 GroupEditor.title	Edytuj grupy
+GroupEditor.addDesktop	Nowy pulpit
+GroupEditor.removeDesktop	Usuń pulpit
+GroupEditor.lastDesktop	Zachowaj co najmniej jeden pulpit.
+GroupEditor.desktopChangeFailed	Nie udało się potwierdzić zmiany. Sprawdź pulpity za pomocą Win+Tab i ponownie otwórz edytor grup.
+GroupEditor.desktopHint	Kliknij, aby przełączyć pulpit. Przeciągnij kartę lub wiersz na pulpit i zapisz, aby przenieść.
+GroupEditor.compactDesktopHint	Przeciągnij karty, aby je przenieść, lub wiersze, aby je połączyć. Upuść na pulpicie i zapisz.
+GroupEditor.switchFailed	System Windows nie mógł zmienić pulpitu. Nadal możesz tu przeglądać i edytować grupy.
+GroupEditor.saveOnDesktop	Przed zapisaniem wróć na pulpit, na którym dodano nowe karty.
+GroupEditor.currentDesktop	Bieżący pulpit systemu Windows
+GroupEditor.emptyDesktop	Pusty
+GroupEditor.renameDesktop	Zmień nazwę pulpitu
+GroupEditor.renameDesktopHint	Enter od razu zmienia nazwę pulpitu Windows. Esc anuluje zmianę.
+GroupEditor.renameDesktopFailed	Nie udało się zmienić nazwy pulpitu. Sprawdź nazwę za pomocą Win+Tab i spróbuj ponownie.
+GroupEditor.saveGroupFirst	Najpierw zapisz zmiany w oknach grupy.
+GroupEditor.desktopUnavailable	System Windows nie może przenieść wszystkich okien tej grupy.
+GroupEditor.desktopPending	Zapisz, aby zastosować zmiany na wszystkich pulpitach.
+GroupEditor.moveToDesktop	Przenieś całą grupę na pulpit
+GroupEditor.desktopFailed	Nie udało się zapisać zmian. Sprawdź okna i pulpity i spróbuj ponownie.
+GroupEditor.desktopIncomplete	Niektóre okna mogą być na innym pulpicie. Przed kolejną edycją sprawdź je za pomocą Win+Tab.
 GroupEditor.save	Zapisz
 GroupEditor.hint	Przeciągaj karty wzdłuż paska lub na panel. Przycisk w rogu dzieli panel. Kliknij kartę prawym przyciskiem myszy, aby zobaczyć więcej opcji. Naciśnij Esc, aby wrócić.
 GroupEditor.noGroup	Na tym pulpicie nie ma grup ani okien do edycji.

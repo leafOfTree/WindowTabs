@@ -1077,6 +1077,7 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
     let flashEvent = Event<_>()
     let keyboardLLEvent = Event<Int32 * KBDLLHOOKSTRUCT * bool>()
     let foregroundEvent = Event<_>()
+    let cloakingChangedEvent = Event<unit>()
     let geometryChangedEvent = Event<unit>()
     let tabInfoChangedEvent = Event<IntPtr>()
     let previewReadyEvent = Event<IntPtr>()
@@ -4034,7 +4035,9 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
                 this.reclaimLeftTab(hwnd)
                 if lastActiveTab=Some hwnd then this.followClosedTab(this.os.foreground.hwnd)
         | WinEvent.EVENT_OBJECT_CLOAKED | WinEvent.EVENT_OBJECT_UNCLOAKED ->
-            if this.windows.contains(hwnd) then this.updateIsVisible()
+            if this.windows.contains(hwnd) then
+                this.updateIsVisible()
+                cloakingChangedEvent.Trigger()
         | _ -> ()
       
     member this.addWindow(hwnd, withDelay, ?afterApp:string) =
@@ -4718,6 +4721,7 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
     member this.added = addedEvent.Publish
     member this.moved = movedEvent.Publish
     member this.foregroundChanged = foregroundEvent.Publish
+    member _.cloakingChanged = cloakingChangedEvent.Publish
     member this.tabInfoChanged = tabInfoChangedEvent.Publish
     member this.closing = closingEvent.Publish
     member this.flash = flashEvent.Publish

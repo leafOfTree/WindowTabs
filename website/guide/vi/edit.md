@@ -16,6 +16,20 @@ Ngay cả khi đã tắt thẻ cho một ứng dụng, bạn vẫn có thể t�
 
 <GuideDiagram kind="merge-rows" caption="Giữ phần trống bên phải A và B, kéo đến hàng có C và D rồi thả. Cả A và B sẽ nhập vào nhóm đó." />
 
+## Di chuyển một cửa sổ hoặc nhóm sang màn hình nền khác {#desktops}
+
+Trên các phiên bản Windows được hỗ trợ, các thẻ màn hình nền xuất hiện bên dưới thanh công cụ. Gạch dưới đánh dấu màn hình nền Windows hiện tại. Màu nền cho biết trang bạn đang chỉnh sửa. Số bên cạnh biểu tượng thư mục cho biết số nhóm. Nếu chỉ có các cửa sổ chưa được nhóm, số cửa sổ sẽ xuất hiện bên cạnh biểu tượng một cửa sổ. Nếu màn hình nền trống, thẻ chỉ hiển thị tên của màn hình nền đó.
+
+Cuộn con lăn chuột trên thanh để xem thêm thẻ mà không chuyển màn hình nền. Nhấp vào **+** để tạo màn hình nền. Để xóa, nhấp chuột phải vào thẻ rồi chọn **Xóa màn hình nền**. Windows xóa màn hình nền mà không hỏi lại và chuyển các cửa sổ đang mở sang màn hình nền bên cạnh. Cả hai thao tác đều có hiệu lực ngay trong Windows. Những thay đổi chưa lưu đối với nhóm vẫn được giữ lại. Bạn không thể xóa màn hình nền cuối cùng.
+
+Trên các phiên bản Windows 11 được hỗ trợ, hãy nhấp đúp vào tên màn hình nền để chỉnh sửa. Để đổi tên mà không chuyển màn hình nền, nhấp chuột phải vào thẻ rồi chọn **Đổi tên…**. Nhấn **Enter** để đổi tên ngay trong Windows hoặc **Esc** để hủy.
+
+1. Mỗi thẻ hiển thị tối đa ba biểu tượng ứng dụng. Dấu ba chấm cho biết còn có ứng dụng khác đang mở. Nhấp vào thẻ để chuyển màn hình nền. Nếu Windows hỗ trợ, trình chỉnh sửa vẫn hiển thị trên mọi màn hình nền. Nhấn **Ctrl+Tab** để duyệt các trang mà không chuyển màn hình nền.
+2. Để di chuyển một cửa sổ, hãy kéo thẻ của cửa sổ đó vào thẻ màn hình nền đích. Để di chuyển cả nhóm, hãy kéo hàng từ một khoảng trống. Bạn cũng có thể bấm chuột phải vào hàng và chọn **Di chuyển cả nhóm đến màn hình nền**. Bạn có thể chọn cả màn hình nền trống.
+3. Trang ban đầu vẫn mở. Kiểm tra trang đích hoặc nhấn **Ctrl+Z** để hoàn tác. Chọn **Lưu** hoặc nhấn **Ctrl+S** để áp dụng thay đổi trên mọi trang. Nếu hủy, mọi thay đổi sẽ bị loại bỏ.
+
+Kéo nhóm sẽ di chuyển các cửa sổ hiện có trong hàng, kể cả những cửa sổ vừa thêm. Windows phải di chuyển được mọi cửa sổ trong nhóm. Cửa sổ ghim trên mọi màn hình nền hoặc sự khác biệt về quyền có thể cản trở thao tác này. Dùng **Win+Tab** để tạo hoặc chuyển màn hình nền và kiểm tra vị trí cửa sổ nếu quá trình bị gián đoạn. Trên hệ thống không hỗ trợ, bạn vẫn có thể chỉnh sửa màn hình nền hiện tại.
+
 ## Sắp xếp chồng thẻ {#stacks}
 
 Nhấp vào nút có số và mũi tên ở bên trái thẻ để xem các thẻ ngay trong hàng, kể cả khi dùng danh sách thả xuống. Mở hai chồng thẻ và kéo một thẻ đến vị trí mong muốn trong chồng kia. Để chuyển tất cả, nhấp chuột phải vào nút của chồng thẻ rồi chọn **Gộp vào chồng thẻ khác**. Nhấp **Lưu** để áp dụng thay đổi. Mở chồng thẻ tại đây không làm thay đổi trạng thái của nó trên màn hình nền.

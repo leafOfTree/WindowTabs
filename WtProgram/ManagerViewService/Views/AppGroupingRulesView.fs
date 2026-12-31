@@ -252,8 +252,8 @@ type GroupingApplicationMenu(?allowFilesAndFolders:bool, ?pickMany:string list -
         let browse,browseIcons =
             if allowFilesAndFolders then
                 [|tr Strings.AppRules.browseApplication;tr Strings.GroupTemplates.addFolder|],
-                [|stock SHSTOCKICONID.SIID_DOCNOASSOC WindowGlyph;stock SHSTOCKICONID.SIID_FOLDER GroupGlyph|]
-            else [|tr Strings.AppRules.browseApplication|],[|ApplicationNames.glyphIcon GroupGlyph|]
+                [|stock SHSTOCKICONID.SIID_DOCNOASSOC WindowGlyph;stock SHSTOCKICONID.SIID_FOLDER FolderGlyph|]
+            else [|tr Strings.AppRules.browseApplication|],[|ApplicationNames.glyphIcon FolderGlyph|]
         let rowIcon (item:GroupTemplateItem,_) =
             if allowFilesAndFolders && item.appId<>"" then
                 ApplicationNames.templateIcon item (Dpi.scale 16)
@@ -633,7 +633,7 @@ type AppGroupingRulesView() as this =
                 let paths = members |> List.map(fun (app,_,_,_) -> resolvePath app) |> List.filter(fun app -> AppIdentity.key app<>"") |> List.distinctBy AppIdentity.key
                 let windows = members |> List.map(fun (_,_,hwnd,_) -> hwnd)
                 let node = HandMadeNode(id,color,paths,windows)
-                let row = TreeListItem("",Tag=node,Glyph=(if swatch.IsSome then NoGlyph else TabsGlyph),Swatch=swatch,IconTip=tr Strings.AppRules.handMadeGroups,
+                let row = TreeListItem("",Tag=node,Glyph=(if swatch.IsSome then NoGlyph else GroupGlyph),Swatch=swatch,IconTip=tr Strings.AppRules.handMadeGroups,
                                        Checks=[|None;None|],Actions=Some [(if paths.IsEmpty then NoGlyph else SaveTemplateGlyph);UngroupGlyph],AlwaysShowActions=true,ChipColumns=3,ActivateChips=true)
                 row.Chips <- members |> List.map(fun (app,title,hwnd,status) ->
                     // An open window's own icon; a closed one's app icon in grey, as another of its

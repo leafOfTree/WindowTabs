@@ -391,9 +391,9 @@ namespace Bemo
         [PreserveSig]
         void HrInit();
         [PreserveSig]
-        void AddTab(IntPtr hwnd);
+        int AddTab(IntPtr hwnd);
         [PreserveSig]
-        void DeleteTab(IntPtr hwnd);
+        int DeleteTab(IntPtr hwnd);
         [PreserveSig]
         void ActivateTab(IntPtr hwnd);
         [PreserveSig]

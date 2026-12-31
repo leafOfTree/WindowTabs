@@ -1947,14 +1947,33 @@ module Strings =
 
     /// The group editor's popup.
     module GroupEditor =
+        let desktopHint = loc "GroupEditor.desktopHint"
+        let compactDesktopHint = loc "GroupEditor.compactDesktopHint"
+        let switchFailed = loc "GroupEditor.switchFailed"
+        let saveOnDesktop = loc "GroupEditor.saveOnDesktop"
+        let currentDesktop = loc "GroupEditor.currentDesktop"
+        let emptyDesktop = loc "GroupEditor.emptyDesktop"
+        let addDesktop = loc "GroupEditor.addDesktop"
+        let removeDesktop = loc "GroupEditor.removeDesktop"
+        let lastDesktop = loc "GroupEditor.lastDesktop"
+        let desktopChangeFailed = loc "GroupEditor.desktopChangeFailed"
+        let renameDesktop = loc "GroupEditor.renameDesktop"
+        let renameDesktopAction = LocalizedText.dynamic (fun code -> TabMenu.renameTab.forLanguage code + "…")
+        let renameDesktopHint = loc "GroupEditor.renameDesktopHint"
+        let renameDesktopFailed = loc "GroupEditor.renameDesktopFailed"
+        let saveGroupFirst = loc "GroupEditor.saveGroupFirst"
+        let desktopUnavailable = loc "GroupEditor.desktopUnavailable"
+        let desktopPending = loc "GroupEditor.desktopPending"
+        let moveToDesktop = loc "GroupEditor.moveToDesktop"
+        let desktopFailed = loc "GroupEditor.desktopFailed"
+        let desktopIncomplete = loc "GroupEditor.desktopIncomplete"
         let noNewWindow =
             loc "GroupEditor.noNewWindow"
         let temporaryTab = loc "GroupEditor.temporaryTab"
         let undo = loc "GroupEditor.undo"
         let redo = loc "GroupEditor.redo"
-        let moveLeft = loc "GroupEditor.moveLeft"
-        let moveRight = loc "GroupEditor.moveRight"
-        let multiSelect = loc "GroupEditor.multiSelect"
+        let previousDesktops = loc "GroupEditor.previousDesktops"
+        let nextDesktops = loc "GroupEditor.nextDesktops"
         let groupByApp = loc "GroupEditor.groupByApp"
         let previews = loc "GroupEditor.previews"
         let previewSetting = {
@@ -2091,18 +2110,38 @@ module Strings =
               ar=sprintf "عدد الأجزاء الفارغة التي ستُزال عند الحفظ: %d" count
               ko=sprintf "저장하면 빈 창 영역 %d개가 제거됩니다." count } |> inlineLoc
         let splitButton = loc "GroupEditor.splitButton"
+        let private slavic count one several many =
+            let last = count % 10
+            let teen = count % 100 >= 11 && count % 100 <= 14
+            let noun = if last=1 && not teen then one elif last>=2 && last<=4 && not teen then several else many
+            sprintf "%d %s" count noun
+        let private polish count one several many =
+            slavic count (if count=1 then one else many) several many
+        /// Keep the desktop tab to one count. A desktop may have only loose windows.
+        let desktopCount groups loose =
+            if groups=0 then (if loose=0 then emptyDesktop else windows loose) else
+            let number one many = sprintf "%d %s" groups (if groups=1 then one else many)
+            LocalizedText.dynamic (function
+                | "zh" -> sprintf "%d 组" groups
+                | "zh-Hant" -> sprintf "%d 組" groups
+                | "es" | "pt-BR" -> number "grupo" "grupos"
+                | "fr" -> number "groupe" "groupes"
+                | "de" -> number "Gruppe" "Gruppen"
+                | "it" -> number "gruppo" "gruppi"
+                | "ru" -> slavic groups "группа" "группы" "групп"
+                | "hi" -> sprintf "%d समूह" groups
+                | "id" | "tr" -> sprintf "%d grup" groups
+                | "vi" -> sprintf "%d nhóm" groups
+                | "pl" -> polish groups "grupa" "grupy" "grup"
+                | "nl" -> number "groep" "groepen"
+                | "th" -> sprintf "%d กลุ่ม" groups
+                | "uk" -> slavic groups "група" "групи" "груп"
+                | "ja" -> sprintf "%d グループ" groups
+                | "ar" -> arabicGroups groups
+                | "ko" -> sprintf "그룹 %d개" groups
+                | _ -> number "group" "groups")
         /// The title's count of rows and of windows in all.
         let summary groups windows =
-            let slavic count one several many =
-                let last = count % 10
-                let teen = count % 100 >= 11 && count % 100 <= 14
-                let noun = if last=1 && not teen then one elif last>=2 && last<=4 && not teen then several else many
-                sprintf "%d %s" count noun
-            let polish count one several many =
-                let last = count % 10
-                let teen = count % 100 >= 11 && count % 100 <= 14
-                let noun = if count=1 then one elif last>=2 && last<=4 && not teen then several else many
-                sprintf "%d %s" count noun
             { en=sprintf "%d %s, %d %s" groups (if groups=1 then "group" else "groups") windows (if windows=1 then "window" else "windows")
               zh=sprintf "%d 个分组，共 %d 个窗口" groups windows
               zhHant=sprintf "%d 個群組，共 %d 個視窗" groups windows;

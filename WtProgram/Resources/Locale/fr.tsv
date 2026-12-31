@@ -858,15 +858,33 @@ GroupEditor.noNewWindow	L’application n’a pas ouvert de nouvelle fenêtre. E
 GroupEditor.temporaryTab	Onglet temporaire. Les règles de l’application restent inchangées.
 GroupEditor.undo	Annuler (Ctrl+Z)
 GroupEditor.redo	Rétablir (Ctrl+Y)
-GroupEditor.moveLeft	Déplacer à gauche (Alt+←)
-GroupEditor.moveRight	Déplacer à droite (Alt+→)
-GroupEditor.multiSelect	Sélection multiple
+GroupEditor.previousDesktops	Afficher les bureaux précédents
+GroupEditor.nextDesktops	Afficher les bureaux suivants
 GroupEditor.groupByApp	Grouper par application
 GroupEditor.previews	Afficher les aperçus
 GroupEditor.previewSetting.caption	Aperçus des fenêtres dans l’éditeur de groupes
 GroupEditor.previewSetting.description	Affiche les aperçus dans l’éditeur de groupes sur plusieurs lignes si nécessaire.
 GroupEditor.previewSetting.keywords	éditeur groupes miniature aperçu
 GroupEditor.title	Modifier les groupes
+GroupEditor.addDesktop	Nouveau bureau
+GroupEditor.removeDesktop	Supprimer le bureau
+GroupEditor.lastDesktop	Conservez au moins un bureau.
+GroupEditor.desktopChangeFailed	Modification non confirmée. Vérifiez avec Win+Tab et rouvrez l’éditeur de groupes.
+GroupEditor.desktopHint	Cliquez pour changer de bureau. Glissez un onglet ou une ligne sur un bureau et enregistrez pour le déplacer.
+GroupEditor.compactDesktopHint	Glissez les onglets pour les déplacer, les lignes pour les fusionner. Déposez sur un bureau et enregistrez.
+GroupEditor.switchFailed	Windows n’a pas pu changer de bureau. Vous pouvez toujours consulter et modifier les groupes ici.
+GroupEditor.saveOnDesktop	Avant d’enregistrer, revenez au bureau où vous avez ajouté des onglets.
+GroupEditor.currentDesktop	Bureau Windows actuel
+GroupEditor.emptyDesktop	Vide
+GroupEditor.renameDesktop	Renommer le bureau
+GroupEditor.renameDesktopHint	Entrée renomme immédiatement le bureau Windows. Échap annule la saisie.
+GroupEditor.renameDesktopFailed	Impossible de renommer le bureau. Vérifiez son nom avec Win+Tab et réessayez.
+GroupEditor.saveGroupFirst	Enregistrez d’abord les modifications des fenêtres du groupe.
+GroupEditor.desktopUnavailable	Windows ne peut pas déplacer toutes les fenêtres de ce groupe.
+GroupEditor.desktopPending	Enregistrez pour appliquer les modifications à tous les bureaux.
+GroupEditor.moveToDesktop	Déplacer tout le groupe vers un bureau
+GroupEditor.desktopFailed	Enregistrement impossible. Vérifiez les fenêtres et les bureaux, puis réessayez.
+GroupEditor.desktopIncomplete	Certaines fenêtres ont peut-être changé de bureau. Vérifiez avec Win+Tab avant de reprendre.
 GroupEditor.save	Enregistrer
 GroupEditor.hint	Faites glisser les onglets le long de la barre ou déposez-les sur un volet. Le bouton dans le coin divise le volet. Un clic droit sur un onglet affiche d’autres options. Appuyez sur Échap pour revenir.
 GroupEditor.noGroup	Aucun groupe ni aucune fenêtre à modifier sur ce bureau.

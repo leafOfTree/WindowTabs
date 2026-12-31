@@ -858,15 +858,33 @@ GroupEditor.noNewWindow	The app did not open a new window. It may only support o
 GroupEditor.temporaryTab	Temporary tab. App rules stay unchanged.
 GroupEditor.undo	Undo (Ctrl+Z)
 GroupEditor.redo	Redo (Ctrl+Y)
-GroupEditor.moveLeft	Move left (Alt+←)
-GroupEditor.moveRight	Move right (Alt+→)
-GroupEditor.multiSelect	Select multiple
+GroupEditor.previousDesktops	Show previous desktop tabs
+GroupEditor.nextDesktops	Show next desktop tabs
 GroupEditor.groupByApp	Group by app
 GroupEditor.previews	Show previews
 GroupEditor.previewSetting.caption	Window previews in the group editor
 GroupEditor.previewSetting.description	Show window previews in the group editor, using multiple rows if needed.
 GroupEditor.previewSetting.keywords	group editor thumbnail preview
 GroupEditor.title	Edit groups
+GroupEditor.addDesktop	New desktop
+GroupEditor.removeDesktop	Delete desktop
+GroupEditor.lastDesktop	Keep at least one desktop.
+GroupEditor.desktopChangeFailed	Couldn’t verify the change. Check Win+Tab and reopen Edit groups.
+GroupEditor.desktopHint	Click a desktop to switch. Drop a tab or row on a desktop and save to move it.
+GroupEditor.compactDesktopHint	Drag tabs between rows or rows to merge. Drop on a desktop and save to move.
+GroupEditor.switchFailed	Windows couldn’t switch desktops. You can still browse and edit groups here.
+GroupEditor.saveOnDesktop	Switch back to the desktop where you added new tabs before saving.
+GroupEditor.currentDesktop	Current Windows desktop
+GroupEditor.emptyDesktop	Empty
+GroupEditor.renameDesktop	Rename desktop
+GroupEditor.renameDesktopHint	Enter renames the Windows desktop immediately. Esc cancels.
+GroupEditor.renameDesktopFailed	Couldn’t rename this desktop. Check its name in Win+Tab and try again.
+GroupEditor.saveGroupFirst	Save changes to the group’s windows first.
+GroupEditor.desktopUnavailable	Windows can’t move every window in this group.
+GroupEditor.desktopPending	Save to apply changes across all desktops.
+GroupEditor.moveToDesktop	Move entire group to desktop
+GroupEditor.desktopFailed	Couldn’t save these changes. Check the windows and desktops, then try again.
+GroupEditor.desktopIncomplete	Some windows may be on a different desktop. Check Task View before editing again.
 GroupEditor.save	Save
 GroupEditor.hint	Drag tabs to reorder them or move them to a pane. Split panes with the corner button. Right-click for options. Esc goes back.
 GroupEditor.noGroup	There are no groups or windows to edit on this desktop.

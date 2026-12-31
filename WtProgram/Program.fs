@@ -95,6 +95,7 @@ type Program(lifetime:LifetimeScope, ?settings:Settings, ?readMergeDesktop:IntPt
     let mutable startupInputReady = false
     let tabSearchCell = Cell.create(None:TabSearchForm option)
     let groupEditorCell = Cell.create(None:GroupEditorForm option)
+    let mutable loadingEditor = false
     let popupOrigin = PopupOrigin()
     /// What was typed when each box last closed, offered again, selected, the next time it opens.
     let mutable lastWindowQuery = ""
@@ -996,7 +997,7 @@ type Program(lifetime:LifetimeScope, ?settings:Settings, ?readMergeDesktop:IntPt
         info.group.isManual || rememberedToken info.group.groupToken
 
     member private this.mayRegroup(info:GroupInfo) =
-        GroupingPolicy.mayRegroup (this.isHandMade info) info.isExited info.isRetiring
+        not info.isMovingDesktop && GroupingPolicy.mayRegroup (this.isHandMade info) info.isExited info.isRetiring
 
     /// Auto-grouping keeps one group of an app on each virtual desktop. Windows that move between
     /// desktops (closing a desktop moves its windows to the next one) can leave two such groups on
@@ -1076,7 +1077,9 @@ type Program(lifetime:LifetimeScope, ?settings:Settings, ?readMergeDesktop:IntPt
     /// frame and caption buttons and no longer looks like an app window. It stays in its group
     /// while it covers its monitor; taken out, its tabs were gone for good.
     member private this.keepExcludedOrFullScreen (group:IGroup) (window:Window) =
-        let temporary = (group :?> GroupInfo).isTemporaryTab window.hwnd
+        let info = group :?> GroupInfo
+        let temporary = info.isTemporaryTab window.hwnd
+        (info.isMovingDesktop && window.isWindow) ||
         (temporary && this.isAppWindow window) ||
         (window.isWindow && window.isVisible &&
          (temporary || Services.filter.getIsTabbingEnabledForProcess(window.pid.processPath)) &&
@@ -1337,8 +1340,9 @@ type Program(lifetime:LifetimeScope, ?settings:Settings, ?readMergeDesktop:IntPt
             |> Set.ofList
         GroupEditorApply.runWithTemporaryTabs temporary plan finished
 
-    member this.saveEditorDraft(edits:GroupEditorSave,launcher:WindowLaunchTracker) =
+    member this.saveEditorDraft(edits:GroupEditorSave,launcher:WindowLaunchTracker,?desktopMoves:Set<IntPtr>) =
         let title = tr Strings.GroupEditor.title
+        let transferred = defaultArg desktopMoves Set.empty
         let rename (hwnd,name) =
             if WinUserApi.IsWindow hwnd then
                 (this :> IProgram).setWindowNameOverride(hwnd,name)
@@ -1405,21 +1409,34 @@ type Program(lifetime:LifetimeScope, ?settings:Settings, ?readMergeDesktop:IntPt
             if message<>"" then Notice.show title message
             if not requests.IsEmpty then InvokerService.invoker.asyncInvoke launch
         if DesktopPlan.isEmpty plan then
-            saved (if changes.IsEmpty && requests.IsEmpty then tr Strings.GroupEditor.nothingChanged else "")
+            saved (if not transferred.IsEmpty then tr (Strings.GroupEditor.applied transferred.Count 0 0 0)
+                   elif changes.IsEmpty && requests.IsEmpty then tr Strings.GroupEditor.nothingChanged else "")
         else
             this.applyGroupEdits(plan,fun outcome ->
-                let summary = tr (Strings.GroupEditor.applied outcome.moved outcome.detached outcome.made outcome.closed)
+                let summary = tr (Strings.GroupEditor.applied (outcome.movedIncluding transferred) outcome.detached outcome.made outcome.closed)
                 saved (if summary="" && not plan.releaseManual.IsEmpty then tr Strings.GroupEditor.groupedByApp else summary))
 
-    /// The group editor over the desktop in view: every group there as a folded row, and the
-    /// loose windows, centred on the screen of the window in front; each group's layout read on
-    /// its thread. Reuse the open editor on this desktop so its draft survives.
+    /// Explorer briefly cloaks the editor while it follows a desktop click.
     member this.editGroups(hwnd:IntPtr) =
         let elsewhere (editor:GroupEditorForm) = WindowCloaking.IsCloakedByShell editor.Handle
         match groupEditorCell.value with
+        | _ when loadingEditor -> ()
+        | Some editor when editor.SwitchingDesktop -> ()
         | Some editor when not(elsewhere editor) -> editor.ActivateEditor()
         | existing ->
             existing |> Option.iter(fun editor -> editor.Close())
+            let grouped = this.desktop.groups.list |> List.collect(fun group -> group.windows.list)
+            let candidates = os.windowsInZorder.list |> List.choose(fun w ->
+                if w.isVisible && not w.isOwned && not (TaskbarProxies.contains w.hwnd) && this.isAppWindowStyle w then Some w.hwnd
+                else None)
+            loadingEditor <- true
+            EditorDesktopInventory.load grouped candidates (fun inventory ->
+                this.showGroupEditor(hwnd,inventory))
+
+    member private this.showGroupEditor(hwnd:IntPtr,inventory:EditorDesktopInventory option) =
+        if inShutdown.value || groupEditorCell.value.IsSome then loadingEditor <- false
+        else
+            let desktops = inventory |> Option.map(fun data -> data.desktops) |> Option.defaultValue EditorPages.single
             let nameOverride each = windowNameOverride.tryFind(each).bind(id)
             let live =
                 this.desktop.groups.list |> List.choose(fun group ->
@@ -1437,14 +1454,18 @@ type Program(lifetime:LifetimeScope, ?settings:Settings, ?readMergeDesktop:IntPt
                     let name = os.windowFromHwnd(hwnd).text
                     titles.[hwnd] <- name
                     name
-            let onDesktop hwnd = not(WindowCloaking.IsCloakedByShell hwnd) && not(String.IsNullOrEmpty(title hwnd))
+            let onDesktop hwnd =
+                (desktops.locations.ContainsKey hwnd || not(WindowCloaking.IsCloakedByShell hwnd)) &&
+                not(String.IsNullOrEmpty(title hwnd))
             let groups = live |> List.filter(fun info -> (info :> IGroup).windows.list |> List.exists onDesktop)
             let loose = desktopWindows |> List.choose(fun window ->
                 let hwnd = window.hwnd
-                if not(grouped.Contains hwnd) && not(TaskbarProxies.contains hwnd) && window.isAltTabWindow &&
-                   onDesktop hwnd && title hwnd<>"Microsoft Text Input Application" && window.className<>"Windows.UI.Core.CoreWindow" &&
+                if not(grouped.Contains hwnd) && not(TaskbarProxies.contains hwnd) && window.isVisible &&
+                   onDesktop hwnd && window.isAltTabWindow && title hwnd<>"Microsoft Text Input Application" && window.className<>"Windows.UI.Core.CoreWindow" &&
                    Services.filter.isAppWindow hwnd then Some hwnd else None)
-            if groups.IsEmpty && loose.IsEmpty then Notice.remind (tr Strings.GroupEditor.title) (tr Strings.GroupEditor.noGroup)
+            if groups.IsEmpty && loose.IsEmpty && inventory.IsNone then
+                loadingEditor <- false
+                Notice.remind (tr Strings.GroupEditor.title) (tr Strings.GroupEditor.noGroup)
             else
                 let activeOf (info:GroupInfo) = (info :> IGroup).windows.list |> List.minBy(fun each -> zorder.TryFind each |> Option.defaultValue Int32.MaxValue)
                 // The tab's name as the strip shows it: the rename, or the last part of a path; a
@@ -1467,9 +1488,15 @@ type Program(lifetime:LifetimeScope, ?settings:Settings, ?readMergeDesktop:IntPt
                 let stackFront = ResizeArray<IntPtr>()
                 let remaining = ref groups.Length
                 let finish() =
-                    if groupEditorCell.value.IsNone then
+                    loadingEditor <- false
+                    if groupEditorCell.value.IsNone && not inShutdown.value then
+                        // Omit a group that did not answer. A fabricated single-pane
+                        // layout could overwrite a live split when the editor saves.
+                        let groups = groups |> List.filter(fun info ->
+                            info.hwnd<>IntPtr.Zero && orders.ContainsKey info.hwnd && not info.isExited &&
+                            not info.isRetiring && not info.hasPendingAdds && (info :> IGroup).windows.count>0)
                         let rows =
-                            groups |> List.filter(fun info -> not info.isExited && (info :> IGroup).windows.count>0) |> List.map(fun info ->
+                            groups |> List.map(fun info ->
                                 let live = (info :> IGroup).windows.list
                                 let members =
                                     match orders.TryGetValue info.hwnd with
@@ -1497,16 +1524,82 @@ type Program(lifetime:LifetimeScope, ?settings:Settings, ?readMergeDesktop:IntPt
                         let front = if hwnd=IntPtr.Zero then None else Some(os.windowFromHwnd(hwnd).visibleBounds)
                         let temporary = windows |> List.choose(fun w ->
                             if Services.filter.getIsTabbingEnabledForProcess(this.appKey w.hwnd) then None else Some w.hwnd) |> set
-                        let editor = GroupEditorForm(draft,rows |> List.map fst,windows,None,?front=front,appKey=this.appKey,stackMode=settingsManager.settings.tabStacking,stackFront=List.ofSeq stackFront,originalTitle=(title >> WindowTitle.tabName),temporary=temporary,previews=(Services.settings.getValue "groupEditorPreviews" :?> bool))
+                        let originals = groups |> List.map(fun info -> info.hwnd,info) |> Map.ofList
+                        let invalidate h =
+                            VirtualDesktop.forget h
+                            mergeDesktops.Forget h
+                            mergePending.Remove h |> ignore
+                        // Desk changes are immediate. Save must validate later moves
+                        // against the confirmed new locations and original HWND identities.
+                        let mutable inventory = inventory
+                        let manage =
+                            inventory |> Option.map(fun _ tabs action lifetime complete ->
+                                let data = inventory.Value
+                                EditorDesktopInventory.change {data.desktops with tabs=tabs} action lifetime (fun result ->
+                                    match result with
+                                    | DesktopUpdated updated ->
+                                        inventory <- Some {data with desktops=updated}
+                                        for KeyValue(hwnd,id) in updated.locations do
+                                            if data.desktops.locations.TryFind hwnd<>Some id then
+                                                invalidate hwnd
+                                                VirtualDesktop.movedTo hwnd id
+                                    | DesktopChangeFailed -> ()
+                                    complete result))
+                        let commit (edits:GroupEditorSave) moves done' =
+                            let complete result =
+                                done' result
+                                match result with
+                                | MovedToDesktop -> ()
+                                | DesktopMoveFailed -> Notice.error (tr Strings.GroupEditor.title) (tr Strings.GroupEditor.desktopFailed)
+                                | DesktopMoveIncomplete _ -> Notice.error (tr Strings.GroupEditor.title) (tr Strings.GroupEditor.desktopIncomplete)
+                            match inventory with
+                            | None -> complete DesktopMoveFailed
+                            | Some data ->
+                                let plan,renamed = edits.Resolve Map.empty
+                                let touched =
+                                    (plan.groups |> List.collect(fun step -> step.tabs)) @ plan.closing @ plan.detached @
+                                    (renamed |> List.map fst) @ (edits.Launches |> List.map snd)
+                                EditorDesktopTransfer.apply data originals (edits.original,edits.draft) moves touched invalidate complete
+                        let rename =
+                            if VirtualDesktopSession.SupportsRename Environment.OSVersion.Version.Build then Some EditorDesktopInventory.rename
+                            else None
+                        let slide,refreshSlide,releaseSlide =
+#if DESKTOP_SLIDE_PREVIEW
+                            let renderer = new EditorSlideRenderer()
+                            let create (form:Form,step) =
+                                let owner,origin = form.Handle,form.Bounds
+                                renderer.TryPrepare(fun live wallpaper -> EditorDesktopSlide.TryCreate(owner,origin,step,live,wallpaper))
+                            Some create,renderer.Refresh,(renderer :> IDisposable).Dispose
+#else
+                            None,ignore,ignore
+#endif
+                        let editor = GroupEditorForm(draft,rows |> List.map fst,windows,None,?front=front,appKey=this.appKey,stackMode=settingsManager.settings.tabStacking,stackFront=List.ofSeq stackFront,originalTitle=(title >> WindowTitle.tabName),temporary=temporary,previews=(Services.settings.getValue "groupEditorPreviews" :?> bool),
+                                                     desktops=desktops,?manageDesktops=manage,switchDesktop=EditorDesktopSwitch.request,?createDesktopSlide=slide,?renameDesktop=rename,commitDesktops=commit)
+                        // Sample the actual hosts on their group threads, even if a member
+                        // missed the cloak or uncloak event. Browsing draft pages stays local.
+                        if not desktops.tabs.IsEmpty then
+                            let recheckTaskbars() = for info in groups do info.recheckTaskbarDesktop()
+                            recheckTaskbars()
+                            editor.SystemDesktopChanged.Add recheckTaskbars
                         editor.PreviewChanged.Add(fun value -> Services.settings.setValue("groupEditorPreviews",box value))
                         let previewSubscription = Services.settings.notifyValue "groupEditorPreviews" (fun value -> editor.SetPreviews(unbox value))
                         editor.Ended.Add(fun () -> previewSubscription.Dispose())
+                        editor.SlideRefreshRequested.Add refreshSlide
+                        editor.Ended.Add releaseSlide
                         editor.Ended.Add(fun () -> groupEditorCell.set None)
                         editor.SaveTemplate.Add(fun tabs -> groupTemplates.Capture(tabs,true))
-                        editor.Saved.Add(fun edits -> this.saveEditorDraft(edits,launches))
+                        editor.Saved.Add(fun edits ->
+                            let moved = editor.DesktopMoves |> List.collect(fun row -> row.members) |> set
+                            this.saveEditorDraft(edits,launches,desktopMoves=moved))
                         groupEditorCell.set(Some editor)
                         editor.Show()
                         let ui = InvokerService.invoker
+                        if not editor.IsClosed && not desktops.tabs.IsEmpty then
+                            let pin = VirtualDesktopSession.KeepEditorVisible(editor.Handle,fun id ->
+                                ui.asyncInvoke(fun () -> editor.ObserveDesktop id))
+                            if not(isNull pin) then
+                                editor.RecheckDesktop.Add pin.Recheck
+                                editor.Ended.Add(fun () -> pin.Dispose())
                         Threading.ThreadPool.QueueUserWorkItem(fun _ ->
                             let icons = windows |> List.choose(fun w ->
                                 try ImgHelper.knownWindowIcon(os.windowFromHwnd w.hwnd) |> Option.map(fun image -> w.hwnd,image)
@@ -1744,7 +1837,7 @@ type Program(lifetime:LifetimeScope, ?settings:Settings, ?readMergeDesktop:IntPt
                       prompt=tr (if saving then Strings.GroupTemplates.choose else Strings.TabSearch.groupPrompt)
                       noMatches=tr Strings.TabSearch.noGroups
                       noEntries=tr Strings.TabSearch.noOpenGroups
-                      glyph=WindowGlyph
+                      glyph=GroupGlyph
                       icons=(fun entry -> Map.tryFind entry.hwnd byId |> Option.map snd |> Option.defaultValue [])
                       entries=entries
                       choose=(fun entry ->

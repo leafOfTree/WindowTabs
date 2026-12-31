@@ -476,7 +476,7 @@ static partial class DesktopE2E
         // USER window teardown can finish just after the process handle signals.
         await Until("Native windows survived process exit",()=>Windows(exitedPid).Count==0,2000);
     }
-    static void Fixture(bool combined=false, string grouping="manual")
+    static void Fixture(bool combined=false, string grouping="manual", bool editDesktops=false)
     {
         var own=Process.GetCurrentProcess().MainModule.FileName;
         File.WriteAllText(Path.Combine(Root,"WindowTabsSettings.json"),Json.Serialize(new {
@@ -486,7 +486,7 @@ static partial class DesktopE2E
             // Keep the daily network check out of the tab-switching handle measurement.
             automaticUpdates=false,runAtStartup=false,replaceAltTab=false,combineIconsInTaskbar=combined,hideInactiveTabs=false,
             enableCtrlNumberHotKey=true,numberHotKeyModifier="Alt",enableNumberLeader=true,enableHoverActivate=false,autoHideMode="Never",alignment="Left",language="en",
-            hotKeys=new { nextTab=0x67A, prevTab=0x67B, numberLeader=0x453 },
+            hotKeys=new { nextTab=0x67A, prevTab=0x67B, numberLeader=0x453, editGroups=editDesktops?0x678:0 },
             tabAppearance=new { tabMaxWidth=160,tabHeight=28,tabOverlap=0,tabHeightOffset=0 }
         }));
     }
@@ -647,7 +647,7 @@ static partial class DesktopE2E
                     catch(Exception error) { code=1; Console.Error.WriteLine(error); File.AppendAllText(Path.Combine(Root,"failure.txt"),Environment.NewLine+"Cleanup: "+error); }
                 }
                 if(inputOwned) { Inject(MouseInput(4),KeyInput(0x11,true),KeyInput(0x12,true),KeyInput(0x5B,true)); Move(savedCursor); }
-                File.WriteAllText(Path.Combine(Root,"result.json"),Json.Serialize(new { status=code==0?"passed":"failed",phase,step,seed,randomize,randomActionCount,resourceWarmupBatches=randomize?ResourceWarmupBatches:0,completedCycles=completed,verifiedSwitches=totalSwitches,switchingSeconds,virtualDesktops,virtualDesktopScenarios=DesktopScenarios,temporaryDesktopsRemoved,originalDesktopRestored,measurements=Measurements,resourceSamples=ResourceSamples,recentActions=RecentActions.ToArray() }));
+                File.WriteAllText(Path.Combine(Root,"result.json"),Json.Serialize(new { status=code==0?"passed":"failed",phase,step,seed,randomize,randomActionCount,resourceWarmupBatches=randomize?ResourceWarmupBatches:0,completedCycles=completed,verifiedSwitches=totalSwitches,switchingSeconds,virtualDesktops,virtualDesktopScenarios=DesktopScenarios,editorMoveModes=EditorMoveModes,temporaryDesktopsRemoved,originalDesktopRestored,measurements=Measurements,resourceSamples=ResourceSamples,recentActions=RecentActions.ToArray() }));
                 context.ExitThread();
             };
             start.Start(); Application.Run(context);

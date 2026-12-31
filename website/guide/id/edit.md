@@ -16,6 +16,20 @@ Jika tab dinonaktifkan untuk suatu aplikasi, Anda tetap bisa menambahkan jendela
 
 <GuideDiagram kind="merge-rows" caption="Seret area kosong di kanan A dan B ke baris C dan D. Keempat tab akan berada dalam satu grup." />
 
+## Memindahkan jendela atau grup ke desktop lain {#desktops}
+
+Pada versi Windows yang didukung, tab desktop muncul di bawah bilah alat. Garis bawah menandai desktop Windows saat ini. Warna latar menandai halaman yang sedang diedit. Angka di samping ikon folder menunjukkan jumlah grup. Jika semua jendela tidak tergabung dalam grup, jumlahnya muncul di samping ikon satu jendela. Jika desktop kosong, hanya namanya yang ditampilkan.
+
+Gulirkan roda mouse di atas bilah untuk melihat tab lain tanpa berpindah desktop. Klik **+** untuk membuat desktop. Untuk menghapusnya, klik kanan tab lalu pilih **Hapus desktop**. Windows menghapus desktop tanpa meminta konfirmasi dan memindahkan jendela yang terbuka ke desktop di sebelahnya. Kedua tindakan ini langsung berlaku di Windows. Perubahan grup yang belum disimpan tetap ada. Desktop terakhir tidak dapat dihapus.
+
+Pada versi Windows 11 yang didukung, klik dua kali nama desktop untuk mengeditnya. Untuk mengganti nama tanpa berpindah desktop, klik kanan tab lalu pilih **Ubah nama…**. Tekan **Enter** untuk langsung mengubah nama di Windows atau **Esc** untuk membatalkan.
+
+1. Setiap tab menampilkan hingga tiga ikon aplikasi. Tiga titik menandakan ada aplikasi lain yang terbuka. Klik tab untuk beralih desktop. Jika Windows mendukungnya, editor tetap terlihat di semua desktop. Tekan **Ctrl+Tab** untuk menelusuri halaman tanpa berpindah desktop.
+2. Seret tab jendela ke tab desktop tujuan untuk memindahkan satu jendela. Untuk memindahkan seluruh grup, seret baris dari bagian kosong. Anda juga dapat mengeklik kanan baris dan memilih **Pindahkan seluruh grup ke desktop**. Desktop kosong pun bisa dipilih.
+3. Halaman asal tetap terbuka. Periksa halaman tujuan atau tekan **Ctrl+Z** untuk mengurungkan langkah tersebut. **Simpan** atau **Ctrl+S** menerapkan perubahan di semua halaman. Jika dibatalkan, semua perubahan akan dibuang.
+
+Menyeret grup akan memindahkan semua jendela di barisnya, termasuk yang baru ditambahkan. Semua jendela dalam grup harus bisa dipindahkan. Perbedaan izin atau jendela yang disematkan di semua desktop dapat menghalangi pemindahan. Gunakan **Win+Tab** untuk membuat atau berpindah desktop dan memeriksa posisi jendela jika proses terhenti. Pada sistem yang tidak didukung, Anda tetap dapat mengedit desktop saat ini.
+
 ## Menata tumpukan {#stacks}
 
 Klik tombol berisi angka dan panah di sisi kiri tab untuk menampilkan tab di baris yang sama, termasuk saat Anda menggunakan daftar tarik-turun. Buka dua tumpukan dan seret tab ke posisi yang diinginkan di tumpukan lain. Untuk memindahkan semuanya, klik kanan tombol tumpukan lalu pilih **Gabungkan dengan tumpukan lain**. Klik **Simpan** untuk menerapkan perubahan. Membuka tumpukan di sini tidak mengubah tampilannya di desktop.

@@ -42,6 +42,10 @@ type DesktopLookup(read:IntPtr -> Guid option, schedule:(unit -> unit) -> unit, 
     member _.Forget hwnd = lock gate (fun () ->
         entries.Remove hwnd |> ignore
         pending.Remove hwnd |> ignore)
+    /// A verified move supersedes queries that started on the previous desktop.
+    member _.Confirm(hwnd,id) = lock gate (fun () ->
+        entries.[hwnd] <- obj(),Some(Some id,clock())
+        pending.Remove hwnd |> ignore)
 
 module VirtualDesktop =
     /// A missing direct ID must not erase an owner's or previously confirmed desktop.
@@ -159,3 +163,9 @@ module VirtualDesktop =
         WindowCloaking.Forget hwnd
         grouping.Forget hwnd
         lastDesktop.TryRemove(hwnd) |> ignore
+
+    /// Republish the direct shell answer before a new proxy hides the client's ID.
+    let movedTo (hwnd:IntPtr) id =
+        WindowCloaking.Forget hwnd
+        grouping.Confirm(hwnd,id)
+        lastDesktop.[hwnd] <- id

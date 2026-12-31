@@ -858,15 +858,33 @@ GroupEditor.noNewWindow	Uygulama yeni bir pencere açmadı. Yalnızca tek bir pe
 GroupEditor.temporaryTab	Geçici sekme. Uygulama kuralları değişmez.
 GroupEditor.undo	Geri al (Ctrl+Z)
 GroupEditor.redo	Yinele (Ctrl+Y)
-GroupEditor.moveLeft	Sola taşı (Alt+←)
-GroupEditor.moveRight	Sağa taşı (Alt+→)
-GroupEditor.multiSelect	Çoklu seçim
+GroupEditor.previousDesktops	Önceki masaüstü sekmelerini göster
+GroupEditor.nextDesktops	Sonraki masaüstü sekmelerini göster
 GroupEditor.groupByApp	Uygulamaya göre grupla
 GroupEditor.previews	Önizlemeleri göster
 GroupEditor.previewSetting.caption	Grup düzenleyicisinde pencere önizlemeleri
 GroupEditor.previewSetting.description	Grup düzenleyicisinde pencere önizlemelerini gösterir. Tek satıra sığmazlarsa birden fazla satıra yayılırlar.
 GroupEditor.previewSetting.keywords	grup düzenleyici küçük resim önizleme
 GroupEditor.title	Grupları düzenle
+GroupEditor.addDesktop	Yeni masaüstü
+GroupEditor.removeDesktop	Masaüstünü kaldır
+GroupEditor.lastDesktop	En az bir masaüstü kalmalıdır.
+GroupEditor.desktopChangeFailed	Değişiklik doğrulanamadı. Win+Tab ile kontrol edip grup düzenleyicisini yeniden açın.
+GroupEditor.desktopHint	Masaüstünü değiştirmek için tıklayın. Sekmeyi veya satırı masaüstüne sürükleyip kaydedin.
+GroupEditor.compactDesktopHint	Sekmeleri taşımak, satırları birleştirmek için sürükleyin. Masaüstüne bırakıp kaydedin.
+GroupEditor.switchFailed	Windows masaüstünü değiştiremedi. Grupları burada görmeye ve düzenlemeye devam edebilirsiniz.
+GroupEditor.saveOnDesktop	Kaydetmeden önce yeni sekmeler eklediğiniz masaüstüne dönün.
+GroupEditor.currentDesktop	Geçerli Windows masaüstü
+GroupEditor.emptyDesktop	Boş
+GroupEditor.renameDesktop	Masaüstünü yeniden adlandır
+GroupEditor.renameDesktopHint	Windows masaüstünü hemen yeniden adlandırmak için Enter, iptal etmek için Esc tuşuna basın.
+GroupEditor.renameDesktopFailed	Masaüstü yeniden adlandırılamadı. Win+Tab ile adı kontrol edip tekrar deneyin.
+GroupEditor.saveGroupFirst	Önce grubun pencerelerinde yapılan değişiklikleri kaydedin.
+GroupEditor.desktopUnavailable	Windows bu gruptaki tüm pencereleri taşıyamıyor.
+GroupEditor.desktopPending	Tüm masaüstlerindeki değişiklikleri uygulamak için kaydedin.
+GroupEditor.moveToDesktop	Grubun tamamını masaüstüne taşı
+GroupEditor.desktopFailed	Değişiklikler kaydedilemedi. Pencereleri ve masaüstlerini kontrol edip yeniden deneyin.
+GroupEditor.desktopIncomplete	Bazı pencereler başka bir masaüstünde olabilir. Yeniden düzenlemeden önce Win+Tab ile kontrol edin.
 GroupEditor.save	Kaydet
 GroupEditor.hint	Sekmeleri çubuk boyunca veya bir bölmenin üzerine sürükleyin. Köşedeki düğme bölmeyi ikiye ayırır. Diğer seçenekler için sekmeye sağ tıklayın. Geri dönmek için Esc tuşuna basın.
 GroupEditor.noGroup	Bu masaüstünde düzenlenebilecek grup veya pencere yok.

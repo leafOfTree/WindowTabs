@@ -1,7 +1,7 @@
 # Group editor
 
-[Edit groups](../website/guide/edit.md) lets the user rearrange windows on the
-current desktop and review the result before saving. The editor works on a
+[Edit groups](../website/guide/edit.md) lets the user rearrange windows across
+virtual desktops and review the result before saving. The editor works on a
 snapshot. Applications can still open or close windows while the editor is
 open, so Save has to reconcile the draft with live membership.
 
@@ -17,12 +17,35 @@ should stand alone from ones that should receive a close request.
   tabs. Drag the blank part of a group row onto another row to merge them.
   Pointer movement previews the drop. Releasing commits the edit to the draft.
 - Ctrl+Z undoes a draft edit. Ctrl+Y or Ctrl+Shift+Z redoes it.
+- The toolbar keeps undo and redo beside the group-by-app and preview controls.
+  Alt+Left and Alt+Right move the selection within its row. Right-click a tab
+  or stack to edit stacking.
+- On supported systems, [desktop tabs](group-editor-virtual-desktops.md) show
+  up to three app icons. A folder icon marks the group count.
+  A single window icon indicates the number of ungrouped windows on a desktop
+  with no groups. An ellipsis indicates more apps.
+  The fill marks the editor page and
+  the underline marks the current Windows desktop. A click displays the new page immediately and requests
+  a direct Windows desktop switch. On systems that support window pinning
+  the editor stays in place across desktops.
+  **Ctrl+Tab** and **Ctrl+Shift+Tab** browse pages while staying on the same
+  Windows desktop. Drag a window tab to move just that window, or drag a row
+  by its empty space to move a whole group. Both moves wait for Save.
+  Each undo entry includes the other pages and their pending moves.
+  Scroll over the bar to reveal more tabs without switching desktops.
+  **+** creates a desktop. Right-click a desktop tab and choose **Delete desktop**.
+  Removal needs no confirmation. Windows moves open windows to a neighboring desktop.
+  Both actions take effect immediately and preserve unsaved group edits and their undo history.
+  On supported Windows 11 builds, right-click a tab and choose **Rename…**
+  to edit the name without switching desktops. Double-click and F2 also
+  start an inline edit. Enter renames the Windows desktop
+  immediately. Escape or clicking away cancels the name edit.
 - F2 renames a single selected tab or the current tab when there is no
   explicit selection. Enter accepts the name and Esc abandons the edit.
 - Outside the name editor, Esc cancels the current pointer operation, dismisses
   the flyout, clears the selection, collapses the expanded row, then closes
   the editor, one applicable action per press.
-- Cancel discards the draft. Save passes the original and edited drafts,
+- Cancel discards the draft. Save or Ctrl+S passes the original and edited drafts,
   pending launches and names in `GroupEditorSave`.
 
 `groupEditorPreviews` controls live previews in this editor. It defaults to
@@ -65,6 +88,10 @@ A subsequent deliberate addition protects its destination again. The
 that the protection still belongs to the snapshot.
 
 ## From Save to the desktop
+
+The editor combines all pages first. A group that changes desktop can keep the same
+membership, order and layout, so desktop moves have their own list. Confirm those
+moves before applying any dependent edits, including close requests and launches.
 
 `DesktopPlan.make` compares each row with the original group after removing
 departed members. It compares both the primary and parked layouts. A pane
