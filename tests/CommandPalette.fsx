@@ -1815,7 +1815,8 @@ let main() =
                 choices |> List.find(fun item -> item.shortcutKey=Some key)
             try
                 api.updateAppearance(fun s -> {s with mode=DarkTheme; presetEdits=Map.empty})
-                for id,name in ["catppuccin","Catppuccin";"nord","Nord";"sunset-gradient","Sunset Gradient"
+                for id,name in ["catppuccin",tr Strings.Appearance.catppuccin; "nord",tr Strings.Appearance.nord
+                                "sunset-gradient",tr Strings.Appearance.sunsetGradient
                                 "Accent",tr Strings.Themes.windowsAllTabs; "adaptive-accent",tr Strings.Themes.windowsActiveTab
                                 "lagoon-gradient",tr Strings.Appearance.lagoonGradient
                                 "frosted-glass",tr Strings.Themes.glass
@@ -1837,8 +1838,11 @@ let main() =
                     let before = api.appearance
                     let row,choices = presets()
                     let option = choice id choices
-                    let label = if ThemeRegistry.paired (ThemeRegistry.tryFind id).Value then PaletteEditing.variantLabel true name else name
-                    note (TabSearch.matches name row && option.label=label) ("Search did not find "+name)
+                    let theme = (ThemeRegistry.tryFind id).Value
+                    let label = if ThemeRegistry.paired theme then PaletteEditing.variantLabel true name else name
+                    note (option.label=label) (sprintf "Wrong label for %s (expected %s, got %s)" id label option.label)
+                    for query in Localization.all theme.name |> List.distinct do
+                        note (TabSearch.matches query row) ("Search did not find "+query)
                     if id="Accent" then
                         note (TabSearch.matches "Windows accent" row && TabSearch.matches "Adaptive accent" row)
                              "The palette lost the previous Windows theme names"
@@ -1899,12 +1903,12 @@ let main() =
                           (choice (ThemeRegistry.alternateKey id) lightChoices).label=PaletteEditing.variantLabel true name)
                          ("Missing matching or alternate variant for "+id)
                 let nord = choice "nord" lightChoices
-                note (TabSearch.matches "Nord" lightRow && nord.label=PaletteEditing.variantLabel false "Nord") "The light interface hid light Nord"
+                note (TabSearch.matches "Nord" lightRow && nord.label=PaletteEditing.variantLabel false (tr Strings.Appearance.nord)) "The light interface hid light Nord"
                 nord.preview.Value()
                 note (api.appearance.lightPreset="nord" && not api.appearance.lightPresetDark && api.appearance.mode=LightTheme &&
                       api.appearance.darkPreset=lightBefore.darkPreset) "Previewing Nord changed the interface or the other profile"
                 let other = choice (ThemeRegistry.alternateKey "github") lightChoices
-                note (other.label=PaletteEditing.variantLabel true "GitHub") "The other version was not labelled"
+                note (other.label=PaletteEditing.variantLabel true (tr Strings.Appearance.github)) "The other version was not labelled"
                 other.preview.Value()
                 note (api.appearance.lightPreset="github" && api.appearance.lightPresetDark) "The chosen preview used the wrong variant"
                 other.undo.Value()
