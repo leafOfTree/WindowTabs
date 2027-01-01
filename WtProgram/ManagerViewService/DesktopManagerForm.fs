@@ -492,7 +492,7 @@ type DesktopManagerForm(?views:ISettingsView list, ?viewFactories:(SettingsViewT
                 results.BeginUpdate()
                 try
                     results.Items.Clear()
-                    results.Items.AddRange(matches |> Array.map(fun item -> box(tr item.text.caption)))
+                    results.AddResults(matches |> Array.map(fun item -> box(tr item.text.caption)))
                 finally results.EndUpdate()
                 emptyResults.Visible <- matches.Length=0
                 resultsFrame.Visible <- matches.Length>0
