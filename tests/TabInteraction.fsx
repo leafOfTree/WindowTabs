@@ -2152,6 +2152,7 @@ let main() =
                 let send message (point:Pt) =
                     WinUserApi.SendMessage(strip.hwnd,message,IntPtr.Zero,IntPtr((point.y <<< 16) ||| point.x)) |> ignore
                 let hover x = send WindowMessages.WM_MOUSEMOVE (Pt(Dpi.scale x,Dpi.scale 14))
+                let scrollAnimation = typeof<TabStrip>.GetField("scrollAnimation",BindingFlags.Instance ||| BindingFlags.NonPublic).GetValue(strip) :?> Timer
                 let count = frames strip
                 hover 60
                 check (frames strip=count+1L && strip.isMouseOver.value) "Entering a tab did not render exactly once"
@@ -2181,6 +2182,7 @@ let main() =
                 check (alpha()=255uy) "Tabs under the pointer took the opacity setting"
                 send WindowMessages.WM_MOUSELEAVE Pt.empty
                 check (alpha()=127uy) (sprintf "Tabs left by the pointer show %d, not half their opacity" (alpha()))
+                check (not scrollAnimation.Enabled) "Leaving a horizontal row started a scrollbar animation"
                 let count = frames strip
                 hover 60
                 check (alpha()=255uy && frames strip=count+1L) "Tabs did not come back solid under the pointer, painted once"
@@ -2697,6 +2699,7 @@ let main() =
                                   "The icon rail lost its title tip"
                             pointAt (Point(-30000,-30000))
                             send WindowMessages.WM_MOUSELEAVE Pt.empty
+                            check (not scrollAnimation.Enabled) "Leaving a column with no overflow animated a scrollbar"
                         strip.setTabInfo(active,info)
                         let edge = Dpi.scale 48-1
                         let layouts = ref 0
@@ -2709,6 +2712,7 @@ let main() =
                         send WindowMessages.WM_MOUSEMOVE (Pt(edge+Dpi.scale 32,Dpi.scale 20))
                         send WindowMessages.WM_LBUTTONUP (Pt(edge+Dpi.scale 32,Dpi.scale 20))
                         check (not strip.isIconOnly && strip.columnWidth=80) "Dragging the icon rail did not resize from its visible width"
+                        check (not scrollAnimation.Enabled) "Resizing a column with no overflow animated a scrollbar"
                         strip.columnWidth <- savedWidth
                     strip.dock <- TabDockTop
                     strip.setPlacement(placement start size false)
@@ -3101,9 +3105,14 @@ let main() =
                         let trackX = columnSize.width-Dpi.scale 9
                         send WindowMessages.WM_LBUTTONDOWN (Pt(trackX,Dpi.scale 8))
                         send WindowMessages.WM_MOUSEMOVE (Pt(trackX,columnSize.height-Dpi.scale 8))
+                        scrollAnimation.Stop() // A long drag can outlast the expansion.
                         send WindowMessages.WM_LBUTTONUP (Pt(trackX,columnSize.height-Dpi.scale 8))
                         check ((strip.tabLocation last).y<beforeScroll.y) "Dragging the vertical thumb did not scroll the list"
+                        check scrollAnimation.Enabled "Releasing the scrollbar lost its collapse animation"
                         check (closes.Count=beforeCloses) "Scrolling should not close a tab"
+                        strip.setPlacement(placement start (Sz(columnSize.width,fullContentHeight)) inside)
+                        check (not scrollAnimation.Enabled) "The scrollbar kept animating after all rows fit"
+                        strip.setPlacement(placement start columnSize inside)
                         strip.scrollColumnTo -10000
                         check ((strip.tabLocation strip.lorder.head).y=Dpi.scale 4) "Column scrolling escaped its first row"
                         let firstBeforeMove = strip.tabLocation strip.lorder.head
@@ -3204,6 +3213,7 @@ let main() =
                         send WindowMessages.WM_MOUSELEAVE Pt.empty
                         TabReveal.forced <- Some false
                 strip.dock <- TabDockTop
+                check (not scrollAnimation.Enabled) "A scrollbar animation followed the tabs into a horizontal row"
                 // Real popup HWNDs cover the strip; coordinate polling must respect their hit test.
                 TabReveal.forced <- Some false
                 strip.dock <- TabDockLeft

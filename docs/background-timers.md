@@ -136,6 +136,10 @@ without overriding an application AppID. Explorer-only groups have no badge time
   strip can track the pointer again, the pointer leaves or the strip hides.
   After a click, a new window can cover the button for up to one second
   without dismissing it.
+  A 15 ms timer expands the scrollbar in an overflowing tab column on hover
+  or press. Leaving the track or column, or releasing a drag or resize, keeps
+  it expanded for 600 ms before it shrinks. The timer stops when the animation
+  settles, the rows fit, the dock changes or the strip is destroyed.
   A 15 ms repaint timer slides tabs into place on entry, reordering and release.
   It stops when the strip hides, the tab leaves or the 180 ms transition ends.
   When a visible tab closes, the same timer moves the remaining tabs into place

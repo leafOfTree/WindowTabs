@@ -174,6 +174,10 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tests/Compare-RenderingPerf.
 
 `TabInteraction` checks hover, selection, dragging and placement. Repeated
 hover within one tab and unchanged attention or z-order can skip a redraw.
+Leaving a row or a column whose tabs fit clears hover without starting the
+scrollbar timer. To check for delayed repaints, count frames after the leave
+message returns and let the message loop run for a full second. An overflowing
+column should still animate its scrollbar.
 A position-only move reuses the strip and shadow pixels. A resize hides
 the strip until the move-size loop finishes. Check activation and recovery
 from an externally hidden popup separately.
