@@ -6,6 +6,9 @@ param(
     [Parameter(Mandatory = $true)]
     [string]$Version,
 
+    [ValidateSet('bundle', 'x64', 'arm64')]
+    [string]$Architecture = 'bundle',
+
     [string]$OutputPath = ""
 )
 
@@ -29,7 +32,8 @@ $repoRoot = (Resolve-Path (Join-Path $scriptDir "..\..")).Path
 if ([string]::IsNullOrWhiteSpace($OutputPath)) {
     $outDir = Join-Path $repoRoot "artifacts\msix"
     New-Item -ItemType Directory -Force -Path $outDir | Out-Null
-    $OutputPath = Join-Path $outDir "WindowTabs-$msixVersion.msix"
+    $defaultName = if ($Architecture -eq 'bundle') { "WindowTabs-$msixVersion.msixbundle" } else { "WindowTabs-$msixVersion-$Architecture.msix" }
+    $OutputPath = Join-Path $outDir $defaultName
 } else {
     $outDir = Split-Path -Parent $OutputPath
     if ($outDir) { New-Item -ItemType Directory -Force -Path $outDir | Out-Null }
@@ -48,21 +52,41 @@ if (-not $makeAppx) {
 $stagingDir = Join-Path ([System.IO.Path]::GetTempPath()) ("WindowTabs-MSIX-" + [Guid]::NewGuid().ToString("N"))
 New-Item -ItemType Directory -Force -Path $stagingDir | Out-Null
 
-try {
-    Copy-Item -Path $exeFullPath -Destination (Join-Path $stagingDir "WindowTabs.exe")
-    Copy-Item -Path (Join-Path $scriptDir "Assets") -Destination (Join-Path $stagingDir "Assets") -Recurse
+$manifestTemplate = Get-Content -Path (Join-Path $scriptDir "AppxManifest.xml") -Raw -Encoding UTF8
 
-    $manifest = Get-Content -Path (Join-Path $scriptDir "AppxManifest.xml") -Raw -Encoding UTF8
-    $manifest = $manifest.Replace("__VERSION__", $msixVersion)
-    [System.IO.File]::WriteAllText((Join-Path $stagingDir "AppxManifest.xml"), $manifest, (New-Object System.Text.UTF8Encoding($false)))
+function Pack-Architecture([string]$arch, [string]$targetMsix) {
+    $archDir = Join-Path $stagingDir $arch
+    New-Item -ItemType Directory -Force -Path $archDir | Out-Null
+    Copy-Item -Path $exeFullPath -Destination (Join-Path $archDir "WindowTabs.exe")
+    Copy-Item -Path (Join-Path $scriptDir "Assets") -Destination (Join-Path $archDir "Assets") -Recurse
 
-    Write-Host "Packing MSIX ($msixVersion) using $($makeAppx.FullName)..."
-    & $makeAppx.FullName pack /d $stagingDir /p $OutputPath /o
+    $manifest = $manifestTemplate.Replace("__VERSION__", $msixVersion).Replace("__ARCHITECTURE__", $arch)
+    [System.IO.File]::WriteAllText((Join-Path $archDir "AppxManifest.xml"), $manifest, (New-Object System.Text.UTF8Encoding($false)))
+
+    Write-Host "Packing MSIX ($msixVersion, $arch) using $($makeAppx.FullName)..."
+    & $makeAppx.FullName pack /d $archDir /p $targetMsix /o
     if ($LASTEXITCODE -ne 0) {
-        throw "makeappx.exe failed with exit code $LASTEXITCODE"
+        throw "makeappx.exe pack ($arch) failed with exit code $LASTEXITCODE"
     }
+}
 
-    Write-Host "Created MSIX: $OutputPath"
+try {
+    if ($Architecture -eq 'bundle') {
+        $bundleDir = Join-Path $stagingDir "bundle"
+        New-Item -ItemType Directory -Force -Path $bundleDir | Out-Null
+        Pack-Architecture 'x64' (Join-Path $bundleDir "WindowTabs-$msixVersion-x64.msix")
+        Pack-Architecture 'arm64' (Join-Path $bundleDir "WindowTabs-$msixVersion-arm64.msix")
+
+        Write-Host "Bundling MSIX ($msixVersion, x64 + arm64) using $($makeAppx.FullName)..."
+        & $makeAppx.FullName bundle /d $bundleDir /p $OutputPath /bv $msixVersion /o
+        if ($LASTEXITCODE -ne 0) {
+            throw "makeappx.exe bundle failed with exit code $LASTEXITCODE"
+        }
+        Write-Host "Created MSIX bundle: $OutputPath"
+    } else {
+        Pack-Architecture $Architecture $OutputPath
+        Write-Host "Created MSIX: $OutputPath"
+    }
 } finally {
     if (Test-Path $stagingDir) {
         Remove-Item -Path $stagingDir -Recurse -Force

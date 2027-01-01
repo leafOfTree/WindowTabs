@@ -11,7 +11,7 @@
     Name="leafOfTree.WindowTabs"
     Publisher="CN=67AEF516-673F-4BFF-AE21-C14CCF9B49E4"
     Version="__VERSION__"
-    ProcessorArchitecture="x64" />
+    ProcessorArchitecture="__ARCHITECTURE__" />
 
   <Properties>
     <DisplayName>WindowTabs</DisplayName>
