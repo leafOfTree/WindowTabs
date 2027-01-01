@@ -1049,7 +1049,7 @@ let native() =
             owner.Show()
             Application.DoEvents()
             try
-                for scale in [96;192] do
+                for scale in [96;120;144;192] do
                     Dpi.set scale
                     let input = CmiAdd {prompt=tr Strings.Tags.create; submit=tr Strings.Tags.add
                                         accept=fun _ -> failwith "Esc submitted a draft"
@@ -1394,6 +1394,10 @@ let native() =
             windows.Close()
             let previousLanguage = api.getValue "language"
             let previousMode = api.getValue "tabThemeMode"
+            // A long Add caption or prompt can need more space than the longest command.
+            for language in ["de";"fr"] do
+                Localization.setPreference language
+                checkFirstTagLayout language
             for language,mode in ["zh","light";"en","dark"] do
                 api.setValue("language",box language)
                 api.setValue("tabThemeMode",box mode)

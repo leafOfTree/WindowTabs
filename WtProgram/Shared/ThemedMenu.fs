@@ -408,6 +408,18 @@ module internal PopupToggle =
         popup.Closed.Add(fun _ -> Application.RemoveMessageFilter filter)
         popup.Disposed.Add(fun _ -> Application.RemoveMessageFilter filter)
 
+module private MenuInputLayout =
+    let edge() = Dpi.scale 3
+    let measure (model:CmiInput) (font:Font) compact =
+        let inset = Dpi.scale (if compact then 4 else 8)
+        let textWidth text = TextRenderer.MeasureText(text,font).Width
+        let buttonWidth = max (Dpi.scale (if compact then 34 else 42)) (textWidth model.submit+inset)
+        let content = textWidth model.prompt+buttonWidth
+        let width =
+            if compact then content+2*inset+edge()
+            else max (Dpi.scale 196) (content+4*inset)
+        inset,buttonWidth,width
+
 /// A real edit control keeps text selection, paste and the Windows IME inside the menu.
 type private MenuInputHost(model:CmiInput, font:Font, p:SettingsPalette, compact:bool) as this =
     inherit ToolStripControlHost(new Panel(BackColor=p.surface))
@@ -437,11 +449,8 @@ type private MenuInputHost(model:CmiInput, font:Font, p:SettingsPalette, compact
                 TextRenderer.DrawText(e.Graphics,button.Text,font,button.ClientRectangle,p.description,
                                       TextFormatFlags.NoPrefix ||| TextFormatFlags.HorizontalCenter ||| TextFormatFlags.VerticalCenter) }
     let submit = Event<unit>()
-    let inset = Dpi.scale (if compact then 4 else 8)
+    let inset,buttonWidth,width = MenuInputLayout.measure model font compact
     let height = max (Dpi.scale 30) (input.PreferredHeight+Dpi.scale 12)
-    let measure text = TextRenderer.MeasureText(text,font).Width
-    let buttonWidth = max (Dpi.scale (if compact then 34 else 42)) (measure model.submit+inset)
-    let width = max (Dpi.scale 196) (measure model.prompt+buttonWidth+inset*4)
     let mutable error = ""
     let errorFlags = TextFormatFlags.NoPrefix ||| TextFormatFlags.WordBreak
     let setError reason =
@@ -463,8 +472,10 @@ type private MenuInputHost(model:CmiInput, font:Font, p:SettingsPalette, compact
         button.FlatAppearance.BorderSize <- 0
         button.FlatAppearance.MouseOverBackColor <- p.selection
         button.FlatAppearance.MouseDownBackColor <- p.hover
+        let edge = MenuInputLayout.edge()
+        let buttonHeight = height-Dpi.scale 6
         field.Layout.Add(fun _ ->
-            button.Bounds <- Rectangle(field.Width-buttonWidth-Dpi.scale 3,Dpi.scale 3,buttonWidth,height-Dpi.scale 6)
+            button.Bounds <- Rectangle(field.Width-buttonWidth-edge,edge,buttonWidth,buttonHeight)
             input.Bounds <- Rectangle(inset,(height-input.PreferredHeight)/2,max 1 (button.Left-2*inset),input.PreferredHeight))
         field.Paint.Add(fun e ->
             let g = e.Graphics
@@ -679,10 +690,13 @@ type ThemedContextMenu(items:List2<ContextMenuItem>,closed:unit -> unit,?ownsFor
             | CmiAdd model ->
                 let entry = new ToolStripMenuItem(model.prompt,Image=addIcon.Value,ImageScaling=ToolStripItemImageScaling.None)
                 insert index entry
+                // Fit both localized labels before WinForms positions the unopened submenu.
+                let menu = entry.Owner
+                let inset = Dpi.scale 6
+                let _,_,fieldWidth = MenuInputLayout.measure model font true
+                menu.MinimumSize <- Size(max menu.MinimumSize.Width (fieldWidth+2*inset),menu.MinimumSize.Height)
                 staying.[entry] <- fun () ->
-                    let menu = entry.Owner
                     let width = menu.Width
-                    let inset = Dpi.scale 6
                     menu.MinimumSize <- Size(width,menu.MinimumSize.Height)
                     menu.SuspendLayout()
                     let host =

@@ -84,14 +84,16 @@ TagsAndFocus checks tag storage, rules, search, shortcut assignment and focus
 transitions. Its native fixture opens ordinary windows in a separate process
 on the runner's hidden desktop. It creates and toggles tags in one context menu,
 checks name validation, keyboard and button submission, and verifies that the
-hover highlight, draft and caret survive a toggle. It checks the round menu
-markers and the searchable editor list. It exercises the edit and delete
-buttons on filtered rows, cancellation by dragging off a button, double
-clicks and immediate deletion from the details page. Back preserves the
-selected tag and filter, including after a live color change. Color changes must reach
-open tabs immediately and survive Esc, dismissal and reopening. It also checks
-the unified tag list, repeated additions, member removal, expanded tag search
-and removal on an inactive tab. It opens the switcher's context menu in all
+hover highlight, draft and caret survive a toggle. It checks the first tag
+editor in four languages at four DPI settings. The prompt and button must
+fit without widening the menu, including when it opens to the left.
+It checks the round menu markers and the searchable editor list. It exercises
+the edit and delete buttons on filtered rows, cancellation by dragging off
+a button, double clicks and immediate deletion from the details page. Back
+preserves the selected tag and filter, including after a live color change.
+Color changes must reach open tabs immediately and survive Esc, dismissal
+and reopening. It also checks the unified tag list, repeated additions,
+member removal, expanded tag search and removal on an inactive tab. It opens the switcher's context menu in all
 four views, checks that tag dots refresh and omit the active scope,
 compares the scope menus, cancels inline input, creates a tag from a
 temporary mouse switcher and checks that deleting it restores normal Alt+Tab.
