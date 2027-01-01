@@ -383,6 +383,7 @@ type GroupCommand =
     | ToggleBorderActiveOnly
     | ToggleKeepWindowSizes
     | ToggleInactiveOffScreen
+    | UseGlobalInactiveOffScreen
     | SetTabDock of TabDock
     | UseGlobalAutoHide
     | UseGlobalIcons

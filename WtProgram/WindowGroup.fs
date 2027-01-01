@@ -3266,6 +3266,7 @@ type WindowGroup(enableSuperBar:bool, plugins:List2<IPlugin>, initialAppearance:
             | ToggleIconsOnly -> this.isIconOnly <- not this.isIconOnly
             | ToggleKeepWindowSizes -> if this.canChangeWindowBehavior then this.keepWindowSizes <- not this.keepWindowSizes
             | ToggleInactiveOffScreen -> if this.canChangeWindowBehavior then this.transparentMode <- not this.transparentMode
+            | UseGlobalInactiveOffScreen -> this.transparentMode <- Services.settings.getValue "keepInactiveOffScreen" :?> bool
             | UseGlobalIcons -> this.ts.restoreIcons None
             | UseGlobalWidth -> this.ts.restoreWidth None
             | UseGlobalAutoHide -> this.bb.clear "autoHideMode"

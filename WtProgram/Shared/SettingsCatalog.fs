@@ -63,7 +63,6 @@ module SettingsCatalog =
         { id="restore-session"; page=GeneralSettings; text=Strings.Settings.restoreSession; binding=Choice("sessionRestore",["Off";"Windows";"Apps"],"Off") }
         { id="enable-tabs-for-new-apps"; page=ProgramSettings; text=Strings.Settings.enableTabsByDefault; binding=Toggle("enableTabbingByDefault",true,false) }
         { id="dim-inactive-groups"; page=GeneralSettings; text=Strings.Settings.dimInactiveGroups; binding=Toggle("hideInactiveTabs",true,false) }
-        { id="keep-inactive-off-screen"; page=GeneralSettings; text=Strings.Settings.inactiveOffScreen; binding=Toggle("keepInactiveOffScreen",false,false) }
         { id="tab-alignment"; page=GeneralSettings; text=Strings.Settings.tabAlignment; binding=Choice("alignment",["Left";"Center";"Right"],"Center") }
         { id="tab-position"; page=GeneralSettings; text=Strings.Settings.tabPosition; binding=Choice("tabPosition",["Horizontal";"Bottom";"Left";"Right"],"Horizontal") }
         { id="tabColumnWidth"; page=AppearanceSettings; text=Strings.Settings.tabColumnWidth; binding=Number(columnWidthRange) }
@@ -73,6 +72,7 @@ module SettingsCatalog =
         { id="hide-single-tab"; page=GeneralSettings; text=Strings.Settings.hideSingleTab; binding=Choice("singleTabMode",["Follow";"Strip";"Full"],"Follow") }
         // Always by default: a first-time user groups and splits by dragging a title bar with nothing changed.
         { id="title-bar-drop"; page=GeneralSettings; text=Strings.Settings.titleBarDrop; binding=Choice("titleBarDrop",["Always";"Shift";"Ctrl";"Off"],"Off") }
+        { id="keep-inactive-off-screen"; page=GeneralSettings; text=Strings.Settings.inactiveOffScreen; binding=Toggle("keepInactiveOffScreen",false,false) }
         { id="show-tabs-on-switch"; page=GeneralSettings; text=Strings.Settings.showTabsOnSwitch; binding=Toggle("showTabsOnSwitch",true,true) }
         { id="combine-taskbar-icons"; page=GeneralSettings; text=Strings.Settings.combineTaskbarIcons; binding=Toggle("combineIconsInTaskbar",false,true) }
         { id="use-windowtabs-for-alt-tab"; page=GeneralSettings; text=Strings.Settings.replaceAltTab; binding=Toggle("replaceAltTab",false,false) }
@@ -226,7 +226,8 @@ module SettingsCatalog =
     let help id =
         if id="tabHeight" then Some Strings.Settings.tabHeightHint
         elif id="tabColumnWidth" then Some Strings.Settings.tabColumnWidthHint
-        elif List.contains id ["tab-position";"icons-only";"group-borders";"auto-hide-tabs";"tab-alignment";"combine-taskbar-icons"] then Some Strings.General.tabMenuHint
+        elif List.contains id ["tab-position";"icons-only";"group-borders";"auto-hide-tabs";"tab-alignment";
+                               "keep-inactive-off-screen";"combine-taskbar-icons"] then Some Strings.General.tabMenuHint
         // A tab's own color, picked from its menu, comes before the automatic one.
         elif id="tab-color-mode" then Some Strings.Settings.tabColorMenuHint
         elif id="switch-tabs-by-number" then Some Strings.Settings.numberShortcutMenuHint

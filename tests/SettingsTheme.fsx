@@ -1421,6 +1421,12 @@ let main() =
         let general = GeneralView() :> ISettingsView
         do
             let row id = general.control.Controls.Find(id,true).[0].Parent :?> SettingsRow
+            let offScreen = row "keep-inactive-off-screen"
+            let behaviour = (row "title-bar-drop").Parent :?> TableLayoutPanel
+            check (offScreen.Parent=behaviour && behaviour.GetRow(offScreen)=behaviour.GetRow(row "title-bar-drop")+1)
+                "Keep inactive windows off-screen should follow title-bar grouping"
+            check (controls offScreen |> Seq.exists(fun c -> c :? SettingsHelpButton && c.AccessibleDescription=tr Strings.General.tabMenuHint))
+                "Keep inactive windows off-screen is missing the per-group tab menu hint"
             let saved = api.getValue("autoHideMode")
             for mode in ["Never";"Always";"Maximized"] do
                 api.setValue("autoHideMode",box mode)
@@ -1584,7 +1590,7 @@ let main() =
                         api.setValue("switcherStyle",previousStyle)
                         api.setValue("replaceAltTab",box true)
                         Application.DoEvents()
-                        checkCompactNotes ["tab-alignment";"auto-hide-style";"title-bar-drop";"switcher-style";"switcher-shortcuts"]
+                        checkCompactNotes ["tab-alignment";"auto-hide-style";"title-bar-drop";"keep-inactive-off-screen";"switcher-style";"switcher-shortcuts"]
                         let originalWidth = form.Width
                         form.Width <- form.MinimumSize.Width
                         Application.DoEvents()

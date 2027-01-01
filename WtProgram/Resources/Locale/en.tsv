@@ -196,7 +196,7 @@ TabMenu.windowBehavior	Window behavior
 TabMenu.groupTopmost	Pin group on top
 TabMenu.keepWindowSizes	Keep each window’s size and position
 TabMenu.transparentMode	Keep inactive windows off-screen
-TabMenu.transparentModeNote	Prevents stacked shadows and keeps other windows from showing through transparent ones.
+TabMenu.transparentModeNote	Keeps shadows from stacking and other windows from showing through.
 TabMenu.dragToPlace	Drag a tab along the edge with the right button
 TabMenu.dragToChangePosition	Drag a tab to another edge with the right button
 TabMenu.draggedPlace	Custom position
