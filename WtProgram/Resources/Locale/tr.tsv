@@ -1625,7 +1625,9 @@ Tags.assign	Etiket ata…
 Tags.manage	Etiketleri yönet…
 Tags.search	Etikete göre ara…
 Tags.altTab	Alt+Tab kapsamı…
-Tags.altTabHelp	Tüm pencereleri seçene veya WindowTabs’ı yeniden başlatana kadar yalnızca aynı etikete sahip pencereler arasında geçiş yapın.
+Tags.altTabHelp	Seçilen etiketlerden veya gruplardan herhangi birine ait pencereler arasında geçiş yapın. Sıfırlamak için “Tüm pencereler”i seçin veya WindowTabs’i yeniden başlatın.
+Tags.followScope	Alt+Tab kapsamını izle
+Tags.followScopeHelp	Odak modu seçilen etiketleri ve grupları izler. “Tüm pencereler”i seçmek bu odak oturumunu sonlandırır.
 Tags.tagHelp	Sekme gruplarını değiştirmeden pencereleri gruplamak ve bulmak için etiketleri kullanın.
 Tags.toggleFocus	Odak modunu aç veya kapat
 Tags.toggleHelp	Geçerli pencereye ve sekmelerine odaklanın. Çıkmak için yeniden basın.
@@ -1642,7 +1644,7 @@ Tags.extendWindow	Pencereyi odağa ekle
 Tags.extendGroup	Grubu odağa ekle
 Tags.extendTag	Odağa etiket ekle…
 Tags.stop	Odak modundan çık
-Tags.exitHint	Maskeye tıklayın veya odak çubuğunda Çık seçeneğini belirleyin.
+Tags.exitHint	Odak çubuğunu göstermek için karartılmış alana tıklayın ve “Çık”ı seçin.
 Tags.create	Yeni etiket…
 Tags.rename	Etiketi yeniden adlandır…
 Tags.color	Etiket rengi…
@@ -1666,10 +1668,8 @@ Tags.document	Bu uygulamayı ve başlığı hatırla
 Tags.removeRule	Kuralı kaldır
 Tags.ruleHint	Aranacak metni girin. Kurallardan biri eşleşirse etiket eklenir.
 Tags.removeWindow	Etiketi bu pencereden kaldır
-Tags.chooseWindows	Pencereleri seç…
-Tags.done	Bitti
 Tags.maskOpacity	Maske opaklığı (%)
-Tags.maskHelp	%100 değerinde arka plan siyah olur. Odaktan çıkmak için maskeye tıklayın.
+Tags.maskHelp	%100 değerinde arka plan siyah olur. Odak çubuğunu göstermek için karartılmış alana tıklayın.
 Tags.addFocus	Odağa ekle
 Tags.removeFocus	Odaktan çıkar
 Tags.exit	Çık

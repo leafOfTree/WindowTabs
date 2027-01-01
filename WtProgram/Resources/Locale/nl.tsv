@@ -1625,7 +1625,9 @@ Tags.assign	Tags toewijzen…
 Tags.manage	Tags beheren…
 Tags.search	Zoeken op tag…
 Tags.altTab	Bereik van Alt+Tab…
-Tags.altTabHelp	Schakel alleen tussen vensters met dezelfde tag totdat je alle vensters kiest of WindowTabs opnieuw start.
+Tags.altTabHelp	Schakel tussen vensters met een van de gekozen tags of uit een gekozen groep. Kies ‘Alle vensters’ of start WindowTabs opnieuw om de selectie te wissen.
+Tags.followScope	Bereik van Alt+Tab volgen
+Tags.followScopeHelp	De focusmodus volgt de geselecteerde tags en groepen. ‘Alle vensters’ beëindigt deze focussessie.
 Tags.tagHelp	Groepeer en vind vensters met tags zonder de tabbladgroepen te wijzigen.
 Tags.toggleFocus	Focusmodus in- of uitschakelen
 Tags.toggleHelp	Focus op het huidige venster en de bijbehorende tabbladen. Druk opnieuw om af te sluiten.
@@ -1642,7 +1644,7 @@ Tags.extendWindow	Venster aan focus toevoegen
 Tags.extendGroup	Groep aan focus toevoegen
 Tags.extendTag	Tag aan focus toevoegen…
 Tags.stop	Focusmodus afsluiten
-Tags.exitHint	Klik op het masker of kies Afsluiten op de focusbalk.
+Tags.exitHint	Klik op het donkere vlak om de focusbalk te tonen en kies ‘Afsluiten’.
 Tags.create	Nieuwe tag…
 Tags.rename	Tag hernoemen…
 Tags.color	Tagkleur…
@@ -1666,10 +1668,8 @@ Tags.document	Deze app en titel onthouden
 Tags.removeRule	Regel verwijderen
 Tags.ruleHint	Voer zoektekst in. Als een regel overeenkomt, wordt de tag toegevoegd.
 Tags.removeWindow	Tag van dit venster verwijderen
-Tags.chooseWindows	Vensters kiezen…
-Tags.done	Klaar
 Tags.maskOpacity	Dekking van masker (%)
-Tags.maskHelp	Bij 100% is de achtergrond zwart. Klik op het masker om de focusmodus te sluiten.
+Tags.maskHelp	Bij 100% is de achtergrond zwart. Klik op het donkere vlak om de focusbalk te tonen.
 Tags.addFocus	Toevoegen aan focus
 Tags.removeFocus	Uit focus verwijderen
 Tags.exit	Afsluiten

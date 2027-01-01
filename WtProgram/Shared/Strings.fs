@@ -70,6 +70,7 @@ module Strings =
         let manage = { caption=loc "Tags.manage"; description=loc "Tags.tagHelp"; keywords=searchTerms }
         let search = { caption=loc "Tags.search"; description=loc "Tags.tagHelp"; keywords=searchTerms }
         let altTab = { caption=loc "Tags.altTab"; description=loc "Tags.altTabHelp"; keywords=searchTerms }
+        let followScope = { caption=loc "Tags.followScope"; description=loc "Tags.followScopeHelp"; keywords=focus }
         let toggleFocus = { caption=loc "Tags.toggleFocus"; description=loc "Tags.toggleHelp"; keywords=loc "Tags.stop" }
         let addCurrent = { caption=loc "Tags.addCurrent"; description=loc "Tags.addCurrentHelp"; keywords=focus }
         let peek = { caption=loc "Tags.peek"; description=loc "Tags.peekHelp"; keywords=focus }
@@ -94,15 +95,6 @@ module Strings =
         let noWindows = loc "Tags.noWindows"
         let needTwo = loc "Tags.needTwo"
         let removeWindow = loc "Tags.removeWindow"
-        let chooseWindows = loc "Tags.chooseWindows"
-        let doneLabel = loc "Tags.done"
-        let defaultName number = { ar=sprintf "وسم %d" number; de=sprintf "Tag %d" number; en=sprintf "Tag %d" number;
-                                   es=sprintf "Etiqueta %d" number; fr=sprintf "Étiquette %d" number; hi=sprintf "टैग %d" number;
-                                   id=sprintf "Tag %d" number; it=sprintf "Tag %d" number; ja=sprintf "タグ %d" number;
-                                   ko=sprintf "태그 %d" number; nl=sprintf "Tag %d" number; pl=sprintf "Tag %d" number;
-                                   pt=sprintf "Tag %d" number; ru=sprintf "Метка %d" number; th=sprintf "แท็ก %d" number;
-                                   tr=sprintf "Etiket %d" number; uk=sprintf "Мітка %d" number; vi=sprintf "Thẻ %d" number;
-                                   zhHant=sprintf "標記 %d" number; zh=sprintf "标记 %d" number } |> inlineLoc
         let find = loc "Tags.find"
         let cycle = loc "Tags.cycle"
         let show = loc "Tags.show"

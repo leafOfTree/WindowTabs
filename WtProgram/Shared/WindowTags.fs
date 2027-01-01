@@ -27,6 +27,30 @@ type WindowTagState = {
     tags:WindowTag list
     bindings:Map<IntPtr,TagBinding> }
 
+/// A group token follows the live strip, even when its taskbar button is rebuilt.
+type SwitchSource = ScopeTag of string | ScopeGroup of int
+
+type SwitchGroup = {
+    token:int
+    groupLabel:string
+    groupWindows:IntPtr list }
+
+/// Resolve pictures only for a visible switcher, never when testing membership.
+type SwitchMarker = ScopeDot of Color | ScopeApps of IntPtr list
+
+/// Resolved on the UI thread for one pass over Alt+Tab candidates.
+type SwitchSelection =
+    { sources:SwitchSource list
+      labels:(string * SwitchMarker) list
+      tagged:WindowTagState
+      grouped:Set<IntPtr> }
+    /// Short summary for the command palette and notices.
+    member this.title =
+        match this.labels with
+        | [] -> tr Strings.AppRules.allWindows
+        | [first,_] -> first
+        | (first,_)::rest -> sprintf "%s +%d" first rest.Length
+
 type FocusTarget =
     /// A window identifies its whole tab group, or itself when it has no tabs.
     | FocusGroup of IntPtr
@@ -38,10 +62,9 @@ type TagAction =
     | EditTags of IntPtr list
     | CreateTag of IntPtr list
     | ManageTags of IntPtr
-    | ChooseAltTabTag
-    | SetAltTabTag of string option
-    /// Only explicit changes on this desktop. A cancelled selection never creates a tag.
-    | ApplyAltTabTag of tag:WindowTag * creating:bool * changes:(IntPtr * bool) list
+    | SetAltTabScope of SwitchSource list
+    | ToggleAltTabSource of SwitchSource option
+    | ToggleFollowScope
     | ApplyTagOperation of string * TagOperation
     | BrowseTags of string option
     | ToggleTag of string * IntPtr list
@@ -56,9 +79,14 @@ type TagAction =
 
 type IWindowTags =
     abstract Snapshot: WindowTagState
+    /// Collect live membership only when a menu needs the counts for this desktop.
+    abstract ScopeSnapshot: unit -> WindowTagState * int * Map<string,int> * (SwitchGroup * int) list
+    abstract DesktopSnapshot: unit -> WindowTagState * Map<string,int>
     abstract Dots: bool
     abstract Focusing: bool
-    abstract AltTabTag: string option
+    abstract FollowingScope: bool
+    abstract AltTabScope: SwitchSource list
+    abstract ScopeGroups: unit -> SwitchGroup list
     abstract CreateAndAssign: string * IntPtr list -> string option
     abstract Run: TagAction -> unit
     abstract FocusChanged: IEvent<unit>
@@ -89,26 +117,47 @@ module WindowTags =
     let find id state = state.tags |> List.tryFind(fun tag -> tag.tagId=id)
     let byName value state = state.tags |> List.tryFind(fun tag -> eq tag.tagName value)
 
-    let altTabName (service:IWindowTags) =
-        service.AltTabTag |> Option.bind(fun id -> find id service.Snapshot) |> Option.map label
+    let toggleScope source current =
+        match source with
+        | None -> []
+        | Some value when List.contains value current -> List.filter ((<>) value) current
+        | Some value -> current @ [value]
 
-    let altTabMenu service =
-        let title = tr Strings.Tags.altTab.caption
-        match altTabName service with
-        | None -> title
-        | Some name -> title.TrimEnd('…')+" · "+name.Replace("&","&&")+"…"
+    /// Discovery keeps groups on other desktops. Offer only switchable groups
+    /// here, plus any existing choice the user may need to uncheck.
+    let scopeChoices (service:IWindowTags) =
+        let state,total,counts,groups = service.ScopeSnapshot()
+        let selected = service.AltTabScope
+        let visible = groups |> List.filter(fun (group,count) -> count>0 || List.contains (ScopeGroup group.token) selected)
+        state,total,counts,visible
+
+    let resolveScope (service:IWindowTags) =
+        match service.AltTabScope with
+        | [] -> None
+        | sources ->
+            let state = service.Snapshot
+            let groups = lazy (service.ScopeGroups())
+            let group token = groups.Value |> List.tryFind(fun g -> g.token=token)
+            let tags = sources |> List.choose(function ScopeTag id -> find id state | _ -> None)
+            let labels =
+                sources |> List.map(function
+                    | ScopeTag id ->
+                        match find id state with
+                        | Some tag -> label tag,ScopeDot tag.tintColor
+                        | None -> tr Strings.Tags.section,ScopeDot SystemColors.GrayText
+                    | ScopeGroup token ->
+                        match group token with
+                        | Some g -> g.groupLabel,ScopeApps g.groupWindows
+                        | None -> tr Strings.Workspaces.group,ScopeApps [])
+            let windows = labels |> List.collect(function _,ScopeApps members -> members | _ -> []) |> Set.ofList
+            Some {sources=sources;labels=labels;tagged={state with tags=tags};grouped=windows}
+
+    let altTabName service = resolveScope service |> Option.map(fun selection -> selection.title)
 
     let create value state =
         let colors = [|0x4378DC;0xAC53CC;0x168567;0xCE6735;0xD64971;0x108BA3;0x997419;0x7061CA|]
         { tagId=Guid.NewGuid().ToString("N"); tagName=value; cycleKey=0; rules=[]
           tintColor=Color.FromArgb(colors.[state.tags.Length % colors.Length] ||| (255 <<< 24)) }
-
-    let nextTag state =
-        let rec available index =
-            let name = Localization.plain (Strings.Tags.defaultName index)
-            if (byName name state).IsSome then available (index+1)
-            else create name state
-        available 1
 
     let update tag state =
         if (find tag.tagId state).IsSome then

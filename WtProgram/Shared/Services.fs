@@ -95,14 +95,18 @@ type DispatchedDesktop(inner:IDesktop, dispatcher:IDispatcher) =
 type DispatchedWindowTags(inner:IWindowTags, dispatcher:IDispatcher) =
     interface IWindowTags with
         member _.Snapshot = inner.Snapshot
+        member _.ScopeSnapshot() = dispatcher.Send(fun () -> inner.ScopeSnapshot())
+        member _.DesktopSnapshot() = dispatcher.Send(fun () -> inner.DesktopSnapshot())
         member _.Dots = inner.Dots
         member _.Focusing = inner.Focusing
-        member _.AltTabTag = inner.AltTabTag
+        member _.FollowingScope = inner.FollowingScope
+        member _.AltTabScope = inner.AltTabScope
+        member _.ScopeGroups() = dispatcher.Send(fun () -> inner.ScopeGroups())
         member _.CreateAndAssign(text,windows) = dispatcher.Send(fun () -> inner.CreateAndAssign(text,windows))
         member _.Run action =
             // The open submenu rebuilds its checks as soon as the click returns.
             match action with
-            | ToggleTag _ -> dispatcher.Send(fun () -> inner.Run action)
+            | ToggleTag _ | ToggleAltTabSource _ | SetAltTabScope _ -> dispatcher.Send(fun () -> inner.Run action)
             | _ -> dispatcher.Post(fun () -> inner.Run action)
         member _.FocusChanged = inner.FocusChanged
 

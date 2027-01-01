@@ -1625,7 +1625,9 @@ Tags.assign	Gán thẻ…
 Tags.manage	Quản lý thẻ…
 Tags.search	Tìm theo thẻ…
 Tags.altTab	Phạm vi Alt+Tab…
-Tags.altTabHelp	Chỉ chuyển giữa các cửa sổ có cùng thẻ cho đến khi bạn chọn tất cả cửa sổ hoặc khởi động lại WindowTabs.
+Tags.altTabHelp	Chuyển giữa các cửa sổ thuộc bất kỳ thẻ hoặc nhóm đã chọn nào. Chọn “Tất cả cửa sổ” hoặc khởi động lại WindowTabs để đặt lại phạm vi.
+Tags.followScope	Theo phạm vi Alt+Tab
+Tags.followScopeHelp	Chế độ tập trung cập nhật theo các thẻ và nhóm đã chọn. Chọn “Tất cả cửa sổ” để kết thúc phiên tập trung này.
 Tags.tagHelp	Dùng thẻ để nhóm và tìm cửa sổ mà không thay đổi nhóm tab.
 Tags.toggleFocus	Bật hoặc tắt chế độ tập trung
 Tags.toggleHelp	Tập trung vào cửa sổ hiện tại và các thẻ cùng nhóm. Nhấn lần nữa để thoát.
@@ -1642,7 +1644,7 @@ Tags.extendWindow	Thêm cửa sổ vào chế độ tập trung
 Tags.extendGroup	Thêm nhóm vào chế độ tập trung
 Tags.extendTag	Thêm thẻ vào chế độ tập trung…
 Tags.stop	Thoát chế độ tập trung
-Tags.exitHint	Nhấp vào lớp phủ hoặc chọn Thoát trên thanh tập trung.
+Tags.exitHint	Nhấp vào vùng tối để hiện thanh tập trung rồi chọn “Thoát”.
 Tags.create	Thẻ mới…
 Tags.rename	Đổi tên thẻ…
 Tags.color	Màu thẻ…
@@ -1666,10 +1668,8 @@ Tags.document	Ghi nhớ ứng dụng và tiêu đề này
 Tags.removeRule	Xóa quy tắc
 Tags.ruleHint	Nhập văn bản cần tìm. Thẻ được thêm khi có bất kỳ quy tắc nào khớp.
 Tags.removeWindow	Gỡ thẻ khỏi cửa sổ này
-Tags.chooseWindows	Chọn cửa sổ…
-Tags.done	Xong
 Tags.maskOpacity	Độ đục của lớp phủ (%)
-Tags.maskHelp	Ở mức 100%, nền chuyển sang màu đen. Nhấp vào lớp phủ để thoát chế độ tập trung.
+Tags.maskHelp	Ở mức 100%, nền chuyển sang màu đen. Nhấp vào vùng tối để hiện thanh tập trung.
 Tags.addFocus	Thêm vào phạm vi tập trung
 Tags.removeFocus	Bỏ khỏi phạm vi tập trung
 Tags.exit	Thoát

@@ -138,8 +138,10 @@ without overriding an application AppID. Explorer-only groups have no badge time
   It stops when the strip hides, the tab leaves or the 180 ms transition ends.
   When a visible tab closes, the same timer moves the remaining tabs into place
   for up to 150 ms. Hiding, dragging or changing the layout ends it early.
-  The same timer animates stack toggles in rows and columns for up to 150 ms. A second
-  click reverses the motion. A changed layout, hiding or disposal ends it early.
+  The same timer animates accordion toggles and changes to stacking by app
+  (current app or whole group) in rows and columns for up to 150 ms. A second
+  click reverses from the displayed positions. A changed layout, hiding or
+  disposal ends it early. Reduced motion skips these transitions.
 - [Edit groups](../WtProgram/GroupEditor.fs) reuses its 15 ms tab slide timer
   for inline stack transitions when Windows animations are enabled. Each click
   moves the tabs and live thumbnails for up to 150 ms. A second click starts

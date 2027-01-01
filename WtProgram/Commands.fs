@@ -637,6 +637,9 @@ module Commands =
     /// Keeps the tab's colour for its group, or forgets the group's.
     let private rememberGroupColor hwnd =
         Services.program.setGroupColor(hwnd,(if (Services.program.getGroupColor hwnd).IsSome then None else currentTabColor hwnd))
+    let private canClearTabColor hwnd =
+        hasGroup hwnd && TabColorActions.canClear [hwnd] (AppTabColors.remembered (processPath hwnd))
+                             (titleColorRemembered hwnd) (Services.program.getGroupColor hwnd).IsSome
     /// No colour on the tab, nor for its app, its title or its group.
     let private clearTabColor hwnd =
         AppTabColors.save (processPath hwnd) None
@@ -812,14 +815,28 @@ module Commands =
           with scope=WhileEnabled }
     let private focusAliases = ["focus-window";"focus-group";"add-window-to-focus";"add-group-to-focus";"end-focus"]
     let private hasTags _ = Services.tryGet<IWindowTags>() |> Option.exists(fun service -> not service.Snapshot.tags.IsEmpty)
-    let altTabChoices (service:IWindowTags) =
-        let current = service.AltTabTag
-        let row id label color =
-            let detail = if current=id then "✓" else ""
-            {choice label detail (fun () -> service.Run(SetAltTabTag id)) with swatch=color}
-        [ yield row None (tr Strings.AppRules.allWindows) None
-          for tag in service.Snapshot.tags do
-              yield row (Some tag.tagId) (WindowTags.label tag) (Some tag.tintColor) ]
+    let private hasScope _ =
+        Services.tryGet<IWindowTags>() |> Option.exists(fun service ->
+            not service.AltTabScope.IsEmpty || not service.Snapshot.tags.IsEmpty || not (service.ScopeGroups()).IsEmpty)
+    let rec altTabChoices replace (service:IWindowTags) =
+        let state,_,_,groups = WindowTags.scopeChoices service
+        let current = service.AltTabScope
+        let row source label color windows =
+            let selected = match source with None -> current.IsEmpty | Some source -> List.contains source current
+            let run() =
+                // Explicit command lines are idempotent. The palette stays up for more picks.
+                if replace then
+                    service.Run(SetAltTabScope (Option.toList source))
+                    Done
+                else
+                    service.Run(ToggleAltTabSource source)
+                    Again (altTabChoices false service)
+            {choice label (if selected then "✓" else "") ignore with swatch=color;windows=windows;run=run;concealed=false}
+        [ yield row None (tr Strings.AppRules.allWindows) None []
+          for tag in state.tags do
+              yield row (Some(ScopeTag tag.tagId)) (WindowTags.label tag) (Some tag.tintColor) []
+          for group,_ in groups do
+              yield row (Some(ScopeGroup group.token)) (tr Strings.Workspaces.group+" · "+group.groupLabel) None group.groupWindows ]
 
     let private chooseTag id text available action =
         { choosing id text GroupCommands available (fun _ ->
@@ -917,7 +934,8 @@ module Commands =
                   yield keyed "remember-tab-color" (choice (tr Strings.Settings.rememberTabColor) (if remembered then "✓" else "") (fun () -> rememberTabColor hwnd))
               if canRememberGroupColor hwnd then
                   yield keyed "remember-group-color" (choice (tr Strings.Settings.rememberGroupColor) (if (Services.program.getGroupColor hwnd).IsSome then "✓" else "") (fun () -> rememberGroupColor hwnd))
-              yield keyed "clear-tab-color" (choice (tr Strings.Settings.clearTabColor) "" (fun () -> clearTabColor hwnd))
+              if TabColorActions.canClear [hwnd] remembered remembersTitle targetGroup.IsSome then
+                  yield keyed "clear-tab-color" (choice (tr Strings.Settings.clearTabColor) "" (fun () -> clearTabColor hwnd))
               yield keyed "manage-title-colors" (choice (tr Strings.Settings.manageTitleColors) "" (fun () -> TabTitleColors.manage hwnd)) ])
         { choosing "tab-icon" Strings.Commands.tabIcon TabCommands hasGroup (fun hwnd ->
             let target = groupOf hwnd
@@ -940,7 +958,7 @@ module Commands =
             (fun hwnd -> titlePartChoice hwnd |> Option.iter(fun (_,run) -> run()))
         plain "remember-tab-color" Strings.Commands.rememberTabColor TabCommands canRememberTabColor rememberTabColor
         plain "remember-group-color" Strings.Commands.rememberGroupColor TabCommands canRememberGroupColor rememberGroupColor
-        plain "clear-tab-color" Strings.Commands.clearTabColor TabCommands hasGroup clearTabColor
+        plain "clear-tab-color" Strings.Commands.clearTabColor TabCommands canClearTabColor clearTabColor
         { plain "manage-title-colors" Strings.Commands.manageTitleColors TabCommands always (fun hwnd -> TabTitleColors.manage hwnd) with scope=Everywhere }
         plain "move-tab-left" Strings.Commands.moveTabLeft TabCommands hasOtherVisibleTabs (onTab(fun g hwnd -> g.run(MoveTab(hwnd,-1))))
         plain "move-tab-right" Strings.Commands.moveTabRight TabCommands hasOtherVisibleTabs (onTab(fun g hwnd -> g.run(MoveTab(hwnd,1))))
@@ -1002,10 +1020,14 @@ module Commands =
         { tagAction WhileEnabled "edit-tags" Strings.Tags.manage always ManageTags with listed=false }
         tagAction Everywhere "manage-tags" Strings.Tags.manage always ManageTags
         tagAction Everywhere "search-tags" Strings.Tags.search always (fun _ -> BrowseTags None)
-        { choosing "alt-tab-scope" Strings.Tags.altTab GroupCommands hasTags (fun _ ->
-              Services.tryGet<IWindowTags>() |> Option.map altTabChoices |> Option.defaultValue [])
+        { choosing "alt-tab-scope" Strings.Tags.altTab GroupCommands hasScope (fun _ ->
+              Services.tryGet<IWindowTags>() |> Option.map (altTabChoices false) |> Option.defaultValue [])
           with scope=WhileEnabled; choiceLabels=[Strings.AppRules.allWindows]
                current=fun _ -> Services.tryGet<IWindowTags>() |> Option.bind WindowTags.altTabName |> Option.defaultValue (tr Strings.AppRules.allWindows) }
+        { tagAction WhileEnabled "follow-alt-tab-scope" Strings.Tags.followScope
+              (fun _ -> Services.tryGet<IWindowTags>() |> Option.exists(fun service -> not service.AltTabScope.IsEmpty))
+              (fun _ -> ToggleFollowScope)
+          with state=fun _ -> Services.tryGet<IWindowTags>() |> Option.map(fun service -> service.FollowingScope) }
         { focusAction "focus-mode" (fun hwnd -> focusing hwnd || taggable hwnd)
               (fun hwnd -> if focusing hwnd then EndFocus else StartFocus(FocusGroup hwnd))
           with choiceLabels=[Strings.Tags.focusWindow.caption;Strings.Tags.focusGroup.caption] }

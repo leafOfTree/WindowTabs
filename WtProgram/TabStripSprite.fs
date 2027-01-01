@@ -497,6 +497,16 @@ module TagDot =
             else paint 0.f tint
         finally g.SmoothingMode <- smoothing
 
+    /// Use the existing icon gutter. Wheel coordinates are already scaled by its transform.
+    let besideIcon (g:Graphics) (icon:Rectangle) side active (colors:Color list) =
+        if not colors.IsEmpty then
+            let gap = max 1 (side/3)
+            let top = icon.Top+(icon.Height-(side+gap)*colors.Length+gap)/2
+            let surface = (SettingsColors.current()).surface
+            colors |> List.iteri(fun i color ->
+                let box = Rectangle(icon.Left-side-gap,top+i*(side+gap),side,side)
+                draw g surface (if active then 0.0 else 0.08) box color)
+
     /// The menu renderer adds the tick to square images.
     let menuIcon (images:ResizeArray<Img>) (tag:WindowTag) =
         let side = Dpi.scale 16
@@ -1938,19 +1948,26 @@ type ExpandedRow = {
     dragSlot: (int * int) option
 }
 
-/// The following rows move as one. With count zero only a closing gap remains.
-type ColumnReveal = {
-    first: int
-    count: int
-    pixels: int
-} with
-    member this.hidden step = this.count*step-this.pixels
+type ColumnReveal =
+    /// The following rows move as one. With count zero only a closing gap remains.
+    | RevealRows of first:int * count:int * pixels:int
+    /// Several app stacks may fold at once, with other tabs between their members.
+    | MovingRows of spans:(int * int) array * pixels:int
+    member this.hidden step =
+        match this with
+        | RevealRows(_,count,pixels) -> count*step-pixels
+        | MovingRows(spans,pixels) -> spans.Length*step-pixels
     member this.offset step index =
-        let start = this.first*step
-        let y = index*step
-        if index>=this.first+this.count then y-this.hidden step
-        else min y (start+this.pixels)
-    member this.extent step index = this.offset step (index+1) - this.offset step index
+        match this with
+        | RevealRows(first,count,pixels) ->
+            let y = index*step
+            if index>=first+count then y-this.hidden step
+            else min y (first*step+pixels)
+        | MovingRows(spans,_) -> fst spans.[index]
+    member this.extent step index =
+        match this with
+        | RevealRows _ -> this.offset step (index+1) - this.offset step index
+        | MovingRows(spans,_) -> let top,bottom = spans.[index] in bottom-top
 
 type TabStripSprite<'id> when 'id : equality = {
     tabs: Map2<'id, TabDisplayInfo>
@@ -2518,8 +2535,11 @@ type TabStripSprite<'id> when 'id : equality = {
             let y = pt.y+this.scrollOffset-Dpi.scale 4
             let y =
                 match this.columnReveal with
-                | Some frame when y+gap/2>=frame.first*this.rowStep+frame.pixels -> y+frame.hidden this.rowStep
-                | Some frame when frame.count=0 && y+gap/2>=frame.first*this.rowStep -> -this.rowStep
+                | Some (RevealRows(first,_,pixels) as frame) when y+gap/2>=first*this.rowStep+pixels -> y+frame.hidden this.rowStep
+                | Some (RevealRows(first,0,_)) when y+gap/2>=first*this.rowStep -> -this.rowStep
+                | Some (MovingRows(spans,_)) ->
+                    spans |> Array.tryFindIndex(fun (top,bottom) -> y+gap/2>=top && y+gap/2<bottom)
+                    |> Option.map(fun index -> index*this.rowStep) |> Option.defaultValue (-this.rowStep)
                 | _ -> y
             let row = int(floor(float(y+gap/2)/float this.rowStep))
             let row =

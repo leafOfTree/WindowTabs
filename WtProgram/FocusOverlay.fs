@@ -85,9 +85,8 @@ type private FocusTool() =
         if msg.Msg=WindowMessages.WM_MOUSEACTIVATE then msg.Result <- IntPtr(MouseActivateReturnCodes.MA_NOACTIVATE)
         else base.WndProc(&msg)
 
-/// Leave the layer in place until mouse-up. The application beneath it receives neither
-/// half of the click. A right click or a press cancelled by a drag does nothing.
-type private FocusShade(exit:unit -> unit) =
+/// Consume both halves of a click. The mask only reveals the controls.
+type private FocusShade(reveal:unit -> unit) =
     inherit FocusTool()
     let mutable pressed = false
     let mutable transparent = false
@@ -107,10 +106,10 @@ type private FocusShade(exit:unit -> unit) =
         base.OnMouseDown e
         if not transparent && e.Button=MouseButtons.Left then pressed <- true
     override this.OnMouseUp e =
-        let leave = pressed && e.Button=MouseButtons.Left && this.ClientRectangle.Contains e.Location
+        let clicked = pressed && e.Button=MouseButtons.Left && this.ClientRectangle.Contains e.Location
         pressed <- false
         base.OnMouseUp e
-        if leave then exit()
+        if clicked then reveal()
     override this.OnMouseCaptureChanged e =
         if not this.Capture then pressed <- false
         base.OnMouseCaptureChanged e
@@ -481,10 +480,13 @@ type private FocusBar(screen:Screen,initial:FocusPlacement,items:FocusChip list,
             menu.Dispose()
             hideAfter 2200
             reraise()
-    member this.Present() =
-        if compact then grip.Present() else
-        this.Show()
+    member this.Reveal() =
+        compact <- false
+        grip.Hide()
+        if not this.Visible then this.Show()
         hideAfter 2200
+    member this.Present() =
+        if compact then grip.Present() else this.Reveal()
     member this.Conceal() =
         closeMenu()
         hide.Stop()
@@ -654,8 +656,10 @@ type FocusOverlay(?keyDown:int -> bool, ?timerNow:unit -> int64, ?placement:Focu
                 clear()
                 try
                     for area in areas() |> List.rev do
-                        let layer = new FocusShade((fun () -> post LeaveFocus),Name="FocusShade",
-                                                   AccessibleName=tr Strings.Tags.stop.caption,
+                        let reveal() =
+                            if masking && not preview.Enabled then bar |> Option.iter(fun view -> view.Reveal())
+                        let layer = new FocusShade(reveal,Name="FocusShade",
+                                                   AccessibleName=tr Strings.Tags.exitHint,
                                                    BackColor=Color.Black,Opacity=level,Bounds=area)
                         layers <- layer::layers
                         layer.Show()

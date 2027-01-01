@@ -281,6 +281,21 @@ let fixture() =
             Thread.Sleep 10
     finally for form in forms do form.Dispose()
 
+let checkScopeIndicator active (item:ToolStripMenuItem) =
+    check (item.Checked=active && not (isNull item.Image)) "The scope indicator did not reflect its selection"
+    let image = item.Image :?> Bitmap
+    let blank = seq {for x in 0..image.Width-1 do for y in 0..image.Height-1 -> image.GetPixel(x,y).A} |> Seq.forall ((=) 0uy)
+    check (image.Size=Size(Dpi.scale 16,Dpi.scale 16) && (if active then image.GetPixel(image.Width/2,image.Height/2).A=255uy else blank))
+        "Only a restricted scope should show a dot in the menu gutter"
+
+/// Scope items reserve space for bold text even when they paint a regular label.
+let paintedBold (item:ToolStripMenuItem) =
+    use canvas = new Bitmap(max 1 item.Width,max 1 item.Height)
+    use g = Graphics.FromImage canvas
+    let e = new ToolStripItemTextRenderEventArgs(g,item,item.Text,item.ContentRectangle,item.ForeColor,item.Font,TextFormatFlags.SingleLine)
+    item.Owner.Renderer.DrawItemText(e)
+    e.TextFont.Bold
+
 /// Drive a real switcher, including its menu-to-picker transition, on the test desktop.
 let switcherMembership (api:ISettings) (service:IWindowTags) (controller:unit -> TaskSwitcher option)
                        (review:WindowTag) b c d =
@@ -307,18 +322,6 @@ let switcherMembership (api:ISettings) (service:IWindowTags) (controller:unit ->
                 host.DrawToBitmap(image,Rectangle(Point.Empty,image.Size))
                 image
         frame.Save(Path.Combine(__SOURCE_DIRECTORY__,"Debug","switch-members-"+name+".png"))
-        if name="Magic" && not SystemInformation.HighContrast then
-            // The two unraised cards are cached images. Their dots must survive once motion stops.
-            let marked =
-                seq { for x in 0..4..frame.Width-1 do
-                          for y in Dpi.scale 50..4..frame.Height-1 do
-                              let pixel = frame.GetPixel(x,y)
-                              // A raised neighbor's glow can tint an exposed edge.
-                              let near a b = abs(int a-int b)<40
-                              if near pixel.R review.tintColor.R && near pixel.G review.tintColor.G && near pixel.B review.tintColor.B then
-                                  yield x<frame.Width/2 }
-                |> Set.ofSeq
-            check (marked=set[true;false]) "A resting card lost its tag dot"
     let mouse (target:Control) button (at:Point) =
         let args = MouseEventArgs(button,1,at.X,at.Y,0)
         for event in ["OnMouseDown";"OnMouseClick";"OnMouseUp"] do
@@ -343,7 +346,7 @@ let switcherMembership (api:ISettings) (service:IWindowTags) (controller:unit ->
                 let rect = (list.RowBounds row).Value
                 Point(rect.Left+rect.Width/2,rect.Top+rect.Height/2)
         mouse ui.inputControl button where
-    let header() =
+    let headerTarget() =
         let popup = current()
         let ui,button = view popup,bar popup
         let control =
@@ -353,10 +356,12 @@ let switcherMembership (api:ISettings) (service:IWindowTags) (controller:unit ->
             | other -> other
         let bounds = button.Bounds
         check (bounds.Width>0 && control.ClientRectangle.Contains bounds) "Switcher scope outside its hit area"
-        mouse control MouseButtons.Left (Point(bounds.X+bounds.Width/2,bounds.Y+bounds.Height/2))
-        if not button.Selecting then
-            check (button.Menu |> Option.exists(fun m -> m.Visible)) ("Header did not open a menu for "+control.GetType().Name)
-            check (button.Menu.Value.Items.Count>0) "Empty Alt+Tab tag menu"
+        control,button,Point(bounds.X+bounds.Width/2,bounds.Y+bounds.Height/2)
+    let header() =
+        let control,button,point = headerTarget()
+        mouse control MouseButtons.Left point
+        check (button.Menu |> Option.exists(fun m -> m.Visible)) ("Header did not open a menu for "+control.GetType().Name)
+        check (button.Menu.Value.Items.Count>0) "Empty Alt+Tab tag menu"
     let menu() =
         let button = bar (current())
         wait "Tag menu did not open" (fun () -> button.Menu |> Option.exists(fun m -> m.Visible))
@@ -370,10 +375,9 @@ let switcherMembership (api:ISettings) (service:IWindowTags) (controller:unit ->
         let entry = popup.Items |> Seq.cast<ToolStripItem> |> Seq.find(fun item -> item.Text=caption)
         entry.PerformClick()
         if popup.Visible then popup.Close(ToolStripDropDownCloseReason.ItemClicked)
-    let expectPicking() =
-        wait "The menu did not hand off to a tag picker" (fun () -> active() |> Option.exists(fun a -> (bar a).Selecting))
-        Application.DoEvents()
-        current()
+    let entry caption =
+        (menu()).Items |> Seq.cast<ToolStripItem> |> Seq.find(fun row -> row.Text=caption) :?> ToolStripMenuItem
+    let hasReview hwnd = WindowTags.onWindow service.Snapshot hwnd |> List.contains review
     let key message vk flags =
         let switcher = (controller()).Value
         KeyboardHooks.synchronize(fun () -> switcher.Handle(message,KBDLLHOOKSTRUCT(vkCode=int vk,flags=flags)))
@@ -388,7 +392,7 @@ let switcherMembership (api:ISettings) (service:IWindowTags) (controller:unit ->
     let popupKey vk =
         let send = sendPopup (controller()).Value vk
         check (send WindowMessages.WM_KEYDOWN 0=Some 1 && send WindowMessages.WM_KEYUP up=Some 1)
-            (sprintf "A tag picker leaked %A" vk)
+            (sprintf "A tag menu leaked %A" vk)
         Application.DoEvents()
     let holdMenuEnter caption =
         let item = (menu()).Items |> Seq.cast<ToolStripItem> |> Seq.find(fun item -> item.Text=caption)
@@ -403,7 +407,7 @@ let switcherMembership (api:ISettings) (service:IWindowTags) (controller:unit ->
         api.setValue("switcherStyle",box style)
         wait "Missing keyboard replacement" (fun () -> (controller()).IsSome)
         check (key WindowMessages.WM_SYSKEYDOWN Keys.Tab alt=Some 1 &&
-               key WindowMessages.WM_SYSKEYUP Keys.Tab (alt ||| up)=Some 1) "Alt+Tab did not open the picker"
+               key WindowMessages.WM_SYSKEYUP Keys.Tab (alt ||| up)=Some 1) "Alt+Tab did not open the switcher"
         wait "Switcher failed to appear" (fun () -> (active()).IsSome)
         Application.DoEvents()
         if style="Magic" then
@@ -413,40 +417,125 @@ let switcherMembership (api:ISettings) (service:IWindowTags) (controller:unit ->
     let all = tr Strings.AppRules.allWindows
     let original = service.Snapshot
     let oldStyle = api.getValue "switcherStyle"
+    let oldDots = api.getValue "showTagDots"
+    api.setValue("showTagDots",box true)
     api.setValue("replaceAltTab",box true)
     for style in ["Icons";"Wheel";"Magic";"List"] do
         let popup = openSwitcher style
+        check ((bar popup).Dots b=[review.tintColor] && ((bar popup).Dots d).IsEmpty) "Wrong initial switcher dots"
+        render ("dots-"+style) popup
         check ((bar popup).Caption=all) (style+" did not start in All windows")
         clickWindow MouseButtons.Right d
         let context = menu()
         release()
-        check (context.Visible && active()=Some popup && not (bar popup).Selecting)
-            (style+" activated a window on Alt-up with a tag menu open")
-        if style="Wheel" then
-            check (context.Items |> Seq.cast<ToolStripItem> |> Seq.exists(fun item -> item.Text=tr Strings.Commands.closeWindow.caption))
-                "Adding tags displaced the wheel close command"
+        check (context.Visible && active()=Some popup) (style+" closed on Alt-up")
+        check ((entry (tr Strings.Commands.closeWindow.caption)).Enabled &&
+               (entry (tr Strings.Tags.manage.caption)).Enabled) "Missing window actions"
+        let row() = entry review.tagName
+        check (not (row()).Checked && (row()).ShortcutKeyDisplayString="2") "Incorrect initial count"
         if style="List" then renderMenu "context" context
-        choose review.tagName
-        let picker = expectPicking()
-        let selected hwnd = (bar picker).Selected(index picker hwnd)
-        check (selected b && selected c && selected d && picker.selectedHwnd=d)
-            (style+" did not preselect existing members and the clicked window")
-        clickWindow MouseButtons.Left c
-        check (selected b && not (selected c) && selected d && service.Snapshot=original && service.AltTabTag.IsNone)
-            (style+" saved the draft before confirmation or failed to toggle a window")
+        (row()).PerformClick()
+        Application.DoEvents()
+        check (active()=Some popup && context.Visible && (row()).Checked && (row()).ShortcutKeyDisplayString="3" &&
+               hasReview d && hasReview b && hasReview c && service.AltTabScope.IsEmpty)
+            (style+" did not apply a tag directly to the clicked window")
+        check ((bar popup).Dots d=[review.tintColor]) "Tag changes left a stale switcher dot"
+        let project = original.tags |> List.find(fun t -> t.tagName="Project A")
+        (entry project.tagName).PerformClick()
+        check ((bar popup).Dots d=[project.tintColor;review.tintColor]) "Multi-tag dots lost their order"
+        render ("multi-"+style) popup
+        (entry project.tagName).PerformClick()
+        let releaseEnter = holdMenuEnter review.tagName
+        Application.DoEvents()
+        releaseEnter()
+        check (context.Visible && not (row()).Checked && not (hasReview d) && (row()).ShortcutKeyDisplayString="2")
+            "A keyboard toggle closed the menu or repeated"
+        popupKey Keys.Escape
+        check (active()=Some popup && not (bar popup).Busy) "Escape did not release the window menu"
+        check (bar popup).Bounds.IsEmpty "All windows reserved a scope button"
+        clickWindow MouseButtons.Right d
+        let scope = entry (tr Strings.Tags.altTab.caption)
+        checkScopeIndicator false scope
+        let menuWidth = scope.Owner.Width
+        scope.Select()
+        popupKey Keys.Right
+        let options = scope.DropDownItems |> Seq.cast<ToolStripMenuItem> |> Seq.toList
+        check (scope.DropDown.Visible && options.Head.Checked && options.Head.Text=all) "Missing current scope in the window menu"
+        let expectedOrder = [all;review.tagName;"Project A"]
+        check (List.map (fun (row:ToolStripMenuItem) -> row.Text) options=expectedOrder) "Empty scope was not last in the window menu"
+        let reviewRow = options |> List.find(fun row -> row.Text=review.tagName)
+        let empty = options |> List.find(fun row -> row.Text="Project A")
+        check (paintedBold options.Head && not (paintedBold reviewRow) && reviewRow.Enabled && reviewRow.ShortcutKeyDisplayString="2" && not empty.Enabled &&
+               empty.ShortcutKeyDisplayString="0" && int options.Head.ShortcutKeyDisplayString>=2) "Wrong submenu counts"
+        reviewRow.Select()
+        popupKey Keys.Enter
+        wait "The scope menu did not refresh the popup" (fun () -> (active()).IsSome && service.AltTabScope=[ScopeTag review.tagId])
+        let fresh = current()
+        checkScopeIndicator true scope
+        check (scope.Owner.Width=menuWidth && fresh=popup && scope.DropDown.Visible && reviewRow.Checked && paintedBold reviewRow && not (paintedBold options.Head) && not options.Head.Checked)
+            (style+" replaced a live menu or failed to refresh the checks")
+        popupKey Keys.Escape
+        popupKey Keys.Escape
+        check (((bar fresh).Dots b).IsEmpty) "The current scope was repeated on each icon"
+        render ("scope-"+style) fresh
+        check (fresh.browsingWithoutAlt && (bar fresh).Caption=review.tagName && (view fresh).inputControl.Visible &&
+               set[index fresh b;index fresh c]=set[0;1]) (style+" did not refresh the scoped windows")
+        header()
+        let control,button,point = headerTarget()
+        let mutable press = Message.Create(control.Handle,WindowMessages.WM_LBUTTONDOWN,IntPtr(1),IntPtr((point.Y <<< 16) ||| point.X))
+        check (Application.FilterMessage(&press) && button.Menu.IsNone && active()=Some fresh)
+            (style+" did not consume the second press on the scope button")
+        header()
+        let headerOrder = (menu()).Items |> Seq.cast<ToolStripItem> |> Seq.map(fun row -> row.Text) |> Seq.toList
+        check (headerOrder=expectedOrder) "Scope order differed between the header and window menu"
+        check ((entry all).Image.Size=(entry review.tagName).Image.Size) "The uncolored check and tag dots occupy different gutters"
+        check (paintedBold (entry review.tagName) && not (paintedBold (entry all)) && (entry review.tagName).ShortcutKeyDisplayString="2" && not (entry "Project A").Enabled &&
+               (entry "Project A").ShortcutKeyDisplayString="0") "The header did not show disabled empty tags"
+        // Tag membership can overlap. Compare the rendered rows as well as
+        // the sources and make a complete round trip inside this same popup.
+        popupKey Keys.Escape
+        service.Run(ToggleTag(project.tagId,[b;d]))
+        header()
+        let scopeMenu = menu()
+        let extra = entry project.tagName
+        let activeReview = entry review.tagName
+        let width = scopeMenu.Width
+        extra.PerformClick()
+        Application.DoEvents()
+        check (active()=Some fresh && scopeMenu.Visible && scopeMenu.Width=width && extra.Checked && activeReview.Checked &&
+               service.AltTabScope=[ScopeTag review.tagId;ScopeTag project.tagId] &&
+               (bar fresh).Caption=review.tagName+", "+project.tagName &&
+               set [index fresh b;index fresh c;index fresh d]=set [0;1;2] &&
+               (bar fresh).Dots b=[project.tintColor;review.tintColor])
+            (style+" failed to merge overlapping tags in the open switcher")
         if style="Magic" then
-            let clock = Diagnostics.Stopwatch.StartNew()
-            wait "Picker layout" (fun () -> clock.ElapsedMilliseconds>=300L)
-        render style picker
-        if style="List" then header()
+            let frame = view fresh
+            let previous = typeof<TaskSwitchIconView>.GetFields(flags) |> Array.find(fun field -> field.Name.StartsWith "searchPrevious")
+            wait "The previous scope never faded out of Magic" (fun () -> isNull (previous.GetValue frame))
+        render ("union-"+style) fresh
+        if style="List" then renderMenu "union" scopeMenu
+        activeReview.PerformClick()
+        Application.DoEvents()
+        check (extra.Checked && not activeReview.Checked && scopeMenu.Visible && service.AltTabScope=[ScopeTag project.tagId] &&
+               set [index fresh b;index fresh d]=set [0;1]) (style+" failed to remove one of several tags")
+        activeReview.PerformClick()
+        extra.PerformClick()
+        Application.DoEvents()
+        check (not extra.Checked && activeReview.Checked && scopeMenu.Visible && (bar fresh).Caption=review.tagName)
+            (style+" retained stale selections")
+        service.Run(ToggleTag(project.tagId,[b;d]))
+        if style="List" then popupKey Keys.Escape
         else
-            popupKey Keys.Escape
-            check (service.Snapshot=original && service.AltTabTag.IsNone) "Cancelling changed saved tags"
-        wait (style+" tag picker did not close") (fun () -> (active()).IsNone)
+            choose all
+            wait "Scope reset action did not run" (fun () -> service.AltTabScope.IsEmpty)
+            check (service.AltTabScope.IsEmpty && (current()).browsingWithoutAlt && (bar (current())).Bounds.IsEmpty)
+                (style+" did not refresh to All windows")
+        popupKey Keys.Escape
+        wait "Escape did not close the refreshed popup" (fun () -> (active()).IsNone)
     let members() =
         (controller()).Value.windows.list |> List.map(fun (TaskWindowItem(hwnd,_)) -> hwnd) |> Set.ofList
-    check (service.AltTabTag=Some review.tagId && members()=set[b;d] && not service.Focusing)
-        "Finishing did not immediately scope Alt+Tab to the new members"
+    check (service.AltTabScope=[ScopeTag review.tagId] && members()=set[b;c] && not service.Focusing)
+        "Choosing a scope changed membership"
     let scoped = openSwitcher "List"
     check ((bar scoped).Caption=review.tagName) "Wrong tag name on scope button"
     header()
@@ -458,35 +547,44 @@ let switcherMembership (api:ISettings) (service:IWindowTags) (controller:unit ->
         "Menu navigation changed the background switcher"
     popupKey Keys.Escape
     check ((bar scoped).Menu.IsNone && active()=Some scoped) "Esc dismissed the switcher together with the menu"
-    header()
-    let releasePickerKey = holdMenuEnter (tr Strings.Tags.chooseWindows)
-    let editing = expectPicking()
-    releasePickerKey()
-    check (active()=Some editing) "Holding Enter in the menu also submitted the new tag picker"
-    clickWindow MouseButtons.Left c
-    clickWindow MouseButtons.Left d
-    check ((bar editing).Selected(index editing c)) "Could not add an untagged window from a scoped view"
-    popupKey Keys.Enter
-    wait "Editing did not restore the two original members" (fun () -> (active()).IsNone && members()=set[b;c])
+    clickWindow MouseButtons.Right b
+    (entry "Project A").PerformClick()
+    check ((bar scoped).Dots b=[original.tags.Head.tintColor]) "Scope should hide only its own dot"
+    (entry "Project A").PerformClick()
+    (entry review.tagName).PerformClick()
+    check (service.AltTabScope=[ScopeTag review.tagId] && members()=set[c]) "Removing a member changed the scope"
+    (entry review.tagName).PerformClick()
+    popupKey Keys.Escape
+    popupKey Keys.Escape
+    wait "The scoped switcher stayed open" (fun () -> (active()).IsNone && members()=set[b;c])
     api.setValue("replaceAltTab",box false)
     openSwitcher "List" |> ignore
     header()
     release()
     let releaseAllKey = holdMenuEnter all
-    wait "All windows did not clear the session tag" (fun () -> service.AltTabTag.IsNone && (controller()).IsNone)
+    wait "All windows did not clear the session tag" (fun () -> service.AltTabScope.IsEmpty && (active()).IsSome)
     releaseAllKey()
+    check ((menu()).Visible && (entry all).Checked) "Reset closed the menu or lost its check"
+    popupKey Keys.Escape
+    popupKey Keys.Escape
+    wait "Temporary scope controller stayed open" (fun () -> (controller()).IsNone)
     api.setValue("replaceAltTab",box true)
     let shortcuts = api.getValue "switcherShortcuts"
     api.setValue("switcherShortcuts",box false)
     for style in ["Icons";"Wheel";"Magic"] do
         let popup = openSwitcher style
-        render ("scope-"+style) popup
-        header()
+        clickWindow MouseButtons.Right d
         release()
-        choose review.tagName
-        wait (style+" scope menu did not select a tag") (fun () ->
-            (active()).IsNone && service.AltTabTag=Some review.tagId && members()=set[b;c])
-        service.Run(SetAltTabTag None)
+        let scope = entry (tr Strings.Tags.altTab.caption)
+        scope.ShowDropDown()
+        let row = scope.DropDownItems |> Seq.cast<ToolStripMenuItem> |> Seq.find(fun item -> item.Text=review.tagName)
+        row.PerformClick()
+        if (bar popup).Menu.IsSome then (menu()).Close(ToolStripDropDownCloseReason.ItemClicked)
+        wait "Scope action did not run" (fun () -> service.AltTabScope=[ScopeTag review.tagId])
+        check ((current()).browsingWithoutAlt && service.AltTabScope=[ScopeTag review.tagId] && members()=set[b;c])
+            (style+" scope menu did not select a tag")
+        popupKey Keys.Escape
+        service.Run(SetAltTabScope [])
     api.setValue("switcherShortcuts",shortcuts)
     api.setValue("switcherStyle",box "List")
     api.setValue("replaceAltTab",box false)
@@ -495,27 +593,270 @@ let switcherMembership (api:ISettings) (service:IWindowTags) (controller:unit ->
         Services.get<IWindowSwitcher>().OpenForMouse()
         wait "Gesture switcher did not open" (fun () -> (active()).IsSome)
         Application.DoEvents()
-        header()
-        choose (tr Strings.Tags.create)
-        expectPicking()
-    let creation = beginTemporary()
-    popupKey Keys.Enter
-    check (active()=Some creation) "An empty selection created a tag"
-    popupKey Keys.Space
-    check ((bar creation).Selected 0) "Space failed to select a window"
+        clickWindow MouseButtons.Right b
+        let width = (menu()).Width
+        (entry (tr Strings.Tags.create)).PerformClick()
+        Application.DoEvents()
+        check ((menu()).Width=width) (sprintf "Switcher New tag resized menu from %d to %d" width (menu()).Width)
+        let host = (menu()).Items |> Seq.cast<ToolStripItem> |> Seq.pick(function :? ToolStripControlHost as h -> Some h | _ -> None)
+        let input = host.Control.Controls |> Seq.cast<Control> |> Seq.pick(function :? TextBox as b -> Some b | _ -> None)
+        check input.Focused "The switcher did not give the editor keyboard focus"
+        check (bar (current())).Editing "The switcher missed the editor focus event"
+        for vk in [Keys.Space;Keys.Enter] do
+            let send = sendPopup (controller()).Value vk
+            check (send WindowMessages.WM_KEYDOWN 0=None && send WindowMessages.WM_KEYUP up=None)
+                "The switcher took a key from the inline editor"
+        input
+    let draft = beginTemporary()
+    draft.Text <- "Discard"
+    popupKey Keys.Escape
     popupKey Keys.Escape
     wait "Cancelling leaked a mouse-only controller" (fun () -> (controller()).IsNone)
-    check (service.AltTabTag.IsNone && service.Snapshot.tags=original.tags) "Cancelling created a new tag"
-    let newPicker = beginTemporary()
-    clickWindow MouseButtons.Left b
-    clickWindow MouseButtons.Left c
-    popupKey Keys.Enter
-    wait "A new tag did not enable temporary Alt+Tab" (fun () ->
-        service.AltTabTag.IsSome && (controller()).IsSome && (active()).IsNone)
-    check (members()=set[b;c] && api.getValue "replaceAltTab"=box false && service.Snapshot.tags.Length=original.tags.Length+1)
-        "A new switcher tag changed the saved replacement setting or its members"
+    check (service.AltTabScope.IsEmpty && service.Snapshot.tags=original.tags) "Cancelling created a new tag"
+    let input = beginTemporary()
+    let name = "新标记 A"
+    input.Text <- name
+    WinUserApi.SendMessage(input.Handle,WindowMessages.WM_KEYDOWN,IntPtr(int Keys.Enter),IntPtr.Zero) |> ignore
+    check ((entry name).Checked && (entry name).ShortcutKeyDisplayString="1" && input.Focused && input.Text="" &&
+           service.AltTabScope.IsEmpty && api.getValue "replaceAltTab"=box false) "Creating a tag changed scope or lost the editor"
+    renderMenu "created" (menu())
+    popupKey Keys.Escape
+    popupKey Keys.Escape
+    wait "The temporary switcher stayed open" (fun () -> (controller()).IsNone)
     api.setValue("switcherStyle",oldStyle)
-    (bar newPicker).Caption
+    api.setValue("showTagDots",oldDots)
+    name
+
+/// Exercise the maximum icon strip and a mixed-language title in a real submenu.
+let groupPreviews() =
+    let shellIcon name (fallback:Icon) =
+        let copy() = fallback.Clone() :?> Icon
+        try
+            Icon.ExtractAssociatedIcon(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows),name))
+            |> Option.ofObj |> Option.defaultWith copy
+        with _ -> copy()
+    use folder = shellIcon "explorer.exe" SystemIcons.Application
+    use notes = shellIcon "notepad.exe" SystemIcons.Warning
+    use tabs = Services.openIcon ThemeService.appIconName
+    use terminal = shellIcon "System32\\cmd.exe" SystemIcons.Information
+    use a = new Form(Icon=folder)
+    use b = new Form(Icon=notes)
+    use c = new Form(Icon=tabs)
+    use d = new Form(Icon=terminal)
+    use e = new Form(Icon=terminal)
+    let mutable sources = [
+        {token=1;groupLabel="Reports & notes · 分组文档 · "+String.replicate 10 "Long title ";groupWindows=[a.Handle;b.Handle;c.Handle;d.Handle]},12
+        {token=2;groupLabel="Project";groupWindows=[d.Handle;e.Handle]},2
+        {token=3;groupLabel="File Explorer";groupWindows=[b.Handle]},0 ]
+    let groupsForHeader = sources
+    let mutable selection = []
+    let mutable tags = WindowTags.empty
+    let mutable counts = Map.empty
+    let fixture =
+        {new IWindowTags with
+            member _.Snapshot = tags
+            member _.ScopeSnapshot() = tags,17,counts,sources
+            member _.AltTabScope = selection
+            member _.ScopeGroups() = List.map fst sources
+            member _.DesktopSnapshot() = WindowTags.empty,Map.empty
+            member _.FollowingScope = false
+            member _.Focusing = false
+            member _.FocusChanged = Event<unit>().Publish
+            member _.Dots = true
+            member _.Run _ = failwith "Unexpected tag action"
+            member _.CreateAndAssign(_,_) = failwith "Unexpected new tag"}
+    let images = ResizeArray<Img>()
+    try
+        let toggle source = selection <- WindowTags.toggleScope source selection
+        let rows = TagMenu.scopes fixture toggle images
+        use menu = new ThemedContextMenu(List2(rows),ignore)
+        menu.Show(Point(40,40))
+        let groups = menu.Items.[menu.Items.Count-1] :?> ToolStripMenuItem
+        groups.ShowDropDown()
+        let list = groups.DropDown
+        let first = list.Items.[0] :?> ToolStripMenuItem
+        let width = list.Width
+        first.PerformClick()
+        check (first.Checked && first.Text.EndsWith("…") && first.ShortcutKeyDisplayString="12" &&
+               list.Visible && list.Width=width && width<=Dpi.scale 430 && list.Items.Count=2 && list.Items.[1].Text="Project")
+            "Checking a long group displaced its count, grew the menu or listed an unavailable group"
+        check (first.Image.Width=Dpi.scale 20+3*Dpi.scale 16+2*Dpi.scale 3 && list.Items.[1].Image.Width=first.Image.Width)
+            "A group preview needs a check slot and up to three distinct icons with aligned titles"
+        use rendered = new Bitmap(width,list.Height)
+        list.DrawToBitmap(rendered,Rectangle(Point.Empty,list.Size))
+        rendered.Save(Path.Combine(__SOURCE_DIRECTORY__,"Debug","window-tags-wide-groups.png"))
+        menu.Close()
+        Application.DoEvents()
+        sources <- [List.last sources]
+        selection <- []
+        check ((TagMenu.scopes fixture toggle images).Length=1 && (Commands.altTabChoices false fixture).Length=1)
+            "No available groups should leave just All windows, without a separator or submenu"
+        selection <- [ScopeGroup 3]
+        let current = TagMenu.scopes fixture toggle images
+        match List.last current with
+        | CmiDeferred(_,load) ->
+            match load images |> List.exactlyOne |> ContextMenuItem.current with
+            | CmiRegular row ->
+                check (row.flags.list |> List.contains MenuFlags.MF_CHECKED && not (row.flags.list |> List.contains MenuFlags.MF_GRAYED))
+                    "An unavailable selected group could not be unchecked"
+                row.click()
+                check (selection.IsEmpty && (TagMenu.scopes fixture toggle images).Length=1) "The cleared group stayed in the next menu"
+            | _ -> failwith "No selected group row"
+        | _ -> failwith "An unavailable selected group was stranded"
+        sources <- []
+        let first = {WindowTags.create "hii" tags with tintColor=Color.FromArgb(22,133,103)}
+        tags <- WindowTags.update first tags
+        let next = {WindowTags.create "hi" tags with tintColor=Color.FromArgb(206,103,53)}
+        tags <- WindowTags.update next tags
+        counts <- Map.ofList [first.tagId,7;next.tagId,1]
+        use root = new ThemedContextMenu(List2([TagMenu.scopeMenuWith fixture toggle]),ignore)
+        root.Show(Point(40,40))
+        let command = root.Items.[0] :?> ToolStripMenuItem
+        command.ShowDropDown()
+        let submenu = command.DropDown
+        let all = submenu.Items.[0] :?> ToolStripMenuItem
+        let one = submenu.Items.[1] :?> ToolStripMenuItem
+        let snapshot name =
+            Application.DoEvents()
+            use image = new Bitmap(submenu.Width,submenu.Height)
+            submenu.DrawToBitmap(image,Rectangle(Point.Empty,image.Size))
+            image.Save(Path.Combine(__SOURCE_DIRECTORY__,"Debug","window-tags-width-"+name+".png"))
+            checkScopeIndicator (not selection.IsEmpty) command
+            check (paintedBold all=selection.IsEmpty && paintedBold one=not selection.IsEmpty) "Wrong label weight after changing scope"
+            check (all.Width>=submenu.Width-Dpi.scale 2 && one.Width=all.Width) "Scope menu rows did not fill the popup"
+            root.Width,submenu.Width,all.Width
+        let initial = snapshot "all"
+        one.PerformClick()
+        let filtered = snapshot "filtered"
+        all.PerformClick()
+        let reset = snapshot "reset"
+        root.Close()
+        Application.DoEvents()
+        check (initial=filtered && filtered=reset) "All windows resized the scope menu"
+        sources <- groupsForHeader
+        let named text tint =
+            let tag = {WindowTags.create text tags with tintColor=tint}
+            tags <- WindowTags.update tag tags
+            tag
+        let third = named "j..." first.tintColor
+        let fourth = named "oiiiiiii" (Color.FromArgb(214,73,113))
+        let four = [first;next;third;fourth] |> List.map(fun tag -> ScopeTag tag.tagId)
+        let bar = SwitchTagBar(Some fixture,None)
+        try
+            let render name width =
+                let room = Rectangle(0,Dpi.scale 3,Dpi.scale width,Dpi.scale 22)
+                let frame = new Bitmap(room.Width,Dpi.scale 28,Imaging.PixelFormat.Format32bppPArgb)
+                use g = Graphics.FromImage frame
+                bar.Draw(g,room)
+                frame.Save(Path.Combine(__SOURCE_DIRECTORY__,"Debug","window-tags-scope-"+name+".png"))
+                let b = bar.Bounds
+                check (b.Width>0 && room.Contains b && bar.Hit(Point(b.Left,b.Top)) &&
+                       bar.Hit(Point(b.Right-1,b.Bottom-1)) && not (bar.Hit(Point(b.Right,b.Top))))
+                    "The scope must remain a single button inside the switcher"
+                frame
+            let choose choices =
+                selection <- choices
+                bar.SetScope(WindowTags.resolveScope fixture)
+            choose four
+            check (bar.Caption="hii, hi, j..., oiiiiiii") "The caption hid a selected tag or repeated a window count"
+            use frame = render "text" 420
+            // A transparent frame should preserve native menu text, including its antialiased edges.
+            use font = ThemeMenuRenderer.menuFont()
+            let flags = TextFormatFlags.SingleLine ||| TextFormatFlags.NoPrefix ||| TextFormatFlags.NoPadding
+            let palette = SettingsColors.current()
+            let fill = if SystemInformation.HighContrast then SystemColors.Window else palette.hover
+            let inset = Dpi.scale 1
+            use context = Graphics.FromImage frame
+            let measure (text:string) = TextRenderer.MeasureText(context,text,font,Size.Empty,flags).Width
+            let checkText (image:Bitmap) left (text:string) =
+                let width = measure text
+                use reference = new Bitmap(width,bar.Bounds.Height-2*inset,Imaging.PixelFormat.Format24bppRgb)
+                use graphics = Graphics.FromImage reference
+                graphics.Clear fill
+                TextRenderer.DrawText(graphics,text,font,Rectangle(Point.Empty,reference.Size),palette.text,fill,
+                                      flags ||| TextFormatFlags.VerticalCenter)
+                for x in 0..width-1 do
+                    for y in 0..reference.Height-1 do
+                        check (image.GetPixel(left+x,bar.Bounds.Top+inset+y)=reference.GetPixel(x,y))
+                            ("The scope changed the position, font or antialiasing of "+text)
+                left+width
+            let mutable x = bar.Bounds.Left+Dpi.scale 8
+            for tag in [first;next;third;fourth] do
+                if tag<>first then x <- x+Dpi.scale 11
+                let tint = if SystemInformation.HighContrast then SystemColors.WindowText else tag.tintColor
+                check (frame.GetPixel(x+Dpi.scale 5,bar.Bounds.Top+bar.Bounds.Height/2).ToArgb()=tint.ToArgb())
+                    "A tag lost its marker when another tag had the same color"
+                x <- checkText frame (x+Dpi.scale 10+Dpi.scale 4) tag.tagName
+            check (x=bar.Bounds.Right-Dpi.scale 8-Dpi.scale 13) "Unexpected count after the last scope label"
+            choose [four.[0];ScopeGroup 2;four.[1];ScopeGroup 1]
+            check (bar.Caption="hii, Project, hi, "+(fst sources.Head).groupLabel)
+                "Mixed groups and tags lost selection order or the full accessible name"
+            use mixed = render "mixed" 490
+            let groupStart = checkText mixed (bar.Bounds.Left+Dpi.scale 8+Dpi.scale 10+Dpi.scale 4) "hii" + Dpi.scale 11
+            // Reuse the menu's expected artwork. Multiple windows of one app need just one icon.
+            let checkGroup compact (image:Bitmap) start token count =
+                let glyph = Dpi.scale (if compact then 12 else 15)
+                let middle = bar.Bounds.Top+bar.Bounds.Height/2
+                let ink =
+                    seq {for x in start..start+glyph-1 do
+                             for y in middle-glyph/2..middle+glyph/2 -> image.GetPixel(x,y).ToArgb()}
+                check (ink |> Seq.exists ((<>) (fill.ToArgb()))) "Group marker missing before its app icons"
+                let left = start+glyph+Dpi.scale (if compact then 2 else 4)
+                let side = Dpi.scale (if compact then 14 else 16)
+                let group = sources |> List.map fst |> List.find(fun g -> g.token=token)
+                let strip = (GroupMenu.icons images group.groupWindows).Value.bitmap
+                let width = count*side+(count-1)*Dpi.scale 3
+                check (strip.Width>=width) "The group fixture did not provide enough distinct app icons"
+                use reference = new Bitmap(width,side,Imaging.PixelFormat.Format24bppRgb)
+                use g = Graphics.FromImage reference
+                g.Clear fill
+                if compact then
+                    g.DrawImage(strip,Rectangle(0,0,width,side),Rectangle(0,0,strip.Height,strip.Height),GraphicsUnit.Pixel)
+                else g.DrawImageUnscaled(strip,0,0)
+                let top = bar.Bounds.Top+Dpi.scale 1+(bar.Bounds.Height-2*Dpi.scale 1-side)/2
+                for x in 0..width-1 do
+                    for y in 0..side-1 do
+                        check (image.GetPixel(left+x,top+y)=reference.GetPixel(x,y))
+                            "Scope header icon did not match its group menu"
+                left+width
+            let afterProject = checkGroup false mixed groupStart 2 1
+            let afterHi = checkText mixed (afterProject+Dpi.scale 11+Dpi.scale 10+Dpi.scale 4) "hi"
+            let last = checkGroup false mixed (afterHi+Dpi.scale 11) 1 3
+            check (last=bar.Bounds.Right-Dpi.scale 8-Dpi.scale 13) "A mixed header repeated a group title or count"
+            use small = render "wheel" 104
+            check (bar.Caption.Contains("Project") && bar.Bounds.Width<=small.Width) "Compact view changed the accessible names"
+            let start = bar.Bounds.Left+Dpi.scale 5
+            let second = checkGroup true small (start+Dpi.scale 8+Dpi.scale 3) 2 1
+            let afterMarks = checkGroup true small (second+Dpi.scale 8+2*Dpi.scale 3) 1 1
+            check (afterMarks=bar.Bounds.Right-Dpi.scale 5-Dpi.scale 13) "The wheel repeated a group title or count"
+            use narrow = render "overflow" 74
+            check (narrow.Width>=bar.Bounds.Width && bar.Caption.Contains("Project")) "The narrow header lost its selection"
+            choose [ScopeGroup 2;ScopeGroup 1]
+            use groups = render "groups-only" 360
+            check (bar.Caption="Project, "+(fst sources.Head).groupLabel) "The group-only header added a count or hid a group"
+            let checkPair compact image =
+                let pad = Dpi.scale (if compact then 5 else 8)
+                let first = checkGroup compact image (bar.Bounds.Left+pad) 2 1
+                let second = checkGroup compact image (first+Dpi.scale (if compact then 6 else 11)) 1 (if compact then 1 else 3)
+                check (second=bar.Bounds.Right-pad-Dpi.scale 13) "Group-only header should have only markers and app icons"
+            checkPair false groups
+            use tight = render "tight" 110
+            checkPair true tight
+            // Change DPI on the same selection, so stale cached icon strips cannot pass.
+            let originalDpi = Dpi.value()
+            try
+                for dpi in [96;144;192;120] do
+                    Dpi.set dpi
+                    use scaled = render ("apps-"+string dpi) 360
+                    checkPair false scaled
+            finally Dpi.set originalDpi
+            choose four
+            use again = render "again" 420
+            check (again.Size=frame.Size && bar.Caption.StartsWith "hii, hi, j...") "The cached scope did not refresh"
+            choose []
+            check (bar.Bounds.IsEmpty && not bar.HasScope) "All windows left the scope button active"
+        finally bar.Close()
+    finally for image in images do image.bitmap.Dispose()
 
 let native() =
     let previous = Environment.CurrentDirectory
@@ -536,6 +877,9 @@ let native() =
         api.setHotKey "edit-tags" 0
         api.setHotKey "manage-tags" 0
         check (api.getValue("focusBackground")=box "Mask" && api.getValue("focusMaskOpacity")=box 75) "Mask at 75% must be the default"
+        let hint = Strings.Tags.maskOpacity.description
+        check (hint.en.Contains("show the focus bar") && hint.zh.Contains("显示专注悬浮条"))
+            "Mask settings should explain what a click reveals"
         api.setValue("replaceAltTab",box false)
         api.setValue("autoHideMode",box "Never")
         api.setValue("enableTabbingByDefault",box false)
@@ -543,6 +887,11 @@ let native() =
         api.setValue("combineIconsInTaskbar",box true)
         let program = Program.Program(lifetime,settings=settings)
         program.initializePlugins(List2())
+        let preferredLanguage = api.getValue("language") :?> string
+        try
+            Localization.setPreference "en"
+            groupPreviews()
+        finally Localization.setPreference preferredLanguage
         let service = Services.get<IWindowTags>()
         let programCell (name:string) =
             typeof<Program.Program>.GetFields(Reflection.BindingFlags.Instance ||| Reflection.BindingFlags.NonPublic)
@@ -559,9 +908,10 @@ let native() =
                 hwnd)
             |> Set.ofList
         let setScope id =
-            service.Run(SetAltTabTag id)
+            let scope = id |> Option.map ScopeTag |> Option.toList
+            service.Run(SetAltTabScope scope)
             wait "Alt+Tab scope or keyboard replacement did not update" (fun () ->
-                service.AltTabTag=id && (controller()).IsSome=(id.IsSome || api.getValue("replaceAltTab")=box true))
+                service.AltTabScope=scope && (controller()).IsSome=(id.IsSome || api.getValue("replaceAltTab")=box true))
         let checkScopedKeys expected =
             let switcher = (controller()).Value
             let field = typeof<TaskSwitcher>.GetField("switcherCell",Reflection.BindingFlags.Instance ||| Reflection.BindingFlags.NonPublic)
@@ -590,28 +940,36 @@ let native() =
             use image = new Bitmap(control.Width,control.Height)
             control.DrawToBitmap(image,Rectangle(Point.Empty,image.Size))
             image.Save(Path.Combine(__SOURCE_DIRECTORY__,"Debug","window-tags-"+name+".png"))
+        let creationRow (menu:ToolStripDropDown) =
+            let rows = menu.Items
+            let divider = rows |> Seq.cast<ToolStripItem> |> Seq.findIndex(fun row -> row :? ToolStripSeparator)
+            check (divider>=1 && rows.Count=divider+(if divider=1 then 3 else 4) &&
+                   rows.[divider+1].Text=tr Strings.Tags.search.caption &&
+                   rows.[divider+2].Text=tr Strings.Tags.manage.caption &&
+                   not (rows.[divider+2] :?> ToolStripMenuItem).HasDropDownItems &&
+                   (divider=1 || rows.[divider+3].Text=tr Strings.Tags.altTab.caption))
+                "Search, Manage tags and the available Alt+Tab scope should follow the divider"
+            rows.[divider-1]
+        let newTagRow (menu:ToolStripDropDown) =
+            check (menu.Items |> Seq.cast<ToolStripItem> |> Seq.forall(fun row -> not (row :? ToolStripControlHost)))
+                "Opening Tags should not create an editor before New tag is chosen"
+            let row = creationRow menu :?> ToolStripMenuItem
+            check (row.Visible && row.Enabled && row.Text=tr Strings.Tags.create && not (isNull row.Image) && not row.HasDropDownItems)
+                "New tag should be a single add command right after the tags"
+            row
         let menuEditor (menu:ToolStripDropDown) =
             check menu.Visible "Tag submenu closed during creation"
-            let host = menu.Items |> Seq.cast<ToolStripItem> |> Seq.pick(function :? ToolStripControlHost as host -> Some host | _ -> None)
-            let index = menu.Items.IndexOf host
-            check (index>0 && menu.Items.[index-1].Text=tr Strings.Tags.search.caption)
-                "New tag should follow Search by tag"
-            if index>1 then
-                check (menu.Items.[index-2] :? ToolStripSeparator && menu.Items.Count=index+3 &&
-                       menu.Items.[index+1].Text=tr Strings.Tags.manage.caption &&
-                       menu.Items.[index+2].Text=WindowTags.altTabMenu service &&
-                       not (menu.Items.[index+1] :?> ToolStripMenuItem).HasDropDownItems)
-                    "Existing tags should precede Search, New, Manage tags and Alt+Tab scope"
+            let host = creationRow menu :?> ToolStripControlHost
             let children = host.Control.Controls |> Seq.cast<Control>
             let box = children |> Seq.pick(function :? TextBox as box -> Some box | _ -> None)
             let add = children |> Seq.pick(function :? Button as button -> Some button | _ -> None)
             check (box.Visible && add.Visible && add.Right<=host.Control.Width && box.Right<=add.Left) "Inline controls overlap or are hidden"
-            check (menu.ClientRectangle.Contains host.Bounds && menu.Width<=Dpi.scale 600)
+            check (menu.ClientRectangle.Contains host.Bounds && menu.ClientRectangle.Contains host.Control.Bounds && menu.Width<=Dpi.scale 600)
                 (sprintf "The new tag field overflowed the menu %A in %A" host.Bounds menu.Bounds)
             check (TextRenderer.MeasureText(box.AccessibleName,box.Font).Width<=box.Width &&
-                   TextRenderer.MeasureText(add.Text,add.Font).Width<=add.Width) "Inline text is clipped"
+                   TextRenderer.MeasureText(add.Text,add.Font).Width<=add.Width) (sprintf "Inline text is clipped: %s needs %d, has %d in %A" box.AccessibleName (TextRenderer.MeasureText(box.AccessibleName,box.Font).Width) box.Width menu.Bounds)
             box,add
-        // With no tag rows yet the text field determines the width of the submenu.
+        // With no tags yet, the editor can be wider than every command.
         let checkFirstTagLayout mode =
             let dpi = Dpi.value()
             // The palette's shadow and owner can still be releasing focus. Give
@@ -622,19 +980,32 @@ let native() =
             try
                 for scale in [96;192] do
                     Dpi.set scale
-                    let input = CmiInput {prompt=tr Strings.Tags.create; submit=tr Strings.Tags.add
-                                          accept=fun _ -> failwith "Esc submitted a draft"
-                                          fallback=fun () -> failwith "Unexpected native fallback"}
+                    let input = CmiAdd {prompt=tr Strings.Tags.create; submit=tr Strings.Tags.add
+                                        accept=fun _ -> failwith "Esc submitted a draft"
+                                        fallback=fun () -> failwith "Unexpected native fallback"}
                     let action text = CmiRegular {text=tr text; image=None; click=ignore; flags=List2()}
-                    let content = [action Strings.Tags.search.caption;input]
+                    let content = [input;CmiSeparator;action Strings.Tags.search.caption;action Strings.Tags.manage.caption]
                     let tags = CmiDeferred(tr Strings.Tags.titleMenu,fun _ -> content)
                     use root = new ThemedContextMenu(List2([tags]),ignore,fun _ -> true)
-                    root.Show(owner.Handle,10,10)
+                    let area = Screen.FromControl(owner).WorkingArea
+                    // The wider editor must also fit when the submenu has opened to the left.
+                    let at = if scale=192 then Point(area.Right-10,area.Bottom-10) else Point(area.Left+10,area.Top+10)
+                    root.Show(owner.Handle,at.X,at.Y)
                     Application.DoEvents()
                     let row = root.Items.[0] :?> ToolStripMenuItem
                     row.ShowDropDown()
                     Application.DoEvents()
+                    let create = newTagRow row.DropDown
+                    renderControl (sprintf "%s-add-%d" mode scale) row.DropDown
+                    let originalWidth = row.DropDown.Width
+                    let wasLeft = row.DropDown.Left<root.Left
+                    create.PerformClick()
+                    Application.DoEvents()
+                    check (row.DropDown.Width=originalWidth) (sprintf "First tag changed width %d to %d" originalWidth row.DropDown.Width)
                     let box,_ = menuEditor row.DropDown
+                    check box.Focused "Choosing New tag required another click to type"
+                    check (area.Contains(row.DropDown.Bounds) && (not wasLeft || row.DropDown.Right<=root.Left+Dpi.scale 4))
+                        (sprintf "Expanding New tag covered its parent or left the screen: %A beside %A in %A" row.DropDown.Bounds root.Bounds area)
                     renderControl (sprintf "%s-empty-%d" mode scale) row.DropDown
                     box.Text <- "Draft"
                     check (OpenMenus.dismissLatest()) "Escape did not reach the tag menu"
@@ -685,8 +1056,36 @@ let native() =
             let list = editorList()
             let point = tagButton list name glyph
             sendAt list.Handle WindowMessages.WM_MOUSEMOVE point
+            check (list.Cursor=Cursors.Hand) "A tag action did not show a hand cursor"
             sendAt list.Handle WindowMessages.WM_LBUTTONDOWN point
             sendAt list.Handle WindowMessages.WM_LBUTTONUP point
+        let checkTagHeader (manager:TabSearchForm) mode =
+            let list = editorList()
+            let line = list.FindForm().Controls.Find("palette-scope",true) |> Array.exactlyOne
+            let esc = line.Controls.Find("palette-escape",false) |> Array.exactlyOne
+            let back = line.Controls.Find("palette-back",false) |> Array.exactlyOne
+            check (esc.Visible && esc.Cursor=Cursors.Hand && esc.Text="Esc" && back.Cursor=Cursors.Hand &&
+                   esc.Right=line.ClientSize.Width-Dpi.scale 4) "Missing clickable Esc at the right edge"
+            let depth = manager.Depth
+            for x in [back.Right+Dpi.scale 26;line.Width/2] do
+                let point = Pt(x,line.Height/2)
+                sendAt line.Handle WindowMessages.WM_MOUSEMOVE point
+                check (line.Cursor=Cursors.Default) "The tag heading or its blank space still looks clickable"
+                sendAt line.Handle WindowMessages.WM_LBUTTONDOWN point
+                sendAt line.Handle WindowMessages.WM_LBUTTONUP point
+                check (not manager.IsClosed && manager.Depth=depth) "Clicking the tag caption navigated back"
+            let background() =
+                use image = new Bitmap(esc.Width,esc.Height)
+                esc.DrawToBitmap(image,Rectangle(Point.Empty,image.Size))
+                image.GetPixel(Dpi.scale 4,esc.Height/2).ToArgb()
+            sendAt esc.Handle WindowMessages.WM_MOUSELEAVE Pt.empty
+            let idle = background()
+            sendAt esc.Handle WindowMessages.WM_MOUSEMOVE (Pt(esc.Width/2,esc.Height/2))
+            check (background()<>idle) "Esc did not highlight on hover"
+            renderControl (mode+"-esc-hover") line
+            sendAt esc.Handle WindowMessages.WM_MOUSELEAVE Pt.empty
+            check (background()=idle) "Esc kept its highlight after the pointer left"
+            esc
         let checkEditor (box:TabSearchForm) =
             let list = editorList()
             let form = list.FindForm()
@@ -695,8 +1094,8 @@ let native() =
                    (list.Roots |> Seq.map(fun row -> row.Swatch) |> List.ofSeq)=List.map(fun tag -> Some tag.tintColor) tags)
                 "Edit tags must start with every tag and its current dot"
             check (list.RowActions=[EditGlyph;DeleteGlyph] && list.Roots |> Seq.forall(fun row -> row.AlwaysShowActions) &&
-                   list.GlyphTips.[EditGlyph]=tr Strings.Common.edit && list.GlyphTips.[DeleteGlyph]=tr Strings.Tags.delete)
-                "Every tag should show labeled edit and delete buttons"
+                   not (list.GlyphTips.ContainsKey EditGlyph || list.GlyphTips.ContainsKey DeleteGlyph))
+                "Edit and delete should stay visible without hover tips"
             check (form.Controls.Find("tag-picker",true).Length=0 && list.Height>=Dpi.scale (5*TabSearchMetrics.rowHeight) &&
                    form.Controls |> Seq.cast<Control> |> Seq.exists(fun c -> c.Visible && c :? SettingsSearchBox))
                 "A small dropdown took the place of the searchable list"
@@ -783,40 +1182,43 @@ let native() =
             extra.Answered <- "Review"
             extra.Answer()
             let review = service.Snapshot.tags |> List.find(fun t -> t.tagName="Review")
-            let beforeDraft = service.Snapshot
-            service.Run(ApplyAltTabTag(review,false,[b,false;c,false;IntPtr.Zero,true]))
-            Application.DoEvents()
-            check (service.Snapshot=beforeDraft && service.AltTabTag.IsNone)
-                "Losing the last selected window removed existing members and enabled an empty scope"
             let created =
                 Localization.setPreference "zh"
+                service.Run(ToggleTag(tag.tagId,[a;b]))
                 try switcherMembership api service controller review b c d
-                finally Localization.setPreference (unbox (api.getValue "language"))
-            check (created="标记 1") "The switcher did not create a localized, reusable tag"
+                finally
+                    service.Run(ToggleTag(tag.tagId,[a;b]))
+                    Localization.setPreference (unbox (api.getValue "language"))
+            service.Run(SetAltTabScope [ScopeTag (WindowTags.byName created service.Snapshot).Value.tagId])
             let manage = palette (ManageTags a)
             check (captions manage |> List.contains created) "The new switcher tag is missing from Manage tags"
             clickTagButton created DeleteGlyph
             manage.Close()
             wait "Deleting the active tag did not restore native switching" (fun () ->
-                service.AltTabTag.IsNone && (controller()).IsNone)
+                service.AltTabScope.IsEmpty && (controller()).IsNone)
             let all = tr Strings.AppRules.allWindows
             check (service.CreateAndAssign(all,[d]).IsNone) "Could not create a tag named after the reset row"
             let sameName = (WindowTags.byName all service.Snapshot).Value
             execute "alt-tab-scope" (Some("#"+all))
-            wait "An explicit tag name selected the reset row" (fun () -> service.AltTabTag=Some sameName.tagId)
+            wait "An explicit tag name selected the reset row" (fun () -> service.AltTabScope=[ScopeTag sameName.tagId])
             execute "alt-tab-scope" (Some all)
-            wait "A tag with the same name hid the reset row" (fun () -> service.AltTabTag.IsNone)
+            wait "A tag with the same name hid the reset row" (fun () -> service.AltTabScope.IsEmpty)
             let cleanup = palette (ManageTags a)
             clickTagButton all DeleteGlyph
             cleanup.Close()
-            let picker = palette ChooseAltTabTag
+            let scopePalette() =
+                execute "alt-tab-scope" None
+                wait "The scope command did not open its searchable choices" (fun () -> current().IsSome)
+                current().Value
+            let picker = scopePalette()
             check (captions picker=[all;tag.tagName;review.tagName] && picker.Selected.Value.title=all)
                 "Alt+Tab should initially offer all windows followed by each tag"
             choose picker review.tagName
             wait "Choosing a tag did not temporarily enable Alt+Tab" (fun () ->
-                service.AltTabTag=Some review.tagId && (controller()).IsSome)
+                service.AltTabScope=[ScopeTag review.tagId] && (controller()).IsSome)
             check (targets()=set[b;c] && not service.Focusing && api.getValue("replaceAltTab")=box false)
                 "Alt+Tab changed focus, the saved preference or the selected members"
+            picker.Close()
             service.Run(ToggleTag(review.tagId,[c]))
             wait "Alt+Tab retained a removed window" (fun () -> targets()=set[b])
             checkScopedKeys (Some b)
@@ -825,12 +1227,13 @@ let native() =
             checkScopedKeys None
             service.Run(ToggleTag(review.tagId,[b;c]))
             wait "Alt+Tab forgot the scope when members returned" (fun () -> targets()=set[b;c])
-            let pickedScope = palette ChooseAltTabTag
-            check (pickedScope.Selected.Value.title=review.tagName && (WindowTags.altTabMenu service).Contains(review.tagName))
+            let pickedScope = scopePalette()
+            check (pickedScope.Selected.Value.title=review.tagName && WindowTags.altTabName service=Some review.tagName)
                 "The Alt+Tab menu did not identify the active tag"
             render "alt-tab-scope"
             choose pickedScope all
-            wait "All windows did not hand Alt+Tab back to Windows" (fun () -> service.AltTabTag.IsNone && (controller()).IsNone)
+            pickedScope.Close()
+            wait "All windows did not hand Alt+Tab back to Windows" (fun () -> service.AltTabScope.IsEmpty && (controller()).IsNone)
             api.setValue("replaceAltTab",box true)
             wait "Normal Alt+Tab replacement did not start" (fun () -> (controller()).IsSome)
             let normal = (controller()).Value
@@ -905,6 +1308,16 @@ let native() =
                 check (tr Strings.Tags.titleMenu=(if language="zh" then "标记" else "Tags")) "Tag menu has a redundant window prefix"
                 checkFirstTagLayout mode
                 let manager = palette (ManageTags a)
+                let list = editorList()
+                let firstRow = (list.RowBounds list.Roots.[0]).Value
+                for point in [Pt(Dpi.scale 60,firstRow.Top+firstRow.Height/2)
+                              tagButton list "Project A" EditGlyph
+                              tagButton list "Project A" DeleteGlyph] do
+                    sendAt list.Handle WindowMessages.WM_MOUSEMOVE point
+                    check (list.Cursor=Cursors.Hand) "Tag rows and their actions should share the hand cursor"
+                sendAt list.Handle WindowMessages.WM_MOUSEMOVE (Pt(Dpi.scale 60,list.Height-1))
+                check (list.Cursor=Cursors.Default) "Blank space below the tags should not be clickable"
+                checkTagHeader manager (mode+"-overview") |> ignore
                 manager.ChooseRow (manager.Results |> List.find(fun row -> row.title="Project A")).hwnd
                 check manager.ShortcutOffered "Tag shortcuts should still be available in Manage tags"
                 choose manager "Project A"
@@ -912,7 +1325,10 @@ let native() =
                        (editorList()).RowActions=[RemoveGlyph] && (addButton()).AccessibleName=tr Strings.TabMenu.addExisting)
                     "A tag should lead straight to the member list with add and remove controls"
                 render (mode+"-manage")
-                manager.Close()
+                clickControl (checkTagHeader manager (mode+"-members"))
+                check (not manager.IsClosed && manager.Depth=1) "Esc should return one level from the member list"
+                clickControl (checkTagHeader manager (mode+"-root"))
+                check manager.IsClosed "Esc should exit the tag manager at the top level"
                 let browser = palette (BrowseTags None)
                 let list =
                     Application.OpenForms |> Seq.cast<Form> |> Seq.filter(fun form -> form.Visible)
@@ -998,7 +1414,7 @@ let native() =
                 "Tag properties included unrelated window operations"
             render "options"
             choose menu (tr Strings.Tags.delete)
-            check (service.AltTabTag.IsNone && (controller()).IsNone) "Deleting the active tag left Alt+Tab trapped"
+            check (service.AltTabScope.IsEmpty && (controller()).IsNone) "Deleting the active tag left Alt+Tab trapped"
             check (menu.Depth=1 && captions menu=[tag.tagName]) "Deleting from tag details did not return directly to the list"
             menu.Close()
             check (WindowTags.onWindow service.Snapshot b=[tag]) "Deleting one tag removed another"
@@ -1012,7 +1428,7 @@ let native() =
             search.Close()
             let savedSettings = api.root.ToString()
             execute "alt-tab-scope" (Some tag.tagName)
-            wait "Command line did not select Alt+Tab by tag name" (fun () -> service.AltTabTag=Some tag.tagId)
+            wait "Command line did not select Alt+Tab by tag name" (fun () -> service.AltTabScope=[ScopeTag tag.tagId])
             check (api.root.ToString()=savedSettings) "A temporary Alt+Tab tag was persisted to settings"
             let options = properties tag.tagId a
             choose options (tr Strings.Tags.rename)
@@ -1045,7 +1461,7 @@ let native() =
                 "Removing a member closed a window or lost the query"
             check (targets()=set[a;b]) "A manual exclusion did not override an automatic Alt+Tab match"
             execute "alt-tab-scope" (Some(tr Strings.AppRules.allWindows))
-            wait "All windows from the command line did not reset Alt+Tab" (fun () -> service.AltTabTag.IsNone && (controller()).IsNone)
+            wait "All windows from the command line did not reset Alt+Tab" (fun () -> service.AltTabScope.IsEmpty && (controller()).IsNone)
             menu.Query <- ""
             clickControl(addButton())
             check (menu.Results |> List.forall(fun row -> not (List.contains row.title ["Tag fixture 1";"Tag fixture 2"])))
@@ -1238,20 +1654,66 @@ let native() =
                     pinned.isTopMost && above c shade.Handle && not(OS().windowFromHwnd(shade.Handle).isTopMost))))
             check ((timerButton()).Text=tr Strings.FocusTimer.timer && (bar()).Right=work.Right-scale 12)
                 "A new focus session should retain placement and clear the timer"
-            check (service.AltTabTag=Some tag.tagId && not ((targets()).Contains c))
+            check (service.AltTabScope=[ScopeTag tag.tagId] && not ((targets()).Contains c))
                 "Starting focus overwrote the independent Alt+Tab scope"
             service.Run(StartFocus(FocusGroup a))
             wait "An unrelated pinned window was changed" (fun () ->
                 masked() && pinned.isTopMost && above c (shadeFor c).Handle && above a (shadeFor a).Handle)
             service.Run EndFocus
             wait "End focus did not remove the pinned window's overlay" (fun () -> not service.Focusing && noTools())
-            check (service.AltTabTag=Some tag.tagId) "Ending focus cleared Alt+Tab scope"
+            check (service.AltTabScope=[ScopeTag tag.tagId]) "Ending focus cleared Alt+Tab scope"
             setScope None
             check pinned.isTopMost "Exit reset a pinned window"
             let afterPin = background()
             check (beforeMask=afterPin) (sprintf "A pinned session changed placement from %A to %A" beforeMask afterPin)
             pinned.makeNotTopMost()
             wait "Test tool stayed pinned" (fun () -> not pinned.isTopMost)
+            check (not service.FollowingScope && not ((command "follow-alt-tab-scope").enabled a))
+                "Follow should be off until a scope is chosen"
+            setScope (Some tag.tagId)
+            runFocus "follow-alt-tab-scope" a
+            wait "Follow did not start with the scoped tag" (fun () ->
+                service.FollowingScope && masked() && (buttons "FocusItem").Length=1 && above a (shadeFor a).Handle && above b (shadeFor a).Handle)
+            let followedShade = shadeFor a
+            service.Run(ToggleTag(tag.tagId,[c]))
+            wait "Focus did not follow live tag membership" (fun () -> above c followedShade.Handle)
+            service.Run(ToggleTag(tag.tagId,[c]))
+            wait "A removed window remained above the shade" (fun () -> above followedShade.Handle c)
+            check (service.CreateAndAssign("Follow fixture",[b;c]).IsNone) "Cannot create a second source for Follow"
+            let second = (WindowTags.byName "Follow fixture" service.Snapshot).Value
+            let rules = properties second.tagId a
+            choose rules (tr Strings.Tags.rules)
+            choose rules (tr Strings.Tags.title)
+            rules.Answered <- "follow-title"
+            rules.Answer()
+            rules.Close()
+            service.Run(ToggleAltTabSource(Some (ScopeTag second.tagId)))
+            wait "Focus did not follow the second source" (fun () -> masked() && (buttons "FocusItem").Length=2)
+            check (shadeFor a=followedShade && (targets()).Count>=2) "An overlapping scope replaced the mask"
+            let rename (text:string) = WinUserApi.SendMessage(d,WindowMessages.WM_SETTEXT,IntPtr.Zero,text) |> ignore
+            let originalTitle = OS().windowFromHwnd(d).text
+            try
+                rename (originalTitle+" follow-title")
+                wait "A background window matching a new title stayed under the shade" (fun () ->
+                    (targets()).Contains d && above d followedShade.Handle)
+            finally rename originalTitle
+            wait "A window no longer matching the rule stayed above the shade" (fun () ->
+                not ((targets()).Contains d) && above followedShade.Handle d)
+            service.Run ToggleFollowScope
+            wait "Follow could not detach" (fun () -> not service.FollowingScope && service.Focusing)
+            setScope None
+            check (service.Focusing && (buttons "FocusItem").Length=2) "Changing the detached scope ended manual focus"
+            service.Run EndFocus
+            wait "Detached session stayed open" (fun () -> not service.Focusing && noTools())
+            setScope (Some tag.tagId)
+            service.Run ToggleFollowScope
+            wait "Second follow session did not start" (fun () -> service.FollowingScope && masked())
+            setScope None
+            wait "All windows should end only a following session" (fun () -> not service.FollowingScope && not service.Focusing && noTools())
+            check (background()=beforeMask) "Follow moved a background window"
+            let cleanup = palette (ManageTags a)
+            clickTagButton second.tagName DeleteGlyph
+            cleanup.Close()
             api.setValue("language",box "zh")
             Localization.setPreference "zh"
             service.Run(StartFocus(FocusTag tag.tagId))
@@ -1296,11 +1758,15 @@ let native() =
             sendAt layer.Handle WindowMessages.WM_LBUTTONUP (Pt(layer.Width+1,25))
             Application.DoEvents()
             check (service.Focusing && layer.Visible) "A cancelled mask click ended focus"
+            wait "The bar did not collapse before a mask click" (fun () -> (shown "FocusHandle").Length=1 && (shown "FocusBar").IsEmpty)
             sendAt layer.Handle WindowMessages.WM_LBUTTONDOWN (Pt(25,25))
             Application.DoEvents()
             check (service.Focusing && layer.Visible) "The mask vanished before button-up"
             sendAt layer.Handle WindowMessages.WM_LBUTTONUP (Pt(25,25))
-            wait "Clicking the mask did not exit" (fun () -> not service.Focusing && noTools())
+            Application.DoEvents()
+            check (service.Focusing && layer.Visible && (bar()).Visible) "Clicking the mask should reveal the controls without exiting"
+            clickButton "FocusExit"
+            wait "The explicit exit button did not exit" (fun () -> not service.Focusing && noTools())
             check (beforeMask=background()) "Click exit touched a background window"
             let overflow() =
                 use preview = new FocusOverlay()
@@ -1558,6 +2024,9 @@ let native() =
             let item (rows:ToolStripItemCollection) name =
                 rows |> Seq.cast<ToolStripItem> |> Seq.find(fun r -> r.Text=name) :?> ToolStripMenuItem
             let tagsMenu() = item (menuNow()).Value.Items (tr Strings.Tags.titleMenu)
+            let tagItem name =
+                let index = service.Snapshot.tags |> List.findIndex(fun tag -> tag.tagName=name)
+                (tagsMenu()).DropDownItems.[index] :?> ToolStripMenuItem
             let pickFocus active label =
                 openTabMenu()
                 onGroup(fun _ ->
@@ -1567,8 +2036,8 @@ let native() =
                         items |> Seq.cast<ToolStripItem> |> Seq.choose(function
                             | :? ToolStripMenuItem as row -> Some row.Text
                             | _ -> None) |> List.ofSeq
-                    let start = [Strings.Tags.thisGroup;Strings.Tags.byTag]
-                    let during = [Strings.Tags.addFocus;Strings.Tags.stop.caption]
+                    let start = [Strings.Tags.thisGroup;Strings.Tags.byTag;Strings.Tags.followScope.caption]
+                    let during = [Strings.Tags.addFocus;Strings.Tags.followScope.caption;Strings.Tags.stop.caption]
                     let old = [Strings.Tags.focusWindow.caption;Strings.Tags.focusGroup.caption;Strings.Tags.focusTag.caption
                                Strings.Tags.extendWindow.caption;Strings.Tags.extendGroup.caption]
                     let entries = labels root.Items
@@ -1578,6 +2047,9 @@ let native() =
                     let actions = labels focus.DropDownItems
                     check (actions=List.map tr (if active then during else start))
                         (sprintf "Unexpected focus menu actions %A" actions)
+                    let follow = item focus.DropDownItems (tr Strings.Tags.followScope.caption)
+                    check (follow.Enabled=not service.AltTabScope.IsEmpty && follow.Checked=service.FollowingScope)
+                        "The focus menu did not reflect scope availability or the current link"
                     renderControl (if active then "focus-active" else "focus-start") focus.DropDown
                     if not active then renderControl "focus-root" root
                     (item focus.DropDownItems (tr label)).PerformClick()
@@ -1588,10 +2060,14 @@ let native() =
                 let actions = tags.DropDownItems |> Seq.cast<ToolStripItem> |> Seq.choose(function
                     | :? ToolStripMenuItem as row -> Some row.Text
                     | _ -> None) |> List.ofSeq
-                check (actions=["Research";"Review";tr Strings.Tags.search.caption;tr Strings.Tags.manage.caption;tr Strings.Tags.altTab.caption])
+                check (actions=["Research";"Review";tr Strings.Tags.create;tr Strings.Tags.search.caption;tr Strings.Tags.manage.caption;tr Strings.Tags.altTab.caption])
                     (sprintf "Unexpected tag submenu actions %A" actions)
+                check ((tagItem "Research").ShortcutKeyDisplayString="2" && (tagItem "Review").ShortcutKeyDisplayString="1")
+                    "Window counts should occupy the right column, separate from tag names"
+                newTagRow tags.DropDown |> ignore
+                renderControl "inline-collapsed" tags.DropDown
                 for name in ["Research";"Review"] do
-                    let image = (item tags.DropDownItems name).Image :?> Bitmap
+                    let image = (tagItem name).Image :?> Bitmap
                     let middle = image.Width/2
                     check (image.Width=image.Height && image.Width=Dpi.scale 16 && image.GetPixel(0,0).A=0uy &&
                            image.GetPixel(middle,middle).A=255uy) "Tag menu dots must be round and match the tab dots")
@@ -1602,15 +2078,16 @@ let native() =
                     let menu = (menuNow()).Value
                     let tags = tagsMenu()
                     check tags.DropDown.Visible "The tag submenu closed between clicks"
-                    let row name = item tags.DropDownItems name
-                    (row name).PerformClick()
+                    (tagItem name).PerformClick()
                     check (menu.Visible && tags.DropDown.Visible) "A tag toggle closed its submenu"
-                    check ((row "Research").Checked=first && (row "Review").Checked=second)
-                        "A tag toggle left the submenu checks one change behind")
+                    for name,selected in ["Research",first;"Review",second] do
+                        let row = tagItem name
+                        check (row.Checked=selected && row.Font.Bold=selected && row.Text=name && row.ShortcutKeyDisplayString=(if selected then "2" else "1"))
+                            ("A tag toggle left a stale check or count for "+name))
             let editor() = menuEditor (tagsMenu()).DropDown
             let moveToTag name x =
                 let menu = (tagsMenu()).DropDown
-                let bounds = (item menu.Items name).Bounds
+                let bounds = (tagItem name).Bounds
                 sendAt menu.Handle WindowMessages.WM_MOUSEMOVE (Pt(bounds.Left+Dpi.scale x,bounds.Top+bounds.Height/2))
             let checkHover name expected =
                 let menu = (tagsMenu()).DropDown
@@ -1619,17 +2096,28 @@ let native() =
                 menu.DrawToBitmap(image,Rectangle(Point.Empty,image.Size))
                 image.Save(Path.Combine(__SOURCE_DIRECTORY__,"Debug","window-tags-"+name+".png"))
                 for tag in ["Research";"Review";"项目 A"] do
-                    let row = item menu.Items tag
+                    let row = tagItem tag
                     let bounds = row.Bounds
-                    let actual = image.GetPixel(bounds.Right-Dpi.scale 24,bounds.Top+bounds.Height/2)
+                    let actual = image.GetPixel(bounds.Right-Dpi.scale 10,bounds.Top+bounds.Height/2)
                     let color = if tag=expected then palette.selection else palette.surface
                     check (actual.ToArgb()=color.ToArgb())
                         (sprintf "%s: %s rendered %A instead of %A (selected=%b)" name tag actual color row.Selected)
             let enter (box:TextBox) =
                 WinUserApi.SendMessage(box.Handle,WindowMessages.WM_KEYDOWN,IntPtr(int Keys.Enter),IntPtr.Zero) |> ignore
                 WinUserApi.SendMessage(box.Handle,WindowMessages.WM_KEYUP,IntPtr(int Keys.Enter),IntPtr.Zero) |> ignore
+            chooseTag "Review" true true
+            chooseTag "Review" true false
+            let originalWidth = onGroup(fun _ -> (tagsMenu()).DropDown.Width)
+            onGroup(fun _ ->
+                let menu = (tagsMenu()).DropDown
+                let bounds = (newTagRow menu).Bounds
+                let middle = Pt(bounds.Left+bounds.Width/2,bounds.Top+bounds.Height/2)
+                for msg in [WindowMessages.WM_MOUSEMOVE;WindowMessages.WM_LBUTTONDOWN;WindowMessages.WM_LBUTTONUP] do
+                    sendAt menu.Handle msg middle)
             onGroup(fun _ ->
                 let box,add = editor()
+                check ((tagsMenu()).DropDown.Width=originalWidth) (sprintf "New tag resized menu from %d to %d" originalWidth (tagsMenu()).DropDown.Width)
+                check box.Focused "Clicking New tag did not put the caret in the editor"
                 check (ForegroundOverlays.contains (tagsMenu()).DropDown.Handle) "The inline editor would dim its owning tab"
                 renderControl "inline-empty" (tagsMenu()).DropDown
                 clickControl box
@@ -1656,12 +2144,13 @@ let native() =
                    not (List.contains added (WindowTags.onWindow service.Snapshot b))) "Inline creation opened a palette or assigned the wrong tab"
             onGroup(fun _ ->
                 let box,add = editor()
-                check (box.Focused && box.Text="" && not add.Enabled && (item (tagsMenu()).DropDownItems added.tagName).Checked)
+                check (box.Focused && box.Text="" && not add.Enabled && (tagItem added.tagName).Checked &&
+                       (tagItem added.tagName).ShortcutKeyDisplayString="1")
                     "The new tag was not checked immediately or the input stopped accepting names"
                 renderControl "inline-created" (tagsMenu()).DropDown
                 box.Text <- "  #项目 A  "
                 add.PerformClick()
-                check (service.Snapshot.tags.Length=3 && (item (tagsMenu()).DropDownItems added.tagName).Checked) "Reusing a checked tag duplicated or removed it"
+                check (service.Snapshot.tags.Length=3 && (tagItem added.tagName).Checked) "Reusing a checked tag duplicated or removed it"
                 box.Text <- "Draft"
                 box.SelectionStart <- 2
                 moveToTag "Research" 12
@@ -1670,15 +2159,16 @@ let native() =
                 checkHover "hover-unchecked" "Review"
                 moveToTag added.tagName 110
                 checkHover "hover-before-toggle" added.tagName
-                (item (tagsMenu()).DropDownItems added.tagName).PerformClick()
+                (tagItem added.tagName).PerformClick()
                 checkHover "hover-after-toggle" added.tagName
                 sendAt (tagsMenu()).DropDown.Handle WindowMessages.WM_MOUSELEAVE (Pt(0,0))
                 checkHover "hover-left" ""
                 check (obj.ReferenceEquals(fst (editor()),box) && box.Focused && box.Text="Draft" && box.SelectionStart=2 &&
-                       not (item (tagsMenu()).DropDownItems added.tagName).Checked) "Toggle lost the editor, draft or caret, or did not refresh"
+                       not (tagItem added.tagName).Checked && (tagItem added.tagName).ShortcutKeyDisplayString="0")
+                    "Toggle lost the editor, draft or caret, or did not refresh the empty tag"
                 box.Text <- "review"
                 clickControl add
-                check ((item (tagsMenu()).DropDownItems "Review").Checked && service.Snapshot.tags.Length=3) "Submit button failed to apply an existing tag")
+                check ((tagItem "Review").Checked && service.Snapshot.tags.Length=3) "Submit button failed to apply an existing tag")
             onGroup(fun _ -> renderControl "tag-checks" (tagsMenu()).DropDown)
             chooseTag "Research" false true
             chooseTag "Review" false false
@@ -1737,18 +2227,65 @@ let native() =
                 current().Value
             let oldGrouping = api.getValue("groupWindowsInSwitcher")
             api.setValue("groupWindowsInSwitcher",box true)
-            let scope = openTagCommand (tr Strings.Tags.altTab.caption)
-            choose scope review.tagName
-            wait "Tab menu did not select an Alt+Tab scope" (fun () -> service.AltTabTag=Some review.tagId)
+            let chooseScope name expected =
+                openTabMenu()
+                onGroup(fun _ ->
+                    let root = (menuNow()).Value
+                    let tags = tagsMenu()
+                    tags.ShowDropDown()
+                    let command = item tags.DropDownItems (tr Strings.Tags.altTab.caption)
+                    command.ShowDropDown()
+                    let rows = command.DropDownItems
+                    check ((item rows expected).Checked && rows.[0].Text=tr Strings.AppRules.allWindows)
+                        "The tab scope menu lost its selection or All windows"
+                    let target = item rows name
+                    check target.Enabled "Available scope was disabled"
+                    let single = item rows review.tagName
+                    check (single.Enabled && single.ShortcutKeyDisplayString="1") "Single-window scopes should be selectable and show 1"
+                    check (int target.ShortcutKeyDisplayString>0) "Missing switchable window count"
+                    renderControl "scope-menu" command.DropDown
+                    let parentWidth = tags.DropDown.Width
+                    checkScopeIndicator (not service.AltTabScope.IsEmpty) command
+                    if name="Research" then renderControl "scope-all" tags.DropDown
+                    target.PerformClick()
+                    checkScopeIndicator (not service.AltTabScope.IsEmpty) command
+                    if name="Research" then renderControl "scope-filtered" tags.DropDown
+                    check (command.DropDown.Visible && target.Checked && command.Text=tr Strings.Tags.altTab.caption &&
+                           tags.DropDown.Width=parentWidth) "Scope changes closed or resized the parent menu"
+                    if name="Research" then
+                        single.PerformClick()
+                        let groups = item rows (tr Strings.TabSearch.groups)
+                        groups.ShowDropDown()
+                        let first = groups.DropDownItems.[0] :?> ToolStripMenuItem
+                        check (first.Enabled && first.ShortcutKeyDisplayString="2" && first.Image.Width>Dpi.scale 20) "Group icons or window count missing"
+                        let groupWidth = groups.DropDown.Width
+                        first.PerformClick()
+                        check (groups.DropDown.Visible && groups.DropDown.Width=groupWidth && first.Checked && paintedBold first && target.Checked && single.Checked)
+                            "A group selection lost its sibling tags or dismissed the group menu"
+                        renderControl "scope-groups" groups.DropDown
+                        check (service.AltTabScope=[ScopeTag tag.tagId;ScopeTag review.tagId;ScopeGroup group.group.groupToken])
+                            "The selected group did not use the live strip identity"
+                        first.PerformClick()
+                        check (not first.Checked && target.Checked && single.Checked) "Toggling the group affected other sources"
+                        groups.HideDropDown()
+                        single.PerformClick()
+                    if root.Visible then root.Close())
+            chooseScope "Research" (tr Strings.AppRules.allWindows)
+            wait "Tab menu did not select an Alt+Tab scope" (fun () -> service.AltTabScope=[ScopeTag tag.tagId])
+            setScope (Some review.tagId)
             check (targets()=set[b]) "A sibling without the tag leaked into Alt+Tab"
+            let physical = ScopeGroup group.group.groupToken
+            service.Run(ToggleAltTabSource(Some physical))
+            check (targets()=set[a;b] && (controller()).Value.windows.length=2)
+                "A physical group overlapping a tag duplicated or collapsed a member"
+            service.Run(ToggleAltTabSource(Some (ScopeTag review.tagId)))
+            check (service.AltTabScope=[physical] && targets()=set[a;b]) "Group-only scope lost a member"
+            service.Run(ToggleAltTabSource(Some physical))
+            wait "Unchecking the last group did not restore All windows" (fun () -> service.AltTabScope.IsEmpty && (controller()).IsNone)
             setScope (Some tag.tagId)
             check (targets()=set[a;b]) "Alt+Tab collapsed tagged siblings into one window"
-            let resetScope = openTagCommand (WindowTags.altTabMenu service)
-            check (resetScope.Selected.Value.title="Research" && resetScope.Results.Head.title="全部窗口")
-                "The Chinese menu lost its selected tag or the All windows item"
-            render "alt-tab-scope-zh"
-            choose resetScope (tr Strings.AppRules.allWindows)
-            wait "Tab menu could not restore all windows" (fun () -> service.AltTabTag.IsNone && (controller()).IsNone)
+            chooseScope (tr Strings.AppRules.allWindows) "Research"
+            wait "Tab menu could not restore all windows" (fun () -> service.AltTabScope.IsEmpty && (controller()).IsNone)
             api.setValue("groupWindowsInSwitcher", oldGrouping)
             let openEditor() = openTagCommand (tr Strings.Tags.manage.caption)
             let options = openEditor()
@@ -1793,6 +2330,19 @@ let native() =
             options.Close()
             wait "Repeated tag edits left stale tab colors" (fun () -> colors()=bothDots)
             api.setValue("focusBackground",box "Mask")
+            service.Run(ToggleAltTabSource(Some physical))
+            pickFocus false Strings.Tags.followScope.caption
+            wait "The menu did not start focus on a physical group" (fun () ->
+                service.FollowingScope && masked() && (buttons "FocusItem").Length=1 && targets()=set[a;b])
+            service.Run(ToggleAltTabSource(Some(ScopeTag tag.tagId)))
+            wait "Following a tag and a group lost a source or duplicated a window" (fun () ->
+                masked() && (buttons "FocusItem").Length=2 && targets()=set[a;b])
+            pickFocus true Strings.Tags.followScope.caption
+            wait "The focus menu did not unlink the scope" (fun () -> not service.FollowingScope && service.Focusing)
+            setScope None
+            check (service.Focusing && (buttons "FocusItem").Length=2) "Unlinking the group lost a focus source"
+            service.Run EndFocus
+            wait "Stopping the unlinked group left a mask" noTools
             let original = onGroup(fun strip -> strip.topWindow)
             let other = if original=a then b else a
             clickDot other true
@@ -1801,7 +2351,7 @@ let native() =
                 let root = (menuNow()).Value
                 let tags = tagsMenu()
                 tags.ShowDropDown()
-                let row = item tags.DropDownItems "Research"
+                let row = tagItem "Research"
                 check row.Checked "Right-clicking the dot did not address that tab"
                 row.PerformClick()
                 root.Close())
@@ -2009,10 +2559,23 @@ let native() =
             File.Delete(Path.Combine(isolated,file))
         if Directory.EnumerateFileSystemEntries(isolated) |> Seq.isEmpty then Directory.Delete isolated
 
+let groupLabels() =
+    use font = ThemeMenuRenderer.menuFont()
+    use bold = new Font(font,FontStyle.Bold)
+    let flags = TextFormatFlags.NoPrefix ||| TextFormatFlags.NoPadding ||| TextFormatFlags.SingleLine
+    for face in [font;bold] do
+        check (GroupMenu.label face "R&D\tProject"="R&&D Project") "A group title was interpreted as a shortcut"
+        for text in ["浏览器中的文档";"Project · File Explorer";"🚀 e\u0301"] do
+            let short = GroupMenu.label face (String.replicate 30 text)
+            check (short.EndsWith("…") && not (Char.IsHighSurrogate short.[short.Length-2]) &&
+                   TextRenderer.MeasureText(short,face,Size.Empty,flags).Width<=Dpi.scale 240)
+                "Long group titles exceeded their menu column or split a character"
+
 let main() =
     if Environment.GetCommandLineArgs() |> Array.contains "--tag-fixture" then fixture()
     else
         model()
+        groupLabels()
         focusPlacement()
         focusTiming()
         focusTransitions()

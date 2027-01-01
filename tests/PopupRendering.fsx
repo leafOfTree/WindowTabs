@@ -222,7 +222,7 @@ let checkWheelZoom() =
                 SwitchWheel.drawCached (if cached then Some cache else None) canvas layout fan
                     { selected=selected; hovered=None; activeMember=0; progress=0.6f; glass=Some texture
                       inFan=false; tabFocus=0.f; previousMember= -1; icon=(fun _ -> Some icon); hints=[||]
-                      memberTitle=(fun _ -> "Tab"); memberIcon=(fun _ -> None); layerShortcut=false
+                      memberTitle=(fun _ -> "Tab"); memberIcon=(fun _ -> None); dots=(fun _ _ -> []); layerShortcut=false
                       name="Browser"; title=""; highlights=[]; nameHighlights=[] }
             for selection,fan in [2,tiles;3,[||]] do
                 render false selection fan
@@ -243,7 +243,7 @@ let checkWheelZoom() =
             SwitchWheel.draw g layout [||]
                 { selected=2; hovered=None; activeMember= -1; progress=1.f; glass=None
                   inFan=false; tabFocus=0.f; previousMember= -1; icon=(fun _ -> None); hints=[||]
-                  memberTitle=(fun _ -> ""); memberIcon=(fun _ -> None); layerShortcut=false
+                  memberTitle=(fun _ -> ""); memberIcon=(fun _ -> None); dots=(fun _ _ -> []); layerShortcut=false
                   name="Browser"; title=title; highlights=marks; nameHighlights=[] }
             let mid = layout.size/2
             [| for y in top..bottom do
@@ -258,7 +258,7 @@ let checkWheelZoom() =
             SwitchWheel.draw g layout [||]
                 { selected=2; hovered=None; activeMember= -1; progress=progress; glass=None
                   inFan=false; tabFocus=0.f; previousMember= -1; icon=(fun _ -> Some icon); hints=[||]
-                  memberTitle=(fun _ -> ""); memberIcon=(fun _ -> None); layerShortcut=false
+                  memberTitle=(fun _ -> ""); memberIcon=(fun _ -> None); dots=(fun _ _ -> []); layerShortcut=false
                   name=""; title=""; highlights=[]; nameHighlights=[] }
             let mutable x,y,weight = 0.,0.,0.
             for dx in -extent..extent do
@@ -288,6 +288,21 @@ let checkWheelView() =
     let windows = List2([item first;TaskWindowItem(front.Handle,Some(GroupOfApps []));item last])
     let members hwnd =
         if hwnd=front.Handle || hwnd=other.Handle || hwnd=third.Handle then [item other;item front;item third] else []
+    for style in ["Icons";"List";"Magic";"Wheel"] do
+        for moved in [false;true] do
+            let mutable cursor = Cursor.Position
+            let mutable committed = false
+            let action = TaskSwitchAction(windows,style,shortcutsEnabled=false,pointerPosition=(fun () -> cursor),
+                                          activate=(fun _ -> committed <- true))
+            try
+                cursor <- Point(cursor.X+(if moved then Dpi.scale 20 else 1),cursor.Y)
+                action.releaseAlt()
+                check (action.browsingWithoutAlt=moved && committed<>moved)
+                    (style+" did not distinguish mouse movement from jitter on Alt release")
+                if moved then
+                    action.switchEnd(false)
+                    check committed (style+" did not confirm the mouse selection")
+            finally action.switchEnd(true)
     let reverse = TaskSwitchAction(windows,"Wheel",backward=true,activate=(fun _ -> failwith "Escape activated a window"),groupWindows=members)
     try
         let openWheel = Application.OpenForms |> Seq.cast<Form> |> Seq.exists(fun form -> form.AccessibleName=tr Strings.Appearance.switcherWheel)
@@ -1340,24 +1355,6 @@ let checkSwitcherKeys (settings:Settings) =
     let autoTag = {tag with rules=[TitleContains "First window"]}
     let taggedState = WindowTags.update autoTag WindowTags.empty
     let handles = [first.Handle;second.Handle;third.Handle]
-    let draft = SwitchTagSelection(taggedState,Some autoTag,handles,Some second.Handle)
-    check (draft.Count=2 && draft.Contains 0 && draft.Contains 1 &&
-           draft.Action()=Some(ApplyAltTabTag(autoTag,false,[second.Handle,true])))
-        "A tag draft lost a rule match or turned it into a manual assignment"
-    draft.Toggle 0
-    draft.Toggle 1
-    check (draft.Count=0 && draft.Action().IsNone) "An empty draft would leave Alt+Tab without any targets"
-    draft.Toggle 2
-    check (draft.Action()=Some(ApplyAltTabTag(autoTag,false,[first.Handle,false;third.Handle,true])))
-        "A draft did not record just the explicit rule exclusion and new member"
-    let used = WindowTags.nextTag taggedState
-    let renamed = SwitchTagSelection(WindowTags.update used taggedState,None,handles,Some first.Handle)
-    check (used.tagName<>renamed.Tag.tagName && renamed.Action()=Some(ApplyAltTabTag(renamed.Tag,true,[first.Handle,true])))
-        "A new Alt+Tab tag reused a name or selected an unrelated window"
-    use transient = new Form()
-    let stale = SwitchTagSelection(taggedState,None,[transient.Handle],Some transient.Handle)
-    transient.Dispose()
-    check (stale.Action().IsNone && stale.Count=0) "A closed window survived in an Alt+Tab tag draft"
     let uiThread = Environment.CurrentManagedThreadId
     let changed = Event<unit>()
     let tags =
@@ -1365,7 +1362,11 @@ let checkSwitcherKeys (settings:Settings) =
             member _.Snapshot =
                 check (Environment.CurrentManagedThreadId=uiThread) "The Alt+Tab hook resolved window tags off the UI thread"
                 taggedState
-            member _.AltTabTag = Some autoTag.tagId
+            member _.ScopeSnapshot() = failwith "Unexpected scope menu"
+            member _.DesktopSnapshot() = failwith "Switching enumerated the menu's desktop windows"
+            member _.AltTabScope = [ScopeTag autoTag.tagId]
+            member _.ScopeGroups() = []
+            member _.FollowingScope = false
             member _.Dots = true
             member _.Focusing = false
             member _.Run _ = failwith "Switching changed tag state"

@@ -849,6 +849,17 @@ let main() =
                 let rows = [for y in 0..tick.Height-1 -> [for x in 0..tick.Width-1 do if tick.GetPixel(x,y).R<128uy then yield x]]
                 let thickest = rows |> List.map List.length |> List.max
                 check (thickest>=Dpi.scale 2) "The menu tick is a hairline"
+            for side in [16;20;24;32] do
+                use source = new Bitmap(side,side)
+                using (Graphics.FromImage(source)) (fun g -> g.Clear(Color.Black))
+                use marked = MenuImages.checkedCopy source
+                let ink = [for x in 0..side-1 do for y in 0..side-1 do if marked.GetPixel(x,y).R>128uy then yield x,y]
+                let centered axis =
+                    let coords = ink |> List.map axis
+                    abs (List.min coords + List.max coords - (side-1))<=1
+                check (marked.Size=source.Size && not ink.IsEmpty && centered fst && centered snd &&
+                       ink |> List.forall(fun (x,y) -> x>=side/5 && x<side-side/5 && y>=side/5 && y<side-side/5))
+                    "A checked menu dot lost its centered tick or padding"
             dot.Dispose()
             menu.Show(Point(40,40))
             Application.DoEvents()
@@ -1884,7 +1895,50 @@ let main() =
                 reject (StackSelected [a])
                 reject (StackSelected [b;b])
                 reject (AddToStack([a],d))
+                TabReveal.forced <- Some true
+                try
+                    for dock in [TabDockTop;TabDockLeft;TabDockRight] do
+                        stacked.dock <- dock
+                        let side = stacked.isVertical
+                        if side then
+                            stacked.setPlacement({bounds=Rect(Pt(-20000,-20000),Sz(Dpi.scale 210,stacked.columnContentHeight));showInside=false})
+                        else placeStack false
+                        let size (box:Rectangle) = if side then box.Height else box.Width
+                        let original = painted()
+                        stacked.toggleStackByApp()
+                        let hidden = order |> List.filter(fun tab -> not (List.contains tab stacked.visibleTabs))
+                        check (moving.Enabled && hidden.Length=2 && order |> List.forall(fun tab -> (painted()).tabBounds tab=original.tabBounds tab))
+                            "Stack by app jumped to the folded slots"
+                        step 36.
+                        let frame = painted()
+                        check (hidden |> List.forall(fun tab ->
+                            let part = size (frame.tabBounds tab)
+                            part>0 && part<size (original.tabBounds tab))) "Interleaved app stacks did not fold together"
+                        if not side then
+                            let slots = order |> List.map frame.tabBounds |> List.sortBy(fun box -> box.Left)
+                            check (slots |> List.pairwise |> List.forall(fun (a,b) -> b.Left<=a.Right+1))
+                                "Interleaved app stacks left a hole between tabs"
+                        use image = frame.render.bitmap
+                        image.Save(Path.Combine(__SOURCE_DIRECTORY__,"Debug",sprintf "stack-by-app-%A.png" dock),Imaging.ImageFormat.Png)
+                        stacked.toggleStackByApp()
+                        check (moving.Enabled && order |> List.forall(fun tab -> (painted()).tabBounds tab=frame.tabBounds tab))
+                            "Reversing Stack by app jumped to an endpoint"
+                        step 160.
+                        check (not moving.Enabled && stacked.visibleTabs=order) "Unstacking did not stop on the full order"
+                        edit (StackApp a)
+                        step 40.
+                        check (moving.Enabled && stacked.stackGroups=[[a;c]]) "The current-app switch missed its own animation"
+                        step 160.
+                        edit (UnstackApp c)
+                        step 35.
+                        check (moving.Enabled && stacked.visibleTabs=order) "Unstacking the current app jumped open"
+                        step 160.
+                finally
+                    TabReveal.forced <- Some false
+                    stacked.dock <- TabDockTop
+                    placeStack false
                 edit (StackApp a)
+                check (not moving.Enabled) "The app switch ignored reduced motion"
                 check (stacked.stackGroups=[[a;c]] && not stacked.stackByApp) "Local stacking affected another app"
                 edit (UnstackApp c)
                 check (stacked.stackGroups=[]) "Local stack survived its toggle"

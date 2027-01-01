@@ -1625,7 +1625,9 @@ Tags.assign	添加或移除标记…
 Tags.manage	管理标记…
 Tags.search	按标记搜索…
 Tags.altTab	Alt+Tab 范围…
-Tags.altTabHelp	用 WindowTabs 在同一标记的窗口间切换，直到选回「全部窗口」或重启 WindowTabs。
+Tags.altTabHelp	在任一所选标记或分组的窗口间切换。选回「全部窗口」或重启 WindowTabs 即可重置。
+Tags.followScope	跟随 Alt+Tab 范围
+Tags.followScopeHelp	专注模式会随所选标记和分组同步更新。选回「全部窗口」会结束本次专注。
 Tags.tagHelp	用标记给窗口分组、查找窗口，保留原有的标签页分组。
 Tags.toggleFocus	开关专注模式
 Tags.toggleHelp	专注当前窗口及其同组标签，再按一次退出。
@@ -1642,7 +1644,7 @@ Tags.extendWindow	将窗口加入专注范围
 Tags.extendGroup	将分组加入专注范围
 Tags.extendTag	将标记加入专注范围…
 Tags.stop	退出专注模式
-Tags.exitHint	点击遮罩或悬浮条上的“退出”即可退出专注。
+Tags.exitHint	点击遮罩显示专注悬浮条，选择「退出」结束专注。
 Tags.create	新建标记…
 Tags.rename	重命名标记…
 Tags.color	标记颜色…
@@ -1666,10 +1668,8 @@ Tags.document	记住此应用和窗口标题
 Tags.removeRule	移除规则
 Tags.ruleHint	输入要匹配的文字。符合任一规则即自动加上标记。
 Tags.removeWindow	从此窗口移除标记
-Tags.chooseWindows	选择窗口…
-Tags.done	完成
 Tags.maskOpacity	遮罩深度 (%)
-Tags.maskHelp	100% 为全黑。点击遮罩即可退出专注。
+Tags.maskHelp	设为 100% 时背景全黑。点击遮罩可显示专注悬浮条。
 Tags.addFocus	加入专注范围
 Tags.removeFocus	移出专注范围
 Tags.exit	退出

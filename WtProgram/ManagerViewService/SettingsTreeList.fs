@@ -202,6 +202,7 @@ type SettingsTreeList(columns:TreeListColumn list) as this =
     member private this.colors() = match this.FixedColors with Some p -> p | None -> SettingsColors.current()
     /// Said in the muted colour while the list has no rows: what would be listed, and how.
     member val EmptyText = "" with get,set
+    member val PaintIconMargin : (Graphics -> Rectangle -> TreeListItem -> bool -> unit) option = None with get,set
     member val IconSize = 16 with get,set
     member val ActionIconSize : int option = None with get,set
     /// Align plain choices with a heading that has a leading button.
@@ -223,6 +224,8 @@ type SettingsTreeList(columns:TreeListColumn list) as this =
     member val ShowHeader = true with get,set
     member val ShowTruncatedNameTip = true with get,set
     member val ShowExpanders = true with get,set
+    /// A single click runs a command in a palette, but usually just selects a settings row.
+    member val ClickableRows = false with get,set
     /// When false, double-clicking a row raises ItemActivated instead of expanding it; the
     /// arrow and the Left/Right keys still expand.
     member val RowSelection : (TreeListItem -> bool) option = None with get,set
@@ -854,7 +857,8 @@ type SettingsTreeList(columns:TreeListColumn list) as this =
         let hit = this.chipAt e.Location
         let menu = hit |> Option.filter(fun (item,_) -> item.ChipMenu)
         let clickable = hit |> Option.filter(fun (item,i) -> item.ActivateChips && not item.Chips.[i].Faded)
-        this.Cursor <- if clickable.IsSome then Cursors.Hand else Cursors.Default
+        let clickableRow = this.ClickableRows && not (isNull item) && not item.Dimmed
+        this.Cursor <- if clickableRow || action>=0 || clickable.IsSome then Cursors.Hand else Cursors.Default
         let pointed = menu |> Option.orElse clickable
         let sameMenu = match pointed,hoveredChipMenu with
                        | Some(a,i),Some(b,j) -> Object.ReferenceEquals(a,b) && i=j
@@ -935,6 +939,7 @@ type SettingsTreeList(columns:TreeListColumn list) as this =
 
     override this.OnMouseLeave(e) =
         base.OnMouseLeave(e)
+        this.Cursor <- Cursors.Default
         hovered <- null
         hoveredAction <- -1
         hoveredChip <- None
@@ -1041,6 +1046,8 @@ type SettingsTreeList(columns:TreeListColumn list) as this =
                     let iconBox,bounds = this.nameLayout(item,level,top)
                     let editing = rowEditor |> Option.exists(fun (row,_,_) -> Object.ReferenceEquals(row,item))
                     let hidesIcon = rowEditor |> Option.exists(fun (row,_,includeIcon) -> includeIcon && Object.ReferenceEquals(row,item))
+                    if not hidesIcon then
+                        this.PaintIconMargin |> Option.iter(fun paint -> paint g iconBox item isSelected)
                     if not hidesIcon && item.Sample.IsSome then
                         let _,paint = item.Sample.Value
                         paint g iconBox

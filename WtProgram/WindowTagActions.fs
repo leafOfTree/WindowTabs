@@ -29,15 +29,17 @@ type WindowTagActions(settings:Settings, hotKeys:HotKeyManager, activate:IntPtr 
                       merge:DesktopPlan * (GroupEditorOutcome -> unit) -> unit) =
     let mutable state = WindowTags.read WindowCustomizations.identity settings.readJson
     let mutable dots = settings.settings.showTagDots
-    // One session, independent of both focus and the saved Alt+Tab preference.
-    let mutable altTabTag : string option = None
+    // Neither selection nor following is a saved preference.
+    let mutable altTabScope : SwitchSource list = []
+    let mutable following = false
     let altTabChanged = Event<unit>()
-    let setAltTabTag next =
-        if next<>altTabTag && Option.forall (fun id -> (WindowTags.find id state).IsSome) next then
-            Threading.Volatile.Write(&altTabTag,next)
-            altTabChanged.Trigger()
-            let name = next |> Option.bind(fun id -> WindowTags.find id state) |> Option.map WindowTags.label
-            Notice.show ((tr Strings.Tags.altTab.caption).TrimEnd('…')) (defaultArg name (tr Strings.AppRules.allWindows))
+    let mutable titleHook : IDisposable option = None
+    let stopTitleWatch() =
+        titleHook |> Option.iter(fun hook -> hook.Dispose())
+        titleHook <- None
+    let detach() =
+        Threading.Volatile.Write(&following,false)
+        stopTitleWatch()
     let cycles = Dictionary<string,IntPtr list>()
     let savePosition position =
         let root = settings.settingsJson
@@ -52,6 +54,27 @@ type WindowTagActions(settings:Settings, hotKeys:HotKeyManager, activate:IntPtr 
         let title = Services.program.getWindowNameOverride hwnd |> Option.defaultWith(fun () -> OS().windowFromHwnd(hwnd).text)
         if String.IsNullOrWhiteSpace title then tr Strings.Tags.window
         else title.Replace("\r"," ").Replace("\n"," ").Replace("\t"," ")
+    let liveGroups() =
+        Services.desktop.groups.list |> List.choose(function
+            | :? GroupInfo as info when not info.isExited && not info.isRetiring ->
+                let token = info.group.groupToken
+                let handles = (info :> IGroup).windows.list |> List.filter WinUserApi.IsWindow
+                // A lone automatic strip isn't a group choice. Keep an existing
+                // choice addressable when all but its last tab have closed.
+                if handles.IsEmpty || (handles.Length=1 && info.ruleGroupId.IsNone && not info.group.isManual &&
+                                        not (List.contains (ScopeGroup token) altTabScope)) then None
+                else Some(token,info.ruleGroupId,handles)
+            | _ -> None)
+    let scopeGroups() =
+        let names = settings.settings.appGroupingTargets |> List.map(fun target -> target.id,target.name) |> Map.ofList
+        let short hwnd =
+            let title = Globalization.StringInfo(windowTitle hwnd)
+            if title.LengthInTextElements>24 then title.SubstringByTextElements(0,23)+"…" else title.String
+        liveGroups() |> List.map(fun (token,rule,handles) ->
+            let label =
+                rule |> Option.bind(fun id -> names.TryFind id) |> Option.filter(String.IsNullOrWhiteSpace >> not)
+                |> Option.defaultWith(fun () -> handles |> List.truncate 2 |> List.map short |> String.concat " · ")
+            {token=token;groupLabel=label;groupWindows=handles})
     let tagMembers tag = WindowTags.label tag,Some tag.tintColor
     let chips() =
         focus.Parts |> List.choose(fun part ->
@@ -83,6 +106,60 @@ type WindowTagActions(settings:Settings, hotKeys:HotKeyManager, activate:IntPtr 
                                 if affected hwnd then info.group.refreshTabName hwnd))
             | _ -> ()
 
+    let noWindows() = Notice.remind (tr Strings.Tags.section) (tr Strings.Tags.noWindows)
+    let mutable syncQueued = false
+    let rec syncFocus starting =
+        if following then
+            let selected = altTabScope |> List.choose(function ScopeTag id -> WindowTags.find id state | _ -> None)
+            let byTitle = selected |> List.exists(fun tag ->
+                tag.rules |> List.exists(function TitleContains _ | TagDocument _ -> true | _ -> false))
+            // A loose window can match or leave a rule without becoming the foreground window.
+            if byTitle && titleHook.IsNone then
+                titleHook <- Some(OS().setSingleWinEvent WinEvent.EVENT_OBJECT_NAMECHANGE (fun hwnd ->
+                    if hwnd<>IntPtr.Zero && WinUserApi.GetAncestor(hwnd,GetAncestorConstants.GA_ROOT)=hwnd &&
+                       not (OS().windowFromHwnd(hwnd).pid.isCurrentProcess) then queueSync()))
+            elif not byTitle then stopTitleWatch()
+            let frames = if altTabScope.IsEmpty then [] else FocusDesktop.frames None
+            let available = frames |> List.collect(fun frame -> frame.handles) |> Set.ofList
+            let groups = lazy (liveGroups())
+            let windows =
+                if frames.IsEmpty then [] else
+                (SwitchCandidates.windows()).list |> List.choose(fun w ->
+                    if available.Contains w.hwnd && WinUserApi.IsWindowEnabled w.hwnd then Some w.hwnd else None)
+            let tagged = {state with tags=selected}
+            let memberships = lazy (windows |> List.map(fun hwnd -> hwnd,WindowTags.onWindow tagged hwnd))
+            let sources = altTabScope |> List.choose(function
+                | ScopeTag id ->
+                    let matches = memberships.Value |> List.choose(fun (hwnd,tags) ->
+                        if List.exists (fun t -> t.tagId=id) tags then Some hwnd else None)
+                    Some(FocusTag id,matches)
+                | ScopeGroup token ->
+                    groups.Value |> List.tryPick(fun (key,_,members) ->
+                        if token<>key then None else
+                        match members |> List.filter(fun hwnd -> List.contains hwnd windows) with
+                        | [] -> None
+                        | head::_ as live -> Some(FocusGroup head,live)))
+            if not (focus.Follow(sources,frames,settings.settings.focusBackground="Minimize")) then
+                detach()
+                // An empty choice must leave an existing manual session alone.
+                if not starting then focus.Stop()
+                if not altTabScope.IsEmpty then noWindows()
+    and queueSync() =
+        if following && not syncQueued && not disposed then
+            syncQueued <- true
+            invoker.asyncInvoke(fun () ->
+                syncQueued <- false
+                if not disposed then syncFocus false)
+    let setScope next =
+        let groups = lazy (liveGroups() |> List.map(fun (token,_,_) -> token) |> Set.ofList)
+        let valid = function
+            | ScopeTag id -> (WindowTags.find id state).IsSome
+            | ScopeGroup token -> groups.Value.Contains token
+        let next = List.distinct next
+        if next<>altTabScope && List.forall valid next then
+            Threading.Volatile.Write(&altTabScope,next)
+            altTabChanged.Trigger()
+            syncFocus false
     let save next =
         if state<>next then
             let root = settings.settingsJson
@@ -91,6 +168,7 @@ type WindowTagActions(settings:Settings, hotKeys:HotKeyManager, activate:IntPtr 
             let before = state
             Threading.Volatile.Write(&state,next)
             settings.announce "windowTags"
+            syncFocus false
             if dots then
                 // Changing a key or name leaves the strip alone. Manual edits only touch
                 // affected tabs, while rule or color changes may affect any open group.
@@ -111,36 +189,12 @@ type WindowTagActions(settings:Settings, hotKeys:HotKeyManager, activate:IntPtr 
         if failed then Notice.warn (WindowTags.label tag) (tr Strings.Tags.cannotEdit) []
 
     let tagged tag hwnd = WindowTags.onWindow state hwnd |> List.exists(fun t -> t.tagId=tag.tagId)
-    let applyAltTabTag (draft:WindowTag) creating changes =
-        let current =
-            if not creating then WindowTags.find draft.tagId state
-            elif (WindowTags.byName draft.tagName state).IsSome then Some(WindowTags.nextTag state)
-            else Some draft
-        current |> Option.iter(fun tag ->
-            let available = FocusDesktop.tagWindows() |> Set.ofList
-            let mutable next = if creating then WindowTags.update tag state else state
-            let mutable failed = false
-            for hwnd,includeTag in changes do
-                if available.Contains hwnd && (creating || tagged tag hwnd<>includeTag) then
-                    match WindowCustomizations.identity hwnd with
-                    | Some identity -> next <- WindowTags.set tag.tagId includeTag hwnd identity next
-                    | None -> failed <- true
-            // The last selected window may have closed or lost a title rule.
-            // Don't commit removals that would leave a new scope empty.
-            let scope = {next with tags=[tag]}
-            let valid = available |> Set.exists(fun hwnd -> not (WindowTags.onWindow scope hwnd).IsEmpty)
-            if valid then
-                save next
-                setAltTabTag (Some tag.tagId)
-            if failed then Notice.warn (WindowTags.label tag) (tr Strings.Tags.cannotEdit) []
-            elif not valid then Notice.remind (WindowTags.label tag) (tr Strings.Tags.noWindows))
     let toggle tag windows =
         let live = windows |> List.filter WinUserApi.IsWindow
         if not live.IsEmpty then setMembers tag (not(List.forall (tagged tag) live)) live state
     let matchingHandles tag frames =
         frames |> List.collect(fun frame -> frame.handles) |> List.filter (tagged tag)
     let members tag = FocusDesktop.frames None |> matchingHandles tag
-    let noWindows() = Notice.remind (tr Strings.Tags.section) (tr Strings.Tags.noWindows)
     let cycle id =
         WindowTags.find id state |> Option.iter(fun tag ->
             let previous = match cycles.TryGetValue id with true,order -> order | _ -> []
@@ -170,7 +224,8 @@ type WindowTagActions(settings:Settings, hotKeys:HotKeyManager, activate:IntPtr 
             match target with
             | FocusGroup hwnd -> FocusDesktop.group hwnd frames
             | FocusTag id -> WindowTags.find id state |> Option.map(fun tag -> matchingHandles tag frames) |> Option.defaultValue []
-        if not(focus.Start(wanted,extend,(settings.settings.focusBackground="Minimize"),snapshot=frames,source=target)) then noWindows()
+        if focus.Start(wanted,extend,(settings.settings.focusBackground="Minimize"),snapshot=frames,source=target) then detach()
+        else noWindows()
 
     let choice label detail run : CommandChoice =
         { label=label; detail=detail; swatch=None; shortcutKey=None; windows=[]; templateTargets=[]
@@ -202,8 +257,12 @@ type WindowTagActions(settings:Settings, hotKeys:HotKeyManager, activate:IntPtr 
         ask prompt initial Strings.Tags.nameHint (saveName editing windows)
     let create windows = choice (tr Strings.Tags.create) "" (fun () -> nameQuestion None windows)
 
+    let memberCounts windows =
+        windows |> List.collect(WindowTags.onWindow state) |> List.countBy(fun tag -> tag.tagId) |> Map.ofList
+    let desktopCounts() = if state.tags.IsEmpty then Map.empty else FocusDesktop.tagWindows() |> memberCounts
+
     let rec edit windows =
-        let counts = windows |> List.collect(WindowTags.onWindow state) |> List.countBy(fun tag -> tag.tagId) |> Map.ofList
+        let counts = memberCounts windows
         [ yield create windows
           for tag in state.tags do
               let count = counts.TryFind tag.tagId |> Option.defaultValue 0
@@ -311,7 +370,7 @@ type WindowTagActions(settings:Settings, hotKeys:HotKeyManager, activate:IntPtr 
                 Some {choice (windowTitle hwnd) "" apply with windows=[hwnd]; concealed=not adding})
 
     let deleteTag id =
-        if altTabTag=Some id then setAltTabTag None
+        setScope (List.filter ((<>) (ScopeTag id)) altTabScope)
         hotKeys.unregister (WindowTags.key id)
         cycles.Remove id |> ignore
         focus.Remove(FocusTag id)
@@ -328,9 +387,7 @@ type WindowTagActions(settings:Settings, hotKeys:HotKeyManager, activate:IntPtr 
         | Some tag -> browse (Some tag)
         | None -> noWindows()
     let tagRows includeEmpty row =
-        let counts =
-            FocusDesktop.tagWindows()
-            |> List.collect(WindowTags.onWindow state) |> List.countBy(fun tag -> tag.tagId) |> Map.ofList
+        let counts = desktopCounts()
         state.tags |> List.choose(fun tag ->
             let count = counts.TryFind tag.tagId |> Option.defaultValue 0
             if includeEmpty || count>0 then Some(row tag (tr (Strings.TabSearch.windows count)))
@@ -355,9 +412,7 @@ type WindowTagActions(settings:Settings, hotKeys:HotKeyManager, activate:IntPtr 
             Done
         let pick label detail target handles =
             {choice label detail (fun () -> append target) with windows=handles; concealed=true}
-        let counts =
-            frames |> List.collect(fun frame -> frame.handles)
-            |> List.collect(WindowTags.onWindow state) |> List.countBy(fun tag -> tag.tagId) |> Map.ofList
+        let counts = frames |> List.collect(fun frame -> frame.handles) |> memberCounts
         let included =
             focus.Parts |> List.choose(fun part ->
                 match part.source with
@@ -391,12 +446,12 @@ type WindowTagActions(settings:Settings, hotKeys:HotKeyManager, activate:IntPtr 
             match action with
             | LeaveFocus -> focus.Stop()
             | AddToFocus -> addToFocus None
-            | RemoveFromFocus source -> focus.Remove source
+            | RemoveFromFocus source -> detach(); focus.Remove source
             | ShowFocused source ->
                 chips() |> List.tryFind(fun chip -> chip.target=source) |> Option.iter(fun chip -> activate chip.window)
             | ManageFocus ->
                 let rows = chips() |> List.map(fun chip ->
-                    {choice chip.label (tr Strings.Tags.removeFocus) (fun () -> focus.Remove chip.target; Done) with
+                    {choice chip.label (tr Strings.Tags.removeFocus) (fun () -> detach(); focus.Remove chip.target; Done) with
                         swatch=chip.color; concealed=true})
                 showChoices(tr Strings.Tags.removeFocus,rows)
 
@@ -408,6 +463,7 @@ type WindowTagActions(settings:Settings, hotKeys:HotKeyManager, activate:IntPtr 
             if focus.Active && minimizeHook.IsNone then
                 minimizeHook <- Some(OS().setSingleWinEvent WinEvent.EVENT_SYSTEM_MINIMIZESTART focus.Minimized)
             elif not focus.Active then
+                detach()
                 minimizeHook |> Option.iter(fun hook -> hook.Dispose())
                 minimizeHook <- None
             updateBar())) |> ignore
@@ -426,6 +482,12 @@ type WindowTagActions(settings:Settings, hotKeys:HotKeyManager, activate:IntPtr 
         subscriptions.Own(api.notifyValue "focusBackground" (fun value ->
             focus.SetMinimize((value = box "Minimize")))) |> ignore
     member _.AltTabChanged = altTabChanged.Publish
+    member _.DesktopChanged() = queueSync()
+    member _.GroupExited() =
+        if not disposed && altTabScope |> List.exists(function ScopeGroup _ -> true | _ -> false) then
+            let live = liveGroups() |> List.map(fun (token,_,_) -> token) |> Set.ofList
+            setScope (altTabScope |> List.filter(function ScopeGroup token -> live.Contains token | _ -> true))
+        queueSync()
     member _.Register() =
         for tag in state.tags do if tag.cycleKey<>0 then register true tag.tagId tag.cycleKey |> ignore
     member _.GetKey id = WindowTags.find id state |> Option.map(fun tag -> tag.cycleKey) |> Option.defaultValue 0
@@ -437,6 +499,7 @@ type WindowTagActions(settings:Settings, hotKeys:HotKeyManager, activate:IntPtr 
               release=(fun () -> setKey tag.tagId 0 |> ignore)
               restore=(fun () -> setKey tag.tagId code |> ignore) })
     member _.Foreground hwnd =
+        queueSync()
         if focus.Active && WinUserApi.GetForegroundWindow()=hwnd then focus.Foreground hwnd
     member _.Closed hwnd =
         focus.Closed hwnd
@@ -448,7 +511,11 @@ type WindowTagActions(settings:Settings, hotKeys:HotKeyManager, activate:IntPtr 
 
     interface IWindowTags with
         member _.Snapshot = Threading.Volatile.Read(&state)
-        member _.AltTabTag = Threading.Volatile.Read(&altTabTag)
+        member _.ScopeSnapshot() = SwitchCandidates.counts (FocusDesktop.tagWindows >> Set.ofList) state (scopeGroups())
+        member _.DesktopSnapshot() = state,desktopCounts()
+        member _.ScopeGroups() = scopeGroups()
+        member _.AltTabScope = Threading.Volatile.Read(&altTabScope)
+        member _.FollowingScope = Threading.Volatile.Read(&following)
         member _.Dots = Threading.Volatile.Read(&dots)
         member _.Focusing = focus.Active
         member _.CreateAndAssign(text,windows) =
@@ -458,10 +525,16 @@ type WindowTagActions(settings:Settings, hotKeys:HotKeyManager, activate:IntPtr 
         member _.FocusChanged = focus.Changed
         member this.Run action =
             match action with
-            | ChooseAltTabTag ->
-                if not state.tags.IsEmpty then showChoices(tr Strings.Tags.altTab.caption,Commands.altTabChoices this)
-            | SetAltTabTag selected -> setAltTabTag selected
-            | ApplyAltTabTag(tag,creating,changes) -> applyAltTabTag tag creating changes
+            | SetAltTabScope selected ->
+                setScope selected
+                let label = WindowTags.altTabName (this :> IWindowTags) |> Option.defaultValue (tr Strings.AppRules.allWindows)
+                Notice.show ((tr Strings.Tags.altTab.caption).TrimEnd('…')) label
+            | ToggleAltTabSource source -> setScope (WindowTags.toggleScope source altTabScope)
+            | ToggleFollowScope ->
+                if following then detach()
+                elif not altTabScope.IsEmpty then
+                    Threading.Volatile.Write(&following,true)
+                    syncFocus true
             | EditTags windows ->
                 let live = windows |> List.filter WinUserApi.IsWindow
                 if live.IsEmpty then noWindows() else showChoices(tr Strings.Tags.assign.caption,edit live)
@@ -502,6 +575,7 @@ type WindowTagActions(settings:Settings, hotKeys:HotKeyManager, activate:IntPtr 
     interface IDisposable with
         member _.Dispose() =
             disposed <- true
+            detach()
             (focus :> IDisposable).Dispose()
             (overlay :> IDisposable).Dispose()
             (subscriptions :> IDisposable).Dispose()

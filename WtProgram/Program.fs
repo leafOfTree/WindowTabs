@@ -333,8 +333,12 @@ type Program(lifetime:LifetimeScope, ?settings:Settings, ?readMergeDesktop:IntPt
         lifetime.Own(os.setSingleWinEvent WinEvent.EVENT_SYSTEM_FOREGROUND (fun hwnd ->
             this.receive(WinEvent(hwnd,WinEvent.EVENT_SYSTEM_FOREGROUND)))) |> ignore
         lifetime.Own(Services.settings.notifyValue "disabledShortcutPaths" (fun _ -> this.holdHotKeys())) |> ignore
-        Services.desktop.groupChanged.Add <| fun _ -> invoker.asyncInvoke(fun() -> this.holdHotKeys())
-        Services.desktop.groupExited.Add <| fun _ -> invoker.asyncInvoke(fun() -> this.holdHotKeys())
+        Services.desktop.groupChanged.Add <| fun _ ->
+            tags.DesktopChanged()
+            invoker.asyncInvoke(fun() -> this.holdHotKeys())
+        Services.desktop.groupExited.Add <| fun _ ->
+            tags.GroupExited()
+            invoker.asyncInvoke(fun() -> this.holdHotKeys())
         lifetime.Own({new IDisposable with
             member _.Dispose() = for hook in [fullScreenForeground;fullScreenResize] do hook |> Option.iter(fun hook -> hook.Dispose())}) |> ignore
         fullScreenFollowUp.Tick.Add(fun _ ->
@@ -356,7 +360,8 @@ type Program(lifetime:LifetimeScope, ?settings:Settings, ?readMergeDesktop:IntPt
         let switcherSubscription = Services.settings.notifyValue "replaceAltTab" (fun value ->
             if initialDiscoveryComplete then this.updateTaskSwitcher value)
         lifetime.Own(tags.AltTabChanged.Subscribe(fun () ->
-            if initialDiscoveryComplete && not inShutdown.value then
+            if initialDiscoveryComplete && not inShutdown.value &&
+               not (taskSwitchCell.value |> Option.exists(fun (controller:TaskSwitcher) -> controller.RefreshingScope)) then
                 taskSwitchCell.value.iter(fun (controller:TaskSwitcher) -> controller.Cancel())
                 this.updateTaskSwitcher(Services.settings.getValue "replaceAltTab"))) |> ignore
         let languageSubscription = Services.settings.notifyValue "language" (fun value -> Localization.setPreference (unbox value))
@@ -1106,7 +1111,10 @@ type Program(lifetime:LifetimeScope, ?settings:Settings, ?readMergeDesktop:IntPt
             | Some command ->
                 let hwnd = WinUserApi.GetForegroundWindow()
                 if not (command.enabled hwnd) then Result.Error (tr (Strings.CommandLine.unavailable (tr command.text.caption))) else
-                match command.run hwnd with
+                let run() =
+                    if id="alt-tab-scope" && choice.IsSome then Choose(Commands.altTabChoices true (tags :> IWindowTags))
+                    else command.run hwnd
+                match run() with
                 | Done | Stay | Again _ -> Result.Ok ""
                 // The value on the command line, as typed in the palette.
                 | Ask question ->
@@ -1222,7 +1230,9 @@ type Program(lifetime:LifetimeScope, ?settings:Settings, ?readMergeDesktop:IntPt
             taskSwitchCell.value.iter(fun (switcher:TaskSwitcher) -> switcher.foregroundChanged hwnd)
             if isSubscribed.Contains hwnd then lastActivated.[hwnd] <- Stopwatch.GetTimestamp()
             this.holdHotKeys()
-        | WinEvent(hwnd, evt) -> refreshQueue.RequestWindow(hwnd)
+        | WinEvent(hwnd, evt) ->
+            if evt<>WinEvent.EVENT_OBJECT_LOCATIONCHANGE then tags.DesktopChanged()
+            refreshQueue.RequestWindow(hwnd)
         | ShellEvent(hwnd, evt) ->
             match evt with
             // Capture the drag before the queued scan: the mouse may already be up by then.
@@ -1288,7 +1298,7 @@ type Program(lifetime:LifetimeScope, ?settings:Settings, ?readMergeDesktop:IntPt
     member this.updateTaskSwitcher(value) =
         let replaceAltTab = value.cast<bool>()
         let tagService = tags :> IWindowTags
-        if replaceAltTab || tagService.AltTabTag.IsSome then
+        if replaceAltTab || not tagService.AltTabScope.IsEmpty then
             if taskSwitchCell.value.IsNone then
                 let tsDesktop = {
                     new ITaskSwitchDesktop with
@@ -1310,8 +1320,14 @@ type Program(lifetime:LifetimeScope, ?settings:Settings, ?readMergeDesktop:IntPt
                         entries |> List.map(fun entry -> TabSearch.wheelEntry (name entry.hwnd) entry) |> TabSearch.switcherResults
                     else TabSearch.switcherResults entries
                 let tagCandidates() = FocusDesktop.tagWindows() |> Set.ofList
-                taskSwitchCell.set(Some(new TaskSwitcher(settingsManager, tsDesktop,search=search,highlight=TabSearch.highlights,
-                                                        popupOrigin=popupOrigin,tags=tagService,tagCandidates=tagCandidates)))
+                let controller = new TaskSwitcher(settingsManager, tsDesktop,search=search,highlight=TabSearch.highlights,
+                                                  popupOrigin=popupOrigin,tags=tagService,tagCandidates=tagCandidates)
+                controller.Dismissed.Add(fun () ->
+                    if not settingsManager.settings.replaceAltTab && tagService.AltTabScope.IsEmpty &&
+                       taskSwitchCell.value=Some controller then
+                        taskSwitchCell.set None
+                        controller.Retire())
+                taskSwitchCell.set(Some controller)
         else
             let previous = taskSwitchCell.value
             taskSwitchCell.set(None)
@@ -2642,16 +2658,8 @@ type Program(lifetime:LifetimeScope, ?settings:Settings, ?readMergeDesktop:IntPt
                             let temporary = taskSwitchCell.value.IsNone
                             if temporary then this.updateTaskSwitcher(box true)
                             taskSwitchCell.value.iter(fun controller ->
-                                let current = controller.OpenForMouse()
-                                if temporary then
-                                    let release() =
-                                        if not (Services.settings.getValue("replaceAltTab") :?> bool) && (tags :> IWindowTags).AltTabTag.IsNone &&
-                                           (taskSwitchCell.value |> Option.exists(fun active -> obj.ReferenceEquals(controller,active))) then
-                                            taskSwitchCell.set None
-                                            controller.Retire()
-                                    match current with
-                                    | Some _ -> controller.Dismissed.Add release
-                                    | None -> release())) })
+                                if controller.OpenForMouse().IsNone && temporary then
+                                    this.updateTaskSwitcher(box false))) })
         SettingsAlert.install()
         plugins.iter(fun plugin ->
             match plugin with

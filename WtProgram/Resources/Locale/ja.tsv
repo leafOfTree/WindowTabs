@@ -1625,7 +1625,9 @@ Tags.assign	タグを割り当て…
 Tags.manage	タグを管理…
 Tags.search	タグで検索…
 Tags.altTab	Alt+Tab の範囲…
-Tags.altTabHelp	「すべてのウィンドウ」を選択するか WindowTabs を再起動するまで、同じタグのウィンドウ間で切り替えます。
+Tags.altTabHelp	選択したタグまたはグループのいずれかに属するウィンドウを切り替えます。「すべてのウィンドウ」を選ぶか、WindowTabs を再起動するとリセットされます。
+Tags.followScope	Alt+Tab の範囲に連動
+Tags.followScopeHelp	選択したタグやグループに合わせて集中モードを更新します。「すべてのウィンドウ」を選ぶと集中モードが終了します。
 Tags.tagHelp	タグを使うと、タブグループを変えずにウィンドウをまとめて検索できます。
 Tags.toggleFocus	集中モードの切り替え
 Tags.toggleHelp	現在のウィンドウと同じグループのタブに集中します。もう一度押すと終了します。
@@ -1642,7 +1644,7 @@ Tags.extendWindow	ウィンドウを集中対象に追加
 Tags.extendGroup	グループを集中対象に追加
 Tags.extendTag	タグを集中対象に追加…
 Tags.stop	集中モードを終了
-Tags.exitHint	マスクをクリックするか、集中バーの「終了」を選択します。
+Tags.exitHint	暗い部分をクリックして集中バーを表示し、「終了」を選びます。
 Tags.create	新しいタグ…
 Tags.rename	タグ名を変更…
 Tags.color	タグの色…
@@ -1666,10 +1668,8 @@ Tags.document	このアプリとタイトルを記憶
 Tags.removeRule	ルールを削除
 Tags.ruleHint	検索する文字列を入力します。いずれかのルールに一致するとタグが付きます。
 Tags.removeWindow	このウィンドウからタグを外す
-Tags.chooseWindows	ウィンドウを選択…
-Tags.done	完了
 Tags.maskOpacity	マスクの不透明度 (%)
-Tags.maskHelp	100% では背景が黒くなります。マスクをクリックすると集中モードを終了します。
+Tags.maskHelp	100% では背景が黒くなります。マスクをクリックすると集中バーが表示されます。
 Tags.addFocus	集中対象に追加
 Tags.removeFocus	集中対象から除外
 Tags.exit	終了

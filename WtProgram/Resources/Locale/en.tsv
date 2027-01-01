@@ -1625,7 +1625,9 @@ Tags.assign	Assign tags…
 Tags.manage	Manage tags…
 Tags.search	Search by tag…
 Tags.altTab	Alt+Tab scope…
-Tags.altTabHelp	Use WindowTabs to switch within one tag until you choose All windows or restart WindowTabs.
+Tags.altTabHelp	Switch among windows in any selected tag or group. Choose All windows or restart WindowTabs to reset.
+Tags.followScope	Follow Alt+Tab scope
+Tags.followScopeHelp	Keep focus mode in sync with the selected tags and groups. Choosing All windows ends this focus session.
 Tags.tagHelp	Use tags to group and find windows without changing their tab groups.
 Tags.toggleFocus	Toggle focus mode
 Tags.toggleHelp	Focus the current window and its tabs. Press again to exit.
@@ -1642,7 +1644,7 @@ Tags.extendWindow	Add window to focus
 Tags.extendGroup	Add group to focus
 Tags.extendTag	Add tag to focus…
 Tags.stop	Exit focus mode
-Tags.exitHint	Click the mask or choose Exit on the focus bar.
+Tags.exitHint	Click the mask to show the focus bar, then choose Exit.
 Tags.create	New tag…
 Tags.rename	Rename tag…
 Tags.color	Tag color…
@@ -1666,10 +1668,8 @@ Tags.document	Remember this app and title
 Tags.removeRule	Remove rule
 Tags.ruleHint	Enter text to match. Any matching rule adds the tag.
 Tags.removeWindow	Remove tag from this window
-Tags.chooseWindows	Choose windows…
-Tags.done	Done
 Tags.maskOpacity	Mask opacity (%)
-Tags.maskHelp	100% gives a black background. Click the mask to exit focus.
+Tags.maskHelp	At 100% the background is black. Click the mask to show the focus bar.
 Tags.addFocus	Add to focus
 Tags.removeFocus	Remove from focus
 Tags.exit	Exit

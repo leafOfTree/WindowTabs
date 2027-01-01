@@ -1625,7 +1625,9 @@ Tags.assign	Assegna tag…
 Tags.manage	Gestisci tag…
 Tags.search	Cerca per tag…
 Tags.altTab	Ambito di Alt+Tab…
-Tags.altTabHelp	Passa solo tra le finestre con lo stesso tag finché non selezioni tutte le finestre o riavvii WindowTabs.
+Tags.altTabHelp	Passa tra le finestre di uno qualsiasi dei tag o gruppi selezionati. Scegli «Tutte le finestre» o riavvia WindowTabs per ripristinare l’ambito.
+Tags.followScope	Segui l’ambito di Alt+Tab
+Tags.followScopeHelp	La modalità concentrazione segue i tag e i gruppi selezionati. «Tutte le finestre» termina questa sessione.
 Tags.tagHelp	Usa i tag per raggruppare e trovare le finestre senza cambiare i gruppi di schede.
 Tags.toggleFocus	Attiva o disattiva la modalità concentrazione
 Tags.toggleHelp	Concentrati sulla finestra corrente e sulle sue schede. Premi di nuovo per uscire.
@@ -1642,7 +1644,7 @@ Tags.extendWindow	Aggiungi finestra alla modalità concentrazione
 Tags.extendGroup	Aggiungi gruppo alla modalità concentrazione
 Tags.extendTag	Aggiungi tag alla modalità concentrazione…
 Tags.stop	Esci dalla modalità concentrazione
-Tags.exitHint	Fai clic sulla maschera o su Esci nella barra di concentrazione.
+Tags.exitHint	Fai clic sull’area scura per mostrare la barra di concentrazione e scegli «Esci».
 Tags.create	Nuovo tag…
 Tags.rename	Rinomina tag…
 Tags.color	Colore del tag…
@@ -1666,10 +1668,8 @@ Tags.document	Ricorda questa app e questo titolo
 Tags.removeRule	Rimuovi regola
 Tags.ruleHint	Inserisci il testo da cercare. Basta una regola corrispondente per aggiungere il tag.
 Tags.removeWindow	Rimuovi il tag da questa finestra
-Tags.chooseWindows	Scegli finestre…
-Tags.done	Fine
 Tags.maskOpacity	Opacità della maschera (%)
-Tags.maskHelp	Al 100% lo sfondo è nero. Fai clic sulla maschera per uscire dalla modalità concentrazione.
+Tags.maskHelp	Al 100% lo sfondo è nero. Fai clic sull’area scura per mostrare la barra di concentrazione.
 Tags.addFocus	Aggiungi alla concentrazione
 Tags.removeFocus	Rimuovi dalla concentrazione
 Tags.exit	Esci

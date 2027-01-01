@@ -104,7 +104,8 @@ Switching windows leaves stacks as you set them.
 **Stack by app (current app)** affects only the clicked tab’s app in this group.
 **Stack by app (entire group)** applies to all apps in the group. Each app with at least two eligible windows gets a
 stack, and new windows join automatically. Uncheck the option to separate automatic
-stacks. Dissolving one stack clears the check mark without affecting other stacks.
+stacks. The tabs slide together or apart when Windows animations are enabled.
+Dissolving one stack clears the check mark without affecting other stacks.
 Check it again to regroup dissolved tabs. Individually removed tabs stay separate.
 To set the default for all groups, choose **Settings → Appearance → Tab bar → Stack tabs by app**.
 It starts off. Matching the default makes a group follow future changes again.
@@ -139,11 +140,13 @@ Pinned tabs can join a stack manually. Split panes stay separate.
 Available in development builds. A tag is a virtual group. A window can have several tags and keep its place in a tab group or split view.
 For example, tag a browser tab, an editor and an ungrouped terminal with **Atlas**.
 
-1. Right-click a tab and open **Tags**. Type a name in **New tag…** and
-   press **Enter** or click **Add**. This applies the tag to the selected tabs.
+1. Right-click a tab and open **Tags**. Choose **New tag…** just below the
+   list of tags. Type a name and press **Enter** or click **Add** to apply
+   the tag to the selected tabs. The field stays open for another name.
    An existing name reuses the same tag. Click a tag to add or remove it.
-   A check inside the colored dot shows which tags are applied. The submenu
-   stays open for further edits. To tag several tabs, select them first.
+   A check inside the colored dot shows which tags are applied. The number
+   on the right shows how many windows on this desktop have that tag. The menu
+   stays open and updates the counts as you work. To tag several tabs, select them first.
    For a window without tabs, bring it to the front, press **Ctrl + Alt + P**
    and choose **Assign tags…**.
 2. Look for up to three colored dots in the margin to the left of the app
@@ -178,29 +181,43 @@ restart. To tag reopened windows, use **Automatic tags…**. Match the app's exe
 part of its path, part of a title, or an exact app and title pair. Any rule can match.
 Removing a tag manually overrides matching rules for that window.
 
-### Switch within a tag
+### Switch within tags and groups
 
-Open the WindowTabs switcher and click **All windows** to choose a tag.
-You can also choose **Tags → Alt+Tab scope… → Atlas** from a tab, even if
-you normally use the Windows switcher. **Alt + Tab** now cycles through
-**Atlas** on this desktop. Press **Alt + Shift + Tab** to go backward.
-Each tagged tab gets its own entry, even when tabs normally share a switcher
-icon. The switcher shows the tag's name and color. If no matching windows are
-available, the selection stays in place until a window matches again.
+Open **Tags → Alt+Tab scope…** on a tab, or right-click a window in the
+WindowTabs switcher and choose **Alt+Tab scope…**. Check any combination
+of tags and entries under **Groups**. The menu stays open while you pick.
+Each change refreshes the switcher and keeps the current window selected if
+it still matches. Click a checked item to remove it. A solid dot beside
+**Alt+Tab scope…** appears only while a restriction is active.
 
-To pick windows directly in the switcher, right-click a window and choose
-a tag or **New tag…**. The clicked window and existing members are selected.
-Click more windows to toggle their colored dots. Click **Done** or press
-**Enter** to save and switch within that tag. **Space** toggles the highlighted
-window and **Esc** cancels. A new tag gets an available name such as **Tag 1**.
-You can rename it in **Manage tags…**.
+For example, if **Atlas** contains two windows and an open group contains
+one of those windows plus a third, selecting both gives you three windows.
+**Alt + Tab** cycles forward through them and **Alt + Shift + Tab** goes
+backward. Each matching tab has its own entry even when you normally
+combine tabs in the switcher.
 
-Click the active tag and choose **Choose windows…** to change its members,
-or choose **All windows** to restore your usual Alt+Tab.
-You can also open **Alt+Tab scope…** from the tray menu or command palette.
-The selection lasts until you clear it, delete the tag or restart WindowTabs.
-It works independently of focus mode and leaves your saved Alt+Tab preference
-unchanged. Window search and mouse gestures can still reach other windows.
+- The numbers on the right count windows on this desktop. You can select a
+  single window. Empty tags appear last and stay disabled unless already
+  selected. A selected tag can match new windows later. Groups with no
+  switchable windows stay hidden unless you already selected them.
+- **Groups** and **Move tab to group…** show up to three distinct app icons
+  beside each group. Long titles end in an ellipsis.
+- Click the scope at the top of the switcher to adjust it. Tags show a
+  colored dot and name. Each group shows a tabbed window symbol followed
+  by up to three distinct app icons. In tight spaces the row keeps the
+  first app icon for each group and hides tag names as needed. Open the
+  menu for group names and window counts. The tray and command palette
+  also offer **Alt+Tab scope…**.
+- Right-click a window in the switcher to add or remove tags. To create
+  one, choose **New tag…**, type a name and press **Enter**.
+- Up to three dots appear beside each window icon in all four views.
+  A single selected tag's dot appears in the header instead. The **Show
+  tag colors on tabs** setting applies to the switcher and tab strip.
+
+Choose **All windows** or uncheck the last item to reset the scope and
+hide the header. Deleting a tag or closing a group removes that choice.
+Restarting WindowTabs resets the scope. Your usual Alt+Tab preference
+stays saved. Window search and mouse gestures can still reach other windows.
 
 ### Focus without rearranging your desktop
 
@@ -212,8 +229,15 @@ Right-click a tab and choose **Focus mode → This group** to start with
 that tab in front. Closing it keeps the remaining members in focus.
 Multi-selecting tabs still focuses the whole group.
 
-Choose **By tag…** to focus windows that share a tag across groups. When
-there are no tags, **Focus mode** starts directly.
+Choose **By tag…** to focus windows that share a tag across groups.
+With no tags or Alt+Tab selection, **Focus mode** starts directly.
+
+Focus works independently by default. To link it to your current selection,
+choose **Focus mode → Follow Alt+Tab scope**. Focus will update as you
+change the scope or its members. Uncheck **Follow Alt+Tab scope** to keep
+the current focus selection. Adding or removing a focus item manually also
+stops following. Choosing **All windows** while following ends focus.
+Exiting focus always leaves your Alt+Tab choices in place.
 
 By default a black mask fades in and dims the working area of each monitor by 75%. Background
 windows keep their positions, sizes and minimized states. The taskbar and
@@ -242,9 +266,10 @@ it into a new physical tab group.
   desktop when you add them. Split panes stay together.
 - Click a name to return to that selection. Click its **×** to remove it. A window
   shared with another selection stays in focus. Use **+N** to manage an overflowing list.
-- Click the mask or **Exit** to finish, or choose **Focus mode → Exit focus mode**
-  on a tab. The mask absorbs that click. Removing the last
-  selection, closing its last window or quitting WindowTabs also ends focus.
+- Click the mask to reveal the floating bar. The click stays on the mask.
+  Choose **Exit**, press **Ctrl + Alt + F**, or choose **Focus mode → Exit focus mode**
+  on a tab to finish. Removing the last selection, closing its last window
+  or quitting WindowTabs also ends focus.
 
 In **Settings → General → Tags and focus**, set **Mask opacity (%)** to 100 for a
 black background. Windows animation effects control the fade. You can also
@@ -293,14 +318,17 @@ near screen edges to keep the tabs visible. Alt+Tab keeps the wheel centered
 on the monitor. Click a window to activate it, or click outside
 the switcher or press **Esc** to cancel.
 
+In any of the four views, release **Alt** to switch immediately when using
+the keyboard. Move the mouse at least five logical pixels before releasing
+**Alt** to keep the switcher open. Click a window or press **Enter** to
+switch. Click outside or press **Esc** to cancel.
+
 Choose **Wheel** for the **Radial Window Switcher**. Under **Wheel tab layout**,
 choose **Arc** (default) to show tabs around the wheel or **Card**
 to stack tabs beside the selected app. Cards fill the nearest column first,
-then a second column farther out. With **Use switcher shortcuts**
-on, move the pointer onto the wheel before releasing **Alt** to keep it open.
-Scrolling on the wheel, clicking
-its centre or pressing **Space** does the same. Click a window or tab to
-switch. Click outside the wheel or press **Esc** to cancel.
+then a second column farther out. With **Use switcher shortcuts** on,
+scrolling on the wheel, clicking its centre or pressing **Space** also
+keeps the wheel open.
 
 The wheel always opens with focus on the application ring. It grows with the window
 count and uses pages if it runs out of screen space. With **Group windows in

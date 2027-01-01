@@ -1625,7 +1625,9 @@ Tags.assign	Tags zuweisen…
 Tags.manage	Tags verwalten…
 Tags.search	Nach Tag suchen…
 Tags.altTab	Alt+Tab-Bereich…
-Tags.altTabHelp	Nur zwischen Fenstern mit demselben Tag wechseln, bis Sie alle Fenster auswählen oder WindowTabs neu starten.
+Tags.altTabHelp	Zwischen Fenstern mit einem ausgewählten Tag oder in einer ausgewählten Gruppe wechseln. Zum Zurücksetzen „Alle Fenster“ wählen oder WindowTabs neu starten.
+Tags.followScope	Alt+Tab-Bereich folgen
+Tags.followScopeHelp	Der Fokusmodus folgt den ausgewählten Tags und Gruppen. „Alle Fenster“ beendet diese Fokussitzung.
 Tags.tagHelp	Mit Tags lassen sich Fenster gruppieren und finden, ohne ihre Tabgruppen zu ändern.
 Tags.toggleFocus	Fokusmodus umschalten
 Tags.toggleHelp	Das aktuelle Fenster und seine Tabs in den Fokus nehmen. Zum Beenden erneut drücken.
@@ -1642,7 +1644,7 @@ Tags.extendWindow	Fenster zum Fokus hinzufügen
 Tags.extendGroup	Gruppe zum Fokus hinzufügen
 Tags.extendTag	Tag zum Fokus hinzufügen…
 Tags.stop	Fokusmodus beenden
-Tags.exitHint	Auf die Maske oder in der Fokusleiste auf „Beenden“ klicken.
+Tags.exitHint	Klicken Sie auf die abgedunkelte Fläche und wählen Sie in der Fokusleiste „Beenden“.
 Tags.create	Neuer Tag…
 Tags.rename	Tag umbenennen…
 Tags.color	Tag-Farbe…
@@ -1666,10 +1668,8 @@ Tags.document	Diese App und diesen Titel merken
 Tags.removeRule	Regel entfernen
 Tags.ruleHint	Suchtext eingeben. Sobald eine Regel zutrifft, wird der Tag hinzugefügt.
 Tags.removeWindow	Tag von diesem Fenster entfernen
-Tags.chooseWindows	Fenster auswählen…
-Tags.done	Fertig
 Tags.maskOpacity	Deckkraft der Maske (%)
-Tags.maskHelp	Bei 100 % ist der Hintergrund schwarz. Ein Klick auf die Maske beendet den Fokus.
+Tags.maskHelp	Bei 100 % ist der Hintergrund schwarz. Ein Klick auf die abgedunkelte Fläche zeigt die Fokusleiste.
 Tags.addFocus	Zum Fokus hinzufügen
 Tags.removeFocus	Aus Fokus entfernen
 Tags.exit	Beenden

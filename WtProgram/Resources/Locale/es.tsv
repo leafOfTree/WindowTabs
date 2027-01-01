@@ -1625,7 +1625,9 @@ Tags.assign	Asignar etiquetas…
 Tags.manage	Administrar etiquetas…
 Tags.search	Buscar por etiqueta…
 Tags.altTab	Alcance de Alt+Tab…
-Tags.altTabHelp	Alterna solo entre ventanas con la misma etiqueta hasta que elijas todas las ventanas o reinicies WindowTabs.
+Tags.altTabHelp	Cambia entre ventanas de cualquiera de las etiquetas o grupos seleccionados. Elige «Todas las ventanas» o reinicia WindowTabs para restablecer el alcance.
+Tags.followScope	Seguir el alcance de Alt+Tab
+Tags.followScopeHelp	El modo de enfoque sigue las etiquetas y los grupos seleccionados. «Todas las ventanas» finaliza esta sesión de enfoque.
 Tags.tagHelp	Usa etiquetas para agrupar y buscar ventanas sin cambiar sus grupos de pestañas.
 Tags.toggleFocus	Alternar el modo de concentración
 Tags.toggleHelp	Enfoca la ventana actual y sus pestañas. Vuelve a pulsar para salir.
@@ -1642,7 +1644,7 @@ Tags.extendWindow	Añadir ventana al enfoque
 Tags.extendGroup	Añadir grupo al enfoque
 Tags.extendTag	Añadir etiqueta al enfoque…
 Tags.stop	Salir del modo de enfoque
-Tags.exitHint	Haz clic en la máscara o en Salir en la barra de concentración.
+Tags.exitHint	Haz clic en la zona oscurecida para mostrar la barra de enfoque y elige «Salir».
 Tags.create	Nueva etiqueta…
 Tags.rename	Cambiar nombre de etiqueta…
 Tags.color	Color de etiqueta…
@@ -1666,10 +1668,8 @@ Tags.document	Recordar esta aplicación y este título
 Tags.removeRule	Quitar regla
 Tags.ruleHint	Escribe el texto que se buscará. Si se cumple alguna regla, se añade la etiqueta.
 Tags.removeWindow	Quitar la etiqueta de esta ventana
-Tags.chooseWindows	Elegir ventanas…
-Tags.done	Listo
 Tags.maskOpacity	Opacidad de la máscara (%)
-Tags.maskHelp	Al 100 %, el fondo es negro. Haz clic en la máscara para salir del modo de concentración.
+Tags.maskHelp	Al 100 %, el fondo es negro. Haz clic en la zona oscurecida para mostrar la barra de enfoque.
 Tags.addFocus	Añadir al modo de concentración
 Tags.removeFocus	Quitar del modo de concentración
 Tags.exit	Salir

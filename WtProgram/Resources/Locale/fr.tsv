@@ -1625,7 +1625,9 @@ Tags.assign	Attribuer des étiquettes…
 Tags.manage	Gérer les étiquettes…
 Tags.search	Rechercher par étiquette…
 Tags.altTab	Portée de Alt+Tab…
-Tags.altTabHelp	Basculer entre les fenêtres portant la même étiquette jusqu’à la sélection de toutes les fenêtres ou au redémarrage de WindowTabs.
+Tags.altTabHelp	Basculez entre les fenêtres associées à une étiquette ou à un groupe sélectionné. Pour réinitialiser la portée, choisissez « Toutes les fenêtres » ou redémarrez WindowTabs.
+Tags.followScope	Suivre la portée de Alt+Tab
+Tags.followScopeHelp	Le mode concentration suit les étiquettes et groupes sélectionnés. « Toutes les fenêtres » met fin à cette session.
 Tags.tagHelp	Utilisez les étiquettes pour regrouper et retrouver des fenêtres sans modifier leurs groupes d’onglets.
 Tags.toggleFocus	Activer ou désactiver le mode concentration
 Tags.toggleHelp	Se concentrer sur la fenêtre actuelle et ses onglets. Appuyer à nouveau pour quitter.
@@ -1642,7 +1644,7 @@ Tags.extendWindow	Ajouter la fenêtre au mode concentration
 Tags.extendGroup	Ajouter le groupe au mode concentration
 Tags.extendTag	Ajouter une étiquette au mode concentration…
 Tags.stop	Quitter le mode concentration
-Tags.exitHint	Cliquez sur le masque ou sur Quitter dans la barre de concentration.
+Tags.exitHint	Cliquez sur la zone sombre pour afficher la barre de concentration, puis choisissez « Quitter ».
 Tags.create	Nouvelle étiquette…
 Tags.rename	Renommer l’étiquette…
 Tags.color	Couleur de l’étiquette…
@@ -1666,10 +1668,8 @@ Tags.document	Mémoriser cette application et ce titre
 Tags.removeRule	Supprimer la règle
 Tags.ruleHint	Saisissez le texte à rechercher. L’étiquette est ajoutée si une règle correspond.
 Tags.removeWindow	Retirer l’étiquette de cette fenêtre
-Tags.chooseWindows	Choisir les fenêtres…
-Tags.done	Terminé
 Tags.maskOpacity	Opacité du masque (%)
-Tags.maskHelp	À 100 %, le fond est noir. Cliquez sur le masque pour quitter le mode concentration.
+Tags.maskHelp	À 100 %, le fond est noir. Cliquez sur la zone sombre pour afficher la barre de concentration.
 Tags.addFocus	Ajouter à la sélection active
 Tags.removeFocus	Retirer de la sélection active
 Tags.exit	Quitter

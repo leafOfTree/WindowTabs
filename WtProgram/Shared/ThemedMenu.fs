@@ -160,18 +160,7 @@ type SettingsPopupShadow(owner:Control, ?corner:int, ?body:unit -> Rectangle, ?s
 module MenuTick =
     /// The tick's em, the box it is drawn in.
     let size() = Dpi.scale 12
-    /// Centred in `box`, its stroke as heavy as Windows 11's own menu tick.
-    let draw (g:Graphics) (box:RectangleF) (color:Color) =
-        let state = g.Save()
-        g.SmoothingMode <- Drawing2D.SmoothingMode.AntiAlias
-        g.PixelOffsetMode <- Drawing2D.PixelOffsetMode.HighQuality
-        use pen = new Pen(color,float32(Dpi.scaleF 1.75))
-        pen.StartCap <- Drawing2D.LineCap.Round
-        pen.EndCap <- Drawing2D.LineCap.Round
-        pen.LineJoin <- Drawing2D.LineJoin.Round
-        let at x y = PointF(box.X+box.Width*x,box.Y+box.Height*y)
-        g.DrawLines(pen,[|at 0.10f 0.55f;at 0.36f 0.80f;at 0.90f 0.24f|])
-        g.Restore(state)
+    let draw = MenuImages.drawTick
 
 /// Paint every surface explicitly so nested menus never inherit the light system renderer.
 type ThemeMenuRenderer(p:SettingsPalette) =
@@ -236,16 +225,22 @@ type ThemeMenuRenderer(p:SettingsPalette) =
     /// The gutter every themed menu keeps, wide enough for a tab colour swatch, so labels start
     /// at one place from menu to menu.
     static member gutterSize() = Size(Dpi.scale 24,Dpi.scale 16)
+    static member menuFont() =
+        new Font(SystemFonts.MenuFont.FontFamily, (SystemFonts.MenuFont.Size+1.0f) * float32(Dpi.value()) / float32(Dpi.system()))
     override _.OnRenderItemText(e) =
         let isNote = obj.ReferenceEquals(e.Item.Tag,ThemeMenuRenderer.noteTag)
         e.TextColor <- if isNote && not SystemInformation.HighContrast then p.muted else textColor e.Item
         // Keep the shortcut column fixed while bringing every label closer to its glyph.
         let label = e.TextFormat &&& TextFormatFlags.Right = enum<TextFormatFlags>(0)
+        if not label && e.Item.Font.Bold then e.TextFont <- e.ToolStrip.Font
         if label then
             let r = e.TextRectangle
             let inset = Dpi.scale 10 - (if isNote then ThemeMenuRenderer.noteInset else 0)
             let offset =
                 match e.Item.Tag with
+                | :? Font as face ->
+                    e.TextFont <- face
+                    0
                 | :? Image as image ->
                     // Match the leading padding of the text drawn by TextRenderer.
                     let x = r.X-inset+e.Item.Font.Height/6
@@ -414,7 +409,7 @@ module internal PopupToggle =
         popup.Disposed.Add(fun _ -> Application.RemoveMessageFilter filter)
 
 /// A real edit control keeps text selection, paste and the Windows IME inside the menu.
-type private MenuInputHost(model:CmiInput, font:Font, p:SettingsPalette) as this =
+type private MenuInputHost(model:CmiInput, font:Font, p:SettingsPalette, compact:bool) as this =
     inherit ToolStripControlHost(new Panel(BackColor=p.surface))
     let field = this.Control
     let mutable spec = model
@@ -442,10 +437,10 @@ type private MenuInputHost(model:CmiInput, font:Font, p:SettingsPalette) as this
                 TextRenderer.DrawText(e.Graphics,button.Text,font,button.ClientRectangle,p.description,
                                       TextFormatFlags.NoPrefix ||| TextFormatFlags.HorizontalCenter ||| TextFormatFlags.VerticalCenter) }
     let submit = Event<unit>()
-    let inset = Dpi.scale 8
+    let inset = Dpi.scale (if compact then 4 else 8)
     let height = max (Dpi.scale 30) (input.PreferredHeight+Dpi.scale 12)
     let measure text = TextRenderer.MeasureText(text,font).Width
-    let buttonWidth = max (Dpi.scale 42) (measure model.submit+inset)
+    let buttonWidth = max (Dpi.scale (if compact then 34 else 42)) (measure model.submit+inset)
     let width = max (Dpi.scale 196) (measure model.prompt+buttonWidth+inset*4)
     let mutable error = ""
     let errorFlags = TextFormatFlags.NoPrefix ||| TextFormatFlags.WordBreak
@@ -495,6 +490,7 @@ type private MenuInputHost(model:CmiInput, font:Font, p:SettingsPalette) as this
                 if button.Enabled then submit.Trigger())
         button.Click.Add(fun _ -> if not composing then submit.Trigger())
     member _.Submitted = submit.Publish
+    member _.Input = input
     member _.FocusInput() = input.Focus() |> ignore
     member _.UpdateSpec next = spec <- next
     member _.Accept() =
@@ -527,13 +523,32 @@ type ThemedContextMenu(items:List2<ContextMenuItem>,closed:unit -> unit,?ownsFor
         if stackWidth.IsSome then new StackMenuRenderer(palette) :> ThemeMenuRenderer
         else new ThemeMenuRenderer(palette)
     let images = ResizeArray<Bitmap>()
+    let addIcon = lazy (
+        let side = Dpi.scale 16
+        let icon = new Bitmap(side,side)
+        images.Add icon
+        use g = Graphics.FromImage icon
+        let inset = float32 (Dpi.scale 2)
+        let size = float32 side-2.f*inset
+        if not (UiFace.glyph g 0xE710 (RectangleF(inset,inset,size,size)) palette.text) then
+            use pen = new Pen(palette.text,float32 (Dpi.scaleF 1.25))
+            let mid = float32 side/2.f
+            g.DrawLine(pen,inset,mid,inset+size,mid)
+            g.DrawLine(pen,mid,inset,mid,inset+size)
+        icon)
     let inputMenus = Collections.Generic.HashSet<IntPtr>()
     /// What a staying item does, run while the menu is up.
     let staying = Collections.Generic.Dictionary<ToolStripItem,unit -> bool>(HashIdentity.Reference)
+    let liveRows = Collections.Generic.Dictionary<ToolStripItem,unit -> unit>(HashIdentity.Reference)
+    let track (entry:ToolStripMenuItem) update =
+        update()
+        liveRows.[entry] <- update
+        entry.Disposed.Add(fun _ -> liveRows.Remove entry |> ignore; staying.Remove entry |> ignore)
     /// A staying item was chosen: the menus do not close for it.
+    let mutable editing = false
     let mutable keepOpen = false
     let mutable runningChoice = false
-    let font = new Font(SystemFonts.MenuFont.FontFamily, (SystemFonts.MenuFont.Size+1.0f) * float32(Dpi.value()) / float32(Dpi.system()))
+    let font = ThemeMenuRenderer.menuFont()
     let sectionFont = new Font(font.FontFamily,max 8.0f (font.Size-1.0f),font.Style)
     /// The name of a chosen item whose image carries its tick, so it is found at a glance.
     let boldFont = new Font(font,FontStyle.Bold)
@@ -631,31 +646,63 @@ type ThemedContextMenu(items:List2<ContextMenuItem>,closed:unit -> unit,?ownsFor
         let insert index (row:ToolStripItem) =
             if index<target.Count then target.Insert(index,row)
             else target.Add(row) |> ignore
-        for index,item in List.indexed items do
+        let insertEditor index model compact =
+            let host = new MenuInputHost(model,font,palette,compact)
+            host.Input.GotFocus.Add(fun _ -> Threading.Volatile.Write(&editing,true))
+            host.Input.LostFocus.Add(fun _ -> Threading.Volatile.Write(&editing,false))
+            insert index host
+            let menu = host.Owner
+            renderer.TrackInputMenu(menu)
+            // Taking keyboard focus for an edit must leave the owning tab lit.
+            let mutable handle = IntPtr.Zero
+            let register() =
+                handle <- menu.Handle
+                if inputMenus.Add handle then ForegroundOverlays.add handle
+            menu.HandleCreated.Add(fun _ -> register())
+            menu.HandleDestroyed.Add(fun _ ->
+                if inputMenus.Remove handle then ForegroundOverlays.remove handle)
+            if menu.IsHandleCreated then register()
+            staying.[host] <- host.Accept
+            host.Submitted.Add(fun () -> this.runStaying(host,target))
+            host
+        for index,model in List.indexed items do
+            let item = ContextMenuItem.current model
             match item with
             | CmiSeparator ->
                 insert index (new ToolStripSeparator(AutoSize=false,Height=2*Dpi.scale 4+1,Margin=Padding.Empty))
             | CmiSection text ->
                 insert index (new ToolStripSeparator(Text=text,AccessibleName=text,Font=sectionFont,AutoSize=false,
                                                      Height=sectionFont.Height+Dpi.scale 8,Margin=Padding.Empty))
-            | CmiInput model when index<target.Count ->
+            | CmiInput model | CmiAdd model when index<target.Count ->
                 (target.[index] :?> MenuInputHost).UpdateSpec model
-            | CmiInput model ->
-                let host = new MenuInputHost(model,font,palette)
-                insert index host
-                let menu = host.Owner
-                renderer.TrackInputMenu(menu)
-                // Taking keyboard focus for an edit must leave the owning tab lit.
-                let mutable handle = IntPtr.Zero
-                let register() =
-                    handle <- menu.Handle
-                    if inputMenus.Add handle then ForegroundOverlays.add handle
-                menu.HandleCreated.Add(fun _ -> register())
-                menu.HandleDestroyed.Add(fun _ ->
-                    if inputMenus.Remove handle then ForegroundOverlays.remove handle)
-                if menu.IsHandleCreated then register()
-                staying.[host] <- host.Accept
-                host.Submitted.Add(fun () -> this.runStaying(host,target))
+            | CmiInput model -> insertEditor index model false |> ignore
+            | CmiAdd model ->
+                let entry = new ToolStripMenuItem(model.prompt,Image=addIcon.Value,ImageScaling=ToolStripItemImageScaling.None)
+                insert index entry
+                staying.[entry] <- fun () ->
+                    let menu = entry.Owner
+                    let width = menu.Width
+                    let inset = Dpi.scale 6
+                    menu.MinimumSize <- Size(width,menu.MinimumSize.Height)
+                    menu.SuspendLayout()
+                    let host =
+                        try
+                            staying.Remove entry |> ignore
+                            entry.Dispose()
+                            let editor = insertEditor index model true
+                            // The menu adds icon and arrow gutters to the host's
+                            // measured width. Only the panel spans those gutters.
+                            editor.Control.MinimumSize <- Size(max 1 (width-2*inset),0)
+                            editor.Width <- TextRenderer.MeasureText(model.prompt,font,Size.Empty,TextFormatFlags.NoPadding).Width
+                            editor.ControlAlign <- ContentAlignment.MiddleLeft
+                            editor
+                        finally menu.ResumeLayout(true)
+                    // Only after layout does WinForms know the actual icon gutter.
+                    let margin = host.Margin
+                    host.Margin <- Padding(margin.Left+inset-host.Bounds.Left,margin.Top,inset,margin.Bottom)
+                    host.FocusInput()
+                    false
+                entry.Click.Add(fun _ -> this.runStaying(entry,target))
             | CmiNote text ->
                 // Smaller and inset, under the item it is about; the right padding keeps room for the inset.
                 let note = new ToolStripMenuItem(text,Font=sectionFont,Enabled=false,Tag=ThemeMenuRenderer.noteTag,
@@ -667,7 +714,7 @@ type ThemedContextMenu(items:List2<ContextMenuItem>,closed:unit -> unit,?ownsFor
                     | CmiRegular value -> value.text,value.image,value.flags.list,[],Some value.click
                     | CmiDeferred(text,_) -> text,None,[],[],None
                     | CmiPopUp value -> value.text,value.image,[],value.items.list,None
-                    | CmiSeparator | CmiSection _ | CmiNote _ | CmiInput _ -> failwith "Unexpected menu item"
+                    | CmiLive _ | CmiMarkedSubmenu _ | CmiSeparator | CmiSection _ | CmiNote _ | CmiInput _ | CmiAdd _ -> failwith "Unexpected menu item"
                 let parts = text.Split([|'\t'|],2)
                 let entry = new ToolStripMenuItem(parts.[0])
                 insert index entry
@@ -694,9 +741,61 @@ type ThemedContextMenu(items:List2<ContextMenuItem>,closed:unit -> unit,?ownsFor
                     // A tick in a swatch is small: the chosen colour's name is bold as well.
                     if entry.Checked && (wide || beside) then entry.Font <- boldFont)
                 let stays = flags |> List.contains MenuItemFlags.staysOpen
+                // Refresh the open chain in place. Replacing a parent would dismiss
+                // its submenu and lose keyboard selection on every toggle.
+                match model with
+                | CmiLive read ->
+                    // WinForms places its own check to the right of our round icons.
+                    // Give uncoloured choices an equally sized icon in the same gutter.
+                    let plain,tick =
+                        match image with
+                        | Some source when source.bitmap.Width=source.bitmap.Height ->
+                            let other = if entry.Checked then new Bitmap(source.bitmap) else MenuImages.checkedCopy source.bitmap
+                            images.Add other
+                            if entry.Checked then (other :> Image),entry.Image else entry.Image,(other :> Image)
+                        | _ ->
+                            let side = Dpi.scale 16
+                            let blank =
+                                if not (isNull entry.Image) then entry.Image else
+                                let image = new Bitmap(side,side)
+                                images.Add image
+                                image :> Image
+                            let mark = new Bitmap(blank)
+                            images.Add mark
+                            use g = Graphics.FromImage(mark)
+                            let em = float32(MenuTick.size())
+                            let inset = (float32 side-em)/2.f
+                            MenuTick.draw g (RectangleF(inset,inset,em,em)) (if SystemInformation.HighContrast then palette.text else palette.accentText)
+                            blank,(mark :> Image)
+                    entry.ImageScaling <- ToolStripItemImageScaling.None
+                    // WinForms sizes each row and its shortcut column from the item font.
+                    // Keep that measurement stable and change only the painted weight.
+                    if stays then entry.Font <- boldFont
+                    let update() =
+                        let flags = (read()).flags.list
+                        entry.Enabled <- not (List.contains MenuFlags.MF_GRAYED flags || List.contains MenuFlags.MF_DISABLED flags)
+                        entry.Checked <- List.contains MenuFlags.MF_CHECKED flags
+                        let face = if List.contains MenuFlags.MF_DEFAULT flags then boldFont else font
+                        if stays then entry.Tag <- face else entry.Font <- face
+                        entry.Image <- if entry.Checked then tick else plain
+                    track entry update
+                | CmiMarkedSubmenu(_,active,_) ->
+                    let dot = MenuImages.statusDot (if SystemInformation.HighContrast then palette.text else palette.accent)
+                    images.Add dot
+                    let blank = new Bitmap(dot.Width,dot.Height)
+                    images.Add blank
+                    entry.ImageScaling <- ToolStripItemImageScaling.None
+                    track entry (fun () ->
+                        entry.Checked <- active()
+                        entry.Image <- if entry.Checked then dot else blank)
+                | _ -> ()
                 click |> Option.iter(fun run ->
                     if stays then
-                        staying.[entry] <- fun () -> run(); true
+                        staying.[entry] <- fun () ->
+                            run()
+                            if not (liveRows.ContainsKey entry) then true else
+                            for update in liveRows.Values |> Seq.toArray do update()
+                            false
                         entry.Click.Add(fun _ -> this.runStaying(entry,target))
                     else entry.Click.Add(fun _ -> action <- Some run))
                 // Nested deferred menus decode icon previews. Give the pointer time to cross them.
@@ -819,7 +918,8 @@ type ThemedContextMenu(items:List2<ContextMenuItem>,closed:unit -> unit,?ownsFor
                         | name::rest ->
                             items |> List.tryPick(function
                                 | CmiPopUp popup when popup.text=name -> find rest popup.items.list
-                                | CmiDeferred(text,load) when text=name -> find rest (load sources)
+                                | CmiDeferred(text,load)
+                                | CmiMarkedSubmenu(text,_,load) when text=name -> find rest (load sources)
                                 | _ -> None)
                     let rec pathTo (strip:ToolStrip) =
                         match strip with
@@ -831,7 +931,7 @@ type ThemedContextMenu(items:List2<ContextMenuItem>,closed:unit -> unit,?ownsFor
                         owner.SuspendLayout()
                         try
                             let old = target |> Seq.cast<ToolStripItem> |> List.ofSeq
-                            let mutable editors = items |> List.sumBy(function CmiInput _ -> 1 | _ -> 0)
+                            let mutable editors = items |> List.sumBy(function CmiInput _ | CmiAdd _ -> 1 | _ -> 0)
                             for item in old do
                                 if item :? MenuInputHost && editors>0 then editors <- editors-1
                                 else
@@ -843,6 +943,9 @@ type ThemedContextMenu(items:List2<ContextMenuItem>,closed:unit -> unit,?ownsFor
                         owner.PerformLayout())
                 finally for source in sources do source.bitmap.Dispose())
         finally keepOpen <- false
+    member internal _.Editing = Threading.Volatile.Read(&editing)
+    member internal _.StaysOpen item = staying.ContainsKey item
+
     /// Only menus opened explicitly for text entry should take keyboard focus.
     member internal this.FocusInput() =
         this.Items |> Seq.cast<ToolStripItem>

@@ -1625,7 +1625,9 @@ Tags.assign	Przypisz tagi…
 Tags.manage	Zarządzaj tagami…
 Tags.search	Szukaj według tagu…
 Tags.altTab	Zakres Alt+Tab…
-Tags.altTabHelp	Przełączaj się tylko między oknami z tym samym tagiem, aż wybierzesz wszystkie okna lub ponownie uruchomisz WindowTabs.
+Tags.altTabHelp	Przełączaj się między oknami z dowolnym wybranym tagiem lub z wybranej grupy. Aby zresetować zakres, wybierz „Wszystkie okna” lub uruchom ponownie WindowTabs.
+Tags.followScope	Podążaj za zakresem Alt+Tab
+Tags.followScopeHelp	Tryb skupienia uwzględnia wybrane tagi i grupy. Wybranie „Wszystkie okna” kończy tę sesję skupienia.
 Tags.tagHelp	Używaj tagów, aby grupować i znajdować okna bez zmiany grup kart.
 Tags.toggleFocus	Przełącz tryb skupienia
 Tags.toggleHelp	Skup się na bieżącym oknie i jego kartach. Naciśnij ponownie, aby zakończyć.
@@ -1642,7 +1644,7 @@ Tags.extendWindow	Dodaj okno do trybu skupienia
 Tags.extendGroup	Dodaj grupę do trybu skupienia
 Tags.extendTag	Dodaj tag do trybu skupienia…
 Tags.stop	Zakończ tryb skupienia
-Tags.exitHint	Kliknij maskę lub wybierz Wyjdź na pasku skupienia.
+Tags.exitHint	Kliknij przyciemniony obszar, aby wyświetlić pasek skupienia, a następnie wybierz „Wyjdź”.
 Tags.create	Nowy tag…
 Tags.rename	Zmień nazwę tagu…
 Tags.color	Kolor tagu…
@@ -1666,10 +1668,8 @@ Tags.document	Zapamiętaj tę aplikację i tytuł
 Tags.removeRule	Usuń regułę
 Tags.ruleHint	Wpisz szukany tekst. Dopasowanie dowolnej reguły dodaje tag.
 Tags.removeWindow	Usuń tag z tego okna
-Tags.chooseWindows	Wybierz okna…
-Tags.done	Gotowe
 Tags.maskOpacity	Krycie maski (%)
-Tags.maskHelp	Przy 100% tło jest czarne. Kliknij maskę, aby wyjść z trybu skupienia.
+Tags.maskHelp	Przy 100% tło jest czarne. Kliknij przyciemniony obszar, aby wyświetlić pasek skupienia.
 Tags.addFocus	Dodaj do trybu skupienia
 Tags.removeFocus	Usuń z trybu skupienia
 Tags.exit	Wyjdź

@@ -41,8 +41,7 @@ type NotifyIconPlugin() =
                                 match Services.tryGet<IWindowTags>() with
                                 | Some service ->
                                     item (tr Strings.Tags.manage.caption) (fun () -> service.Run(ManageTags IntPtr.Zero))
-                                    if not service.Snapshot.tags.IsEmpty then
-                                        item (WindowTags.altTabMenu service) (fun () -> service.Run ChooseAltTabTag)
+                                    TagMenu.scopeMenu service
                                     if service.Focusing then item (tr Strings.Tags.stop.caption) (fun () -> service.Run EndFocus)
                                     elif not service.Snapshot.tags.IsEmpty then
                                         item (tr Strings.Tags.focusTag.caption) (fun () -> service.Run(ChooseFocusTag false))

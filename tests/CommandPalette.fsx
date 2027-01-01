@@ -283,7 +283,7 @@ let main() =
         // Listed with the tab and group commands, but open a box wherever the user is.
         let anywhere = set ["open-window-switcher";"close-windows";"search-tabs";"switch-groups";"command-palette";"edit-groups";"new-group";"manage-title-colors";"manage-tags";"edit-tags";"search-tags"]
         // Dimmed while there is no workspace or group template to choose.
-        let needsFocusOrTags = set ["alt-tab-scope";"cycle-tag";"show-tag-windows";"minimize-tag-windows";"merge-tag-windows";"focus-tag";"add-to-focus";"peek-focus";"focus-timer";"add-window-to-focus";"add-group-to-focus";"add-tag-to-focus";"end-focus"]
+        let needsFocusOrTags = set ["follow-alt-tab-scope";"alt-tab-scope";"cycle-tag";"show-tag-windows";"minimize-tag-windows";"merge-tag-windows";"focus-tag";"add-to-focus";"peek-focus";"focus-timer";"add-window-to-focus";"add-group-to-focus";"add-tag-to-focus";"end-focus"]
         let needsWorkspace = set ["restore-workspace-named";"delete-workspace";"new-group-from-template";"manage-group-templates"]
         // Open a system dialog and wait on the user: listed, but not run unattended.
         let interactive = set ["custom-tab-color";"change-group-icon";"change-tab-icon";"new-group";"open-system-screenshot";"manage-title-colors"]
@@ -297,6 +297,8 @@ let main() =
             else note withNone (sprintf "%s is dimmed with no tab in front, though it needs none" command.id)
             // These wait on the tab's colour or the group's combined taskbar button.
             if command.id="setting-freehand-similarity" then note (not withTab) "An active tab alone enabled similarity"
+            elif command.id="clear-tab-color" then
+                note (not withTab) "Clear was offered without a manual or remembered color"
             elif needsFocusOrTags.Contains command.id then
                 note (not withTab) (sprintf "%s offered without tags or a focus session" command.id)
             elif command.id.StartsWith "switch-to-tab-" then
@@ -332,14 +334,18 @@ let main() =
             let tag = WindowTags.create "Alpha project" WindowTags.empty
             let mutable state = WindowTags.update tag WindowTags.empty
             let mutable focusing = false
-            let mutable altTabTag = None
+            let mutable scope = []
             let changed = Event<unit>()
             let actions = ResizeArray<TagAction>()
             Services.register<IWindowTags>({new IWindowTags with
                 member _.Snapshot = state
+                member _.ScopeSnapshot() = state,0,Map.empty,[]
+                member _.DesktopSnapshot() = state,Map.empty
                 member _.Dots = false
                 member _.Focusing = focusing
-                member _.AltTabTag = altTabTag
+                member _.AltTabScope = scope
+                member _.ScopeGroups() = []
+                member _.FollowingScope = false
                 member _.CreateAndAssign(_,_) = failwith "Unexpected inline tag edit"
                 member _.FocusChanged = changed.Publish
                 member _.Run action =
@@ -347,7 +353,8 @@ let main() =
                     match action with
                     | StartFocus _ -> focusing <- true
                     | EndFocus -> focusing <- false
-                    | SetAltTabTag id -> altTabTag <- id
+                    | SetAltTabScope value -> scope <- value
+                    | ToggleAltTabSource source -> scope <- WindowTags.toggleScope source scope
                     | _ -> ()})
             let expect id action =
                 note ((Commands.find id).Value.enabled active) (id+" was disabled")
@@ -374,9 +381,10 @@ let main() =
                         "Alt+Tab scope lost its reset row or the tag color"
                     note ((if enabled then all else project).detail="✓") "Alt+Tab scope did not mark the current choice"
                     (if enabled then project else all).run() |> ignore
-                    note (altTabTag=(if enabled then Some tag.tagId else None) && not focusing) "Setting Alt+Tab scope affected focus"
+                    note (scope=(if enabled then [ScopeTag tag.tagId] else []) && not focusing) "Setting Alt+Tab scope affected focus"
                 | _ -> issues.Add "Alt+Tab scope must offer all windows and each tag"
             setScope true
+            expect "follow-alt-tab-scope" ToggleFollowScope
             setScope false
             for id,op in ["cycle-tag",NextTagged; "show-tag-windows",ShowTagged
                           "minimize-tag-windows",MinimizeTagged; "merge-tag-windows",MergeTagged] do
@@ -492,8 +500,9 @@ let main() =
             let options = choicesOf "tab-color" active
             let labels = options |> List.map(fun option -> option.label)
             note (options.Length>=Theme.tabPaletteSize) "Tab color… left out colours of the palette"
-            for label in [Strings.Settings.customTabColor;Strings.Settings.clearTabColor] do
-                note (List.contains (tr label) labels) (sprintf "Tab color… has no %s" (tr label))
+            note (List.contains (tr Strings.Settings.customTabColor) labels) "Tab color… has no custom color"
+            note (List.contains (tr Strings.Settings.clearTabColor) labels=(Commands.find "clear-tab-color").Value.enabled active)
+                "Clear color did not follow the command availability"
             options.Head.run() |> ignore
             settle active
             note (tabColors.ContainsKey active) "A colour picked in Tab color… was not set on the tab"
@@ -719,7 +728,25 @@ let main() =
                 "Clear tab color must mention all three sources of remembered colours"
             note (help.zh.Contains Strings.Common.title.zh && help.zhHant.Contains Strings.Common.title.zhHant)
                 "The Chinese Clear tab color descriptions must include the title"
-            note (not (tabColors.ContainsKey active)) "Clear tab color left the colour")
+            note (not (tabColors.ContainsKey active)) "Clear tab color left the colour"
+            let canClear() = (Commands.find "clear-tab-color").Value.enabled active
+            note (not (canClear())) "Clear stayed enabled after removing all overrides"
+            let original = TabTitleColors.rules()
+            try
+                let title = TabTitleColors.titleOf active
+                api.setValue("tabTitleColors",box (TitleColors.setPart original title (Some(PaletteColor 2))))
+                let options = choicesOf "tab-color" active
+                note (options |> List.exists(fun item -> item.shortcutKey=Some "remember-title-part-color" && item.detail="✓"))
+                    "Expected a matching title pattern"
+                note (not (canClear()) && not (options |> List.exists(fun item -> item.label=tr Strings.Settings.clearTabColor)))
+                    "A title pattern alone offered a Clear action that cannot remove it"
+                TabTitleColors.save title (Some(PaletteColor 3))
+                note (canClear()) "An exact override on top of a pattern disabled Clear"
+                runDone "clear-tab-color" active
+                settle active
+                note (not (canClear()) && (TitleColors.matchingPart (TabTitleColors.rules()) title).IsSome)
+                    "Clearing an exact override also removed the title pattern"
+            finally api.setValue("tabTitleColors",box original))
         commandsRun.Add "custom-tab-color" |> ignore
         commandsRun.Add "change-tab-icon" |> ignore
         attempt "tab-icon" (fun () ->

@@ -1625,7 +1625,9 @@ Tags.assign	Tetapkan tag…
 Tags.manage	Kelola tag…
 Tags.search	Cari berdasarkan tag…
 Tags.altTab	Cakupan Alt+Tab…
-Tags.altTabHelp	Beralih hanya di antara jendela dengan tag yang sama hingga Anda memilih semua jendela atau memulai ulang WindowTabs.
+Tags.altTabHelp	Beralih antarjendela yang termasuk dalam salah satu tag atau grup yang dipilih. Pilih “Semua jendela” atau mulai ulang WindowTabs untuk mengatur ulang cakupan.
+Tags.followScope	Ikuti cakupan Alt+Tab
+Tags.followScopeHelp	Mode fokus mengikuti tag dan grup yang dipilih. Memilih “Semua jendela” mengakhiri sesi fokus ini.
 Tags.tagHelp	Gunakan tag untuk mengelompokkan dan menemukan jendela tanpa mengubah grup tabnya.
 Tags.toggleFocus	Aktifkan atau nonaktifkan mode fokus
 Tags.toggleHelp	Fokus pada jendela saat ini dan tabnya. Tekan lagi untuk keluar.
@@ -1642,7 +1644,7 @@ Tags.extendWindow	Tambahkan jendela ke fokus
 Tags.extendGroup	Tambahkan grup ke fokus
 Tags.extendTag	Tambahkan tag ke fokus…
 Tags.stop	Keluar dari mode fokus
-Tags.exitHint	Klik penutup atau pilih Keluar di bilah fokus.
+Tags.exitHint	Klik area gelap untuk menampilkan bilah fokus, lalu pilih “Keluar”.
 Tags.create	Tag baru…
 Tags.rename	Ganti nama tag…
 Tags.color	Warna tag…
@@ -1666,10 +1668,8 @@ Tags.document	Ingat aplikasi dan judul ini
 Tags.removeRule	Hapus aturan
 Tags.ruleHint	Masukkan teks yang dicari. Tag ditambahkan jika ada aturan yang cocok.
 Tags.removeWindow	Hapus tag dari jendela ini
-Tags.chooseWindows	Pilih jendela…
-Tags.done	Selesai
 Tags.maskOpacity	Opasitas penutup (%)
-Tags.maskHelp	Pada 100%, latar belakang menjadi hitam. Klik penutup untuk keluar dari mode fokus.
+Tags.maskHelp	Pada 100%, latar belakang menjadi hitam. Klik area gelap untuk menampilkan bilah fokus.
 Tags.addFocus	Tambahkan ke fokus
 Tags.removeFocus	Hapus dari fokus
 Tags.exit	Keluar

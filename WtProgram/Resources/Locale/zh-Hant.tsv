@@ -1625,7 +1625,9 @@ Tags.assign	新增或移除標記…
 Tags.manage	管理標記…
 Tags.search	依標記搜尋…
 Tags.altTab	Alt+Tab 範圍…
-Tags.altTabHelp	使用 WindowTabs 在具有相同標記的視窗間切換，直到選回「全部視窗」或重新啟動 WindowTabs。
+Tags.altTabHelp	在符合任一所選標記或群組的視窗間切換。選回「全部視窗」或重新啟動 WindowTabs 即可重設。
+Tags.followScope	跟隨 Alt+Tab 範圍
+Tags.followScopeHelp	專注模式會隨所選標記和群組同步更新。選回「全部視窗」會結束本次專注。
 Tags.tagHelp	使用標記將視窗分組和搜尋，保留原有的分頁群組。
 Tags.toggleFocus	切換專注模式
 Tags.toggleHelp	專注於目前視窗及同組分頁，再按一次即可退出。
@@ -1642,7 +1644,7 @@ Tags.extendWindow	將視窗加入專注範圍
 Tags.extendGroup	將群組加入專注範圍
 Tags.extendTag	將標記加入專注範圍…
 Tags.stop	結束專注模式
-Tags.exitHint	點選遮罩或浮動列上的「結束」即可結束專注。
+Tags.exitHint	點選遮罩顯示專注浮動列，再選擇「結束」。
 Tags.create	新增標記…
 Tags.rename	重新命名標記…
 Tags.color	標記色彩…
@@ -1666,10 +1668,8 @@ Tags.document	記住此應用程式和視窗標題
 Tags.removeRule	移除規則
 Tags.ruleHint	輸入要比對的文字。符合任一規則即自動加上標記。
 Tags.removeWindow	從此視窗移除標記
-Tags.chooseWindows	選擇視窗…
-Tags.done	完成
 Tags.maskOpacity	遮罩深度 (%)
-Tags.maskHelp	100% 為全黑。點選遮罩即可結束專注。
+Tags.maskHelp	設為 100% 時背景全黑。點選遮罩可顯示專注浮動列。
 Tags.addFocus	加入專注範圍
 Tags.removeFocus	移出專注範圍
 Tags.exit	結束

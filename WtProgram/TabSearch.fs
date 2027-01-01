@@ -702,6 +702,14 @@ type TabSearchForm(tabs:TabSearchEntry list, group:IntPtr list, ?settings:ISetti
                     let s = float32(Dpi.scaleF 3.5)
                     use pen = new Pen(ink,float32(Dpi.scaleF 1.4),StartCap=Drawing2D.LineCap.Round,EndCap=Drawing2D.LineCap.Round,LineJoin=Drawing2D.LineJoin.Round)
                     g.DrawLines(pen,[|PointF(cx+s/2.0f,cy-s);PointF(cx-s/2.0f,cy);PointF(cx+s/2.0f,cy+s)|]) }
+    let escapeButton =
+        { new SettingsActionButton(Name="palette-escape",Kind=SettingsButtonKind.Subtle,Text="Esc",Font=keyFont,
+                                   AccessibleName=tr Strings.MouseGestures.back,AccessibleDescription="Esc",
+                                   TabStop=false,Visible=false,Cursor=Cursors.Hand,Bounds=keyCap 0 "Esc",
+                                   Anchor=(AnchorStyles.Top ||| AnchorStyles.Right)) with
+            override this.OnPaint(e) =
+                base.OnPaint(e)
+                KeyCaps.outline e.Graphics this.ClientRectangle palette }
     /// The chosen row, once the list below is made.
     let mutable chosenRow : unit -> obj = fun () -> null
     /// Choice row numbers start at one again. Never pass them to the underlying page.
@@ -748,19 +756,18 @@ type TabSearchForm(tabs:TabSearchEntry list, group:IntPtr list, ?settings:ISetti
                             TagDot.draw g p.surface 0.0 (Rectangle(left,(scopeHeight-size)/2,size,size)) color
                             left+size+gap
                         | _ -> left
-                    let cap = keyCap 0 "Esc"
-                    let key = Rectangle(this.ClientSize.Width-cap.Width-Dpi.scale 4,cap.Y,cap.Width,cap.Height)
-                    let edge = match tagAdd with Some button when button.Visible -> button.Left | _ -> key.Left
+                    let edge = match tagAdd with Some button when button.Visible -> button.Left | _ -> escapeButton.Left
                     let bounds = Rectangle(left,0,max 0 (edge-gap-left),scopeHeight)
                     TextRenderer.DrawText(g,caption,SettingsUi.defaultBodyFont(),bounds,p.text,
                                           TextFormatFlags.NoPrefix ||| TextFormatFlags.VerticalCenter ||| TextFormatFlags.SingleLine ||| TextFormatFlags.EndEllipsis)
-                    drawKey key "Esc"
-                match choices,tagQuery,tagSearch with
-                | (caption,_,_,_)::_,_,_ -> drawBack caption
-                | [],TagSearch.Filter(ids,_),Some index ->
+                match tagSection,choices,tagQuery,tagSearch with
+                | Members _,[(caption,rows,_,_);_],_,_ ->
+                    drawBack (sprintf "%s (%d)" caption rows.Length)
+                | _,(caption,_,_,_)::_,_,_ -> drawBack caption
+                | _,[],TagSearch.Filter(ids,_),Some index ->
                     let names = index.Names ids |> String.concat " + "
                     drawBack (names+"   ·   "+tr (Strings.TabSearch.windows matchingCount))
-                | [],TagSearch.Ordinary,_ ->
+                | _,[],TagSearch.Ordinary,_ ->
                     let placed,outline,key = segments()
                     use frame = rounded outline 8
                     use border = new Pen(p.border)
@@ -891,7 +898,7 @@ type TabSearchForm(tabs:TabSearchEntry list, group:IntPtr list, ?settings:ISetti
           yield programColumn
           if tagEditor.IsSome then yield TreeListColumn("",60,ActionColumn,Overlay=true) ]
     let list = new SettingsTreeList(columns,
-                                    ShowHeader=false,ShowExpanders=false,ExpandOnDoubleClick=tagEditor.IsSome,
+                                    ShowHeader=false,ShowExpanders=false,ClickableRows=true,ExpandOnDoubleClick=tagEditor.IsSome,
                                     RowHeight=rowHeight,IconSize=TabSearchMetrics.iconSize,TabStop=false,KeepScrollRoom=true,
                                     ScrollBarWidth=padding-1,ShowTruncatedNameTip=(scope<>GroupScope),
                                     BackColor=palette.surface,ForeColor=palette.text,
@@ -902,8 +909,7 @@ type TabSearchForm(tabs:TabSearchEntry list, group:IntPtr list, ?settings:ISetti
         chosenRow <- fun () -> box list.SelectedItem
         if tagEditor.IsSome then
             list.ActionIconSize <- Some 16
-            list.GlyphTips <- Map.ofList [EditGlyph,tr Strings.Common.edit;DeleteGlyph,tr Strings.Tags.delete
-                                          RemoveGlyph,tr Strings.Tags.removeWindow;AddGlyph,tr Strings.Tags.add]
+            list.GlyphTips <- Map.ofList [RemoveGlyph,tr Strings.Tags.removeWindow;AddGlyph,tr Strings.Tags.add]
     let empty = new Label(Dock=DockStyle.Fill,TextAlign=ContentAlignment.MiddleCenter,Visible=false,
                           Font=SettingsUi.defaultBodyFont(),BackColor=palette.surface,ForeColor=palette.muted,
                           Text=tr Strings.TabSearch.noMatches)
@@ -1068,7 +1074,7 @@ type TabSearchForm(tabs:TabSearchEntry list, group:IntPtr list, ?settings:ISetti
             label |> Option.iter(fun text ->
                 button.Text <- "+  "+text.TrimEnd('…')
                 button.AccessibleName <- text
-                let right = scopeLine.ClientSize.Width-(keyCap 0 "Esc").Width-Dpi.scale 14
+                let right = escapeButton.Left-Dpi.scale 10
                 let size = Dpi.scale 28
                 let width = min (max size (right/2)) (TextRenderer.MeasureText(button.Text,button.Font).Width+Dpi.scale 20)
                 button.SetBounds(right-width,(scopeHeight-size)/2,width,size))
@@ -1079,7 +1085,9 @@ type TabSearchForm(tabs:TabSearchEntry list, group:IntPtr list, ?settings:ISetti
             | TagSearch.Filter _ -> scopeHeight
             | TagSearch.Ordinary -> if windows || scopes.Length>1 || not choices.IsEmpty || asking.IsSome then scopeHeight else 0
         if scopeLine.Height<>lineHeight then scopeLine.Height <- lineHeight
-        backButton.Visible <- lineHeight>0 && (not choices.IsEmpty || filteringTags())
+        let showBack = lineHeight>0 && (not choices.IsEmpty || filteringTags())
+        backButton.Visible <- showBack
+        escapeButton.Visible <- showBack
         if tagQuery<>previousQuery then scopeLine.Invalidate()
         let query =
             match tagQuery with
@@ -1469,6 +1477,7 @@ type TabSearchForm(tabs:TabSearchEntry list, group:IntPtr list, ?settings:ISetti
                 else option.windows |> List.iter (editor.removeMember id)
                 let next,pick = choiceRows (editor.members id adding)
                 choices <- (caption,next,pick,query)::rest
+                scopeLine.Invalidate()
                 apply()
                 releaseChoices rows
                 if list.Roots.Count>0 && at>=0 then
@@ -1878,10 +1887,9 @@ type TabSearchForm(tabs:TabSearchEntry list, group:IntPtr list, ?settings:ISetti
         input.TextChanged.Add(fun _ -> apply())
         // Tab would otherwise move the focus; here it goes round the scopes.
         input.PreviewKeyDown.Add(fun e -> if e.KeyCode=Keys.Tab then e.IsInputKey <- true)
-        // A segment picks its scope; the key cap switches, as the key does. Under a command's
-        // choices the line is the way back.
+        // Titles and blank space are passive. Only a scope or its Tab hint can switch pages.
         let pointed (point:Point) =
-            if tagQuery<>TagSearch.Ordinary then None else
+            if not choices.IsEmpty || scopes.Length<2 || tagQuery<>TagSearch.Ordinary then None else
             let placed,_,key = segments()
             match placed |> List.tryFind(fun (_,bounds) -> bounds.Contains point) with
             | Some(target,_) -> Some target
@@ -1890,26 +1898,30 @@ type TabSearchForm(tabs:TabSearchEntry list, group:IntPtr list, ?settings:ISetti
                 Some scopes.[(index+1)%scopes.Length]
             | None -> None
         scopeLine.MouseMove.Add(fun e ->
-            let target = if choices.IsEmpty && scopes.Length>1 then pointed e.Location else None
-            scopeLine.Cursor <- if target.IsSome || not choices.IsEmpty || filteringTags() then Cursors.Hand else Cursors.Default
+            let target = pointed e.Location
+            scopeLine.Cursor <- if target.IsSome then Cursors.Hand else Cursors.Default
             if target<>hovered then
                 hovered <- target
                 scopeLine.Invalidate())
-        scopeLine.MouseLeave.Add(fun _ -> if hovered.IsSome then hovered <- None; scopeLine.Invalidate())
+        scopeLine.MouseLeave.Add(fun _ ->
+            scopeLine.Cursor <- Cursors.Default
+            if hovered.IsSome then hovered <- None; scopeLine.Invalidate())
         let goBack() =
             if filteringTags() then keyDown (KeyEventArgs(Keys.Escape))
             elif not choices.IsEmpty then pop()
         scopeLine.Controls.Add backButton
+        escapeButton.Left <- scopeLine.ClientSize.Width-escapeButton.Width-Dpi.scale 4
+        scopeLine.Controls.Add escapeButton
         tagAdd |> Option.iter(fun button ->
             scopeLine.Controls.Add button
             button.Click.Add(fun _ -> addTagOrWindow()))
         backButton.Click.Add(fun _ -> goBack())
+        escapeButton.Click.Add(fun _ -> goBack())
         scopeLine.MouseClick.Add(fun e ->
             if e.Button=MouseButtons.Left then
-                if backButton.Visible then goBack()
-                else
-                    pointed e.Location |> Option.iter setScope
-                    input.Focus() |> ignore)
+                pointed e.Location |> Option.iter(fun target ->
+                    setScope target
+                    input.Focus() |> ignore))
         input.KeyDown.Add(fun e -> keyDown e)
         // Clicking a row focuses the list; keep the keys working there and go back to typing.
         list.KeyDown.Add(fun e ->

@@ -1625,7 +1625,9 @@ Tags.assign	태그 지정…
 Tags.manage	태그 관리…
 Tags.search	태그로 검색…
 Tags.altTab	Alt+Tab 범위…
-Tags.altTabHelp	모든 창을 선택하거나 WindowTabs를 다시 시작할 때까지 같은 태그가 있는 창 사이에서만 전환합니다.
+Tags.altTabHelp	선택한 태그 또는 그룹 중 하나에 속한 창 사이를 전환합니다. 초기화하려면 ‘모든 창’을 선택하거나 WindowTabs를 다시 시작하세요.
+Tags.followScope	Alt+Tab 범위 따르기
+Tags.followScopeHelp	선택한 태그와 그룹에 따라 집중 모드를 업데이트합니다. ‘모든 창’을 선택하면 이번 집중 세션이 끝납니다.
 Tags.tagHelp	태그를 사용하면 탭 그룹을 변경하지 않고 창을 묶고 찾을 수 있습니다.
 Tags.toggleFocus	집중 모드 전환
 Tags.toggleHelp	현재 창과 같은 그룹의 탭에 집중합니다. 다시 누르면 종료됩니다.
@@ -1642,7 +1644,7 @@ Tags.extendWindow	집중 대상에 창 추가
 Tags.extendGroup	집중 대상에 그룹 추가
 Tags.extendTag	집중 대상에 태그 추가…
 Tags.stop	집중 모드 종료
-Tags.exitHint	마스크를 클릭하거나 집중 도구 모음에서 종료를 선택하세요.
+Tags.exitHint	어두운 부분을 클릭하여 집중 표시줄을 열고 ‘종료’를 선택하세요.
 Tags.create	새 태그…
 Tags.rename	태그 이름 바꾸기…
 Tags.color	태그 색상…
@@ -1666,10 +1668,8 @@ Tags.document	이 앱과 제목 기억
 Tags.removeRule	규칙 제거
 Tags.ruleHint	찾을 텍스트를 입력하세요. 규칙 하나라도 일치하면 태그가 추가됩니다.
 Tags.removeWindow	이 창에서 태그 제거
-Tags.chooseWindows	창 선택…
-Tags.done	완료
 Tags.maskOpacity	마스크 불투명도 (%)
-Tags.maskHelp	100%로 설정하면 배경이 검게 변합니다. 마스크를 클릭하면 집중 모드가 종료됩니다.
+Tags.maskHelp	100%로 설정하면 배경이 검게 변합니다. 마스크를 클릭하면 집중 표시줄이 나타납니다.
 Tags.addFocus	집중 대상에 추가
 Tags.removeFocus	집중 대상에서 제거
 Tags.exit	종료

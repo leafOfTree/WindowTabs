@@ -137,6 +137,7 @@ type FocusMode(readFrames:Set<IntPtr> option -> FocusFrame list, identify:IntPtr
     let mutable masked = false
     let mutable active = false
     let mutable primaryTarget = IntPtr.Zero
+    let mutable selectedHandles = Set.empty
     let same hwnd stamp = currentStamp hwnd=stamp
     let members() = parts |> List.collect(fun part -> part.stamped |> List.map fst) |> List.distinct
     let prune keep selections =
@@ -185,6 +186,7 @@ type FocusMode(readFrames:Set<IntPtr> option -> FocusFrame list, identify:IntPtr
         if active then
             Threading.Volatile.Write(&active,false)
             parts <- []
+            selectedHandles <- Set.empty
             try
                 clearShade()
                 if not altered.IsEmpty then
@@ -199,13 +201,14 @@ type FocusMode(readFrames:Set<IntPtr> option -> FocusFrame list, identify:IntPtr
                 altered <- Map.empty
                 changed.Trigger()
 
-    member private this.Apply(selections,primary,minimize,frames) =
+    member private this.Apply(selections,primary,minimize,frames,?activate:bool) =
         parts <- selections
         primaryTarget <- primary
         let targets = members() |> Set.ofList
         let selected = frames |> List.choose(fun frame ->
             if List.contains primary frame.handles then Some(frame,primary)
             else frame.handles |> List.tryFind targets.Contains |> Option.map(fun hwnd -> frame,hwnd))
+        selectedHandles <- selected |> List.collect(fun (frame,_) -> frame.handles) |> Set.ofList
         Threading.Volatile.Write(&active,true)
         try
             if minimize then clearShade()
@@ -213,7 +216,7 @@ type FocusMode(readFrames:Set<IntPtr> option -> FocusFrame list, identify:IntPtr
                 masked <- true
                 // Raise the existing layers over any deselected windows, then present only
                 // the new union. The mask never submits a change for a background window.
-                let visible = selected |> List.collect(fun (frame,_) -> frame.handles) |> Set.ofList
+                let visible = selectedHandles
                 let all = frames |> List.collect(fun frame -> frame.handles) |> Set.ofList
                 setMask (Some {requested=selected |> List.map snd |> Set.ofList
                                selected=visible; others=Set.difference all visible})
@@ -224,7 +227,7 @@ type FocusMode(readFrames:Set<IntPtr> option -> FocusFrame list, identify:IntPtr
             for frame,hwnd in List.rev selected do
                 if hwnd<>primary then frame.present false hwnd
             selected |> List.tryFind(fun (_,hwnd) -> hwnd=primary)
-            |> Option.iter(fun (frame,hwnd) -> frame.present true hwnd)
+            |> Option.iter(fun (frame,hwnd) -> frame.present (defaultArg activate true) hwnd)
             changed.Trigger()
         with _ ->
             this.Stop()
@@ -248,6 +251,25 @@ type FocusMode(readFrames:Set<IntPtr> option -> FocusFrame list, identify:IntPtr
             else current @ [part]
         this.Apply(next,fst requested.Head,minimize,frames)
         true
+
+    /// Publish a complete union in one pass. Repeated notifications and native
+    /// Z-order changes must not bring a window over the open switcher or restart a timer.
+    member this.Follow(sources:(FocusTarget * IntPtr list) list,frames:FocusFrame list,minimize:bool) =
+        let next =
+            sources |> List.choose(fun (source,windows) ->
+                let stamped = windows |> List.distinct |> List.choose(fun hwnd -> identify hwnd |> Option.map(fun stamp -> hwnd,stamp))
+                if stamped.IsEmpty then None else Some {source=source;stamped=stamped})
+        let signature = List.map(fun part -> part.source,Set.ofList part.stamped)
+        match next with
+        | [] -> false
+        | _ ->
+            let targets = next |> List.collect(fun part -> List.map fst part.stamped) |> Set.ofList
+            let visible = frames |> List.filter(fun frame -> List.exists targets.Contains frame.handles)
+                                 |> List.collect(fun frame -> frame.handles) |> Set.ofList
+            if signature next<>signature parts || visible<>selectedHandles then
+                let primary = if targets.Contains primaryTarget && active then primaryTarget else fst next.Head.stamped.Head
+                this.Apply(next,primary,minimize,frames,activate=false)
+            true
 
     member private this.Reconcile(selections,minimize) =
         let frames = readFrames None

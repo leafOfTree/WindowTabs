@@ -92,7 +92,8 @@ selected tag and filter, including after a live color change. Color changes must
 open tabs immediately and survive Esc, dismissal and reopening. It also checks
 the unified tag list, repeated additions, member removal, expanded tag search
 and removal on an inactive tab. It opens the switcher's context menu in all
-four views, edits a scoped selection, cancels drafts, creates a tag from a
+four views, checks that tag dots refresh and omit the active scope,
+compares the scope menus, cancels inline input, creates a tag from a
 temporary mouse switcher and checks that deleting it restores normal Alt+Tab.
 It checks that a left or right click on a tag dot reaches the tab, verifies each
 monitor's mask and native stacking order, and adds and removes overlapping
@@ -114,11 +115,18 @@ so it cannot minimize unrelated applications.
 
 TagsAndFocus also checks the session-only Alt+Tab scope, including temporary
 keyboard replacement, automatic rules, manual exclusions, empty tags,
-independent focus sessions, mixed groups and reset on deletion. It holds
-Enter across picker and controller changes and checks that losing the last
-target leaves existing memberships intact. PopupRendering checks forward
-and reverse navigation, search in all four styles, unrestricted mouse
-gestures, candidate eligibility and loss of an automatic tag before Alt release.
+overlapping tags and groups, optional focus following, title changes in
+background windows, mask clicks and reset on deletion. The menu tests verify
+that long group names leave room for counts, unavailable groups stay hidden
+unless selected, and single-window scopes remain selectable. Header tests
+cover same-color tags, interleaved groups, narrow layouts and native menu
+text rendering. They compare group icons with the menu artwork at four
+DPI settings and check the position of each group symbol. All four views
+must refresh without replacing the popup or shifting its rows. Holding Enter during a refresh must toggle a tag only once.
+
+PopupRendering checks forward and reverse navigation, search in all four
+styles, unrestricted mouse gestures, candidate eligibility and loss of an
+automatic tag before Alt release.
 
 TabShadow compares tabs with zero to three tag dots at several scales,
 widths and dock positions. It verifies that the dots stay in one column,

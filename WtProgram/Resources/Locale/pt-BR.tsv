@@ -1625,7 +1625,9 @@ Tags.assign	Atribuir tags…
 Tags.manage	Gerenciar tags…
 Tags.search	Pesquisar por tag…
 Tags.altTab	Escopo de Alt+Tab…
-Tags.altTabHelp	Alterne apenas entre janelas com a mesma tag até escolher todas as janelas ou reiniciar o WindowTabs.
+Tags.altTabHelp	Alterne entre as janelas de qualquer tag ou grupo selecionado. Escolha “Todas as janelas” ou reinicie o WindowTabs para redefinir o escopo.
+Tags.followScope	Seguir o escopo de Alt+Tab
+Tags.followScopeHelp	O modo de foco acompanha as tags e os grupos selecionados. “Todas as janelas” encerra esta sessão de foco.
 Tags.tagHelp	Use tags para agrupar e localizar janelas sem alterar os grupos de abas.
 Tags.toggleFocus	Alternar modo de foco
 Tags.toggleHelp	Coloque a janela atual e suas abas em foco. Pressione de novo para sair.
@@ -1642,7 +1644,7 @@ Tags.extendWindow	Adicionar janela ao foco
 Tags.extendGroup	Adicionar grupo ao foco
 Tags.extendTag	Adicionar tag ao foco…
 Tags.stop	Sair do modo de foco
-Tags.exitHint	Clique na máscara ou escolha Sair na barra de foco.
+Tags.exitHint	Clique na área escurecida para mostrar a barra de foco e escolha “Sair”.
 Tags.create	Nova tag…
 Tags.rename	Renomear tag…
 Tags.color	Cor da tag…
@@ -1666,10 +1668,8 @@ Tags.document	Lembrar deste aplicativo e título
 Tags.removeRule	Remover regra
 Tags.ruleHint	Digite o texto a procurar. Se alguma regra corresponder, a tag será adicionada.
 Tags.removeWindow	Remover a tag desta janela
-Tags.chooseWindows	Escolher janelas…
-Tags.done	Concluído
 Tags.maskOpacity	Opacidade da máscara (%)
-Tags.maskHelp	Com 100%, o fundo fica preto. Clique na máscara para sair do modo de foco.
+Tags.maskHelp	Com 100%, o fundo fica preto. Clique na área escurecida para mostrar a barra de foco.
 Tags.addFocus	Adicionar ao foco
 Tags.removeFocus	Remover do foco
 Tags.exit	Sair

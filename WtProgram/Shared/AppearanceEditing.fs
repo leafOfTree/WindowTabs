@@ -281,6 +281,12 @@ module TabTitleColors =
     /// A colour chosen for a tab: its title's own too, while the title remembers one.
     let chosen title color = if remembered title then save title (Some color)
 
+module TabColorActions =
+    /// A substring rule or an automatic palette alone survives Clear color.
+    let canClear tabs remembersApp remembersTitle remembersGroup =
+        remembersApp || remembersTitle || remembersGroup ||
+        (tabs |> List.exists(Services.program.getTabColorOverride >> Option.isSome))
+
 /// Where an app's tabs were dragged to along their row, in `appTabPositions` by its program's
 /// path as a share of the width left beside them: a new group of the app starts there.
 module AppTabPositions =
