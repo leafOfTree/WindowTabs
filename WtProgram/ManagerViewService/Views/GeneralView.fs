@@ -6,7 +6,13 @@ type GeneralView() =
     let panel,table = SettingsUi.page()
     do
         let startup = SettingsUi.sectionCard table (tr Strings.General.startup)
-        SettingsBindings.toggleRow startup "launch-at-sign-in"
+        let launch = SettingsCatalog.find "launch-at-sign-in"
+        match launch.binding with
+        | SystemPage _ ->
+            let button = SettingsUi.button (tr Strings.WindowsCommands.startupApps)
+            button.Click.Add(fun _ -> SettingRows.run launch |> ignore)
+            SettingsUi.settingRow startup launch.id button
+        | _ -> SettingsBindings.toggleRow startup launch.id
         SettingsBindings.choiceRow startup "restore-session" |> ignore
         let behaviour = SettingsUi.sectionCard table (tr Strings.General.tabBehavior)
         SettingsBindings.toggleRow behaviour "dim-inactive-groups"

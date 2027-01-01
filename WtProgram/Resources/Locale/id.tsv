@@ -63,6 +63,7 @@ Updates.saveOnly	Unduh saja
 Updates.save	Unduh file
 Updates.downloaded	Unduhan selesai
 Updates.saved	Unduh lagi
+Updates.store	Dapatkan pembaruan di Microsoft Store
 Updates.title	Pembaruan WindowTabs
 Updates.available	Pembaruan tersedia
 Updates.check	Periksa sekarang
@@ -634,7 +635,7 @@ General.exported	Pengaturan telah diekspor.
 General.reset	Atur ulang…
 General.resetConfirm	Atur ulang
 General.resetTitle	Atur ulang pengaturan
-General.resetMessage	Reset pengaturan dan mulai ulang WindowTabs? Cadangan akan dibuat terlebih dahulu agar dapat Anda impor nanti.\n\nMenghapus “Aturan aplikasi” juga menghapus gestur dan perintah khusus. Menghapus “Ruang kerja” juga menghapus templat grup dan sesi terakhir yang disimpan.
+General.resetMessage	Reset pengaturan dan mulai ulang WindowTabs? Cadangan akan dibuat terlebih dahulu agar dapat Anda impor nanti.\n\nMenghapus “Aturan aplikasi” juga menghapus gestur, perintah khusus, serta tag beserta aturan, pintasan, dan penetapannya ke jendela. Menghapus “Ruang kerja” juga menghapus templat grup dan sesi terakhir yang disimpan.
 General.resetAlsoClear	Hapus juga:
 General.importTitle	Impor pengaturan
 General.notSettingsFile	File ini tidak berisi pengaturan WindowTabs.

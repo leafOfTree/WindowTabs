@@ -185,6 +185,47 @@ let main() =
         // Focusing Shell_TrayWnd while Idle must not delay a normal taskbar click as MaybeBulkRestore.
         check (state.observeProxyCommand(p1, false, trayHwnd) = SingleClick) "Taskbar focus while Idle should remain SingleClick"
         check (state.observeProxyCommand(p1, false, desktopHwnd) = MaybeBulkRestore) "Desktop surface focus while Idle should defer as MaybeBulkRestore"
+        state.notifyWinD w1
+        state.notifyWinD desktopHwnd
+        state.observeForeground w2
+        check (fst (state.savedRestoreSnapshot())=w1) "An intermediate shell activation cancelled the restore"
+        state.notifyUserActivated(restoreOnly=true)
+        check (state.savedRestoreSnapshot()=(IntPtr.Zero,[]) && state.isBulkRestoring() &&
+               not (state.isBulkRestoring(foreground=w1)))
+            "Explicit user input left the old focus target or lost shell retry protection"
+    do
+        // Hold a real cross-thread placement until the calling STA has returned.
+        use ready = new Threading.ManualResetEventSlim()
+        use entered = new Threading.ManualResetEventSlim()
+        use release = new Threading.ManualResetEventSlim()
+        use finished = new Threading.ManualResetEventSlim()
+        let mutable target = IntPtr.Zero
+        let mutable armed = 0
+        let owner = Threading.Thread(Threading.ThreadStart(fun () ->
+            use window = {new System.Windows.Forms.Form() with
+                             override this.WndProc(msg) =
+                                 if msg.Msg=WindowMessages.WM_WINDOWPOSCHANGING && Threading.Interlocked.Exchange(&armed,0)=1 then
+                                     entered.Set()
+                                     release.Wait(5000) |> ignore
+                                 base.WndProc(&msg)}
+            window.Shown.Add(fun _ -> target <- window.Handle; ready.Set())
+            System.Windows.Forms.Application.Run window))
+        owner.IsBackground <- true
+        owner.SetApartmentState(Threading.ApartmentState.STA)
+        owner.Start()
+        try
+            check (ready.Wait(5000)) "The slow restore target did not open"
+            use other = new System.Windows.Forms.Form()
+            other.Show()
+            Threading.Interlocked.Exchange(&armed,1) |> ignore
+            ShowDesktopCoordinator.restoreOrder (fun () -> true) [target] finished.Set
+            check (entered.Wait(5000) && not finished.IsSet) "Bulk placement blocked the calling STA or skipped its target"
+            release.Set()
+            check (finished.Wait(5000)) "Bulk placement did not complete after its target responded"
+        finally
+            release.Set()
+            if target<>IntPtr.Zero then WinUserApi.PostMessage(target,WindowMessages.WM_CLOSE,0n,0n) |> ignore
+            owner.Join(5000) |> ignore
     let changes = ResizeArray<IntPtr * bool>()
     let mutable shell = IntPtr(1)
     let visibility = TaskbarVisibility(changes.Add,shellIdentity=(fun () -> shell))

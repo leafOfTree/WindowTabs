@@ -331,6 +331,7 @@ module Strings =
 
     /// Tray icon menu.
     module Updates =
+        let store = loc "Updates.store"
         let prereleases =
             loc "Updates.prereleases"
         let prereleaseHint =
@@ -2938,6 +2939,7 @@ module Strings =
             |]
 
     module WindowsCommands =
+        let startupApps = loc "WindowsCommands.groups.24"
         let quickAdd = loc "WindowsCommands.quickAdd"
         let find = loc "WindowsCommands.find"
         let private entry target args text = target,args,text
@@ -2987,8 +2989,7 @@ module Strings =
                        (loc "WindowsCommands.groups.22")
                    entry "ms-settings:network-status" ""
                        (loc "WindowsCommands.groups.23")
-                   entry "ms-settings:startupapps" ""
-                       (loc "WindowsCommands.groups.24")
+                   entry "ms-settings:startupapps" "" startupApps
                    entry "ms-settings:appsfeatures" ""
                        (loc "WindowsCommands.groups.25")
                    entry "ms-settings:windowsupdate" ""

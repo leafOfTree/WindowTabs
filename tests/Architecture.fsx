@@ -69,6 +69,25 @@ let main() =
     check (Strings.Common.save = inlineSave && Strings.Common.save = dynamicSave) "LocalizedText equality should compare translations across Key, Inline and Dynamic"
     check (Strings.Common.save.GetHashCode() = inlineSave.GetHashCode() && Strings.Common.save.GetHashCode() = dynamicSave.GetHashCode()) "LocalizedText hash codes should agree for equal texts"
     check (Strings.Common.ok <> Localization.literal "OK") "LocalizedText equality should distinguish differing non-English translations"
+    let packaged = SettingsCatalog.forInstallation true
+    let binding id = (packaged |> List.find(fun item -> item.id=id)).binding
+    check (binding "launch-at-sign-in"=SystemPage "ms-settings:startupapps" &&
+           binding "store-updates"=SystemPage "ms-windows-store://downloadsandupdates")
+        "MSIX must delegate startup and updates to Windows"
+    check (packaged |> List.forall(fun item ->
+        match item.binding with
+        | Toggle(("runAtStartup" | "automaticUpdates" | "prereleaseUpdates"),_,_) -> false
+        | _ -> true)) "The packaged palette still offers a portable-only toggle"
+    check (SettingsCatalog.forInstallation false |> List.filter(fun item ->
+        List.contains item.id ["launch-at-sign-in";"automatic-updates";"prerelease-updates"])
+        |> List.choose(fun item -> match item.binding with Toggle(key,_,_) -> Some key | _ -> None)
+        |> Set.ofList = set ["runAtStartup";"automaticUpdates";"prereleaseUpdates"])
+        "The unpackaged installation lost startup or update controls"
+    let winget = File.ReadAllText(Path.Combine(__SOURCE_DIRECTORY__,"..",".github","workflows","winget.yml"))
+    check (winget.Contains("TAG=\"${INPUT_TAG:-$RELEASE_TAG}\"") &&
+           winget.Contains("echo \"tag=$TAG\" >> \"$GITHUB_OUTPUT\"") &&
+           winget.Contains("release-tag: ${{ steps.preflight.outputs.tag }}"))
+        "Manual WinGet submissions must use the validated input tag even when dispatched from a branch"
     let tag = "v2026.11.13-beta.1"
     let releaseUrl = "https://github.com/leafOfTree/WindowTabs/releases/tag/"+tag
     let compareUrl = "https://github.com/leafOfTree/WindowTabs/compare/"+tag+"...v2026.11.20"

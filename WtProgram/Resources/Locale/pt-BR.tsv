@@ -63,6 +63,7 @@ Updates.saveOnly	Apenas baixar
 Updates.save	Baixar arquivo
 Updates.downloaded	Download concluído
 Updates.saved	Baixar novamente
+Updates.store	Obter atualizações na Microsoft Store
 Updates.title	Atualizações do WindowTabs
 Updates.available	Atualização disponível
 Updates.check	Verificar agora
@@ -634,7 +635,7 @@ General.exported	Configurações exportadas.
 General.reset	Redefinir…
 General.resetConfirm	Redefinir
 General.resetTitle	Redefinir configurações
-General.resetMessage	Redefinir as configurações e reiniciar o WindowTabs? Antes disso, será criada uma cópia de segurança que você poderá importar depois.\n\nLimpar “Regras de aplicativos” também exclui os gestos e comandos personalizados. Limpar “Espaços de trabalho” também exclui os modelos de grupo e a última sessão salva.
+General.resetMessage	Redefinir as configurações e reiniciar o WindowTabs? Antes disso, será criada uma cópia de segurança que você poderá importar depois.\n\nLimpar “Regras de aplicativos” também exclui os gestos, os comandos personalizados e as tags com suas regras, atalhos e atribuições a janelas. Limpar “Espaços de trabalho” também exclui os modelos de grupo e a última sessão salva.
 General.resetAlsoClear	Limpar também:
 General.importTitle	Importar configurações
 General.notSettingsFile	Este arquivo não contém configurações do WindowTabs.

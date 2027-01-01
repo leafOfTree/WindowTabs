@@ -316,7 +316,7 @@ type WindowTagActions(settings:Settings, hotKeys:HotKeyManager, activate:IntPtr 
                 ask caption initial Strings.Tags.ruleHint (fun text ->
                     if String.IsNullOrWhiteSpace text || text.Length>1024 then Some(tr Strings.Tags.ruleHint)
                     else add (build text); None))
-        [ if not(String.IsNullOrWhiteSpace app || String.IsNullOrWhiteSpace title) && title.Length<=1024 then
+        [ if not (String.IsNullOrWhiteSpace app) && WindowTags.validDocumentTitle title then
               yield choice (tr Strings.Tags.document) title (fun () -> add (TagDocument(app,title)); Done)
           yield rule Strings.Tags.app app TagApplication
           yield rule Strings.Tags.title title TitleContains

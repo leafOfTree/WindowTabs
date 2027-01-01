@@ -4475,6 +4475,7 @@ type TaskSwitcher(settings:Settings, desktop:ITaskSwitchDesktop, ?popupOrigin:Po
                 inputQueue.Post(fun () -> DebugLog.write (sprintf "Switcher editor Tab msg=%d flags=%d eligible=%b taken=%b" message data.flags eligible taken))
             if taken && eligible then
                 if key=Keys.Tab then
+                    if data.flags &&& LlKeyboardHookFlags.LLKHF_INJECTED=0 then ShowDesktopCoordinator.interruptRestore()
                     let forward = not (Win32Helper.IsKeyPressed VirtualKeyCodes.VK_SHIFT)
                     inputQueue.PostSwitch(fun () -> doTaskSwitch forward false)
                 elif key=Keys.Escape then

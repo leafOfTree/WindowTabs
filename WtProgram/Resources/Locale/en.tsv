@@ -63,6 +63,7 @@ Updates.saveOnly	Download only
 Updates.save	Download file
 Updates.downloaded	Download complete
 Updates.saved	Download again
+Updates.store	Get updates in Microsoft Store
 Updates.title	WindowTabs updates
 Updates.available	Update available
 Updates.check	Check now
@@ -634,7 +635,7 @@ General.exported	Settings exported.
 General.reset	Reset…
 General.resetConfirm	Reset
 General.resetTitle	Reset settings
-General.resetMessage	Reset settings and restart WindowTabs? A backup will be saved first so you can import it later.\n\nClearing “App rules” also removes gestures and custom commands. Clearing “Workspaces” also removes group templates and the last saved session.
+General.resetMessage	Reset settings and restart WindowTabs? A backup will be saved first so you can import it later.\n\nClearing “App rules” also removes gestures, custom commands and all tags, including their rules, shortcuts and window assignments. Clearing “Workspaces” also removes group templates and the last saved session.
 General.resetAlsoClear	Also clear:
 General.importTitle	Import settings
 General.notSettingsFile	This file does not contain WindowTabs settings.

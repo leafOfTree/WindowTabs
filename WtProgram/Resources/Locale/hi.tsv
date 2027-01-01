@@ -63,6 +63,7 @@ Updates.saveOnly	केवल डाउनलोड करें
 Updates.save	फ़ाइल डाउनलोड करें
 Updates.downloaded	डाउनलोड पूरा हुआ
 Updates.saved	फिर डाउनलोड करें
+Updates.store	Microsoft Store में अपडेट पाएँ
 Updates.title	WindowTabs अपडेट
 Updates.available	अपडेट उपलब्ध है
 Updates.check	अभी जाँचें
@@ -634,7 +635,7 @@ General.exported	सेटिंग्स एक्सपोर्ट हो ग
 General.reset	रीसेट करें…
 General.resetConfirm	रीसेट करें
 General.resetTitle	सेटिंग्स रीसेट करें
-General.resetMessage	सेटिंग्स रीसेट करके WindowTabs फिर से शुरू करें? पहले एक बैकअप सहेजा जाएगा, जिसे आप बाद में इम्पोर्ट कर सकते हैं।\n\n“ऐप नियम” मिटाने से जेस्चर और कस्टम कमांड भी हट जाएँगे। “कार्यस्थान” मिटाने से समूह टेम्पलेट और पिछला सहेजा गया सत्र भी हट जाएँगे।
+General.resetMessage	सेटिंग्स रीसेट करके WindowTabs फिर से शुरू करें? पहले एक बैकअप सहेजा जाएगा, जिसे आप बाद में इम्पोर्ट कर सकते हैं।\n\n“ऐप नियम” मिटाने से जेस्चर, कस्टम कमांड, टैग और उनसे जुड़े नियम, शॉर्टकट और विंडो असाइनमेंट भी हट जाएँगे। “कार्यस्थान” मिटाने से समूह टेम्पलेट और पिछला सहेजा गया सत्र भी हट जाएँगे।
 General.resetAlsoClear	इन्हें भी मिटाएँ:
 General.importTitle	सेटिंग्स इम्पोर्ट करें
 General.notSettingsFile	इस फ़ाइल में WindowTabs की सेटिंग नहीं हैं।

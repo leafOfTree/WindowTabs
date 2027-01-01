@@ -47,6 +47,7 @@ jobs:
           fi
 
           echo "skip=false" >> "$GITHUB_OUTPUT"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
           echo "version=${BASH_REMATCH[1]}" >> "$GITHUB_OUTPUT"
 
       - name: Submit updated manifest to winget-pkgs
@@ -54,6 +55,7 @@ jobs:
         uses: vedantmgoyal9/winget-releaser@v2
         with:
           identifier: leafOfTree.WindowTabs
+          release-tag: ${{ steps.preflight.outputs.tag }}
           version: ${{ steps.preflight.outputs.version }}
           installers-regex: '^WindowTabs\.exe$'
           token: ${{ secrets.WINGET_TOKEN }}

@@ -349,6 +349,8 @@ type InputManagerPlugin(msgSet:Set2<Int32>, keyboardGroup:IntPtr -> (GroupInfo *
         let button =
             msg=WindowMessages.WM_LBUTTONDOWN || msg=WindowMessages.WM_RBUTTONDOWN ||
             msg=WindowMessages.WM_MBUTTONDOWN || msg=WindowMessages.WM_XBUTTONDOWN
+        if nCode>=0 && button && Marshal.ReadInt32(lParam,mouseFlags) &&& LlKeyboardHookFlags.LLMHF_INJECTED=0 then
+            ShowDesktopCoordinator.interruptRestore()
         // Moves, and other buttons' releases, are read only while a press is on its way to being a
         // gesture, or one given up still has a release to keep.
         let released = msg=WindowMessages.WM_LBUTTONUP || msg=WindowMessages.WM_MBUTTONUP || msg=WindowMessages.WM_XBUTTONUP
@@ -444,6 +446,8 @@ type InputManagerPlugin(msgSet:Set2<Int32>, keyboardGroup:IntPtr -> (GroupInfo *
             let now = Environment.TickCount
             RuntimeMetrics.keyboardDelay.record data.time now
             if modifier && up then RuntimeMetrics.modifierReleaseDelay.record data.time now
+            if down && data.vkCode=VirtualKeyCodes.VK_TAB && data.flags &&& LlKeyboardHookFlags.LLKHF_ALTDOWN<>0 then
+                ShowDesktopCoordinator.interruptRestore()
         let capture() =
             let ctrl,alt,shift,win = SettingsShortcut.hookModifiers data
             let taken = ShortcutRecording.tryCaptureRaw(data.vkCode,ctrl,alt,shift,win)

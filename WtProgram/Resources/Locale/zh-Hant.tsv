@@ -63,6 +63,7 @@ Updates.saveOnly	僅下載
 Updates.save	下載檔案
 Updates.downloaded	下載完成
 Updates.saved	再次下載
+Updates.store	在 Microsoft Store 中取得更新
 Updates.title	WindowTabs 更新
 Updates.available	有可用更新
 Updates.check	立即檢查
@@ -634,7 +635,7 @@ General.exported	設定已匯出。
 General.reset	重設…
 General.resetConfirm	重設
 General.resetTitle	重設設定
-General.resetMessage	要還原預設值並重新啟動 WindowTabs 嗎？目前的設定會先備份，之後可重新匯入。\n\n清除「應用程式規則」也會刪除手勢和自訂命令。清除「工作區」也會刪除群組範本和上次儲存的工作階段。
+General.resetMessage	要還原預設值並重新啟動 WindowTabs 嗎？目前的設定會先備份，之後可重新匯入。\n\n清除「應用程式規則」也會刪除手勢、自訂命令及所有標記，包括標記規則、快捷鍵和視窗關聯。清除「工作區」也會刪除群組範本和上次儲存的工作階段。
 General.resetAlsoClear	同時清除：
 General.importTitle	匯入設定
 General.notSettingsFile	此檔案不包含 WindowTabs 設定。

@@ -346,12 +346,14 @@ type ShowDesktopState(?now:unit -> int64, ?isShellDesktop:IntPtr -> bool, ?isIco
         if fire then bulkRestoreStartedEvent.Trigger()
         result
 
-    member _.notifyUserActivated() =
+    member _.notifyUserActivated(?restoreOnly:bool) =
         lock gate (fun () ->
             let t = clock()
             advance t
             match mode with
-            | ShowingDesktop ->
+            // Keep treating Explorer retries as restores, but relinquish order and focus.
+            | BulkRestoring _ -> clearSaved()
+            | ShowingDesktop when not (defaultArg restoreOnly false) ->
                 mode <- Idle
                 restoreNotified <- false
                 clearSaved()
@@ -362,10 +364,12 @@ type ShowDesktopState(?now:unit -> int64, ?isShellDesktop:IntPtr -> bool, ?isIco
             advance (clock())
             match mode with BulkMinimizing _ -> true | _ -> false)
 
-    member _.isBulkRestoring() =
+    member _.isBulkRestoring(?foreground:IntPtr) =
         lock gate (fun () ->
             advance (clock())
-            match mode with BulkRestoring _ -> true | _ -> false)
+            match mode with
+            | BulkRestoring _ -> foreground |> Option.forall ((=) savedForeground)
+            | _ -> false)
 
     member _.isBulkTransition() =
         lock gate (fun () ->
@@ -402,12 +406,30 @@ module ShowDesktopCoordinator =
     let notifyWinShiftM() = state.notifyWinShiftM()
     let observeProxyCommand(proxyHwnd, minimized, foreground) = state.observeProxyCommand(proxyHwnd, minimized, foreground)
     let notifyUserActivated() = state.notifyUserActivated()
+    let interruptRestore() = state.notifyUserActivated(restoreOnly=true)
     let isBulkMinimizing() = state.isBulkMinimizing()
     let isBulkRestoring() = state.isBulkRestoring()
+    let restoringForeground hwnd = state.isBulkRestoring(foreground=hwnd)
     let isBulkTransition() = state.isBulkTransition()
     let shouldSuppressFlash() = state.shouldSuppressFlash()
     let savedRestoreSnapshot() = state.savedRestoreSnapshot()
     let reset() = state.reset()
+
+    /// Keep HWND_TOP operations serial across input queues. A slow owner must
+    /// not hold up the desktop STA or finish an obsolete restore.
+    let restoreOrder current windows complete =
+        let identity hwnd =
+            let mutable pid = 0
+            let tid = WinUserApi.GetWindowThreadProcessId(hwnd,&pid)
+            pid,tid
+        let targets = List.rev windows |> List.map(fun h -> h,identity h)
+        ThreadHelper.queueBackground(fun () ->
+            for h,((pid,tid) as expected) in targets do
+                if pid<>0 && tid<>0 && current() && identity h=expected &&
+                   WinUserApi.IsWindowVisible h && not (WinUserApi.IsIconic h || WindowCloaking.IsCloaked h) then
+                    WinUserApi.SetWindowPos(h,WindowHandleTypes.HWND_TOP,0,0,0,0,
+                        SetWindowPosFlags.SWP_NOMOVE ||| SetWindowPosFlags.SWP_NOSIZE ||| SetWindowPosFlags.SWP_NOACTIVATE) |> ignore
+            complete())
 
 module FollowerPlacement =
     let private identity hwnd =

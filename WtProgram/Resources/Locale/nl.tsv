@@ -63,6 +63,7 @@ Updates.saveOnly	Alleen downloaden
 Updates.save	Bestand downloaden
 Updates.downloaded	Download voltooid
 Updates.saved	Opnieuw downloaden
+Updates.store	Updates ophalen in de Microsoft Store
 Updates.title	WindowTabs-updates
 Updates.available	Update beschikbaar
 Updates.check	Nu controleren
@@ -634,7 +635,7 @@ General.exported	Instellingen geëxporteerd.
 General.reset	Opnieuw instellen…
 General.resetConfirm	Opnieuw instellen
 General.resetTitle	Instellingen opnieuw instellen
-General.resetMessage	Standaardinstellingen herstellen en WindowTabs opnieuw starten? Eerst wordt een back-up gemaakt die u later kunt importeren.\n\nAls u ‘Appregels’ wist, verwijdert u ook gebaren en eigen opdrachten. Als u ‘Werkruimten’ wist, verwijdert u ook groepssjablonen en de laatst opgeslagen sessie.
+General.resetMessage	Standaardinstellingen herstellen en WindowTabs opnieuw starten? Eerst wordt een back-up gemaakt die u later kunt importeren.\n\nAls u ‘Appregels’ wist, verwijdert u ook gebaren, eigen opdrachten en tags met bijbehorende regels, sneltoetsen en venstertoewijzingen. Als u ‘Werkruimten’ wist, verwijdert u ook groepssjablonen en de laatst opgeslagen sessie.
 General.resetAlsoClear	Ook wissen:
 General.importTitle	Instellingen importeren
 General.notSettingsFile	Dit bestand bevat geen WindowTabs-instellingen.

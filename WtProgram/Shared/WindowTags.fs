@@ -193,7 +193,7 @@ module WindowTags =
 
     let details hwnd =
         let window = OS().windowFromHwnd hwnd
-        (try window.pid.processPath with _ -> ""),(try window.text with _ -> "")
+        (try window.pid.processPath with _ -> ""),(try window.fullTitle with _ -> "")
 
     let onWindow state hwnd =
         let current =
@@ -236,22 +236,26 @@ module WindowTags =
         match token with
         | :? JArray as items -> Seq.toList items
         | _ -> []
-    let private readText (item:JToken) field =
+    let private rawText (item:JToken) field =
         match item.[field] with
         | null -> ""
-        | t when t.Type=JTokenType.String -> t.Value<string>().Trim()
+        | t when t.Type=JTokenType.String -> t.Value<string>()
         | _ -> ""
+    let private readText item field = (rawText item field).Trim()
+    // An exact document title comes from the window, outside the typed rule editor's limit.
+    let validDocumentTitle (value:string) = not (String.IsNullOrWhiteSpace value) && value.Length<=32767
     let private readRule (item:JToken) =
         try
-            let value = readText item "value"
-            if String.IsNullOrWhiteSpace value || value.Length>1024 then None else
-            match readText item "kind" with
+            let kind = readText item "kind"
+            let value = if kind="document" then rawText item "value" else readText item "value"
+            match kind with
+            | "document" ->
+                let app = readText item "app"
+                if app="" || not (validDocumentTitle value) then None else Some(TagDocument(app,value))
+            | _ when value="" || value.Length>1024 -> None
             | "app" -> Some(TagApplication value)
             | "path" -> Some(PathContains value)
             | "title" -> Some(TitleContains value)
-            | "document" ->
-                let app = readText item "app"
-                if app="" then None else Some(TagDocument(app,value))
             | _ -> None
         with _ -> None
 

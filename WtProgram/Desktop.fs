@@ -512,29 +512,32 @@ type Desktop(notify:IDesktopNotification, settings:ISettings, dispatcher:IDispat
                                                 Some(if isRestorable front then front else h)
                                             else None
                                         | None -> Some h)
-                            for h in List.rev restoredOrder do
-                                WinUserApi.SetWindowPos(h, WindowHandleTypes.HWND_TOP, 0, 0, 0, 0,
-                                    SetWindowPosFlags.SWP_NOMOVE ||| SetWindowPosFlags.SWP_NOSIZE ||| SetWindowPosFlags.SWP_NOACTIVATE) |> ignore
-                            for info in this.groups.list do
-                                if not info.isExited then
-                                    info.invokeGroup(fun () -> info.group.reconcileAfterBulkRestore())
-                            if ShowDesktopCoordinator.isBulkRestoring() &&
-                               savedFg <> IntPtr.Zero && WinUserApi.IsWindow savedFg && WinUserApi.IsWindowVisible savedFg &&
-                               not (WinUserApi.IsIconic savedFg) && not (WindowCloaking.IsCloaked savedFg) &&
-                               not (TaskbarProxies.contains savedFg) && WinUserApi.GetForegroundWindow() <> savedFg then
-                                match this.findGroupContainingHwnd savedFg with
-                                | Some g ->
-                                    let info = g :?> GroupInfo
-                                    info.invokeGroup(fun () ->
-                                        if ShowDesktopCoordinator.isBulkRestoring() && info.group.windows.contains savedFg then
-                                            info.group.tabActivate(Tab savedFg, true)
-                                            if WinUserApi.GetForegroundWindow() <> savedFg then
-                                                Win32Helper.FlashWindow(savedFg, FlashWindowExFlags.FLASHW_STOP, 0) |> ignore)
-                                | None ->
-                                    if ShowDesktopCoordinator.isBulkRestoring() then
-                                        os.windowFromHwnd(savedFg).setForeground(true)
-                                        if WinUserApi.GetForegroundWindow() <> savedFg then
-                                            Win32Helper.FlashWindow(savedFg, FlashWindowExFlags.FLASHW_STOP, 0) |> ignore
+                            let current() =
+                                gen = Threading.Volatile.Read(&bulkRestoreGeneration) &&
+                                ShowDesktopCoordinator.restoringForeground savedFg
+                            let finish() =
+                                if current() then
+                                    for info in this.groups.list do
+                                        if not info.isExited then
+                                            info.invokeGroup(fun () -> info.group.reconcileAfterBulkRestore())
+                                    if current() &&
+                                       savedFg <> IntPtr.Zero && WinUserApi.IsWindow savedFg && WinUserApi.IsWindowVisible savedFg &&
+                                       not (WinUserApi.IsIconic savedFg) && not (WindowCloaking.IsCloaked savedFg) &&
+                                       not (TaskbarProxies.contains savedFg) && WinUserApi.GetForegroundWindow() <> savedFg then
+                                        match this.findGroupContainingHwnd savedFg with
+                                        | Some g ->
+                                            let info = g :?> GroupInfo
+                                            info.invokeGroup(fun () ->
+                                                if current() && info.group.windows.contains savedFg then
+                                                    info.group.tabActivate(Tab savedFg, true)
+                                                    if WinUserApi.GetForegroundWindow() <> savedFg then
+                                                        Win32Helper.FlashWindow(savedFg, FlashWindowExFlags.FLASHW_STOP, 0) |> ignore)
+                                        | None ->
+                                            if current() then
+                                                os.windowFromHwnd(savedFg).setForeground(true)
+                                                if WinUserApi.GetForegroundWindow() <> savedFg then
+                                                    Win32Helper.FlashWindow(savedFg, FlashWindowExFlags.FLASHW_STOP, 0) |> ignore
+                            ShowDesktopCoordinator.restoreOrder current restoredOrder (fun () -> dispatcher.Post finish)
                 Threading.Tasks.Task.Delay(80).ContinueWith((fun (_:Threading.Tasks.Task) ->
                     dispatcher.Post(fun () -> attempt 4)),
                     Threading.Tasks.TaskScheduler.Default) |> ignore))

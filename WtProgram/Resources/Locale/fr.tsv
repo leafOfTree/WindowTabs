@@ -63,6 +63,7 @@ Updates.saveOnly	Télécharger uniquement
 Updates.save	Télécharger le fichier
 Updates.downloaded	Téléchargement terminé
 Updates.saved	Télécharger à nouveau
+Updates.store	Obtenir les mises à jour dans le Microsoft Store
 Updates.title	Mises à jour de WindowTabs
 Updates.available	Mise à jour disponible
 Updates.check	Vérifier maintenant
@@ -634,7 +635,7 @@ General.exported	Paramètres exportés.
 General.reset	Réinitialiser…
 General.resetConfirm	Réinitialiser
 General.resetTitle	Réinitialiser les paramètres
-General.resetMessage	Rétablir les paramètres par défaut et redémarrer WindowTabs ? Une sauvegarde sera créée au préalable pour vous permettre de réimporter vos paramètres.\n\nEffacer « Règles des applications » supprime aussi les gestes et les commandes personnalisées. Effacer « Espaces de travail » supprime aussi les modèles de groupe et la dernière session enregistrée.
+General.resetMessage	Rétablir les paramètres par défaut et redémarrer WindowTabs ? Une sauvegarde sera créée au préalable pour vous permettre de réimporter vos paramètres.\n\nEffacer « Règles des applications » supprime aussi les gestes, les commandes personnalisées et les étiquettes avec leurs règles, raccourcis et associations aux fenêtres. Effacer « Espaces de travail » supprime aussi les modèles de groupe et la dernière session enregistrée.
 General.resetAlsoClear	Effacer aussi :
 General.importTitle	Importer les paramètres
 General.notSettingsFile	Ce fichier ne contient pas de paramètres WindowTabs.

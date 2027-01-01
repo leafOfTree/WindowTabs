@@ -63,6 +63,7 @@ Updates.saveOnly	تنزيل فقط
 Updates.save	تنزيل الملف
 Updates.downloaded	اكتمل التنزيل
 Updates.saved	تنزيل مرة أخرى
+Updates.store	الحصول على التحديثات من Microsoft Store
 Updates.title	تحديثات WindowTabs
 Updates.available	يتوفر تحديث
 Updates.check	تحقق الآن
@@ -634,7 +635,7 @@ General.exported	تم تصدير الإعدادات.
 General.reset	إعادة تعيين…
 General.resetConfirm	إعادة تعيين
 General.resetTitle	إعادة تعيين الإعدادات
-General.resetMessage	هل تريد إعادة الإعدادات إلى قيمها الافتراضية وإعادة تشغيل WindowTabs؟ ستُحفظ أولًا نسخة احتياطية يمكنك استيرادها لاحقًا.\n\nيؤدي مسح «قواعد التطبيقات» أيضًا إلى حذف الإيماءات والأوامر المخصصة. ويؤدي مسح «مساحات العمل» أيضًا إلى حذف قوالب المجموعات وآخر جلسة محفوظة.
+General.resetMessage	هل تريد إعادة الإعدادات إلى قيمها الافتراضية وإعادة تشغيل WindowTabs؟ ستُحفظ أولًا نسخة احتياطية يمكنك استيرادها لاحقًا.\n\nيؤدي مسح «قواعد التطبيقات» أيضًا إلى حذف الإيماءات والأوامر المخصصة والوسوم وقواعدها واختصاراتها وارتباطاتها بالنوافذ. ويؤدي مسح «مساحات العمل» أيضًا إلى حذف قوالب المجموعات وآخر جلسة محفوظة.
 General.resetAlsoClear	مسح أيضًا:
 General.importTitle	استيراد الإعدادات
 General.notSettingsFile	لا يحتوي هذا الملف على إعدادات WindowTabs.

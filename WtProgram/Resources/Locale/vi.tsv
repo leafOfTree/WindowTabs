@@ -63,6 +63,7 @@ Updates.saveOnly	Chỉ tải xuống
 Updates.save	Tải tệp xuống
 Updates.downloaded	Đã tải xuống
 Updates.saved	Tải lại
+Updates.store	Nhận bản cập nhật trong Microsoft Store
 Updates.title	Bản cập nhật WindowTabs
 Updates.available	Có bản cập nhật
 Updates.check	Kiểm tra ngay
@@ -634,7 +635,7 @@ General.exported	Đã xuất cài đặt.
 General.reset	Đặt lại…
 General.resetConfirm	Đặt lại
 General.resetTitle	Đặt lại cài đặt
-General.resetMessage	Đặt lại cài đặt và khởi động lại WindowTabs? Bản sao lưu sẽ được tạo trước để bạn có thể nhập lại sau.\n\nXóa “Quy tắc ứng dụng” cũng sẽ xóa cử chỉ và lệnh tùy chỉnh. Xóa “Không gian làm việc” cũng sẽ xóa mẫu nhóm và phiên đã lưu gần nhất.
+General.resetMessage	Đặt lại cài đặt và khởi động lại WindowTabs? Bản sao lưu sẽ được tạo trước để bạn có thể nhập lại sau.\n\nXóa “Quy tắc ứng dụng” cũng sẽ xóa cử chỉ, lệnh tùy chỉnh và tất cả thẻ cùng các quy tắc, phím tắt và liên kết với cửa sổ. Xóa “Không gian làm việc” cũng sẽ xóa mẫu nhóm và phiên đã lưu gần nhất.
 General.resetAlsoClear	Xóa cả:
 General.importTitle	Nhập cài đặt
 General.notSettingsFile	Tệp này không chứa cài đặt WindowTabs.

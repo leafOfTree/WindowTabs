@@ -15,6 +15,20 @@ namespace Bemo
         public string Executable { get; private set; }
         public string Alias { get; private set; }
 
+        [DllImport("kernel32.dll", ExactSpelling = true)]
+        static extern int GetCurrentPackageFamilyName(ref int length, IntPtr family);
+
+        public static bool IsCurrentProcessPackaged()
+        {
+            try
+            {
+                int length = 0;
+                const int insufficientBuffer = 122;
+                return GetCurrentPackageFamilyName(ref length, IntPtr.Zero) == insufficientBuffer;
+            }
+            catch (EntryPointNotFoundException) { return false; } // Windows 7
+        }
+
         [DllImport("kernel32.dll", CharSet = CharSet.Unicode, ExactSpelling = true)]
         static extern int PackageFamilyNameFromFullName(string fullName, ref int length, StringBuilder family);
 

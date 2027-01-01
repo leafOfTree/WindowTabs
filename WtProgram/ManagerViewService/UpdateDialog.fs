@@ -258,7 +258,7 @@ module UpdateDialog =
         with _ -> ()
         changed.Trigger()
 
-    let start (refreshTray:unit -> unit) =
+    let private startChecks (refreshTray:unit -> unit) =
         loadChannel()
         let channel = Services.settings.notifyValue "prereleaseUpdates" (fun _ -> loadChannel())
         let subscription = changed.Publish.Subscribe(refreshTray)
@@ -268,6 +268,10 @@ module UpdateDialog =
             if DateTime.UtcNow >= nextCheck && unbox<bool>(Services.settings.getValue("automaticUpdates")) then check())
         timer.Start()
         { new IDisposable with member _.Dispose() = timer.Dispose(); subscription.Dispose(); channel.Dispose() }
+
+    let start refreshTray =
+        if SettingsCatalog.packaged then { new IDisposable with member _.Dispose() = () }
+        else startChecks refreshTray
 
     /// Release notes arrive as Markdown with either Unix or Windows line endings.
     let formatNotes (body:string) =
@@ -749,7 +753,7 @@ module UpdateDialog =
         let mutable installing = false
         let mutable activeRun = 0
         let mutable activeCancel : (unit -> bool) option = None
-        let canInstall r = r.digest.IsSome
+        let canInstall r = not SettingsCatalog.packaged && r.digest.IsSome
         let render() =
             let next = newer()
             let isSkipped = next |> Option.exists skipped
@@ -934,4 +938,6 @@ module UpdateDialog =
         dialog.Shown.Add(fun _ -> manual.Focus() |> ignore)
         dialog.ShowDialog(owner) |> ignore
 
-    let show (owner:Form) = showWith owner downloadVerified
+    let show (owner:Form) =
+        if SettingsCatalog.packaged then SettingRows.run (SettingsCatalog.find "store-updates") |> ignore
+        else showWith owner downloadVerified

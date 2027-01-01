@@ -461,6 +461,16 @@ and
             WinUserApi.SendMessage(hwnd,WindowMessages.WM_SETICON,IntPtr(size),icon.Handle) |> ignore
 
     member this.text = Win32Helper.GetWindowText(hwnd)
+
+    /// A clipped display caption cannot distinguish documents with a long common prefix.
+    member this.fullTitle =
+        let rec read (capacity:int) =
+            let text = System.Text.StringBuilder(capacity)
+            let count = WinUserApi.GetWindowText(hwnd,text,capacity)
+            if count<capacity-1 then text.ToString()
+            elif capacity>=32769 then ""
+            else read (min 32769 (capacity*2))
+        read 256
         
     member this.prevZorder =
         os.windowFromHwnd(WinUserApi.GetWindow(hwnd, GetWindowConstants.GW_HWNDPREV))

@@ -63,6 +63,7 @@ Updates.saveOnly	Tylko pobierz
 Updates.save	Pobierz plik
 Updates.downloaded	Pobieranie zakończone
 Updates.saved	Pobierz ponownie
+Updates.store	Pobierz aktualizacje w sklepie Microsoft Store
 Updates.title	Aktualizacje WindowTabs
 Updates.available	Dostępna aktualizacja
 Updates.check	Sprawdź teraz
@@ -634,7 +635,7 @@ General.exported	Wyeksportowano ustawienia.
 General.reset	Resetuj…
 General.resetConfirm	Resetuj
 General.resetTitle	Resetuj ustawienia
-General.resetMessage	Przywrócić ustawienia domyślne i ponownie uruchomić WindowTabs? Najpierw powstanie kopia zapasowa, którą można później zaimportować.\n\nWyczyszczenie sekcji „Reguły aplikacji” usuwa też gesty i własne polecenia. Wyczyszczenie sekcji „Obszary robocze” usuwa też szablony grup i ostatnią zapisaną sesję.
+General.resetMessage	Przywrócić ustawienia domyślne i ponownie uruchomić WindowTabs? Najpierw powstanie kopia zapasowa, którą można później zaimportować.\n\nWyczyszczenie sekcji „Reguły aplikacji” usuwa też gesty, własne polecenia oraz tagi wraz z regułami, skrótami i przypisaniami do okien. Wyczyszczenie sekcji „Obszary robocze” usuwa też szablony grup i ostatnią zapisaną sesję.
 General.resetAlsoClear	Wyczyść również:
 General.importTitle	Importuj ustawienia
 General.notSettingsFile	Ten plik nie zawiera ustawień programu WindowTabs.

@@ -63,6 +63,7 @@ Updates.saveOnly	다운로드만
 Updates.save	파일 다운로드
 Updates.downloaded	다운로드 완료
 Updates.saved	다시 다운로드
+Updates.store	Microsoft Store에서 업데이트 받기
 Updates.title	WindowTabs 업데이트
 Updates.available	새 버전이 있습니다
 Updates.check	지금 확인
@@ -634,7 +635,7 @@ General.exported	설정을 내보냈습니다.
 General.reset	초기화…
 General.resetConfirm	초기화
 General.resetTitle	설정 초기화
-General.resetMessage	설정을 초기화하고 WindowTabs를 다시 시작할까요? 먼저 현재 설정을 백업하므로 나중에 다시 가져올 수 있습니다.\n\n‘앱 규칙’을 지우면 제스처와 사용자 지정 명령도 삭제됩니다. ‘작업 공간’을 지우면 그룹 템플릿과 마지막으로 저장한 세션도 삭제됩니다.
+General.resetMessage	설정을 초기화하고 WindowTabs를 다시 시작할까요? 먼저 현재 설정을 백업하므로 나중에 다시 가져올 수 있습니다.\n\n‘앱 규칙’을 지우면 제스처, 사용자 지정 명령, 태그 및 관련 규칙, 바로 가기 키, 창 할당도 삭제됩니다. ‘작업 공간’을 지우면 그룹 템플릿과 마지막으로 저장한 세션도 삭제됩니다.
 General.resetAlsoClear	함께 지우기:
 General.importTitle	설정 가져오기
 General.notSettingsFile	이 파일에는 WindowTabs 설정이 없습니다.

@@ -219,6 +219,12 @@ module SettingRows =
     let run (item:SettingDefinition) : CommandOutcome =
         match item.binding with
         | _ when not (available item) -> Stay
+        | SystemPage uri ->
+            try
+                use launched = Diagnostics.Process.Start(Diagnostics.ProcessStartInfo(uri,UseShellExecute=true))
+                ()
+            with error -> Notice.error (tr item.text.caption) error.Message
+            Done
         | _ when item.id="group-border-style" ->
             BorderEditor.showGlobal Services.settings Drawing.Rectangle.Empty
             Done

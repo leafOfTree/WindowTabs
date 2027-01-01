@@ -235,15 +235,7 @@ module TabTitleColors =
         let current = rules()
         current |> List.tryFindIndex ((=) rule) |> Option.iter(fun index ->
             Services.settings.setValue("tabTitleColors",box (List.removeAt index current)))
-    /// The short caption used for display would make titles with a long common prefix collide.
-    let titleOf (hwnd:IntPtr) =
-        let rec read (capacity:int) =
-            let text = System.Text.StringBuilder(capacity)
-            let count = WinUserApi.GetWindowText(hwnd,text,capacity)
-            if count<capacity-1 then text.ToString()
-            elif capacity>=32769 then ""
-            else read (min 32769 (capacity*2))
-        read 256
+    let titleOf (hwnd:IntPtr) = OS().windowFromHwnd(hwnd).fullTitle
     let private customName hwnd =
         Services.program.getWindowNameOverride hwnd |> Option.filter (String.IsNullOrWhiteSpace >> not)
     /// Editing a renamed tab leaves rules for its underlying window title intact.

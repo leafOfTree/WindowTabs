@@ -369,7 +369,8 @@ type DesktopManagerForm(?views:ISettingsView list, ?viewFactories:(SettingsViewT
                                                     point 14.f 14.5f;point 15.f 13.5f;point 15.f 11.f|]) }
         version.FlatAppearance.BorderSize <- 0
         let updateHint = SettingsHover(version,tr Strings.Updates.available,enabled=false)
-        let normalHint = SettingsHover(version,tr Strings.Updates.title)
+        let updateTitle = if SettingsCatalog.packaged then Strings.Updates.store else Strings.Updates.title
+        let normalHint = SettingsHover(version,tr updateTitle)
         let versionRow = new Panel(Dock=DockStyle.Fill)
         let sizeVersion() =
             let badge = if UpdateDialog.available() then Dpi.scale 20 else 0
@@ -384,7 +385,7 @@ type DesktopManagerForm(?views:ISettingsView list, ?viewFactories:(SettingsViewT
             updateHint.Enabled <- UpdateDialog.available()
             normalHint.Enabled <- not (UpdateDialog.available())
             version.Invalidate()
-            version.AccessibleDescription <- tr (if UpdateDialog.available() then Strings.Updates.available else Strings.Updates.title)
+            version.AccessibleDescription <- tr (if UpdateDialog.available() then Strings.Updates.available else updateTitle)
         updateVersion()
         let updateSubscription = UpdateDialog.changed.Publish.Subscribe(fun () -> updateVersion())
         version.Disposed.Add(fun _ -> updateSubscription.Dispose())

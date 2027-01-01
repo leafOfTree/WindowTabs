@@ -63,6 +63,7 @@ Updates.saveOnly	Solo descargar
 Updates.save	Descargar archivo
 Updates.downloaded	Descarga completada
 Updates.saved	Volver a descargar
+Updates.store	Obtener actualizaciones en Microsoft Store
 Updates.title	Actualizaciones de WindowTabs
 Updates.available	Actualización disponible
 Updates.check	Comprobar ahora
@@ -634,7 +635,7 @@ General.exported	Configuración exportada.
 General.reset	Restablecer…
 General.resetConfirm	Restablecer
 General.resetTitle	Restablecer configuración
-General.resetMessage	¿Restablecer la configuración y reiniciar WindowTabs? Primero se guardará una copia que podrás importar más tarde.\n\nSi borras «Reglas de aplicaciones», también se eliminarán los gestos y los comandos personalizados. Si borras «Espacios de trabajo», también se eliminarán las plantillas de grupo y la última sesión guardada.
+General.resetMessage	¿Restablecer la configuración y reiniciar WindowTabs? Primero se guardará una copia que podrás importar más tarde.\n\nSi borras «Reglas de aplicaciones», también se eliminarán los gestos, los comandos personalizados y las etiquetas con sus reglas, atajos y asignaciones de ventanas. Si borras «Espacios de trabajo», también se eliminarán las plantillas de grupo y la última sesión guardada.
 General.resetAlsoClear	También borrar:
 General.importTitle	Importar configuración
 General.notSettingsFile	Este archivo no contiene la configuración de WindowTabs.

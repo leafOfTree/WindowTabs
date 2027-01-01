@@ -13,6 +13,9 @@ type FocusFrame = {
 
 module FocusDesktop =
 
+    // Discovery can report destruction before the strip publishes its shorter member list.
+    let private liveMembers handles = List.filter WinUserApi.IsWindow handles
+
     let private raiseWithoutActivation hwnd =
         WinUserApi.SetWindowPos(hwnd,WindowHandleTypes.HWND_TOP,0,0,0,0,
             SetWindowPosFlags.SWP_NOMOVE ||| SetWindowPosFlags.SWP_NOSIZE ||| SetWindowPosFlags.SWP_NOACTIVATE ||| SetWindowPosFlags.SWP_ASYNCWINDOWPOS) |> ignore
@@ -35,7 +38,7 @@ module FocusDesktop =
         let post run =
             info.invokeGroup(fun () ->
                 // Never minimize a newly joined window on a stale request.
-                if not info.isExited && not info.isRetiring && set info.group.windows.items.list=members then
+                if not info.isExited && not info.isRetiring && set (liveMembers info.group.windows.items.list)=members then
                     info.cancelSwitchRetry()
                     run info.group)
         let minimized = handles |> List.forall WinUserApi.IsIconic
@@ -67,7 +70,7 @@ module FocusDesktop =
         let depths = WindowOrder.ranks ordered
         let depth hwnd = depths.tryFind(hwnd).def(Int32.MaxValue)
         let groups =
-            Services.desktop.groups.list |> List.map(fun group -> group,group.windows.list)
+            Services.desktop.groups.list |> List.map(fun group -> group,liveMembers group.windows.list)
         let owners = groups |> List.collect snd |> List.countBy id |> Map.ofList
         let eligible hwnd =
             match restoring with
@@ -209,7 +212,9 @@ type FocusMode(readFrames:Set<IntPtr> option -> FocusFrame list, identify:IntPtr
                 altered <- Map.empty
                 changed.Trigger()
 
-    member private this.Apply(selections,primary,minimize,frames,?activate:bool) =
+    member private this.Apply(selections,primary,minimize,frames,?activate:bool,?afterClose:bool) =
+        let closing = defaultArg afterClose false
+        let previous = selectedHandles
         parts <- selections
         primaryTarget <- primary
         let targets = members() |> Set.ofList
@@ -229,13 +234,18 @@ type FocusMode(readFrames:Set<IntPtr> option -> FocusFrame list, identify:IntPtr
                 setMask (Some {requested=selected |> List.map snd |> Set.ofList
                                selected=visible; others=Set.difference all visible})
             for frame in List.rev frames do
-                if List.exists targets.Contains frame.handles then set frame false
+                if closing then
+                    // Leave manual restores and newly opened windows alone.
+                    if minimize && List.forall previous.Contains frame.handles &&
+                       not (List.exists targets.Contains frame.handles) then set frame true
+                elif List.exists targets.Contains frame.handles then set frame false
                 elif minimize then set frame true
                 else owned frame |> Option.iter(fst >> set frame)
-            for frame,hwnd in List.rev selected do
-                if hwnd<>primary then frame.present false hwnd
-            selected |> List.tryFind(fun (_,hwnd) -> hwnd=primary)
-            |> Option.iter(fun (frame,hwnd) -> frame.present (defaultArg activate true) hwnd)
+            if not closing || not minimize then
+                for frame,hwnd in List.rev selected do
+                    if hwnd<>primary then frame.present false hwnd
+                selected |> List.tryFind(fun (_,hwnd) -> hwnd=primary)
+                |> Option.iter(fun (frame,hwnd) -> frame.present (defaultArg activate true) hwnd)
             changed.Trigger()
         with _ ->
             this.Stop()
@@ -330,6 +340,6 @@ type FocusMode(readFrames:Set<IntPtr> option -> FocusFrame list, identify:IntPtr
                 if parts.IsEmpty then this.Stop()
                 else
                     if primaryTarget=hwnd then primaryTarget <- fst parts.Head.stamped.Head
-                    changed.Trigger()
+                    this.Apply(parts,primaryTarget,not masked,readFrames None,activate=false,afterClose=true)
 
     interface IDisposable with member this.Dispose() = this.Stop()

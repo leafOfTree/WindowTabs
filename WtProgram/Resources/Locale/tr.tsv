@@ -63,6 +63,7 @@ Updates.saveOnly	Yalnızca indir
 Updates.save	Dosyayı indir
 Updates.downloaded	İndirme tamamlandı
 Updates.saved	Yeniden indir
+Updates.store	Microsoft Store'dan güncelleştirmeleri alın
 Updates.title	WindowTabs güncellemeleri
 Updates.available	Güncelleme var
 Updates.check	Şimdi denetle
@@ -634,7 +635,7 @@ General.exported	Ayarlar dışa aktarıldı.
 General.reset	Sıfırla…
 General.resetConfirm	Sıfırla
 General.resetTitle	Ayarları sıfırla
-General.resetMessage	Ayarlar sıfırlanıp WindowTabs yeniden başlatılsın mı? Önce, daha sonra içe aktarabileceğiniz bir yedek oluşturulacak.\n\n“Uygulama kuralları” temizlenirse hareketler ve özel komutlar da silinir. “Çalışma alanları” temizlenirse grup şablonları ve son kaydedilen oturum da silinir.
+General.resetMessage	Ayarlar sıfırlanıp WindowTabs yeniden başlatılsın mı? Önce, daha sonra içe aktarabileceğiniz bir yedek oluşturulacak.\n\n“Uygulama kuralları” temizlenirse hareketler, özel komutlar, etiketler ve bunların kuralları, kısayolları ve pencere atamaları da silinir. “Çalışma alanları” temizlenirse grup şablonları ve son kaydedilen oturum da silinir.
 General.resetAlsoClear	Şunları da temizle:
 General.importTitle	Ayarları içe aktar
 General.notSettingsFile	Bu dosya WindowTabs ayarlarını içermiyor.

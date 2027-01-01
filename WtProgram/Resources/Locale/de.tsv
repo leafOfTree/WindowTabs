@@ -63,6 +63,7 @@ Updates.saveOnly	Nur herunterladen
 Updates.save	Datei herunterladen
 Updates.downloaded	Download abgeschlossen
 Updates.saved	Erneut herunterladen
+Updates.store	Updates im Microsoft Store abrufen
 Updates.title	WindowTabs-Updates
 Updates.available	Update verfügbar
 Updates.check	Jetzt prüfen
@@ -634,7 +635,7 @@ General.exported	Einstellungen exportiert.
 General.reset	Zurücksetzen…
 General.resetConfirm	Zurücksetzen
 General.resetTitle	Einstellungen zurücksetzen
-General.resetMessage	Einstellungen zurücksetzen und WindowTabs neu starten? Zuvor wird eine Sicherung erstellt, die Sie später importieren können.\n\nWenn Sie „Anwendungsregeln“ löschen, werden auch Gesten und eigene Befehle entfernt. Mit „Arbeitsbereiche“ löschen Sie auch Gruppenvorlagen und die letzte gespeicherte Sitzung.
+General.resetMessage	Einstellungen zurücksetzen und WindowTabs neu starten? Zuvor wird eine Sicherung erstellt, die Sie später importieren können.\n\nWenn Sie „Anwendungsregeln“ löschen, werden auch Gesten, eigene Befehle und Tags samt Regeln, Tastenkürzeln und Fensterzuordnungen entfernt. Mit „Arbeitsbereiche“ löschen Sie auch Gruppenvorlagen und die letzte gespeicherte Sitzung.
 General.resetAlsoClear	Auch löschen:
 General.importTitle	Einstellungen importieren
 General.notSettingsFile	Diese Datei enthält keine WindowTabs-Einstellungen.

@@ -356,7 +356,8 @@ type Program(lifetime:LifetimeScope, ?settings:Settings, ?readMergeDesktop:IntPt
                     // Said beside the switch just turned, not in a box to dismiss.
                     Notice.error (tr Strings.Settings.numberLeader.caption) (tr Strings.Shortcuts.inUse)
             else hotKeyManager.unregister "numberLeader")) |> ignore
-        let startupSubscription = Services.settings.notifyValue "runAtStartup" this.updateRunAtStartup
+        if not SettingsCatalog.packaged then
+            lifetime.Own(Services.settings.notifyValue "runAtStartup" this.updateRunAtStartup) |> ignore
         let switcherSubscription = Services.settings.notifyValue "replaceAltTab" (fun value ->
             if initialDiscoveryComplete then this.updateTaskSwitcher value)
         lifetime.Own(tags.AltTabChanged.Subscribe(fun () ->
@@ -365,7 +366,6 @@ type Program(lifetime:LifetimeScope, ?settings:Settings, ?readMergeDesktop:IntPt
                 taskSwitchCell.value.iter(fun (controller:TaskSwitcher) -> controller.Cancel())
                 this.updateTaskSwitcher(Services.settings.getValue "replaceAltTab"))) |> ignore
         let languageSubscription = Services.settings.notifyValue "language" (fun value -> Localization.setPreference (unbox value))
-        lifetime.Own(startupSubscription) |> ignore
         lifetime.Own(switcherSubscription) |> ignore
         lifetime.Own(languageSubscription) |> ignore
         Services.desktop.groupExited.Add <| fun _ -> invoker.asyncInvoke(fun() -> refreshQueue.RequestAll())
@@ -375,7 +375,7 @@ type Program(lifetime:LifetimeScope, ?settings:Settings, ?readMergeDesktop:IntPt
     member this.isTabMonitoringSuspended
         with get() = isTabMonitoringSuspendedCell.value > 0
 
-    member this.updateRunAtStartup(value)=
+    member private this.updateRunAtStartup(value)=
         let runAtStartup = value.cast<bool>()
         use key = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(@"SOFTWARE\Microsoft\Windows\CurrentVersion\Run", true)
         let keyName = "WindowTabs"
@@ -389,7 +389,7 @@ type Program(lifetime:LifetimeScope, ?settings:Settings, ?readMergeDesktop:IntPt
     /// With the setting on, the entry follows the copy started last, as that copy replaced the
     /// running one; the setting alone only writes it when changed.
     member this.claimRunAtStartup() =
-        if settingsManager.settings.runAtStartup then
+        if not SettingsCatalog.packaged && settingsManager.settings.runAtStartup then
             try
                 let exePath = Uri(System.Reflection.Assembly.GetEntryAssembly().CodeBase).LocalPath
                 use key = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(@"SOFTWARE\Microsoft\Windows\CurrentVersion\Run", false)

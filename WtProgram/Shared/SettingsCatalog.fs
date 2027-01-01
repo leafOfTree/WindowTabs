@@ -10,6 +10,7 @@ type SettingBinding =
     | Text of key:string * defaultValue:string
     | Colour
     | Navigation
+    | SystemPage of uri:string
 
 type SettingDefinition = {
     id:string
@@ -44,7 +45,7 @@ module SettingsCatalog =
                                "peek-focus",Strings.Tags.peek,0x0620
                                "add-to-focus",Strings.Tags.addCurrent,0x0746] do
               yield { id=id; page=HotKeySettings; text=text; binding=Shortcut(id,code) } ]
-    let all = [
+    let private definitions = [
         { id="automatic-updates"; page=GeneralSettings; text={caption=Strings.Updates.automatic; description=Strings.Updates.description; keywords=Strings.Updates.title}; binding=Toggle("automaticUpdates",true,true) }
         { id="prerelease-updates"; page=GeneralSettings; text={caption=Strings.Updates.prereleases; description=Strings.Updates.prereleaseHint; keywords=Strings.Updates.title}; binding=Toggle("prereleaseUpdates",false,false) }
         { id="workspace-include-independent"; page=LayoutSettings; text={caption=Strings.Workspaces.includeIndependent; description=Strings.Workspaces.independentDescription; keywords=Strings.Pages.workspaces}; binding=Toggle("workspaceIncludeIndependent",true,true) }
@@ -167,13 +168,28 @@ module SettingsCatalog =
         { id="settings-backup"; page=DiagnosticsSettings; text=Strings.Settings.settingsBackup; binding=Navigation }
         { id="settings-reset"; page=DiagnosticsSettings; text=Strings.Settings.settingsReset; binding=Navigation }
     ]
+    /// The Store owns updates and Windows owns the manifest's startup task.
+    let packaged = PackagedApp.IsCurrentProcessPackaged()
+    let forInstallation isPackaged =
+        if not isPackaged then definitions
+        else
+            definitions |> List.choose(fun item ->
+                match item.id with
+                | "launch-at-sign-in" ->
+                    Some { item with binding=SystemPage "ms-settings:startupapps" }
+                | "automatic-updates" ->
+                    Some { item with id="store-updates"; binding=SystemPage "ms-windows-store://downloadsandupdates"
+                                     text={item.text with caption=Strings.Updates.title; description=Strings.Updates.store} }
+                | "prerelease-updates" -> None
+                | _ -> Some item)
+    let all = forInstallation packaged
     let find id = all |> List.find(fun item -> item.id=id)
     /// The command palette offers these directly. They have no dedicated settings row.
     let paletteOnly = set ["tabFlashBgColor";"border-includes-tabs";"active-group-border-only"]
     /// Whether the settings window has a row for it: not one the palette alone offers, nor a
     /// shortcut with no key to begin with, which the palette gives like every other command's.
     let inSettingsWindow item =
-        item.id<>"automatic-updates" && item.id<>"prerelease-updates" && not (paletteOnly.Contains item.id) && (match item.binding with Shortcut(_,code) -> code<>0 | _ -> true)
+        item.id<>"automatic-updates" && item.id<>"prerelease-updates" && item.id<>"store-updates" && not (paletteOnly.Contains item.id) && (match item.binding with Shortcut(_,code) -> code<>0 | _ -> true)
     /// The tab sizes, kept in the appearance's geometry: each read and written as the Appearance
     /// page shows it. The gap between tabs is shown positive and stored as a negative overlap.
     let geometryNumbers : (string * (TabGeometry -> int) * (int -> TabGeometry -> TabGeometry)) list = [
@@ -249,7 +265,7 @@ module SettingsCatalog =
     /// Every toggle's value on a fresh install. A reset writes these: a missing toggle in an
     /// existing settings file would take its existing-user default instead.
     let freshToggles =
-        all |> List.choose(fun item -> match item.binding with Toggle(key,fresh,_) -> Some(key,fresh) | _ -> None)
+        definitions |> List.choose(fun item -> match item.binding with Toggle(key,fresh,_) -> Some(key,fresh) | _ -> None)
     /// Settings that are the user's own records rather than preferences: a reset keeps them
     /// unless asked to clear them.
     let appRulePathKeys = ["includedPaths";"excludedPaths";"autoGroupingPaths"]
@@ -268,7 +284,7 @@ module SettingsCatalog =
         if not clearWorkspaces then List.iter keep workspaceKeys
         fresh
     let toggleDefault key existing =
-        all |> List.pick(fun item -> match item.binding with Toggle(k,fresh,old) when k=key -> Some(if existing then old else fresh) | _ -> None)
+        definitions |> List.pick(fun item -> match item.binding with Toggle(k,fresh,old) when k=key -> Some(if existing then old else fresh) | _ -> None)
     /// Option shortcuts are unbound by default. Lookups span every fixed choice.
     let private shortcutDefaults =
         all |> List.choose(fun item -> match item.binding with Shortcut(key,code) -> Some(key,code) | _ -> None) |> Map.ofList

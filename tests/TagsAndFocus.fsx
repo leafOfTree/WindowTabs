@@ -171,6 +171,21 @@ let model() =
     check (restored=rename) "Tag IDs, colors, rules, assignments and shortcut did not round-trip"
     let afterReset clear = WindowTags.read (fun _ -> Some identity) (SettingsCatalog.resetRoot root clear true)
     check (afterReset false=rename && afterReset true=WindowTags.empty) "Tag rules and membership ignored the reset choice"
+    check (Strings.General.resetMessage.en.Contains("all tags") && Strings.General.resetMessage.en.Contains("window assignments"))
+        "Clearing app rules no longer warns that tags and their assignments are deleted"
+    let document = TagDocument("editor.exe"," Report "+String('x',1025)+" ")
+    let saved = JObject()
+    WindowTags.write (WindowTags.update {first with rules=[document]} WindowTags.empty) saved
+    let read = WindowTags.read (fun _ -> None) (JObject.Parse(saved.ToString()))
+    check (read.tags.Head.rules=[document]) "Reload trimmed a document's exact title"
+    let common = String('p',255)
+    use a = new Form(Text=common+"-A")
+    use b = new Form(Text=common+"-B")
+    let _,left = WindowTags.details a.Handle
+    let _,right = WindowTags.details b.Handle
+    check (WindowTags.matches "editor.exe" right (TitleContains "-B") &&
+           not (WindowTags.matches "editor.exe" right (TagDocument("editor.exe",left))))
+        "A shared display prefix hid the distinguishing part of a document title"
     check (WindowTags.validKey code) "A valid Windows-key shortcut was rejected"
     for code in [0;-1;0x2000;int Keys.F; SettingsShortcut.encode(Keys.Alt ||| Keys.Enter); SettingsShortcut.encode(Keys.Control ||| Keys.Menu)] do
         check (not(WindowTags.validKey code)) (sprintf "Unsafe tag shortcut %d" code)
@@ -298,6 +313,29 @@ let focusTransitions() =
     changed.Clear()
     focus.Stop()
     check (not(changed |> Seq.exists(fun (handles,_) -> List.contains 1n handles))) "Exit touched a newly regrouped window"
+
+let closedTagMember() =
+    for minimize in [true;false] do
+        let mutable groups = [[1n;2n];[3n];[4n]]
+        let mutable minimized = Set.empty
+        let mutable mask = None
+        let frames _ =
+            [ for group in groups ->
+                { handles=group; minimized=Set.contains group.Head minimized; mayHide=true
+                  change=fun value ->
+                      for h in group do minimized <- if value then Set.add h minimized else Set.remove h minimized
+                  restoreOnExit=ignore; present=fun _ _ -> () } ]
+        use focus = new FocusMode(frames,(int64 >> Some),int64,fun order -> mask <- order)
+        check (focus.Start([1n;3n],false,minimize,source=FocusTag "project")) "Could not focus tag"
+        groups <- [[2n];[3n];[4n];[5n]]
+        focus.Closed 1n
+        check (focus.Targets=[3n]) "Closing one tagged tab lost the other target"
+        if minimize then
+            check (minimized=set [2n;4n]) "An untagged sibling stayed up or a newly opened window was minimized"
+        else
+            check (mask.Value.selected=set [3n] && mask.Value.others.Contains 2n) "Mask retained an untagged sibling"
+        focus.Stop()
+        check (minimized.IsEmpty && mask.IsNone) "Closing a tagged tab left changes after focus ended"
 
 /// The last focus selection wins even when no earlier native request has settled.
 let pendingTransitions() =
@@ -3023,6 +3061,7 @@ let main() =
         focusPlacement()
         focusTiming()
         focusTransitions()
+        closedTagMember()
         pendingTransitions()
         if onHiddenDesktop() then native()
         else printfn "Skipping native focus outside the runner's hidden desktop"

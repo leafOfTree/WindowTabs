@@ -63,6 +63,7 @@ Updates.saveOnly	Scarica soltanto
 Updates.save	Scarica file
 Updates.downloaded	Download completato
 Updates.saved	Scarica di nuovo
+Updates.store	Scarica gli aggiornamenti da Microsoft Store
 Updates.title	Aggiornamenti di WindowTabs
 Updates.available	Aggiornamento disponibile
 Updates.check	Controlla ora
@@ -634,7 +635,7 @@ General.exported	Impostazioni esportate.
 General.reset	Ripristina…
 General.resetConfirm	Ripristina
 General.resetTitle	Ripristina impostazioni
-General.resetMessage	Ripristinare le impostazioni predefinite e riavviare WindowTabs? Prima verrà salvata una copia di backup che potrai importare in seguito.\n\nSe cancelli «Regole delle app», elimini anche i gesti e i comandi personalizzati. Se cancelli «Aree di lavoro», elimini anche i modelli di gruppo e l’ultima sessione salvata.
+General.resetMessage	Ripristinare le impostazioni predefinite e riavviare WindowTabs? Prima verrà salvata una copia di backup che potrai importare in seguito.\n\nSe cancelli «Regole delle app», elimini anche i gesti, i comandi personalizzati e i tag con le relative regole, scorciatoie e assegnazioni alle finestre. Se cancelli «Aree di lavoro», elimini anche i modelli di gruppo e l’ultima sessione salvata.
 General.resetAlsoClear	Cancella anche:
 General.importTitle	Importa impostazioni
 General.notSettingsFile	Questo file non contiene impostazioni di WindowTabs.

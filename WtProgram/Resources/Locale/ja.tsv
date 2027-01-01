@@ -63,6 +63,7 @@ Updates.saveOnly	ダウンロードのみ
 Updates.save	ファイルをダウンロード
 Updates.downloaded	ダウンロード完了
 Updates.saved	もう一度ダウンロード
+Updates.store	Microsoft Store で更新プログラムを入手
 Updates.title	WindowTabs の更新
 Updates.available	更新があります
 Updates.check	今すぐ確認
@@ -634,7 +635,7 @@ General.exported	設定をエクスポートしました。
 General.reset	リセット…
 General.resetConfirm	リセット
 General.resetTitle	設定のリセット
-General.resetMessage	設定をリセットして WindowTabs を再起動しますか？先にバックアップが作成されるので、後でインポートして元に戻せます。\n\n「アプリのルール」を消去すると、ジェスチャーとカスタムコマンドも削除されます。「ワークスペース」を消去すると、グループテンプレートと前回保存したセッションも削除されます。
+General.resetMessage	設定をリセットして WindowTabs を再起動しますか？先にバックアップが作成されるので、後でインポートして元に戻せます。\n\n「アプリのルール」を消去すると、ジェスチャー、カスタムコマンド、タグとそのルール、ショートカット、ウィンドウへの割り当ても削除されます。「ワークスペース」を消去すると、グループテンプレートと前回保存したセッションも削除されます。
 General.resetAlsoClear	次も消去する：
 General.importTitle	設定のインポート
 General.notSettingsFile	このファイルには WindowTabs の設定が含まれていません。
