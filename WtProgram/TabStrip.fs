@@ -166,6 +166,10 @@ type TabStrip(monitor:ITabStripMonitor, ?appKey:Tab -> string) as this =
     let mutable alignmentOverrides = Set.empty
     let capturedCell = Bemo.Cell<Option<Tab*TabPart>>(Cell, None, (=))
     let hoverCell = Bemo.Cell<Option<Tab*TabPart>>(Cell, None, (=))
+    // The icon and title share a highlight. Keep the exact hit for clicks and drags.
+    let setHover = function
+        | Some(tab,TabIcon) -> hoverCell.set(Some(tab,TabBackground))
+        | hit -> hoverCell.set(hit)
     let mutable locatingSlide : Tab option = None
     let slideCell = Cell.create(None:(Tab * int) option)
     let reorderTimer = new Timer(Interval=15)
@@ -896,7 +900,7 @@ type TabStrip(monitor:ITabStripMonitor, ?appKey:Tab -> string) as this =
                     this.window.trackMouseLeave()
                 let hit = if over then None else this.hitAt pt
                 match hit with Some(_,TabNew) -> () | _ -> addClick.Reset()
-                hoverCell.set(hit)
+                setHover hit
                 Cursor.Current <-
                     if this.isColumnResizeEdge(pt) then Cursors.SizeWE
                     elif this.overStackButton then Cursors.Hand
@@ -957,7 +961,7 @@ type TabStrip(monitor:ITabStripMonitor, ?appKey:Tab -> string) as this =
                         monitor.tabClick(btn,hitTab,hitPart,action,pt,keys)
                 if action=MouseUp then capturedCell.set(None)
                 if pointerOverCell.value then
-                    hoverCell.set(this.hitAt pt)
+                    setHover (this.hitAt pt)
                     if this.overStackButton then Cursor.Current <- Cursors.Hand
             | MouseLeave ->
                 addClick.Reset()
@@ -1032,25 +1036,30 @@ type TabStrip(monitor:ITabStripMonitor, ?appKey:Tab -> string) as this =
                             | Some image when request=tipRequest && tipTarget=Some(TabTitle tab) -> this.showTip(tab,Some image)
                             | Some image -> image.Dispose()
                             | None -> if request=tipRequest && tipTarget=Some(TabTitle tab) then this.showTip(tab,None))) |> ignore
-            | Some(_,sprite) when sprite.titleCut || (this.tabInfo tab).isRenamed -> this.showTip(tab,None)
-            // Nothing to show for this tab: the last tab's tip, left up to follow, goes.
-            | _ -> this.hideTitle()
+            | Some(offset,sprite) -> this.showSpriteTip(offset,sprite,None)
+            | None -> this.hideTitle()
         | _ -> this.hideTitle()
 
+    /// A preview can arrive after the strip has changed. Text-only tips already have the current sprite.
     member private this.showTip(tab:Tab,picture:Bitmap option) =
         match this.tipSprite tab with
-        | Some(offset,sprite) when picture.IsSome || sprite.titleCut || (this.tabInfo tab).isRenamed ->
+        | Some(offset,sprite) -> this.showSpriteTip(offset,sprite,picture)
+        | None ->
+            picture |> Option.iter(fun image -> image.Dispose())
+            titleTip |> Option.iter(fun tip -> tip.hide())
+
+    member private this.showSpriteTip(offset:Pt,sprite:TabSprite<Tab>,picture:Bitmap option) =
+        let renamed = (this.tabInfo sprite.id).isRenamed
+        if picture.IsSome || renamed || sprite.titleCut then
             let anchor = Rect(location.add(offset),sprite.size)
             let text =
-                if (this.tabInfo tab).isRenamed then
-                    let (Tab hwnd) = tab
+                if renamed then
+                    let (Tab hwnd) = sprite.id
                     let original = _os.windowFromHwnd(hwnd).text
                     if String.IsNullOrEmpty original then sprite.displayInfo.text else original
                 else sprite.displayInfo.text
             this.showTipText(text,sprite.displayInfo.textFont,anchor,picture)
-        | _ ->
-            picture |> Option.iter(fun image -> image.Dispose())
-            titleTip |> Option.iter(fun tip -> tip.hide())
+        else this.hideTitle()
 
     member private this.showTipText(text,font,anchor:Rect,picture:Bitmap option,?aim:Point) =
         let tip =

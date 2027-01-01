@@ -37,6 +37,8 @@ type TabTitleTip(owner:IntPtr) =
     /// Owned: replaced, or let go with the tip.
     let mutable picture : Bitmap option = None
     let mutable textHeight = 0
+    // A sweep often returns to the same titles. Keep only text metrics for the current hover.
+    let textLayouts = Collections.Generic.Dictionary<struct(string * int),int * string * int>()
     /// Windows 10's stand-in for the shadow Windows 11 gives it.
     let mutable halo : SettingsPopupShadow option = None
     let rounded (rect:RectangleF) radius =
@@ -49,6 +51,26 @@ type TabTitleTip(owner:IntPtr) =
         path.CloseFigure()
         path
     let format = TextFormatFlags.NoPrefix
+    let measureTitle text inset pictureWidth =
+        let measure (value:string) = TextRenderer.MeasureText(value,font,Size(Int32.MaxValue,Int32.MaxValue),format)
+        let full = measure text
+        let width = max pictureWidth (min (Dpi.scale 470) (full.Width+2*inset))
+        let lines = String.Join("\n",SettingsTextWrap.lines text font (width-2*inset))
+        width,lines,(if lines=text then full.Height else (measure lines).Height)
+
+    let titleLayout text inset =
+        match picture with
+        | Some image -> measureTitle text inset (image.Width+2*inset)
+        | None ->
+            let key = struct(text,Dpi.value())
+            match textLayouts.TryGetValue key with
+            | true,layout -> layout
+            | _ ->
+                let layout = measureTitle text inset 0
+                if textLayouts.Count>=8 then textLayouts.Clear()
+                textLayouts.Add(key,layout)
+                layout
+
     // No "as this": Form's constructor reads CreateParams before F# initialization finishes.
     let mutable styled = false
 
@@ -96,16 +118,15 @@ type TabTitleTip(owner:IntPtr) =
         // settings window's help.
         let size = max tabFont.Size (10.0f*float32(Dpi.value())/float32(Dpi.system()))
         if isNull font || font.Name<>tabFont.Name || font.Size<>size then
+            textLayouts.Clear()
             let previous = font
             font <- new Font(tabFont.FontFamily,size,FontStyle.Regular)
             this.Font <- font
             if not (isNull previous) then previous.Dispose()
         let inset = Dpi.scale 8
-        let oneLine = TextRenderer.MeasureText(text,font,Size(Int32.MaxValue,Int32.MaxValue),format).Width
-        let pictureWidth = picture |> Option.map(fun image -> image.Width+2*inset) |> Option.defaultValue 0
-        let width = max pictureWidth (min (Dpi.scale 470) (oneLine+2*inset))
-        wrapped <- String.Join("\n",SettingsTextWrap.lines text font (width-2*inset))
-        textHeight <- TextRenderer.MeasureText(wrapped,font,Size(Int32.MaxValue,Int32.MaxValue),format).Height
+        let width,lines,lineHeight = titleLayout text inset
+        wrapped <- lines
+        textHeight <- lineHeight
         let height = textHeight+Dpi.scale 10+(picture |> Option.map(fun image -> image.Height+Dpi.scale 6) |> Option.defaultValue 0)
         // Kept on the strip's screen; a strip off every screen keeps its tip with it.
         let area =
@@ -147,7 +168,10 @@ type TabTitleTip(owner:IntPtr) =
             else halo |> Option.iter(fun shadow -> shadow.Hide())
     override this.OnMove(e) = base.OnMove(e); this.syncHalo()
     override this.OnSizeChanged(e) = base.OnSizeChanged(e); this.syncHalo()
-    override this.OnVisibleChanged(e) = base.OnVisibleChanged(e); this.syncHalo()
+    override this.OnVisibleChanged(e) =
+        base.OnVisibleChanged(e)
+        if not this.Visible then textLayouts.Clear()
+        this.syncHalo()
 
     override this.Dispose(disposing) =
         if disposing && not (isNull font) then
