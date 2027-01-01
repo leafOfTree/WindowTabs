@@ -1616,6 +1616,7 @@ Tags.section	タグと集中モード
 Tags.titleMenu	タグ
 Tags.keywords	ウィンドウのタグ 仮想グループ
 Tags.focus	集中モード
+Tags.focusMenu	集中
 Tags.dots	タブにタグの色を表示
 Tags.dotsHelp	アプリのアイコンの左に色付きの丸を表示します。タグはタブを右クリックして変更できます。
 Tags.minimizeOnFocus	他のウィンドウを最小化
@@ -1644,7 +1645,7 @@ Tags.extendWindow	ウィンドウを集中対象に追加
 Tags.extendGroup	グループを集中対象に追加
 Tags.extendTag	タグを集中対象に追加…
 Tags.stop	集中モードを終了
-Tags.exitHint	暗い部分をクリックして集中バーを表示し、「終了」を選びます。
+Tags.exitHint	暗い部分をクリックし、「集中モードを終了」を選びます。
 Tags.create	新しいタグ…
 Tags.rename	タグ名を変更…
 Tags.color	タグの色…
@@ -1669,7 +1670,7 @@ Tags.removeRule	ルールを削除
 Tags.ruleHint	検索する文字列を入力します。いずれかのルールに一致するとタグが付きます。
 Tags.removeWindow	このウィンドウからタグを外す
 Tags.maskOpacity	マスクの不透明度 (%)
-Tags.maskHelp	100% では背景が黒くなります。マスクをクリックすると集中バーが表示されます。
+Tags.maskHelp	100% では背景が黒くなります。マスクをクリックすると、集中モードを終了する項目が表示されます。
 Tags.addFocus	集中対象に追加
 Tags.removeFocus	集中対象から除外
 Tags.exit	終了

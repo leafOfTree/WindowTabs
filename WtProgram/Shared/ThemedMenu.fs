@@ -773,6 +773,7 @@ type ThemedContextMenu(items:List2<ContextMenuItem>,closed:unit -> unit,?ownsFor
                     if stays then entry.Font <- boldFont
                     let update() =
                         let flags = (read()).flags.list
+                        entry.Available <- not (List.contains MenuItemFlags.hidden flags)
                         entry.Enabled <- not (List.contains MenuFlags.MF_GRAYED flags || List.contains MenuFlags.MF_DISABLED flags)
                         entry.Checked <- List.contains MenuFlags.MF_CHECKED flags
                         let face = if List.contains MenuFlags.MF_DEFAULT flags then boldFont else font
@@ -952,12 +953,16 @@ type ThemedContextMenu(items:List2<ContextMenuItem>,closed:unit -> unit,?ownsFor
         |> Seq.tryPick(function :? MenuInputHost as host -> Some host | _ -> None)
         |> Option.iter(fun host -> host.FocusInput())
 
-    /// Only the part of the owner that opened this menu acts as its toggle.
-    member internal this.ToggleOn(owner:IntPtr,hit:Pt -> bool) =
-        PopupToggle.bind this (fun hwnd point -> hwnd=owner && hit point)
+    /// A mask spans several monitors. A press on any of its layers dismisses the same menu.
+    member internal this.ToggleOnSurfaces(owns:IntPtr -> bool,hit:Pt -> bool) =
+        PopupToggle.bind this (fun hwnd point -> owns hwnd && hit point)
         toggleAt <- fun point ->
             let screen = point.Pt.POINT
-            WinUserApi.WindowFromPoint(screen)=owner && hit (Win32Helper.ScreenToClient(owner,screen).ToPoint().Pt)
+            let hwnd = WinUserApi.WindowFromPoint(screen)
+            owns hwnd && hit (Win32Helper.ScreenToClient(hwnd,screen).ToPoint().Pt)
+
+    member internal this.ToggleOn(owner:IntPtr,hit:Pt -> bool) =
+        this.ToggleOnSurfaces(((=) owner),hit)
 
     member internal _.DragStackRow(start) = dragRow <- Some start
 

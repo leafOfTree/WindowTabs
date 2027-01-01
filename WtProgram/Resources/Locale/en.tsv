@@ -1616,6 +1616,7 @@ Tags.section	Tags and focus
 Tags.titleMenu	Tags
 Tags.keywords	Window tags Virtual groups
 Tags.focus	Focus mode
+Tags.focusMenu	Focus
 Tags.dots	Show tag colors on tabs
 Tags.dotsHelp	Colored dots appear to the left of the app icon. Right-click a tab to change its tags.
 Tags.minimizeOnFocus	Minimize other windows
@@ -1644,7 +1645,7 @@ Tags.extendWindow	Add window to focus
 Tags.extendGroup	Add group to focus
 Tags.extendTag	Add tag to focus…
 Tags.stop	Exit focus mode
-Tags.exitHint	Click the mask to show the focus bar, then choose Exit.
+Tags.exitHint	Click the mask and choose Exit focus mode.
 Tags.create	New tag…
 Tags.rename	Rename tag…
 Tags.color	Tag color…
@@ -1669,7 +1670,7 @@ Tags.removeRule	Remove rule
 Tags.ruleHint	Enter text to match. Any matching rule adds the tag.
 Tags.removeWindow	Remove tag from this window
 Tags.maskOpacity	Mask opacity (%)
-Tags.maskHelp	At 100% the background is black. Click the mask to show the focus bar.
+Tags.maskHelp	At 100% the background is black. Click the mask to see the option to exit focus mode.
 Tags.addFocus	Add to focus
 Tags.removeFocus	Remove from focus
 Tags.exit	Exit

@@ -99,30 +99,44 @@ It checks that a left or right click on a tag dot reaches the tab, verifies each
 monitor's mask and native stacking order, and adds and removes overlapping
 selections through the focus bar and the tab's focus menu. It checks that each
 group appears once, keeps the clicked tab in front and survives its closure.
-It checks the back button on filtered results and editor pages, pinned
-applications, background placement, split groups, mask cancellation and changes
-between masking and minimizing. The fixture checks quick add, toggle, timed
-and held peeks, releasing a modifier, fade reversal, reduced motion and the
-floating handle. It checks positioning at several DPIs, dragging the bar
-and clock, capture loss, placement persistence, menu direction and reminder
-placement. It injects key states and sends window messages without
-moving the desktop pointer. A controlled clock exercises pause, delayed
-ticks, reminders and the end of a single Pomodoro. The live timer menu
-checks input, validation, pause, resume, cancellation and the collapsed
-readout across bar rebuilds. It also verifies restoration when the last
-target closes or the application exits. The native case skips on the interactive desktop
-so it cannot minimize unrelated applications.
+It selects and clears multiple groups in a single open menu, checks that
+manual selection leaves the Alt+Tab scope intact and tries a stale group
+after its strip closes. The focus model checks that reselecting a merged
+or split group keeps its remaining windows and overlapping tags removable.
+The fixture checks the back button on filtered results and editor pages,
+pinned applications, background placement, split groups and changes
+between masking and minimizing. Mask checks cover exit menu placement,
+Escape, a second press on another monitor, outside clicks and explicit exit.
+The fixture checks quick add, toggle, timed and held peeks, releasing a
+modifier, fade reversal, reduced motion and the floating handle. It checks
+handle placement across DPIs, dragging from the six dots or the collapsed
+handle, capture transfer, rollback on capture loss and one save per drop.
+On multi-monitor hosts it drags the handle to a second display and checks
+that it stays compact. It verifies menu direction and reminder placement.
+It injects key states, hover events and window messages without moving
+the desktop pointer. A controlled clock exercises pause, delayed ticks,
+reminders and the end of a single Pomodoro. Tests compare the rendered
+progress track lengths on the bar and the handle, including when paused.
+They check progress and pause state across bar rebuilds, remaining time,
+inline timer controls, the longest countdown, input, validation and
+cancellation. They check the shared edge at
+four DPI settings, the buffered background during reveal, native button
+hit targets, cursor feedback and immediate expansion with reduced motion.
+The suite verifies restoration when the last target closes or the
+application exits. The native case skips on the interactive desktop so it
+cannot minimize unrelated applications.
 
 TagsAndFocus also checks the session-only Alt+Tab scope, including temporary
 keyboard replacement, automatic rules, manual exclusions, empty tags,
 overlapping tags and groups, optional focus following, title changes in
 background windows, mask clicks and reset on deletion. The menu tests verify
-that long group names leave room for counts, unavailable groups stay hidden
-unless selected, and single-window scopes remain selectable. Header tests
-cover same-color tags, interleaved groups, narrow layouts and native menu
-text rendering. They compare group icons with the menu artwork at four
-DPI settings and check the position of each group symbol. All four views
-must refresh without replacing the popup or shifting its rows. Holding Enter during a refresh must toggle a tag only once.
+that group names fit without a count column, unavailable groups stay hidden
+unless selected, and single-window tags still show their count and remain
+selectable. Header tests cover same-color tags, interleaved groups, narrow
+layouts and native menu text rendering. They compare group icons with the
+menu artwork at four DPI settings and check the position of each group
+symbol. All four views must refresh without replacing the popup or shifting
+its rows. Holding Enter during a refresh must toggle a tag only once.
 
 PopupRendering checks forward and reverse navigation, search in all four
 styles, unrestricted mouse gestures, candidate eligibility and loss of an

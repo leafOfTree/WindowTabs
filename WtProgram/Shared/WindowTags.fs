@@ -65,6 +65,7 @@ type TagAction =
     | SetAltTabScope of SwitchSource list
     | ToggleAltTabSource of SwitchSource option
     | ToggleFollowScope
+    | ToggleFocusGroup of SwitchGroup
     | ApplyTagOperation of string * TagOperation
     | BrowseTags of string option
     | ToggleTag of string * IntPtr list
@@ -87,6 +88,7 @@ type IWindowTags =
     abstract FollowingScope: bool
     abstract AltTabScope: SwitchSource list
     abstract ScopeGroups: unit -> SwitchGroup list
+    abstract FocusGroups: IntPtr -> (SwitchGroup * bool) list
     abstract CreateAndAssign: string * IntPtr list -> string option
     abstract Run: TagAction -> unit
     abstract FocusChanged: IEvent<unit>

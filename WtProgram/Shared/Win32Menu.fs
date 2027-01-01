@@ -207,7 +207,9 @@ module MenuItemFlags =
     let staysOpen = 0x20000000
     /// A preview beside the label, leaving the usual check column free.
     let inlineImage = 0x10000000
-    let native (flags:List2<int>) = flags.where(fun flag -> flag<>staysOpen && flag<>inlineImage)
+    /// A live command can become available when another submenu changes the session.
+    let hidden = 0x08000000
+    let native (flags:List2<int>) = flags.where(fun flag -> flag<>staysOpen && flag<>inlineImage && flag<>hidden)
 
 /// Owns native menus and their copied bitmaps; source images remain the caller's.
 type NativeContextMenu(items:List2<ContextMenuItem>) =
@@ -241,8 +243,12 @@ type NativeContextMenu(items:List2<ContextMenuItem>) =
                         handleOf copy
                     else plain
                 WinUserApi.SetMenuItemBitmaps(menu,position,MenuFlags.MF_BYPOSITION,plain,marked) |> ignore)
-        items |> List.iteri(fun position item ->
+        items |> List.choose(fun item ->
             match ContextMenuItem.current item with
+            | CmiRegular row when List.contains MenuItemFlags.hidden row.flags.list -> None
+            | resolved -> Some(item,resolved))
+        |> List.iteri(fun position (item,resolved) ->
+            match resolved with
             | CmiLive _ | CmiMarkedSubmenu _ -> invalidArg "item" "Unresolved menu item"
             | CmiRegular item ->
                 nextId <- nextId+1

@@ -345,6 +345,7 @@ let main() =
                 member _.Focusing = focusing
                 member _.AltTabScope = scope
                 member _.ScopeGroups() = []
+                member _.FocusGroups _ = []
                 member _.FollowingScope = false
                 member _.CreateAndAssign(_,_) = failwith "Unexpected inline tag edit"
                 member _.FocusChanged = changed.Publish

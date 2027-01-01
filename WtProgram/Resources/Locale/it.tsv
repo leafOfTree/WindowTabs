@@ -1616,6 +1616,7 @@ Tags.section	Tag e concentrazione
 Tags.titleMenu	Tag
 Tags.keywords	Tag finestra Gruppi virtuali
 Tags.focus	Modalità concentrazione
+Tags.focusMenu	Concentrazione
 Tags.dots	Mostra i colori dei tag sulle schede
 Tags.dotsHelp	I punti colorati appaiono a sinistra dell’icona dell’app. Fai clic destro su una scheda per modificarne i tag.
 Tags.minimizeOnFocus	Riduci le altre finestre a icona
@@ -1644,7 +1645,7 @@ Tags.extendWindow	Aggiungi finestra alla modalità concentrazione
 Tags.extendGroup	Aggiungi gruppo alla modalità concentrazione
 Tags.extendTag	Aggiungi tag alla modalità concentrazione…
 Tags.stop	Esci dalla modalità concentrazione
-Tags.exitHint	Fai clic sull’area scura per mostrare la barra di concentrazione e scegli «Esci».
+Tags.exitHint	Fai clic sull’area scura e scegli «Esci dalla modalità concentrazione».
 Tags.create	Nuovo tag…
 Tags.rename	Rinomina tag…
 Tags.color	Colore del tag…
@@ -1669,7 +1670,7 @@ Tags.removeRule	Rimuovi regola
 Tags.ruleHint	Inserisci il testo da cercare. Basta una regola corrispondente per aggiungere il tag.
 Tags.removeWindow	Rimuovi il tag da questa finestra
 Tags.maskOpacity	Opacità della maschera (%)
-Tags.maskHelp	Al 100% lo sfondo è nero. Fai clic sull’area scura per mostrare la barra di concentrazione.
+Tags.maskHelp	Al 100% lo sfondo è nero. Fai clic sull’area scura per visualizzare l’opzione per uscire dalla modalità concentrazione.
 Tags.addFocus	Aggiungi alla concentrazione
 Tags.removeFocus	Rimuovi dalla concentrazione
 Tags.exit	Esci

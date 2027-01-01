@@ -1616,6 +1616,7 @@ Tags.section	Tags e foco
 Tags.titleMenu	Tags
 Tags.keywords	Tags da janela Grupos virtuais
 Tags.focus	Modo de foco
+Tags.focusMenu	Foco
 Tags.dots	Mostrar cores das tags nas abas
 Tags.dotsHelp	Os pontos coloridos aparecem à esquerda do ícone do aplicativo. Clique com o botão direito na aba para alterar as tags.
 Tags.minimizeOnFocus	Minimizar outras janelas
@@ -1644,7 +1645,7 @@ Tags.extendWindow	Adicionar janela ao foco
 Tags.extendGroup	Adicionar grupo ao foco
 Tags.extendTag	Adicionar tag ao foco…
 Tags.stop	Sair do modo de foco
-Tags.exitHint	Clique na área escurecida para mostrar a barra de foco e escolha “Sair”.
+Tags.exitHint	Clique na área escurecida e escolha “Sair do modo de foco”.
 Tags.create	Nova tag…
 Tags.rename	Renomear tag…
 Tags.color	Cor da tag…
@@ -1669,7 +1670,7 @@ Tags.removeRule	Remover regra
 Tags.ruleHint	Digite o texto a procurar. Se alguma regra corresponder, a tag será adicionada.
 Tags.removeWindow	Remover a tag desta janela
 Tags.maskOpacity	Opacidade da máscara (%)
-Tags.maskHelp	Com 100%, o fundo fica preto. Clique na área escurecida para mostrar a barra de foco.
+Tags.maskHelp	Com 100%, o fundo fica preto. Clique na área escurecida para ver a opção de sair do modo de foco.
 Tags.addFocus	Adicionar ao foco
 Tags.removeFocus	Remover do foco
 Tags.exit	Sair

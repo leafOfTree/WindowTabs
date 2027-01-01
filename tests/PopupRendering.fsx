@@ -1366,6 +1366,7 @@ let checkSwitcherKeys (settings:Settings) =
             member _.DesktopSnapshot() = failwith "Switching enumerated the menu's desktop windows"
             member _.AltTabScope = [ScopeTag autoTag.tagId]
             member _.ScopeGroups() = []
+            member _.FocusGroups _ = []
             member _.FollowingScope = false
             member _.Dots = true
             member _.Focusing = false

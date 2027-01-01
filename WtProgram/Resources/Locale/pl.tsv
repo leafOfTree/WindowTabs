@@ -1616,6 +1616,7 @@ Tags.section	Tagi i skupienie
 Tags.titleMenu	Tagi
 Tags.keywords	Tagi okna Grupy wirtualne
 Tags.focus	Tryb skupienia
+Tags.focusMenu	Skupienie
 Tags.dots	Pokaż kolory tagów na kartach
 Tags.dotsHelp	Kolorowe kropki pojawiają się po lewej stronie ikony aplikacji. Kliknij kartę prawym przyciskiem myszy, aby zmienić tagi.
 Tags.minimizeOnFocus	Minimalizuj inne okna
@@ -1644,7 +1645,7 @@ Tags.extendWindow	Dodaj okno do trybu skupienia
 Tags.extendGroup	Dodaj grupę do trybu skupienia
 Tags.extendTag	Dodaj tag do trybu skupienia…
 Tags.stop	Zakończ tryb skupienia
-Tags.exitHint	Kliknij przyciemniony obszar, aby wyświetlić pasek skupienia, a następnie wybierz „Wyjdź”.
+Tags.exitHint	Kliknij przyciemniony obszar i wybierz „Zakończ tryb skupienia”.
 Tags.create	Nowy tag…
 Tags.rename	Zmień nazwę tagu…
 Tags.color	Kolor tagu…
@@ -1669,7 +1670,7 @@ Tags.removeRule	Usuń regułę
 Tags.ruleHint	Wpisz szukany tekst. Dopasowanie dowolnej reguły dodaje tag.
 Tags.removeWindow	Usuń tag z tego okna
 Tags.maskOpacity	Krycie maski (%)
-Tags.maskHelp	Przy 100% tło jest czarne. Kliknij przyciemniony obszar, aby wyświetlić pasek skupienia.
+Tags.maskHelp	Przy 100% tło jest czarne. Kliknij przyciemniony obszar, aby wyświetlić opcję zakończenia trybu skupienia.
 Tags.addFocus	Dodaj do trybu skupienia
 Tags.removeFocus	Usuń z trybu skupienia
 Tags.exit	Wyjdź

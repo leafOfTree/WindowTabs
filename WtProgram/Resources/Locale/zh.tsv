@@ -1616,6 +1616,7 @@ Tags.section	标记与专注
 Tags.titleMenu	标记
 Tags.keywords	窗口标记 虚拟分组
 Tags.focus	专注模式
+Tags.focusMenu	专注
 Tags.dots	在标签页上显示标记色点
 Tags.dotsHelp	彩色圆点显示在应用图标左侧。右键点击标签页即可更改标记。
 Tags.minimizeOnFocus	最小化其他窗口
@@ -1644,7 +1645,7 @@ Tags.extendWindow	将窗口加入专注范围
 Tags.extendGroup	将分组加入专注范围
 Tags.extendTag	将标记加入专注范围…
 Tags.stop	退出专注模式
-Tags.exitHint	点击遮罩显示专注悬浮条，选择「退出」结束专注。
+Tags.exitHint	点击遮罩，再选择「退出专注模式」。
 Tags.create	新建标记…
 Tags.rename	重命名标记…
 Tags.color	标记颜色…
@@ -1669,7 +1670,7 @@ Tags.removeRule	移除规则
 Tags.ruleHint	输入要匹配的文字。符合任一规则即自动加上标记。
 Tags.removeWindow	从此窗口移除标记
 Tags.maskOpacity	遮罩深度 (%)
-Tags.maskHelp	设为 100% 时背景全黑。点击遮罩可显示专注悬浮条。
+Tags.maskHelp	设为 100% 时背景全黑。点击遮罩可显示退出专注的选项。
 Tags.addFocus	加入专注范围
 Tags.removeFocus	移出专注范围
 Tags.exit	退出

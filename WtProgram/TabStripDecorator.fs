@@ -31,6 +31,23 @@ module GroupMenu =
                 with _ -> None)
         windows |> Seq.choose iconOf |> MenuImages.groupStripLimit 3 images
 
+    let rows (images:ResizeArray<Img>) (groups:(SwitchGroup * int) list) row =
+        use font = ThemeMenuRenderer.menuFont()
+        use bold = new Font(font,FontStyle.Bold)
+        let previews =
+            groups |> List.sortBy(fun (_,count) -> count=0)
+            |> List.map(fun (group,count) -> group,count,icons images group.groupWindows)
+        // Align names across icon strips of different lengths and reserve a check on the left.
+        let width = previews |> List.choose(fun (_,_,image) -> image |> Option.map(fun icon -> icon.bitmap.Width))
+                             |> List.fold max 0
+        let inset = Dpi.scale 20
+        previews |> List.map(fun (group,count,preview) ->
+            let image = Img(Sz(inset+width,Dpi.scale 16))
+            images.Add image
+            use g = image.graphics
+            preview |> Option.iter(fun icon -> g.DrawImageUnscaled(icon.bitmap,inset,0))
+            row (label bold group.groupLabel) (Some image) group count)
+
 module TagMenu =
     let private checkedLabel selected =
         if selected then [MenuFlags.MF_CHECKED;MenuFlags.MF_DEFAULT] else []
@@ -38,7 +55,10 @@ module TagMenu =
     let scopes (service:IWindowTags) choose images =
         let state,total,counts,groups = WindowTags.scopeChoices service
         let row (title:string) image source count =
-            let text = sprintf "%s\t%d" title count
+            let text =
+                match source with
+                | Some(ScopeGroup _) -> title
+                | _ -> sprintf "%s\t%d" title count
             CmiLive(fun () ->
                 let selected = service.AltTabScope
                 let active = match source with None -> selected.IsEmpty | Some key -> List.contains key selected
@@ -54,22 +74,8 @@ module TagMenu =
           if not groups.IsEmpty then
               yield CmiSeparator
               yield CmiDeferred(tr Strings.TabSearch.groups,fun icons ->
-                  use font = ThemeMenuRenderer.menuFont()
-                  use bold = new Font(font,FontStyle.Bold)
-                  let previews =
-                      groups |> List.sortBy(fun (_,count) -> count=0)
-                      |> List.map(fun (group,count) -> group,count,GroupMenu.icons icons group.groupWindows)
-                  // Include icons in the measured gutter so two or three never
-                  // push a long title into the count. Reserve one check at the left.
-                  let width = previews |> List.choose(fun (_,_,image) -> image |> Option.map(fun icon -> icon.bitmap.Width))
-                                       |> List.fold max 0
-                  let inset = Dpi.scale 20
-                  previews |> List.map(fun (group,count,preview) ->
-                      let image = Img(Sz(inset+width,Dpi.scale 16))
-                      icons.Add image
-                      use g = image.graphics
-                      preview |> Option.iter(fun icon -> g.DrawImageUnscaled(icon.bitmap,inset,0))
-                      row (GroupMenu.label bold group.groupLabel) (Some image) (Some(ScopeGroup group.token)) count)) ]
+                  GroupMenu.rows icons groups (fun title image group count ->
+                      row title image (Some(ScopeGroup group.token)) count)) ]
 
     let scopeMenuWith (service:IWindowTags) choose =
         CmiMarkedSubmenu(tr Strings.Tags.altTab.caption,(fun () -> not service.AltTabScope.IsEmpty),scopes service choose)
@@ -83,6 +89,41 @@ module TagMenu =
                           if service.AltTabScope.IsEmpty then yield MenuFlags.MF_GRAYED ]
             {text=tr Strings.Tags.followScope.caption;image=None;flags=List2(flags)
              click=fun () -> service.Run ToggleFollowScope})
+
+    let focus (service:IWindowTags) hwnd =
+        let groups = lazy (service.FocusGroups hwnd)
+        let hasOtherGroup() = groups.Value |> List.exists(fun (group,_) -> not (List.contains hwnd group.groupWindows))
+        let start = StartFocus(FocusGroup hwnd)
+        if not service.Focusing && service.Snapshot.tags.IsEmpty && service.AltTabScope.IsEmpty && not (hasOtherGroup()) then
+            CmiRegular {text=tr Strings.Tags.focusMenu;image=None;flags=List2();click=fun () -> service.Run start}
+        else
+            CmiDeferred(tr Strings.Tags.focusMenu,fun _ ->
+                let command active label action =
+                    CmiLive(fun () ->
+                        let flags = if service.Focusing=active then [] else [MenuItemFlags.hidden]
+                        {text=tr label;image=None;flags=List2(flags);click=fun () -> service.Run action})
+                [ yield command false Strings.Tags.thisGroup start
+                  yield command true Strings.Tags.addFocus (ChooseFocusAddition hwnd)
+                  if hasOtherGroup() then
+                      yield CmiDeferred(tr Strings.TabSearch.groups,fun images ->
+                          let checks choices = choices |> List.map(fun (group,chosen) -> group.token,chosen) |> Map.ofList
+                          let mutable selected = checks groups.Value
+                          let toggle group =
+                              service.Run(ToggleFocusGroup group)
+                              selected <- checks (service.FocusGroups hwnd)
+                          let rows = groups.Value |> List.map(fun (group,_) -> group,group.groupWindows.Length)
+                          GroupMenu.rows images rows (fun title image group _ ->
+                              CmiLive(fun () ->
+                                  let flags =
+                                      [ yield MenuItemFlags.staysOpen
+                                        match selected.TryFind group.token with
+                                        | Some chosen -> yield! checkedLabel chosen
+                                        | None -> yield MenuFlags.MF_GRAYED ]
+                                  {text=title;image=image;flags=List2(flags);click=fun () -> toggle group})))
+                  if not service.Snapshot.tags.IsEmpty then
+                      yield command false Strings.Tags.byTag (ChooseFocusTag false)
+                  yield followScope service
+                  yield command true Strings.Tags.stop.caption EndFocus ])
 
     /// Both menus refresh the same live counts and keep the editor during a toggle.
     let membership (service:IWindowTags) images targets =
@@ -1289,34 +1330,21 @@ type TabStripDecorator(group:WindowGroup) as this =
                       yield item Strings.Tags.search.caption (BrowseTags None)
                       yield item Strings.Tags.manage.caption (ManageTags hwnd)
                       yield TagMenu.scopeMenu service ])
-                let focusMenu =
-                    let start = StartFocus(FocusGroup hwnd)
-                    if not service.Focusing && service.Snapshot.tags.IsEmpty && service.AltTabScope.IsEmpty then
-                        item Strings.Tags.focus start
-                    else
-                        CmiDeferred(tr Strings.Tags.focus,fun _ ->
-                            [ if service.Focusing then
-                                  yield item Strings.Tags.addFocus (ChooseFocusAddition hwnd)
-                                  yield TagMenu.followScope service
-                                  yield item Strings.Tags.stop.caption EndFocus
-                              else
-                                  yield item Strings.Tags.thisGroup start
-                                  if not service.Snapshot.tags.IsEmpty then
-                                      yield item Strings.Tags.byTag (ChooseFocusTag false)
-                                  yield TagMenu.followScope service ])
                 [ if background then yield item Strings.Tags.search.caption (BrowseTags None)
                   else yield tags
-                  yield focusMenu ]) |> Option.defaultValue []
+                  yield TagMenu.focus service hwnd ]) |> Option.defaultValue []
         if multiple then
             List2([
                 yield CmiSection(String.Format(tr Strings.TabMenu.selectedTabs,selected.Length))
-                yield! tagMenus
+                if selected |> List.exists group.isRenamed then yield restoreTabNameItem
                 yield colorMenu
                 yield iconMenu
-                if selected |> List.exists group.isRenamed then yield restoreTabNameItem
-                yield pinTabItem
+                yield CmiSeparator
                 yield stackMenu
+                yield! tagMenus
+                yield CmiSeparator
                 yield moveMenu
+                yield pinTabItem
                 yield CmiSeparator
                 yield closeTabItem
                 yield closeOtherTabsItem
@@ -1330,6 +1358,8 @@ type TabStripDecorator(group:WindowGroup) as this =
                 if group.isRenamed(hwnd) then yield Some restoreTabNameItem
                 yield Some colorMenu
                 yield Some iconMenu
+            if not background || not tagMenus.IsEmpty then yield Some CmiSeparator
+            if not background then
                 yield Some splitMenu
                 // Read the group's current stack choices when the submenu opens.
                 yield Some stackMenu

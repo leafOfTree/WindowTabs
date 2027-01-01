@@ -1616,6 +1616,7 @@ Tags.section	Etiketler ve odak
 Tags.titleMenu	Etiketler
 Tags.keywords	Pencere etiketleri Sanal gruplar
 Tags.focus	Odak modu
+Tags.focusMenu	Odak
 Tags.dots	Sekmelerde etiket renklerini göster
 Tags.dotsHelp	Renkli noktalar uygulama simgesinin solunda görünür. Etiketleri değiştirmek için sekmeye sağ tıklayın.
 Tags.minimizeOnFocus	Diğer pencereleri simge durumuna küçült
@@ -1644,7 +1645,7 @@ Tags.extendWindow	Pencereyi odağa ekle
 Tags.extendGroup	Grubu odağa ekle
 Tags.extendTag	Odağa etiket ekle…
 Tags.stop	Odak modundan çık
-Tags.exitHint	Odak çubuğunu göstermek için karartılmış alana tıklayın ve “Çık”ı seçin.
+Tags.exitHint	Karartılmış alana tıklayın ve “Odak modundan çık” seçeneğini seçin.
 Tags.create	Yeni etiket…
 Tags.rename	Etiketi yeniden adlandır…
 Tags.color	Etiket rengi…
@@ -1669,7 +1670,7 @@ Tags.removeRule	Kuralı kaldır
 Tags.ruleHint	Aranacak metni girin. Kurallardan biri eşleşirse etiket eklenir.
 Tags.removeWindow	Etiketi bu pencereden kaldır
 Tags.maskOpacity	Maske opaklığı (%)
-Tags.maskHelp	%100 değerinde arka plan siyah olur. Odak çubuğunu göstermek için karartılmış alana tıklayın.
+Tags.maskHelp	%100 değerinde arka plan siyah olur. Odak modundan çıkma seçeneğini görmek için karartılmış alana tıklayın.
 Tags.addFocus	Odağa ekle
 Tags.removeFocus	Odaktan çıkar
 Tags.exit	Çık

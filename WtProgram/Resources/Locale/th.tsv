@@ -1616,6 +1616,7 @@ Tags.section	แท็กและโฟกัส
 Tags.titleMenu	แท็ก
 Tags.keywords	แท็กหน้าต่าง กลุ่มเสมือน
 Tags.focus	โหมดโฟกัส
+Tags.focusMenu	โฟกัส
 Tags.dots	แสดงสีแท็กบนแท็บ
 Tags.dotsHelp	จุดสีจะปรากฏทางซ้ายของไอคอนแอป คลิกขวาที่แท็บเพื่อเปลี่ยนแท็ก
 Tags.minimizeOnFocus	ย่อหน้าต่างอื่น
@@ -1644,7 +1645,7 @@ Tags.extendWindow	เพิ่มหน้าต่างในโหมดโ�
 Tags.extendGroup	เพิ่มกลุ่มในโหมดโฟกัส
 Tags.extendTag	เพิ่มแท็กในโหมดโฟกัส…
 Tags.stop	ออกจากโหมดโฟกัส
-Tags.exitHint	คลิกพื้นที่มืดเพื่อแสดงแถบโฟกัส แล้วเลือก “ออก”
+Tags.exitHint	คลิกพื้นที่มืดแล้วเลือก “ออกจากโหมดโฟกัส”
 Tags.create	แท็กใหม่…
 Tags.rename	เปลี่ยนชื่อแท็ก…
 Tags.color	สีแท็ก…
@@ -1669,7 +1670,7 @@ Tags.removeRule	ลบกฎ
 Tags.ruleHint	ป้อนข้อความที่ต้องการค้นหา ระบบจะเพิ่มแท็กเมื่อตรงกับกฎข้อใดข้อหนึ่ง
 Tags.removeWindow	นำแท็กออกจากหน้าต่างนี้
 Tags.maskOpacity	ความทึบของฉากบัง (%)
-Tags.maskHelp	ที่ 100% พื้นหลังจะเป็นสีดำ คลิกพื้นที่มืดเพื่อแสดงแถบโฟกัส
+Tags.maskHelp	ที่ 100% พื้นหลังจะเป็นสีดำ คลิกพื้นที่มืดเพื่อแสดงตัวเลือกออกจากโหมดโฟกัส
 Tags.addFocus	เพิ่มไปยังโฟกัส
 Tags.removeFocus	เอาออกจากโฟกัส
 Tags.exit	ออก

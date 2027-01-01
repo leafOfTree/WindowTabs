@@ -196,17 +196,18 @@ one of those windows plus a third, selecting both gives you three windows.
 backward. Each matching tab has its own entry even when you normally
 combine tabs in the switcher.
 
-- The numbers on the right count windows on this desktop. You can select a
-  single window. Empty tags appear last and stay disabled unless already
-  selected. A selected tag can match new windows later. Groups with no
-  switchable windows stay hidden unless you already selected them.
+- Numbers beside **All windows** and each tag count windows on this desktop.
+  You can select a tag with a single window. Empty tags appear last and
+  stay disabled unless already selected. A selected tag can match new
+  windows later. Groups with no switchable windows stay hidden unless
+  you already selected them.
 - **Groups** and **Move tab to group…** show up to three distinct app icons
   beside each group. Long titles end in an ellipsis.
 - Click the scope at the top of the switcher to adjust it. Tags show a
   colored dot and name. Each group shows a tabbed window symbol followed
   by up to three distinct app icons. In tight spaces the row keeps the
   first app icon for each group and hides tag names as needed. Open the
-  menu for group names and window counts. The tray and command palette
+  menu for group names and tag counts. The tray and command palette
   also offer **Alt+Tab scope…**.
 - Right-click a window in the switcher to add or remove tags. To create
   one, choose **New tag…**, type a name and press **Enter**.
@@ -225,15 +226,21 @@ Press **Ctrl + Alt + F** to focus the current window and any tabs in its
 group. Press the same shortcut again to exit, even after switching apps.
 You can also choose **Toggle focus mode** in the command palette.
 
-Right-click a tab and choose **Focus mode → This group** to start with
+Right-click a tab and choose **Focus → This group** to start with
 that tab in front. Closing it keeps the remaining members in focus.
 Multi-selecting tabs still focuses the whole group.
 
+To focus several groups, open **Focus → Groups** and check the ones you
+want. The current group comes first. Each click updates the desktop and
+keeps the menu open. Uncheck a group to remove it. Removing the last
+selection ends focus.
+
 Choose **By tag…** to focus windows that share a tag across groups.
-With no tags or Alt+Tab selection, **Focus mode** starts directly.
+If only the current group is available and you have no tags or Alt+Tab
+selection, **Focus** starts directly.
 
 Focus works independently by default. To link it to your current selection,
-choose **Focus mode → Follow Alt+Tab scope**. Focus will update as you
+choose **Focus → Follow Alt+Tab scope**. Focus will update as you
 change the scope or its members. Uncheck **Follow Alt+Tab scope** to keep
 the current focus selection. Adding or removing a focus item manually also
 stops following. Choosing **All windows** while following ends focus.
@@ -250,26 +257,31 @@ it into a new physical tab group.
   the command palette shows the background for 1.5 seconds.
 - Switch to another window and press **Ctrl + Alt + Shift + F** to add it
   and its tabs. Your previous selections stay in focus.
-- The floating bar starts at the bottom right and collapses after a moment.
-  Hover over the handle to bring it back. Drag the six dots on the left,
-  the collapsed handle or the small clock to move it. WindowTabs remembers
-  the position when you let go.
+- The focus bar opens against the bottom edge of the work area, on the
+  right. It folds into a small handle after a moment. Hover over the handle
+  to expand it. Drag the handle directly or grab the six dots on the left.
+  The bar folds into the handle while you drag and stays compact when you
+  let go. WindowTabs remembers the new position. Move away and hover over
+  the handle again to expand it.
 - For a countdown, click **Timer**, type the number of minutes and press
   **Enter**. Choose **Pomodoro** for one 25-minute focus period followed
-  by a 5-minute break. The collapsed bar shows the remaining time.
-  Click the clock to pause, resume or stop. A notice marks the break and
-  the end of the timer. Focus stays on until you exit.
-- Use **Add** on that bar or **Focus mode → Add to focus** on a tab.
+  by a 5-minute break. The thin bar fills as time passes and starts over
+  for the break. Hover over the handle to see the remaining time beside
+  the progress bar. Use the buttons next to the time to pause, resume or
+  stop the timer. A notice marks the break and the end of the timer.
+  Focus stays on until you exit.
+- Use **Add** on that bar or **Focus → Add to focus** on a tab.
   Each tab group appears once with the titles of its windows. The tab menu
   puts your group first if it can be added. Independent windows and tags
   are also available. Focus includes the matching windows open on the current
   desktop when you add them. Split panes stay together.
 - Click a name to return to that selection. Click its **×** to remove it. A window
   shared with another selection stays in focus. Use **+N** to manage an overflowing list.
-- Click the mask to reveal the floating bar. The click stays on the mask.
-  Choose **Exit**, press **Ctrl + Alt + F**, or choose **Focus mode → Exit focus mode**
-  on a tab to finish. Removing the last selection, closing its last window
-  or quitting WindowTabs also ends focus.
+- Click the mask and choose **Exit focus mode** beside the pointer. Press
+  **Esc** or click the mask again to dismiss the menu and keep working.
+  You can also choose **Exit** on the floating bar, press **Ctrl + Alt + F**,
+  or choose **Focus → Exit focus mode** on a tab. Removing the last selection,
+  closing its last window or quitting WindowTabs also ends focus.
 
 In **Settings → General → Tags and focus**, set **Mask opacity (%)** to 100 for a
 black background. Windows animation effects control the fade. You can also
@@ -277,8 +289,9 @@ hide the dots or set **Focus background** to **Minimize other windows**.
 Peek is available only with a mask. On exit, WindowTabs restores windows it minimized
 and returns initially minimized targets to their previous state.
 
-Focus starts without a timer. You can also open **Focus timer…** from the
-command palette during focus. Leaving focus cancels any running timer.
+Focus starts without a timer. **Focus timer…** in the command palette opens
+the timer setup or reveals the controls for a running or paused timer.
+Leaving focus cancels any running timer.
 
 ## Shortcuts
 

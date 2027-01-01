@@ -30,25 +30,47 @@ let focusPlacement() =
     for dpi in [96;120;144;192] do
         let scale = Dpi.scaleAt dpi
         let work = Rectangle(-2048,-425,2020,1152)
-        let bar = Size(scale 380,scale 44)
-        let handle = Size(scale 104,scale 22)
+        let bar = Size(scale 380,scale 30+2*FocusPlacement.handleHeight scale)
+        let handle = FocusPlacement.handleSize scale
+        check (handle=Size(scale 76,scale 10)) "The compact focus handle changed size"
+        let menu = Size(scale 185,scale 30)
+        for x in [work.Left;work.Left+750;work.Right-1] do
+            for y in [work.Top;work.Top+350;work.Bottom-1] do
+                let click = Point(x,y)
+                let popup = Rectangle(FocusPlacement.beside work click menu (scale 6),menu)
+                check (work.Contains popup && not (popup.Contains click) &&
+                       min (abs (x-popup.Left)) (abs (x-popup.Right))=scale 6 &&
+                       min (abs (y-popup.Top)) (abs (y-popup.Bottom))=scale 6)
+                    "The exit option covered the next click or escaped the clicked monitor"
         let locate = FocusPlacement.locations work scale bar handle
         let top,small = locate corner
         check (top.X+bar.Width=work.Right-scale 12 && small.X+handle.Width=work.Right-scale 12 &&
-               small.Y+handle.Height=work.Bottom) "The default clock missed the lower right of the work area"
-        for asHandle in [false;true] do
+               small.Y+handle.Height=work.Bottom && top.Y+bar.Height=work.Bottom)
+            "Both focus controls must meet the lower edge of the work area"
+        for sourceDpi in [96;120;144;192] do
+            let source = FocusPlacement.handleSize (Dpi.scaleAt sourceDpi)
+            let grab = Point(source.Width/4,source.Height/2)
             for offset in [Point(-10000,-10000);Point(230,182);Point(10000,10000)] do
-                let size = if asHandle then handle else bar
-                let requested = Point(work.X+offset.X,work.Y+offset.Y)
-                let saved = FocusPlacement.drop "other" work scale size asHandle requested
+                let pointer = Point(work.X+offset.X,work.Y+offset.Y)
+                let saved = FocusPlacement.drop "other" work scale source grab pointer
                 let json = JObject()
                 FocusPlacement.write json saved
                 check (read (json.ToString())=saved) "A saved bar position did not round trip"
                 let a,b = locate saved
                 let large,small = Rectangle(a,bar),Rectangle(b,handle)
-                check (work.Contains large && work.Contains small && not(large.IntersectsWith small)) "The collapsed and expanded targets overlap or are off screen"
+                check (work.Contains large && large.Contains small && (large.Bottom=small.Bottom || large.Top=small.Top))
+                    "The small handle must stay attached to an edge of the expanded bar"
+                let frame = FocusPlacement.reveal large small
+                let mid = frame 0.5
+                check (frame 0.0=small && frame 1.0=large && large.Contains mid && mid.Contains small &&
+                       mid.Height>small.Height && mid.Height<large.Height)
+                    "A transition left the working area or jumped to its endpoint"
                 if offset.X=230 then
-                    check ((if asHandle then b else a)=requested) "Dragging moved the pointer away from its target"
+                    let x = float (pointer.X-b.X) / float handle.Width
+                    let y = float (pointer.Y-b.Y) / float handle.Height
+                    check (abs(x-float grab.X/float source.Width)*float handle.Width<=0.51 &&
+                           abs(y-float grab.Y/float source.Height)*float handle.Height<=0.51)
+                        "Changing scale moved the handle away from the original grab point"
                 let popup = Size(scale 264,scale 98)
                 let at = FocusPlacement.menu work large large popup (scale 6)
                 let bounds = Rectangle(at,popup)
@@ -67,6 +89,16 @@ let focusTiming() =
     for invalid in ["";"0";"-1";"2.5";"1441";"999999999999";"1h"] do
         check ((FocusTimer.Minutes invalid).IsNone) ("Accepted an invalid duration "+invalid)
     check (FocusTimer.Minutes " 1 "=Some 1 && FocusTimer.Minutes "1440"=Some 1440) "Timer bounds"
+    timer.Start 2
+    check (timer.Reading.Value.Progress=0.0) "A countdown did not start empty"
+    advance 60000L
+    check (timer.Reading.Value.Progress=0.5) "The progress bar lost the chosen duration"
+    timer.Pause()
+    advance 60000L
+    check (timer.Reading.Value.Progress=0.5) "Paused progress changed"
+    timer.Resume()
+    advance 30000L
+    check (timer.Reading.Value.Progress=0.75) "Resuming restarted progress"
     timer.Start 1440
     expect FocusPhase.Countdown "24:00:00" false
     timer.Start 1
@@ -84,6 +116,8 @@ let focusTiming() =
     expect FocusPhase.Work "25:00" false
     advance 1502500L
     expect FocusPhase.Break "04:58" false
+    check (timer.Reading.Value.Progress>0.0 && timer.Reading.Value.Progress<0.01 && timer.Reading.Value.duration=300)
+        "The break inherited the work interval's progress"
     check (notices.Count=2 && snd notices.[1]=tr Strings.FocusTimer.takeBreak) "Missing break reminder"
     advance 297500L
     check (timer.Reading.IsNone && notices.Count=3) "Pomodoro should stop after one break"
@@ -165,6 +199,7 @@ let focusTransitions() =
         minimized.[hwnd] <- hwnd=4n
         stamps.[hwnd] <- int64 hwnd
     let presented = ResizeArray<_>()
+    let mutable activations = 0
     let changed = ResizeArray<_>()
     let frames _ =
         [for windows in groups do
@@ -173,7 +208,9 @@ let focusTransitions() =
                         changed.Add(windows,value)
                         for hwnd in windows do minimized.[hwnd] <- value
                     restoreOnExit=fun _ -> failwith "Unexpected application shutdown"
-                    present=fun _ hwnd -> presented.Add hwnd }]
+                    present=fun active hwnd ->
+                        if active then activations <- activations+1
+                        presented.Add hwnd }]
     let mutable shade = 0
     let show order = shade <- if Option.isSome order then 1 else 0
     use focus = new FocusMode(frames,(fun hwnd -> Some stamps.[hwnd]),(fun hwnd -> stamps.[hwnd]),show)
@@ -190,6 +227,15 @@ let focusTransitions() =
         let snapshot = frames None
         let members = FocusDesktop.group hwnd snapshot
         focus.Start(members,extend,false,snapshot=snapshot,source=FocusGroup hwnd)
+    let before = activations
+    check (focus.Start([2n;1n],true,false,activate=false) && focus.Start([3n],true,false,activate=false))
+        "Selecting groups from the menu failed"
+    check (focus.GroupSources.[set [1n;2n]]=FocusGroup 2n && focus.GroupSources.Count=2)
+        "The selected tab changed the group's checkmark"
+    focus.Remove(FocusGroup 2n,activate=false)
+    check (focus.Targets=[3n] && shade=1 && activations=before) "A live group choice took focus away from the menu"
+    focus.Remove(FocusGroup 3n,activate=false)
+    check (not focus.Active && shade=0) "Unchecking the last group left the mask up"
     check (startGroup 3n false && focus.Targets=[3n]) "An independent window focused unrelated windows"
     focus.Closed 3n
     check (not focus.Active && shade=0) "Closing a focused independent window left the mask up"
@@ -210,6 +256,23 @@ let focusTransitions() =
     changed.Clear()
     let project = FocusTag "project"
     let other = FocusTag "other"
+    // A fresh group selection can cover two old strips or just one side of a split.
+    let original = groups
+    check (startGroup 1n false && startGroup 3n true && focus.Start([1n;5n],true,false,source=project))
+        "Could not prepare overlapping tag and group selections"
+    groups <- [[1n;2n;3n];[4n];[5n];[6n]]
+    check (startGroup 1n true && focus.Parts.Length=2 &&
+           focus.GroupSources=Map.ofList [set [1n;2n;3n],FocusGroup 1n])
+        "Selecting a merged group left duplicate focus chips"
+    groups <- original
+    check (startGroup 1n true && focus.Parts.Length=3 && focus.GroupSources.[set [3n]]=FocusGroup 3n)
+        "Selecting one side of a split lost the other side's independent remove action"
+    focus.Remove(FocusGroup 1n,activate=false)
+    check (set focus.Targets=set [1n;3n;5n] && focus.Parts.Length=2)
+        "Removing the reselected group also removed the overlapping tag or the detached tab"
+    focus.Remove project
+    check (focus.Targets=[3n]) "The detached tab still shared the old group's removal key"
+    focus.Stop()
     check (focus.Start([1n;3n],false,false,source=project)) "Mask did not start"
     focus.Start([3n;6n],true,false,source=other) |> ignore
     focus.Start([3n;6n],true,false,source=other) |> ignore
@@ -658,6 +721,7 @@ let groupPreviews() =
             member _.ScopeSnapshot() = tags,17,counts,sources
             member _.AltTabScope = selection
             member _.ScopeGroups() = List.map fst sources
+            member _.FocusGroups _ = sources |> List.map(fun (group,_) -> group,false)
             member _.DesktopSnapshot() = WindowTags.empty,Map.empty
             member _.FollowingScope = false
             member _.Focusing = false
@@ -668,6 +732,11 @@ let groupPreviews() =
     let images = ResizeArray<Img>()
     try
         let toggle source = selection <- WindowTags.toggleScope source selection
+        match TagMenu.focus fixture a.Handle with
+        | CmiDeferred(title,load) ->
+            check (title="Focus" && load images |> List.exists(function CmiDeferred("Groups",_) -> true | _ -> false))
+                "Several groups need a Focus submenu even before the first tag is created"
+        | _ -> failwith "The direct focus shortcut hid the other groups"
         let rows = TagMenu.scopes fixture toggle images
         use menu = new ThemedContextMenu(List2(rows),ignore)
         menu.Show(Point(40,40))
@@ -677,9 +746,9 @@ let groupPreviews() =
         let first = list.Items.[0] :?> ToolStripMenuItem
         let width = list.Width
         first.PerformClick()
-        check (first.Checked && first.Text.EndsWith("…") && first.ShortcutKeyDisplayString="12" &&
+        check (first.Checked && first.Text.EndsWith("…") && String.IsNullOrEmpty first.ShortcutKeyDisplayString &&
                list.Visible && list.Width=width && width<=Dpi.scale 430 && list.Items.Count=2 && list.Items.[1].Text="Project")
-            "Checking a long group displaced its count, grew the menu or listed an unavailable group"
+            "Checking a group added a count, grew the menu or listed an unavailable group"
         check (first.Image.Width=Dpi.scale 20+3*Dpi.scale 16+2*Dpi.scale 3 && list.Items.[1].Image.Width=first.Image.Width)
             "A group preview needs a check slot and up to three distinct icons with aligned titles"
         use rendered = new Bitmap(width,list.Height)
@@ -878,8 +947,10 @@ let native() =
         api.setHotKey "manage-tags" 0
         check (api.getValue("focusBackground")=box "Mask" && api.getValue("focusMaskOpacity")=box 75) "Mask at 75% must be the default"
         let hint = Strings.Tags.maskOpacity.description
-        check (hint.en.Contains("show the focus bar") && hint.zh.Contains("显示专注悬浮条"))
-            "Mask settings should explain what a click reveals"
+        check (hint.en.Contains("exit focus") && hint.zh.Contains("退出专注") &&
+               Strings.Tags.exitHint.en.Contains(Strings.Tags.stop.caption.en) &&
+               Strings.Tags.exitHint.zh.Contains(Strings.Tags.stop.caption.zh))
+            "Mask settings and accessible names should describe the explicit exit option"
         api.setValue("replaceAltTab",box false)
         api.setValue("autoHideMode",box "Never")
         api.setValue("enableTabbingByDefault",box false)
@@ -1015,18 +1086,40 @@ let native() =
         let shown name =
             Application.OpenForms |> Seq.cast<Form> |> Seq.filter(fun f -> f.Name=name && f.Visible) |> List.ofSeq
         let bar() = List.exactlyOne (shown "FocusBar")
+        // A shown bar can still be clipped to the handle during its first frames.
+        let expandedBar() =
+            match shown "FocusBar" with
+            | [form] ->
+                let visible x y = form.Region.IsVisible(Point(x,y))
+                visible 1 (form.Height/2) && visible (form.Width-2) (form.Height/2) &&
+                visible (form.Width/2) 1 && visible (form.Width/2) (form.Height-2)
+            | _ -> false
         let buttons name = (bar()).Controls |> Seq.cast<Control> |> Seq.filter(fun c -> c.Name=name) |> List.ofSeq
         let sendAt hwnd message (point:Pt) =
             let flags = if message=WindowMessages.WM_LBUTTONDOWN then 1 else 0
             WinUserApi.SendMessage(hwnd,message,IntPtr flags,IntPtr((point.y <<< 16) ||| (point.x &&& 0xffff))) |> ignore
+        // TrackMouseEvent sends a real leave for a synthetic move on the hidden desktop.
+        // Drive the hover boundary explicitly without moving the user's pointer.
+        let setHover (tool:Control) inside =
+            let name = if inside then "OnMouseEnter" else "OnMouseLeave"
+            let flags = Reflection.BindingFlags.Instance ||| Reflection.BindingFlags.NonPublic
+            typeof<Control>.GetMethod(name,flags).Invoke(tool,[|box EventArgs.Empty|]) |> ignore
         let dragTo (tool:Form) (target:Point) release =
-            let start = Pt(Dpi.scale 12,tool.Height/2)
+            let scale = Dpi.scaleAt (Dpi.forMonitor tool.Handle)
+            let start = Pt(scale 12,tool.Height/2)
+            let size = FocusPlacement.handleSize scale
+            let offset = if tool.Name="FocusHandle" then start else Pt(size.Width/2,size.Height/2)
             sendAt tool.Handle WindowMessages.WM_LBUTTONDOWN start
-            let offset() = Pt(target.X-tool.Left+start.x,target.Y-tool.Top+start.y)
-            let move = offset()
+            let move = Pt(target.X-tool.Left+offset.x,target.Y-tool.Top+offset.y)
             WinUserApi.SendMessage(tool.Handle,WindowMessages.WM_MOUSEMOVE,1n,IntPtr((move.y <<< 16) ||| (move.x &&& 0xffff))) |> ignore
-            if release then sendAt tool.Handle WindowMessages.WM_LBUTTONUP (offset())
-            else tool.Capture <- false
+            let handle = List.exactlyOne (shown "FocusHandle")
+            check (handle.Capture && (shown "FocusBar").IsEmpty && handle.Location=target)
+                (sprintf "The small handle did not take over at %A, got %A, capture %b" target handle.Bounds handle.Capture)
+            if release then
+                sendAt handle.Handle WindowMessages.WM_LBUTTONUP offset
+                check (not handle.Capture && handle.Visible && (shown "FocusBar").IsEmpty)
+                    "Releasing the drag reopened the bar or held capture"
+            else handle.Capture <- false
         let clickControl (control:Control) =
             let middle = Pt(control.Width/2,control.Height/2)
             sendAt control.Handle WindowMessages.WM_LBUTTONDOWN middle
@@ -1518,7 +1611,7 @@ let native() =
                 let index hwnd = order |> Array.tryFindIndex ((=) hwnd)
                 match index front,index back with Some i,Some j -> i<j | _ -> false
             let masked() =
-                (shown "FocusShade").Length=Screen.AllScreens.Length && (shown "FocusBar").Length=1
+                (shown "FocusShade").Length=Screen.AllScreens.Length && expandedBar()
             let shadeFor hwnd =
                 let area = Screen.FromHandle(hwnd).WorkingArea
                 shown "FocusShade" |> List.find(fun layer -> layer.Bounds=area)
@@ -1533,18 +1626,55 @@ let native() =
             let work = screen.WorkingArea
             let scale = Dpi.scaleAt (Dpi.forMonitor a)
             let bottomRight = (bar()).Location
-            check ((bar()).Right=work.Right-scale 12 && (bar()).Bottom=work.Bottom-scale 28 &&
-                   (bar()).Cursor=Cursors.SizeAll) "The bar did not start at the bottom right with a move cursor"
+            check ((bar()).Right=work.Right-scale 12 && (bar()).Bottom=work.Bottom)
+                "The bar did not start at the bottom right"
+            let view = bar()
+            let dots = Pt(scale 12,view.Height/2)
+            let plain = Pt(view.Width/2,view.Height-scale 4)
+            sendAt view.Handle WindowMessages.WM_MOUSEMOVE dots
+            check (view.Cursor=Cursors.SizeAll) "The six drag dots lost the move cursor"
+            sendAt view.Handle WindowMessages.WM_MOUSEMOVE plain
+            check (view.Cursor=Cursors.Default) "Blank space on the bar still has a move cursor"
+            sendAt view.Handle WindowMessages.WM_LBUTTONDOWN plain
+            sendAt view.Handle WindowMessages.WM_MOUSEMOVE (Pt(plain.x-scale 30,plain.y-scale 14))
+            sendAt view.Handle WindowMessages.WM_LBUTTONUP plain
+            check (view.Location=bottomRight) "An accidental press outside the grip moved the bar"
+            for child in view.Controls |> Seq.cast<Control> |> Seq.filter(fun child -> child.Visible) do
+                let middle = child.PointToScreen(Point(child.Width/2,child.Height/2))
+                check (child.Cursor=Cursors.Hand && WinUserApi.WindowFromPoint(middle.Pt.POINT)=child.Handle)
+                    (child.Name+" no longer receives pointer input on the focus bar")
             let proposed = Point(work.Left+scale 37,work.Top+scale 40)
             let active = WinUserApi.GetForegroundWindow()
             dragTo (bar()) proposed false
             check ((bar()).Location=bottomRight && (settings.readJson.getObject "focusBarPosition").IsNone &&
                    WinUserApi.GetForegroundWindow()=active) "Losing capture moved the bar, stole focus or saved an unfinished drag"
             let timerButton() = buttons "FocusTimer" |> List.exactlyOne
-            let timerMenu() = Win32Helper.GetWindowsInZOrder() |> Array.tryPick(fun hwnd ->
+            let progressAt (text:string) =
+                let button = timerButton()
+                button.Text=text && button.AccessibleName.Contains(text)
+            let focusPopup name = Win32Helper.GetWindowsInZOrder() |> Array.tryPick(fun hwnd ->
                 match Control.FromHandle hwnd with
-                | :? ThemedContextMenu as menu when menu.Visible && menu.Name="FocusTimerMenu" -> Some menu
+                | :? ThemedContextMenu as menu when menu.Visible && menu.Name=name -> Some menu
                 | _ -> None)
+            let timerMenu() = focusPopup "FocusTimerMenu"
+            let exitMenu() = focusPopup "FocusExitMenu"
+            let openExit (surface:Form) (at:Pt) =
+                let foreground = WinUserApi.GetForegroundWindow()
+                sendAt surface.Handle WindowMessages.WM_LBUTTONDOWN at
+                Application.DoEvents()
+                check (surface.Visible && (exitMenu()).IsNone) "The mask reacted before button-up"
+                sendAt surface.Handle WindowMessages.WM_LBUTTONUP at
+                wait "Clicking the mask did not offer to exit" (fun () -> (exitMenu()).IsSome)
+                let popup = (exitMenu()).Value
+                let point = surface.PointToScreen at.Point
+                check (popup.Items.Count=1 && popup.Items.[0].Text=tr Strings.Tags.stop.caption &&
+                       WinUserApi.GetForegroundWindow()=foreground)
+                    "The mask should offer just Exit focus mode without taking keyboard focus"
+                check (surface.Bounds.Contains popup.Bounds && not (popup.Bounds.Contains point) &&
+                       min (abs (popup.Left-point.X)) (abs (popup.Right-point.X))<=Dpi.scale 16 &&
+                       min (abs (popup.Top-point.Y)) (abs (popup.Bottom-point.Y))<=Dpi.scale 16)
+                    (sprintf "Exit menu %A did not fit beside %A on %A" popup.Bounds point surface.Bounds)
+                popup
             let openClock invoke =
                 invoke()
                 wait "The timer menu did not open" (fun () -> (timerMenu()).IsSome)
@@ -1553,6 +1683,16 @@ let native() =
                        (Screen.FromHandle((bar()).Handle)).WorkingArea.Contains(menu.Bounds))
                     "The two-row timer menu must fit beside the controls"
                 menu
+            let timerIcon name label =
+                let icon = buttons name |> List.exactlyOne
+                let middle = icon.PointToScreen(Point(icon.Width/2,icon.Height/2))
+                check (icon.Visible && icon.Cursor=Cursors.Hand && icon.AccessibleName=tr label &&
+                       icon.Width>=scale 24 && WinUserApi.WindowFromPoint(middle.Pt.POINT)=icon.Handle)
+                    ("Missing or unreachable timer action "+name)
+                icon
+            let clickTimerIcon name label =
+                clickControl (timerIcon name label)
+                check ((timerMenu()).IsNone) "An inline timer button opened a menu"
             let timerAction (index:int) label =
                 let menu = openClock (fun () -> clickButton "FocusTimer")
                 let row = menu.Items.[index]
@@ -1581,24 +1721,26 @@ let native() =
             wait "Typing did not replace the invalid duration" (fun () -> input.Text="2" && input.AccessibleDescription="" && clockMenu.Height=menuHeight)
             WinUserApi.PostMessage(input.Handle,WindowMessages.WM_KEYDOWN,IntPtr(int Keys.Enter),IntPtr.Zero) |> ignore
             WinUserApi.PostMessage(input.Handle,WindowMessages.WM_KEYUP,IntPtr(int Keys.Enter),IntPtr.Zero) |> ignore
-            wait "Enter did not start a countdown" (fun () -> clockMenu.IsDisposed && (timerButton()).Text="02:00")
-            wait "The clock stalled" (fun () -> (timerButton()).Text="01:59")
-            timerAction 0 Strings.FocusTimer.pause
-            let paused = (timerButton()).Text
+            wait "Enter did not start a countdown" (fun () -> clockMenu.IsDisposed && progressAt "02:00")
+            wait "The clock stalled" (fun () -> progressAt "01:59")
+            clickTimerIcon "FocusTimerToggle" Strings.FocusTimer.pause
+            let paused = (timerButton()).AccessibleName
             renderControl "timer-paused" (bar())
             let beforeDrop = WinUserApi.GetForegroundWindow()
             dragTo (bar()) proposed true
             let saved = FocusPlacement.read settings.readJson
-            check ((bar()).Location=proposed && (timerButton()).Text=paused && saved.displayName=screen.DeviceName &&
+            let dropped = List.exactlyOne (shown "FocusHandle")
+            check (dropped.Location=proposed && dropped.AccessibleName=paused && saved.displayName=screen.DeviceName &&
                    WinUserApi.GetForegroundWindow()=beforeDrop && (timerMenu()).IsNone)
-                (sprintf "Dragging interrupted the timer or missed the drop at %A, got %A and %A" proposed (bar()).Bounds saved)
+                (sprintf "Dragging interrupted the timer or missed the drop at %A, got %A and %A" proposed dropped.Bounds saved)
             settings.Flush() |> ignore
             check (FocusPlacement.read (JObject.Parse(File.ReadAllText settings.path))=saved)
                 "The completed drag was not written to the isolated settings file"
-            let below = openClock (fun () -> clickButton "FocusTimer")
-            check (below.Top>=(bar()).Bottom) "Timer controls did not open below a bar near the top"
-            below.Close()
-            wait "Closing timer controls leaked the menu" (fun () -> below.IsDisposed)
+            runFocus "focus-timer" a
+            wait "The timer command did not expand the dropped handle" expandedBar
+            check ((timerMenu()).IsNone && (timerButton()).AccessibleName=paused)
+                "The timer command opened a second menu or resumed a paused countdown"
+            timerIcon "FocusTimerToggle" Strings.FocusTimer.resume |> ignore
             runFocus "add-to-focus" c
             wait "Quick add replaced the original window" (fun () ->
                 masked() && (buttons "FocusItem").Length=2 && above a originalShade.Handle && above c originalShade.Handle)
@@ -1607,31 +1749,33 @@ let native() =
                 service.Focusing && originalShade.Opacity=0.0 && (shown "FocusBar").IsEmpty)
             wait "Palette peek did not restore the same session" (fun () ->
                 masked() && (buttons "FocusItem").Length=2 && abs(originalShade.Opacity-0.75)<0.01)
-            check ((timerButton()).Text=paused && (bar()).Top=proposed.Y && (bar()).Left<work.Left+work.Width/4)
+            let expected,_ = FocusPlacement.locations work scale (bar()).Size (FocusPlacement.handleSize scale) saved
+            check ((timerButton()).AccessibleName=paused && (bar()).Location=expected && (bar()).Left<work.Left+work.Width/4)
                 "Adding a window or peeking lost the paused countdown or moved the bar to the default corner"
-            timerAction 0 Strings.FocusTimer.resume
-            wait "Resume did not restart the countdown" (fun () -> (timerButton()).Text<>paused)
-            timerAction 1 Strings.FocusTimer.stop
+            clickTimerIcon "FocusTimerToggle" Strings.FocusTimer.resume
+            wait "Resume did not restart the countdown" (fun () -> (timerButton()).AccessibleName<>paused)
+            clickTimerIcon "FocusTimerStop" Strings.FocusTimer.stop
             check (service.Focusing && (timerButton()).Text=tr Strings.FocusTimer.timer) "Stopping the clock ended focus"
             timerAction 1 Strings.FocusTimer.pomodoro
-            wait "Pomodoro did not start immediately" (fun () -> (timerButton()).Text="25:00")
+            wait "Pomodoro did not start immediately" (fun () -> progressAt "25:00")
             renderControl "timer-running" (bar())
             wait "Timer not visible when collapsed" (fun () ->
                 shown "FocusHandle" |> List.exists(fun h -> h.AccessibleName.Contains("24:")))
             let timerHandle = List.exactlyOne (shown "FocusHandle")
+            check (timerHandle.Cursor=Cursors.Default) "The collapsed timer shows a move cursor"
             renderControl "timer-handle" timerHandle
             let nearBottom = Point(work.Right-timerHandle.Width-scale 12,work.Bottom-timerHandle.Height)
             sendAt timerHandle.Handle WindowMessages.WM_MOUSEMOVE (Pt(scale 12,timerHandle.Height/2))
-            wait "Hovering the timer did not reveal the bar" masked
+            check ((shown "FocusBar").IsEmpty) "The hover left no time to grab the small handle"
             dragTo timerHandle nearBottom true
             let placed = FocusPlacement.read settings.readJson
             check (timerHandle.Visible && timerHandle.Location=nearBottom && (timerMenu()).IsNone &&
                    placed.down=FocusPlacement.bottomRight.down && placed.across=FocusPlacement.bottomRight.across)
                 (sprintf "Dragging the small clock triggered a click or missed the corner, got %A and %A" timerHandle.Bounds placed)
-            let compactMenu = openClock (fun () -> clickControl timerHandle)
-            check (compactMenu.Items.[0].Text=tr Strings.FocusTimer.pause) "Clicking the small clock did not open its controls"
-            compactMenu.Close()
-            wait "Small clock left its popup open" (fun () -> compactMenu.IsDisposed)
+            clickControl timerHandle
+            wait "Clicking the handle did not reveal the inline controls" expandedBar
+            check ((timerMenu()).IsNone) "The handle opened another timer menu"
+            timerIcon "FocusTimerToggle" Strings.FocusTimer.pause |> ignore
             runFocus "focus-mode" IntPtr.Zero
             wait "Shortcut could not exit over the desktop" (fun () -> not service.Focusing && noTools())
             check (background()=beforeMask) "Peek or quick add moved a background window"
@@ -1757,16 +1901,29 @@ let native() =
             sendAt layer.Handle WindowMessages.WM_LBUTTONDOWN (Pt(25,25))
             sendAt layer.Handle WindowMessages.WM_LBUTTONUP (Pt(layer.Width+1,25))
             Application.DoEvents()
-            check (service.Focusing && layer.Visible) "A cancelled mask click ended focus"
+            check (service.Focusing && layer.Visible && (exitMenu()).IsNone) "A cancelled mask click opened the exit menu"
             wait "The bar did not collapse before a mask click" (fun () -> (shown "FocusHandle").Length=1 && (shown "FocusBar").IsEmpty)
-            sendAt layer.Handle WindowMessages.WM_LBUTTONDOWN (Pt(25,25))
-            Application.DoEvents()
-            check (service.Focusing && layer.Visible) "The mask vanished before button-up"
-            sendAt layer.Handle WindowMessages.WM_LBUTTONUP (Pt(25,25))
-            Application.DoEvents()
-            check (service.Focusing && layer.Visible && (bar()).Visible) "Clicking the mask should reveal the controls without exiting"
-            clickButton "FocusExit"
-            wait "The explicit exit button did not exit" (fun () -> not service.Focusing && noTools())
+            let prompt = openExit layer (Pt(25,25))
+            check (service.Focusing && layer.Visible && (shown "FocusBar").IsEmpty)
+                "Clicking the mask should wait for a choice beside the pointer"
+            renderControl "focus-exit" prompt
+            check (OpenMenus.dismissLatest()) "Escape did not reach the exit menu"
+            wait "Escape did not dismiss the mask menu" (fun () -> prompt.IsDisposed)
+            check (service.Focusing && layer.Visible) "Escape ended focus instead of dismissing the menu"
+            let edge = openExit layer (Pt(layer.Width-2,layer.Height-2))
+            let other = shown "FocusShade" |> List.tryFind((<>) layer) |> Option.defaultValue layer
+            let mutable press = Message.Create(other.Handle,WindowMessages.WM_LBUTTONDOWN,IntPtr(1),IntPtr((30 <<< 16) ||| 40))
+            check (Application.FilterMessage(&press) && not edge.Visible) "Another mask press did not dismiss the open menu"
+            sendAt other.Handle WindowMessages.WM_LBUTTONUP (Pt(40,30))
+            wait "Second click kept the exit menu alive" (fun () -> edge.IsDisposed)
+            check ((exitMenu()).IsNone && service.Focusing) "Another mask click reopened the menu or ended focus"
+            let outside = openExit other (Pt(35,35))
+            outside.dismissOutside(Point(outside.Right+20,outside.Bottom+20))
+            wait "An outside click did not dismiss the exit option" (fun () -> outside.IsDisposed)
+            check (service.Focusing && layer.Visible && beforeMask=background()) "Dismissing exit touched the desktop"
+            let leave = openExit layer (Pt(layer.Width/2,layer.Height/2))
+            leave.Items.[0].PerformClick()
+            wait "Choosing Exit focus mode did not exit" (fun () -> leave.IsDisposed && not service.Focusing && noTools())
             check (beforeMask=background()) "Click exit touched a background window"
             let overflow() =
                 use preview = new FocusOverlay()
@@ -1776,6 +1933,7 @@ let native() =
                     [for i in 1..15 do
                         yield {target=FocusTag(string i);label=String('測',32)+string i;color=Some Color.Orange;window=a}]
                 preview.ShowBar(a,items)
+                wait "The overflow button did not appear" expandedBar
                 check ((bar()).Bounds |> Screen.FromRectangle |> fun screen -> screen.WorkingArea.Contains((bar()).Bounds)) "Focus bar did not fit the screen"
                 check ((buttons "FocusExit").Length=1 && (buttons "FocusAdd").Length=1 && (buttons "FocusMore").Length=1) "Overflow hid focus actions"
                 let shownCount = (buttons "FocusItem").Length
@@ -1789,13 +1947,40 @@ let native() =
                 let writes = ResizeArray<FocusPlacement>()
                 use preview = new FocusOverlay(placement=destination,savePlacement=writes.Add)
                 preview.ShowBar(a,[{target=FocusGroup a;label="Research";color=None;window=a}])
+                wait "The floating bar did not expand" expandedBar
                 let view = bar()
                 let expected,_ = FocusPlacement.locations work scale view.Size Size.Empty saved
                 check (view.Location=expected && work.Contains view.Bounds) "Restarting did not restore a reachable bar"
                 clickControl view
                 check (writes.Count=0 && view.Location=expected) "A click was mistaken for a drag"
                 dragTo view (Point(work.Left+scale 96,work.Top+scale 122)) true
-                check (writes.Count=1 && view.Left=work.Left+scale 96) "A single drag saved more than once"
+                let handle = List.exactlyOne (shown "FocusHandle")
+                check (writes.Count=1 && handle.Left=work.Left+scale 96) "A single drag saved more than once"
+                let initial = handle.Location
+                dragTo handle (Point(work.Left+scale 190,work.Top+scale 25)) false
+                check (writes.Count=1 && handle.Visible && handle.Location=initial && (shown "FocusBar").IsEmpty)
+                    "Losing capture during a compact drag moved, saved or expanded the handle"
+                if destination.displayName<>screen.DeviceName then
+                    Application.DoEvents()
+                    setHover handle false
+                    setHover handle true
+                    wait "The handle did not reopen after a drag" expandedBar
+                    check handle.Visible "Hover removed the original target before it could be dragged"
+                    let next = Point(work.Left+scale 210,work.Top+scale 160)
+                    dragTo handle next true
+                    check (writes.Count=2 && handle.Location=next && (shown "FocusBar").IsEmpty)
+                        "Dragging after the hover reveal lost the original grab point"
+                else
+                    Screen.AllScreens |> Array.tryFind(fun other -> other.DeviceName<>screen.DeviceName)
+                    |> Option.iter(fun other ->
+                        let target = Point(other.WorkingArea.Left+scale 162,other.WorkingArea.Top+scale 125)
+                        dragTo handle target true
+                        wait "The handle did not move to the new display" (fun () ->
+                            handle.IsDisposed && (shown "FocusHandle").Length=1)
+                        let moved = List.exactlyOne (shown "FocusHandle")
+                        check (writes.Count=2 && writes.[1].displayName=other.DeviceName &&
+                               other.WorkingArea.Contains moved.Bounds && (shown "FocusBar").IsEmpty)
+                            "A monitor change reopened the bar, lost the drop or saved more than once")
             restoredPosition saved
             restoredPosition {saved with displayName="Disconnected display"}
             check (noTools()) "Restored bar leaked a form"
@@ -1803,12 +1988,64 @@ let native() =
                 let mutable ms = 0L
                 use preview = new FocusOverlay(timerNow=(fun () -> ms))
                 preview.ShowBar(a,[{target=FocusGroup a;label="Research";color=None;window=a}])
-                let menu = openClock (fun () -> clickButton "FocusTimer")
-                timerFields menu |> ignore
-                renderControl "timer-menu-zh" menu
+                wait "The floating bar did not expand" expandedBar
+                let railPixels (control:Control) =
+                    use frame = new Bitmap(control.Width,control.Height)
+                    control.DrawToBitmap(frame,control.ClientRectangle)
+                    let mutable longest,current = 0,0
+                    for x in 0..frame.Width-1 do
+                        let painted = frame.GetPixel(x,frame.Height/2).ToArgb()<>control.BackColor.ToArgb()
+                        current <- if painted then current+1 else 0
+                        longest <- max longest current
+                    longest
                 let button = timerButton()
+                let idle = button.Parent.Bounds
+                let exitAt() = (buttons "FocusExit" |> List.exactlyOne).PointToScreen(Point.Empty)
+                let exitPosition = exitAt()
+                let start = openClock (fun () -> clickButton "FocusTimer")
+                let input,submit = timerFields start
+                renderControl "timer-menu-zh" start
+                input.Text <- "1440"
+                submit.PerformClick()
+                wait "The longest timer did not display its hours" (fun () -> start.IsDisposed && progressAt "24:00:00")
+                let layout = button.Parent.Bounds
+                check (layout.Right=idle.Right && layout.Width>idle.Width && exitAt()=exitPosition)
+                    "The timer moved the docked Exit button or left unused space for hidden icons"
+                renderControl "timer-day-zh" button.Parent
+                clickTimerIcon "FocusTimerStop" Strings.FocusTimer.stop
+                wait "The long timer did not stop" (fun () -> button.Text=tr Strings.FocusTimer.timer)
+                check (button.Parent.Bounds=idle && exitAt()=exitPosition) "Stopping left empty space where the buttons were"
+                renderControl "timer-idle-zh" button.Parent
+                let menu = openClock (fun () -> clickButton "FocusTimer")
                 menu.Items.[1].PerformClick()
-                wait "One click did not start a Pomodoro" (fun () -> menu.IsDisposed && button.Text="25:00")
+                wait "One click did not start a Pomodoro" (fun () -> menu.IsDisposed && progressAt "25:00")
+                let toggle = timerIcon "FocusTimerToggle" Strings.FocusTimer.pause
+                let stop = timerIcon "FocusTimerStop" Strings.FocusTimer.stop
+                let toggleBox = toggle.Bounds
+                check (button.Right<=toggle.Left && toggle.Right<=stop.Left && button.Cursor=Cursors.Default &&
+                       button.AccessibleRole=AccessibleRole.StaticText) "Timer controls overlap or the readout looks clickable"
+                clickControl button
+                preview.ShowTimer()
+                ms <- 750000L
+                wait "Reading the remaining time paused the timer" (fun () -> progressAt "12:30")
+                check ((timerMenu()).IsNone && button.Parent.Bounds=layout) "A running timer moved the bar or displayed a menu"
+                clickTimerIcon "FocusTimerToggle" Strings.FocusTimer.pause
+                check (toggle.AccessibleName=tr Strings.FocusTimer.resume && toggle.Bounds=toggleBox && button.Parent.Bounds=layout && progressAt "12:30")
+                    "Pause did not change in place to Resume"
+                renderControl "timer-paused-zh" button.Parent
+                let pausedWidth = railPixels button
+                wait "The paused clock did not collapse" (fun () -> (shown "FocusHandle").Length=1)
+                let pausedHandle = List.exactlyOne (shown "FocusHandle")
+                renderControl "timer-paused-handle" pausedHandle
+                check (SystemInformation.HighContrast || railPixels pausedHandle=pausedWidth)
+                    "The pause symbol shortened the collapsed progress track"
+                preview.ShowTimer()
+                wait "The paused clock did not reopen" expandedBar
+                clickTimerIcon "FocusTimerToggle" Strings.FocusTimer.resume
+                check (toggle.AccessibleName=tr Strings.FocusTimer.pause && toggle.Bounds=toggleBox && button.Parent.Bounds=layout && progressAt "12:30")
+                    "Resume did not restore the Pause button"
+                renderControl "timer-progress-zh" button.Parent
+                let trackWidth = railPixels button
                 let active = WinUserApi.GetForegroundWindow()
                 let notice() = Application.OpenForms |> Seq.cast<Form> |> Seq.tryPick(function
                     | :? NoticeWindow as n when n.Visible && n.Opacity=1.0 -> Some n
@@ -1820,22 +2057,45 @@ let native() =
                     NoticeWindow.monitorCovered <- fun () -> false
                     wait "The resting timer did not collapse" (fun () -> (shown "FocusHandle").Length=1)
                     let smallClock = (shown "FocusHandle").Head
+                    check (smallClock.Size=FocusPlacement.handleSize scale && smallClock.Bottom=work.Bottom &&
+                           smallClock.AccessibleName.Contains("12:30")) "The timer handle grew or moved off the bottom"
+                    let hasProgressRail() =
+                        use image = new Bitmap(smallClock.Width,smallClock.Height)
+                        smallClock.DrawToBitmap(image,Rectangle(Point.Empty,image.Size))
+                        let y = image.Height/2
+                        [scale 8..image.Width-scale 8] |> List.exists(fun x ->
+                            image.GetPixel(x,y).ToArgb()<>smallClock.BackColor.ToArgb())
+                    check (hasProgressRail()) "The collapsed timer lost its progress bar"
+                    renderControl "timer-progress-handle" smallClock
+                    if not SystemInformation.HighContrast then
+                        check (trackWidth=railPixels smallClock && pausedWidth=trackWidth &&
+                               abs(trackWidth-FocusPlacement.progressWidth scale)<=1)
+                            (sprintf "Unequal timer tracks: expanded %d paused %d compact %d" trackWidth pausedWidth (railPixels smallClock))
                     ms <- 1500000L
-                    wait "Break did not start" (fun () -> button.Text="05:00" && button.AccessibleName.Contains(tr Strings.FocusTimer.rest))
+                    wait "Break did not start" (fun () ->
+                        smallClock.AccessibleName.Contains("05:00") && smallClock.AccessibleName.Contains(tr Strings.FocusTimer.rest) &&
+                        button.Text="05:00" && button.AccessibleName=smallClock.AccessibleName)
                     wait "No break reminder" (fun () -> (notice()).IsSome)
                     renderControl "timer-notice-zh" (notice()).Value
                     check (smallClock.Visible && not ((notice()).Value.Bounds.IntersectsWith smallClock.Bounds))
                         "The break reminder covered the collapsed clock"
-                    sendAt smallClock.Handle WindowMessages.WM_MOUSEMOVE (Pt(scale 12,smallClock.Height/2))
-                    wait "The reminder blocked expansion" (fun () -> button.Parent.Visible)
+                    setHover smallClock true
+                    wait "The reminder blocked expansion" expandedBar
+                    check (not smallClock.Visible || not (hasProgressRail())) "The expanded bar repeated progress on its handle"
                     renderControl "timer-break-zh" button.Parent
+                    check (SystemInformation.HighContrast || railPixels button=trackWidth)
+                        "The break icon shortened the progress track"
                     check (not ((notice()).Value.Bounds.IntersectsWith button.Parent.Bounds)) "A reminder hid the timer controls"
                     check (WinUserApi.GetForegroundWindow()=active) "The break reminder took keyboard focus"
                     Notice.hideNow()
-                    let duringBreak = openClock preview.ShowTimer
-                    check (duringBreak.Items.[0].Text=tr Strings.FocusTimer.pause) "Wrong controls during break"
+                    preview.ShowTimer()
+                    check ((timerMenu()).IsNone) "The break opened a timer menu"
+                    timerIcon "FocusTimerToggle" Strings.FocusTimer.pause |> ignore
+                    timerIcon "FocusTimerStop" Strings.FocusTimer.stop |> ignore
                     ms <- 1800000L
-                    wait "The Pomodoro kept running" (fun () -> duringBreak.IsDisposed && button.Text=tr Strings.FocusTimer.timer && (notice()).IsSome)
+                    wait "The Pomodoro kept running" (fun () -> button.Text=tr Strings.FocusTimer.timer && (notice()).IsSome)
+                    check (not toggle.Visible && not stop.Visible && button.Cursor=Cursors.Hand && button.Parent.Bounds=idle)
+                        "The timer controls did not return to idle after the break"
                     check (not ((notice()).Value.Bounds.IntersectsWith button.Parent.Bounds)) "The final notice covered the open bar"
                     check (not(noTools()) && WinUserApi.GetForegroundWindow()=active) "The end of a Pomodoro interrupted focus"
                 finally
@@ -1863,9 +2123,10 @@ let native() =
                     wait "Mask entry skipped the fade" (fun () -> first.Opacity>0.0 && first.Opacity<0.75)
                 wait "Fade never finished" (fun () -> layersAt 0.75)
                 let front = WinUserApi.GetForegroundWindow()
+                let beforePeek = openExit first (Pt(65,65))
                 preview.Peek(Some code)
-                wait "A held shortcut did not reveal the desktop" (fun () ->
-                    layersAt 0.0 && (shown "FocusBar").IsEmpty && transparent first)
+                wait "A held shortcut did not reveal the desktop or left the mask menu up" (fun () ->
+                    beforePeek.IsDisposed && layersAt 0.0 && (shown "FocusBar").IsEmpty && transparent first)
                 preview.SetOpacity 100
                 check (layersAt 0.0) "An opacity edit cancelled the held peek"
                 pressed <- pressed.Remove (int Keys.Menu)
@@ -1873,25 +2134,77 @@ let native() =
                 check (front=WinUserApi.GetForegroundWindow()) "Peek activated another window"
                 preview.Peek(Some code)
                 check (masked() && layersAt 1.0) "A released chord started a timed peek"
+                let beforeStop = openExit first (Pt(50,50))
                 preview.SetMask(None,100)
+                check (not beforeStop.Visible) "The exit option stayed up after the mask was removed"
                 if not SystemInformation.HighContrast then
                     wait "No click-through fade on exit" (fun () -> first.Opacity<1.0 && first.Opacity>0.0 && transparent first)
                 preview.SetMask(order,60)
                 wait "Reopening during fade left duplicate or transparent layers" (fun () -> layersAt 0.6 && not (transparent (shadeFor a)))
                 if not SystemInformation.HighContrast then check (first=shadeFor a) "A reversed fade recreated the mask"
+                let view = bar()
+                let full() = view.Region.IsVisible(Point(view.Width/2,2))
+                wait "The bar did not finish opening" full
+                check (OS().windowFromHwnd(view.Handle).hasStyleEx WindowsExtendedStyles.WS_EX_LAYERED)
+                    "A focus reveal uncovered a live, unbuffered window"
+                let mutable intermediate = false
+                let mutable stable = true
+                let mutable clipped = true
+                use frame = new Bitmap(view.Width,view.Height,Imaging.PixelFormat.Format24bppRgb)
+                let colors() =
+                    view.DrawToBitmap(frame,view.ClientRectangle)
+                    [ for x in [scale 20;view.Width/2;view.Width-scale 20] do
+                          for y in [scale 4;view.Height-scale 4] do yield frame.GetPixel(x,y)
+                      for x in [scale 3;view.Width-scale 3] do yield frame.GetPixel(x,view.Height/2)
+                      for child in view.Controls |> Seq.cast<Control> |> Seq.filter(fun c -> c.Visible) do
+                          yield frame.GetPixel(child.Left+child.Width/2,child.Top+child.Height/2) ]
+                let complete = colors()
+                view.RegionChanged.Add(fun _ ->
+                    if view.Visible && not (isNull view.Region) then
+                        use g = view.CreateGraphics()
+                        let box = Rectangle.Round(view.Region.GetBounds(g))
+                        if box.Width>(FocusPlacement.handleSize scale).Width && box.Width<view.Width then
+                            intermediate <- true
+                            // The full backing image stays painted, including the area about to be revealed.
+                            if colors()<>complete then stable <- false
+                            let at = Point(scale 12,view.Height/2)
+                            if box.Left>at.X && WinUserApi.WindowFromPoint((view.PointToScreen at).Pt.POINT)=view.Handle then
+                                clipped <- false)
                 wait "The focus bar did not collapse" (fun () -> (shown "FocusHandle").Length=1 && (shown "FocusBar").IsEmpty)
+                check (SystemInformation.HighContrast || intermediate) "The bar vanished without folding into the handle"
+                intermediate <- false
                 let grip = List.exactlyOne (shown "FocusHandle")
                 let work = Screen.FromHandle(a).WorkingArea
-                check (work.Contains grip.Bounds && grip.Bottom=work.Bottom && grip.Height<=Dpi.scale 12 &&
+                check (work.Contains grip.Bounds && grip.Bottom=work.Bottom && grip.Size=FocusPlacement.handleSize scale &&
                        OS().windowFromHwnd(grip.Handle).hasStyleEx WindowsExtendedStyles.WS_EX_NOACTIVATE)
                     (sprintf "Bottom handle %A outside %A or activatable (exStyle %A)" grip.Bounds work (OS().windowFromHwnd(grip.Handle).styleEx))
+                check (grip.Cursor=Cursors.Default) "Hovering the collapsed bar should leave the cursor alone"
                 renderControl "focus-handle" grip
-                sendAt grip.Handle WindowMessages.WM_MOUSEMOVE (Pt(grip.Width/2,grip.Height/2))
-                wait "Hover did not bring the focus bar back" masked
+                setHover grip true
+                wait "Hover did not bring the focus bar back" (fun () -> masked() && full())
+                check (view.Bottom=work.Bottom && view.Bounds.Contains grip.Bounds && (SystemInformation.HighContrast || intermediate))
+                    "Expanding the bar jumped past the handle or left a bottom gap"
+                check stable "Revealing the bar changed the buffered edges or button contents"
+                check clipped "The bar received pointer input outside the revealed region"
                 check (front=WinUserApi.GetForegroundWindow()) "Hover stole keyboard focus"
-                sendAt grip.Handle WindowMessages.WM_MOUSELEAVE (Pt(0,0))
-                wait "The bottom handle stayed above the open bar" (fun () -> (shown "FocusHandle").IsEmpty)
-                wait "Leaving the handle did not collapse the bar again" (fun () -> grip.Visible && (shown "FocusBar").IsEmpty)
+                check (grip.Cursor=Cursors.Default && view.Cursor=Cursors.Default)
+                    "The reveal switched the handle or surrounding space to a move cursor"
+                let checkLeave (control:Control) =
+                    let elapsed = Diagnostics.Stopwatch.StartNew()
+                    setHover control false
+                    wait "Leaving the focus bar did not collapse it" (fun () -> grip.Visible && not view.Visible)
+                    check (TestInit.isCoverage || elapsed.ElapsedMilliseconds<800L)
+                        (sprintf "Leaving %s took %d ms to fold the bar" control.Name elapsed.ElapsedMilliseconds)
+                checkLeave grip
+                setHover grip true
+                wait "The handle did not reopen the focus bar" expandedBar
+                let timer = timerButton()
+                setHover grip false
+                setHover timer true
+                let resting = Diagnostics.Stopwatch.StartNew()
+                wait "Moving from the handle to the timer" (fun () -> resting.ElapsedMilliseconds>=400L)
+                check (not grip.Visible && expandedBar()) "Moving to the timer button folded the bar"
+                checkLeave timer
                 pressed <- pressed.Add(int Keys.Menu)
                 preview.Peek(Some code)
                 wait "A peek kept the collapsed handle over the desktop" (fun () -> layersAt 0.0 && not grip.Visible)
@@ -1908,6 +2221,10 @@ let native() =
                 TabReveal.forced <- Some false
                 preview.SetMask(order,75)
                 check (layersAt 0.75) "The mask animated despite reduced motion"
+                preview.ShowBar(a,[chip])
+                let expanded = bar()
+                check (expanded.Region.IsVisible(Point(expanded.Width/2,2))) "The bar animated despite reduced motion"
+                preview.HideBar()
                 preview.SetMask(None,75)
                 check (noTools()) "Reduced-motion exit left a layer"
             let motion = TabReveal.forced
@@ -2031,17 +2348,24 @@ let native() =
                 openTabMenu()
                 onGroup(fun _ ->
                     let root = (menuNow()).Value
-                    let focus = item root.Items (tr Strings.Tags.focus)
+                    let focus = item root.Items (tr Strings.Tags.focusMenu)
+                    let first = root.Items.IndexOf(item root.Items (tr Strings.TabMenu.split))
+                    check (first>1 && root.Items.[first-2].Text=tr Strings.TabMenu.tabIcon &&
+                           root.Items.[first-1] :? ToolStripSeparator &&
+                           root.Items.[first+1].Text=tr Strings.TabMenu.stack &&
+                           root.Items.[first+2].Text=tr Strings.Tags.titleMenu &&
+                           root.Items.[first+3]=focus && root.Items.[first+4] :? ToolStripSeparator)
+                        "Split view, Stack, Tags and Focus should form one block"
                     let labels (items:ToolStripItemCollection) =
                         items |> Seq.cast<ToolStripItem> |> Seq.choose(function
-                            | :? ToolStripMenuItem as row -> Some row.Text
+                            | :? ToolStripMenuItem as row when row.Available -> Some row.Text
                             | _ -> None) |> List.ofSeq
                     let start = [Strings.Tags.thisGroup;Strings.Tags.byTag;Strings.Tags.followScope.caption]
                     let during = [Strings.Tags.addFocus;Strings.Tags.followScope.caption;Strings.Tags.stop.caption]
                     let old = [Strings.Tags.focusWindow.caption;Strings.Tags.focusGroup.caption;Strings.Tags.focusTag.caption
                                Strings.Tags.extendWindow.caption;Strings.Tags.extendGroup.caption]
                     let entries = labels root.Items
-                    check (entries |> List.filter(fun name -> List.contains name (List.map tr (Strings.Tags.focus::start@during@old))) = [tr Strings.Tags.focus])
+                    check (entries |> List.filter(fun name -> List.contains name (List.map tr (Strings.Tags.focusMenu::start@during@old))) = [tr Strings.Tags.focusMenu])
                         (sprintf "Focus commands leaked into the main menu: %A" entries)
                     focus.ShowDropDown()
                     let actions = labels focus.DropDownItems
@@ -2257,7 +2581,7 @@ let native() =
                         let groups = item rows (tr Strings.TabSearch.groups)
                         groups.ShowDropDown()
                         let first = groups.DropDownItems.[0] :?> ToolStripMenuItem
-                        check (first.Enabled && first.ShortcutKeyDisplayString="2" && first.Image.Width>Dpi.scale 20) "Group icons or window count missing"
+                        check (first.Enabled && String.IsNullOrEmpty first.ShortcutKeyDisplayString && first.Image.Width>Dpi.scale 20) "Scope groups should show icons and no count"
                         let groupWidth = groups.DropDown.Width
                         first.PerformClick()
                         check (groups.DropDown.Visible && groups.DropDown.Width=groupWidth && first.Checked && paintedBold first && target.Checked && single.Checked)
@@ -2422,6 +2746,118 @@ let native() =
             more.Close()
             pickFocus true Strings.Tags.stop.caption
             wait "Leaving focus from the tab menu left a mask" (fun () -> not service.Focusing && noTools())
+            // A second manual strip provides another target without changing the loose fixtures.
+            let secondGroup = Services.desktop.createGroup(false) :?> GroupInfo
+            secondGroup.group.isManual <- true
+            // Automatic tabbing is off in this fixture. Keep c as the editor would on a manual join.
+            secondGroup.allowTemporaryTab c
+            secondGroup.addWindow(c,false)
+            let mutable attached = false
+            secondGroup.invokeGroup(fun () -> attached <- secondGroup.group.windows.contains c)
+            wait "Second focus group was unavailable" (fun () -> attached && (service.FocusGroups a).Length=2)
+            let secondChoice = (service.FocusGroups a).[1] |> fst
+            let focusRows() =
+                let root = (menuNow()).Value
+                let parent = item root.Items (tr Strings.Tags.focusMenu)
+                let groupMenu = item parent.DropDownItems (tr Strings.TabSearch.groups)
+                let rows = groupMenu.DropDownItems
+                check (root.Visible && parent.DropDown.Visible && groupMenu.DropDown.Visible && rows.Count=2)
+                    "Selecting a focus group dismissed the menus"
+                root,parent,groupMenu,rows.[0] :?> ToolStripMenuItem,rows.[1] :?> ToolStripMenuItem
+            let openGroups() =
+                openTabMenu()
+                onGroup(fun _ ->
+                    let parent = item (menuNow()).Value.Items (tr Strings.Tags.focusMenu)
+                    parent.ShowDropDown()
+                    (item parent.DropDownItems (tr Strings.TabSearch.groups)).ShowDropDown())
+            openGroups()
+            onGroup(fun _ ->
+                let _,parent,_,first,second = focusRows()
+                check (not first.Checked && not second.Checked && String.IsNullOrEmpty first.ShortcutKeyDisplayString &&
+                       String.IsNullOrEmpty second.ShortcutKeyDisplayString && not (isNull first.Image) && first.Text.Contains("Tag fixture 1"))
+                    "Focus group rows should keep the icons and numbers in titles without a count column"
+                renderControl "focus-multiple" parent.DropDown
+                first.PerformClick())
+            wait "First selection did not start focus" (fun () -> masked() && (buttons "FocusItem").Length=1)
+            onGroup(fun _ ->
+                let _,parent,_,first,second = focusRows()
+                check (first.Checked && paintedBold first && not second.Checked &&
+                       (item parent.DropDownItems (tr Strings.Tags.stop.caption)).Available &&
+                       not (item parent.DropDownItems (tr Strings.Tags.thisGroup)).Available)
+                    "Starting focus did not update the parent menu"
+                check second.Enabled "The other group became unavailable"
+                second.PerformClick()
+                check (first.Checked && second.Checked) "The second group was not checked immediately")
+            check ((service.FocusGroups a) |> List.filter snd |> List.length=2)
+                "The menu and the focus session disagree about the selected groups"
+            // A selected automatic strip must remain removable down to its last tab.
+            secondGroup.group.isManual <- false
+            try
+                check (service.FocusGroups a |> List.exists(fun (g,selected) -> selected && g.token=secondChoice.token))
+                    "The last tab of a focused automatic strip disappeared from the group menu"
+                check (service.ScopeGroups() |> List.forall(fun g -> g.token<>secondChoice.token))
+                    "The focus selection leaked into the Alt+Tab group list"
+            finally secondGroup.group.isManual <- true
+            try wait "Selecting two groups did not reveal both" (fun () ->
+                    masked() && (buttons "FocusItem").Length=2 && above c (shadeFor c).Handle &&
+                    above (onGroup(fun strip -> strip.topWindow)) (shadeFor a).Handle && above (shadeFor d).Handle d)
+            with ex -> failwithf "%s. Groups %A, top to bottom %A" ex.Message (service.FocusGroups a) (describeOrder())
+            onGroup(fun _ ->
+                let _,parent,groups,first,second = focusRows()
+                check (first.Checked && second.Checked && service.AltTabScope.IsEmpty) "Focus changed Alt+Tab or replaced a group"
+                renderControl "focus-multiple-active" parent.DropDown
+                renderControl "focus-groups" groups.DropDown
+                first.PerformClick())
+            try wait "Removing the first group removed the second" (fun () ->
+                    masked() && (buttons "FocusItem").Length=1 && above c (shadeFor c).Handle && above (shadeFor a).Handle a)
+            with ex -> failwithf "%s. Groups %A, top to bottom %A" ex.Message (service.FocusGroups a) (describeOrder())
+            onGroup(fun _ ->
+                let root,parent,_,first,second = focusRows()
+                check (not first.Checked && second.Checked) "Wrong group check after removal"
+                second.PerformClick()
+                check (not second.Checked && (item parent.DropDownItems (tr Strings.Tags.thisGroup)).Available &&
+                       not (item parent.DropDownItems (tr Strings.Tags.stop.caption)).Available)
+                    "The last unchecked group did not restore the initial focus menu"
+                root.Close())
+            wait "Unchecking the last group left the overlay" (fun () -> not service.Focusing && noTools())
+            service.Run(ToggleAltTabSource(Some physical))
+            service.Run ToggleFollowScope
+            wait "Following did not select the first group" (fun () -> service.FollowingScope && masked())
+            openGroups()
+            onGroup(fun _ ->
+                let root,parent,_,first,second = focusRows()
+                let follow = item parent.DropDownItems (tr Strings.Tags.followScope.caption)
+                check (first.Checked && not second.Checked && follow.Checked) "A focused group was unchecked on reopening"
+                second.PerformClick()
+                check (first.Checked && second.Checked && not follow.Checked) "Manual focus did not detach from Alt+Tab"
+                root.Close())
+            check (service.AltTabScope=[physical] && not service.FollowingScope) "Manual focus changed the switcher scope"
+            service.Run EndFocus
+            setScope None
+            wait "Focus tools remained after manual editing" noTools
+            // A first choice can minimize every other strip. They must still be selectable.
+            api.setValue("focusBackground",box "Minimize")
+            openGroups()
+            onGroup(fun _ ->
+                let _,_,_,first,_ = focusRows()
+                first.PerformClick())
+            wait "The first group did not minimize the background" (fun () -> service.Focusing && small c && small d)
+            onGroup(fun _ ->
+                let _,_,_,_,second = focusRows()
+                check second.Enabled "A minimized strip was disabled"
+                second.PerformClick())
+            wait "Adding a minimized group did not restore it" (fun () -> not(small a || small b || small c) && small d && small e)
+            onGroup(fun _ ->
+                let root,_,_,first,second = focusRows()
+                check (first.Checked && second.Checked) "A group lost its check after being restored"
+                root.Close())
+            service.Run EndFocus
+            wait "Leaving group focus changed original minimize states" (fun () ->
+                not service.Focusing && noTools() && not(small a || small b || small c || small d) && small e)
+            (secondGroup :> IGroup).destroy()
+            wait "Second focus group did not exit" (fun () -> secondGroup.isExited)
+            service.Run(ToggleFocusGroup secondChoice)
+            check (not service.Focusing) "A stale group menu acted on a loose window"
             api.setValue("language",previousLanguage)
             Localization.setPreference (unbox<string> previousLanguage)
             api.setValue("focusBackground",box "Minimize")
@@ -2529,7 +2965,11 @@ let native() =
             openTabMenu()
             onGroup(fun _ ->
                 let root = (menuNow()).Value
-                let focus = item root.Items (tr Strings.Tags.focus)
+                let focus = item root.Items (tr Strings.Tags.focusMenu)
+                let stack = root.Items.IndexOf(item root.Items (tr Strings.TabMenu.stack))
+                check (root.Items.[stack-1] :? ToolStripSeparator && root.Items.[stack+1].Text=tr Strings.Tags.titleMenu &&
+                       root.Items.[stack+2]=focus && root.Items.[stack+3] :? ToolStripSeparator)
+                    "The multi-selected tab menu split up the Stack, Tags and Focus actions"
                 check (not focus.HasDropDownItems) "A single focus target opened a redundant submenu"
                 focus.PerformClick()
                 if root.Visible then root.Close())

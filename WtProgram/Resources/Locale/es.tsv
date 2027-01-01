@@ -1616,6 +1616,7 @@ Tags.section	Etiquetas y enfoque
 Tags.titleMenu	Etiquetas
 Tags.keywords	Etiquetas de ventana Grupos virtuales
 Tags.focus	Modo de enfoque
+Tags.focusMenu	Enfoque
 Tags.dots	Mostrar colores de etiquetas en las pestañas
 Tags.dotsHelp	Los puntos de color aparecen a la izquierda del icono de la aplicación. Haz clic derecho en la pestaña para cambiar las etiquetas.
 Tags.minimizeOnFocus	Minimizar las demás ventanas
@@ -1644,7 +1645,7 @@ Tags.extendWindow	Añadir ventana al enfoque
 Tags.extendGroup	Añadir grupo al enfoque
 Tags.extendTag	Añadir etiqueta al enfoque…
 Tags.stop	Salir del modo de enfoque
-Tags.exitHint	Haz clic en la zona oscurecida para mostrar la barra de enfoque y elige «Salir».
+Tags.exitHint	Haz clic en la zona oscurecida y elige «Salir del modo de enfoque».
 Tags.create	Nueva etiqueta…
 Tags.rename	Cambiar nombre de etiqueta…
 Tags.color	Color de etiqueta…
@@ -1669,7 +1670,7 @@ Tags.removeRule	Quitar regla
 Tags.ruleHint	Escribe el texto que se buscará. Si se cumple alguna regla, se añade la etiqueta.
 Tags.removeWindow	Quitar la etiqueta de esta ventana
 Tags.maskOpacity	Opacidad de la máscara (%)
-Tags.maskHelp	Al 100 %, el fondo es negro. Haz clic en la zona oscurecida para mostrar la barra de enfoque.
+Tags.maskHelp	Al 100 %, el fondo es negro. Haz clic en la zona oscurecida para ver la opción de salir del modo de enfoque.
 Tags.addFocus	Añadir al modo de concentración
 Tags.removeFocus	Quitar del modo de concentración
 Tags.exit	Salir

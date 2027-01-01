@@ -55,6 +55,10 @@ module FocusDesktop =
                       finally finish()))
           present=fun active hwnd -> post(fun group -> group.presentTab(hwnd,active)) }
 
+    let eligible hwnd =
+        WinUserApi.IsWindowVisible hwnd && WinUserApi.IsWindowEnabled hwnd &&
+        not (OS().windowFromHwnd(hwnd).pid.isCurrentProcess) && not (WindowCloaking.IsCloakedByShell hwnd)
+
     /// Read native order once, without building the switcher's search index. On exit, only
     /// revisit windows we changed. Their titles, enabled state or virtual desktop may have changed.
     let frames (restoring:Set<IntPtr> option) =
@@ -66,12 +70,9 @@ module FocusDesktop =
             Services.desktop.groups.list |> List.map(fun group -> group,group.windows.list)
         let owners = groups |> List.collect snd |> List.countBy id |> Map.ofList
         let eligible hwnd =
-            WinUserApi.IsWindowVisible hwnd &&
             match restoring with
-            | Some owned -> owned.Contains hwnd
-            | None ->
-                WinUserApi.IsWindowEnabled hwnd && not (os.windowFromHwnd(hwnd).pid.isCurrentProcess) &&
-                not (WindowCloaking.IsCloakedByShell hwnd)
+            | Some owned -> owned.Contains hwnd && WinUserApi.IsWindowVisible hwnd
+            | None -> eligible hwnd
         let strips =
             groups |> List.choose(function
                 | (:? GroupInfo as info),handles when not handles.IsEmpty && not info.isExited && not info.isRetiring &&
@@ -179,6 +180,13 @@ type FocusMode(readFrames:Set<IntPtr> option -> FocusFrame list, identify:IntPtr
     member _.Active = Threading.Volatile.Read(&active)
     member _.Changed = changed.Publish
     member _.Parts = parts
+    /// Match a checked group by its live members, regardless of which tab started focus.
+    member _.GroupSources =
+        parts |> List.choose(fun part ->
+            match part.source with
+            | FocusGroup _ when part.stamped |> List.forall(fun (hwnd,stamp) -> same hwnd stamp) ->
+                Some(part.stamped |> List.map fst |> Set.ofList,part.source)
+            | _ -> None) |> Map.ofList
     member _.Targets = members() |> List.sortBy((<>) primaryTarget)
     member _.Masked = masked
 
@@ -233,7 +241,7 @@ type FocusMode(readFrames:Set<IntPtr> option -> FocusFrame list, identify:IntPtr
             this.Stop()
             reraise()
 
-    member this.Start(windows:IntPtr list, extend:bool, minimize:bool, ?snapshot:FocusFrame list, ?source:FocusTarget) =
+    member this.Start(windows:IntPtr list, extend:bool, minimize:bool, ?snapshot:FocusFrame list, ?source:FocusTarget, ?activate:bool) =
         let frames = match snapshot with Some frames -> frames | None -> readFrames None
         let available = frames |> List.collect(fun frame -> frame.handles) |> Set.ofList
         let requested =
@@ -242,14 +250,19 @@ type FocusMode(readFrames:Set<IntPtr> option -> FocusFrame list, identify:IntPtr
         if requested.IsEmpty then false else
         let part = {source=defaultArg source (FocusGroup(fst requested.Head));stamped=requested}
         let current = if extend then prune available.Contains parts else []
-        let replaces other =
-            match other.source,part.source with
-            | FocusGroup _,FocusGroup _ -> Set.ofList other.stamped=Set.ofList part.stamped
-            | _ -> other.source=part.source
-        let next =
-            if current |> List.exists replaces then current |> List.map(fun old -> if replaces old then part else old)
-            else current @ [part]
-        this.Apply(next,fst requested.Head,minimize,frames)
+        // Regrouping can merge several old selections or split off just their
+        // original tab. Keep the detached members independently removable.
+        let incoming = Set.ofList requested
+        let update old =
+            match old.source,part.source with
+            | FocusGroup _,FocusGroup _ ->
+                match old.stamped |> List.filter (incoming.Contains >> not) with
+                | [] -> part
+                | (first,_)::_ as rest -> {source=FocusGroup first;stamped=rest}
+            | _ when old.source=part.source -> part
+            | _ -> old
+        let next = (List.map update current @ [part]) |> List.distinctBy(fun item -> item.source)
+        this.Apply(next,fst requested.Head,minimize,frames,?activate=activate)
         true
 
     /// Publish a complete union in one pass. Repeated notifications and native
@@ -271,7 +284,7 @@ type FocusMode(readFrames:Set<IntPtr> option -> FocusFrame list, identify:IntPtr
                 this.Apply(next,primary,minimize,frames,activate=false)
             true
 
-    member private this.Reconcile(selections,minimize) =
+    member private this.Reconcile(selections,minimize,?activate:bool) =
         let frames = readFrames None
         let available = frames |> List.collect(fun frame -> frame.handles) |> Set.ofList
         match prune available.Contains selections with
@@ -279,11 +292,11 @@ type FocusMode(readFrames:Set<IntPtr> option -> FocusFrame list, identify:IntPtr
         | live ->
             let targets = live |> List.collect(fun part -> List.map fst part.stamped)
             let primary = if List.contains primaryTarget targets then primaryTarget else targets.Head
-            this.Apply(live,primary,minimize,frames)
+            this.Apply(live,primary,minimize,frames,?activate=activate)
 
-    member this.Remove(source) =
+    member this.Remove(source,?activate:bool) =
         if active && parts |> List.exists(fun part -> part.source=source) then
-            this.Reconcile(parts |> List.filter(fun part -> part.source<>source),not masked)
+            this.Reconcile(parts |> List.filter(fun part -> part.source<>source),not masked,?activate=activate)
 
     member this.SetMinimize(minimize) =
         if active && masked=minimize then this.Reconcile(parts,minimize)

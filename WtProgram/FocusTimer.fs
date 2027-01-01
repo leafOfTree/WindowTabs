@@ -9,7 +9,9 @@ type FocusPhase = Countdown | Work | Break
 type FocusTime =
     { phase:FocusPhase
       seconds:int
+      duration:int
       paused:bool }
+    member this.Progress = 1.0 - float this.seconds / float this.duration
     member this.Text =
         let minutes = this.seconds/60
         let seconds = this.seconds%60
@@ -30,7 +32,7 @@ type FocusTimer(?now:unit -> int64, ?notify:string -> string -> unit) =
     let notify = defaultArg notify Notice.show
     let tick = new Timer()
     let changed = Event<FocusTime option>()
-    let mutable position : (FocusPhase * TimerPosition) option = None
+    let mutable position : (FocusPhase * int * TimerPosition) option = None
     let mutable reading : FocusTime option = None
     let minute = 60000L
     let show value =
@@ -39,31 +41,31 @@ type FocusTimer(?now:unit -> int64, ?notify:string -> string -> unit) =
             changed.Trigger value
     let refresh time =
         tick.Stop()
-        let display phase paused remaining =
-            // Wake on the next displayed second, keeping the fractional part through a pause.
+        let display phase duration paused remaining =
+            // Keep the deadline precise while the progress bar and readout share a one-second reading.
             let seconds = int ((remaining+999L)/1000L)
             if not paused then
                 tick.Interval <- max 1 (int ((remaining-1L)%1000L)+1)
                 tick.Start()
-            show (Some {phase=phase;seconds=seconds;paused=paused})
+            show (Some {phase=phase;seconds=seconds;duration=duration;paused=paused})
         match position with
         | None -> show None
-        | Some(phase,PausedFor remaining) -> display phase true remaining
-        | Some(phase,RunningUntil due) when due>time -> display phase false (due-time)
-        | Some(FocusPhase.Work,RunningUntil due) when due+5L*minute>time ->
+        | Some(phase,duration,PausedFor remaining) -> display phase duration true remaining
+        | Some(phase,duration,RunningUntil due) when due>time -> display phase duration false (due-time)
+        | Some(FocusPhase.Work,_,RunningUntil due) when due+5L*minute>time ->
             // Keep the original deadline if Windows was busy at the transition.
             let finish = due+5L*minute
-            position <- Some(FocusPhase.Break,RunningUntil finish)
-            display FocusPhase.Break false (finish-time)
+            position <- Some(FocusPhase.Break,5*60,RunningUntil finish)
+            display FocusPhase.Break (5*60) false (finish-time)
             notify (tr Strings.FocusTimer.pomodoro) (tr Strings.FocusTimer.takeBreak)
-        | Some(phase,_) ->
+        | Some(phase,_,_) ->
             position <- None
             show None
             let title = if phase=FocusPhase.Countdown then Strings.FocusTimer.timer else Strings.FocusTimer.pomodoro
             notify (tr title) (tr Strings.FocusTimer.finished)
     let start phase minutes =
         let time = now()
-        position <- Some(phase,RunningUntil(time+int64 minutes*minute))
+        position <- Some(phase,minutes*60,RunningUntil(time+int64 minutes*minute))
         refresh time
     do tick.Tick.Add(fun _ -> refresh (now()))
     static member Minutes(text:string) =
@@ -79,13 +81,13 @@ type FocusTimer(?now:unit -> int64, ?notify:string -> string -> unit) =
     member _.Pause() =
         let time = now()
         match position with
-        | Some(phase,RunningUntil due) when due>time -> position <- Some(phase,PausedFor(due-time))
+        | Some(phase,duration,RunningUntil due) when due>time -> position <- Some(phase,duration,PausedFor(due-time))
         | _ -> ()
         refresh time
     member _.Resume() =
         let time = now()
         match position with
-        | Some(phase,PausedFor remaining) -> position <- Some(phase,RunningUntil(time+remaining))
+        | Some(phase,duration,PausedFor remaining) -> position <- Some(phase,duration,RunningUntil(time+remaining))
         | _ -> ()
         refresh time
     member _.Refresh() = refresh (now())

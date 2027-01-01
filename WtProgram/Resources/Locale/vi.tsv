@@ -1616,6 +1616,7 @@ Tags.section	Thẻ và chế độ tập trung
 Tags.titleMenu	Thẻ
 Tags.keywords	Thẻ cửa sổ Nhóm ảo
 Tags.focus	Chế độ tập trung
+Tags.focusMenu	Tập trung
 Tags.dots	Hiện màu thẻ trên tab
 Tags.dotsHelp	Các chấm màu nằm bên trái biểu tượng ứng dụng. Nhấp chuột phải vào tab để đổi thẻ.
 Tags.minimizeOnFocus	Thu nhỏ các cửa sổ khác
@@ -1644,7 +1645,7 @@ Tags.extendWindow	Thêm cửa sổ vào chế độ tập trung
 Tags.extendGroup	Thêm nhóm vào chế độ tập trung
 Tags.extendTag	Thêm thẻ vào chế độ tập trung…
 Tags.stop	Thoát chế độ tập trung
-Tags.exitHint	Nhấp vào vùng tối để hiện thanh tập trung rồi chọn “Thoát”.
+Tags.exitHint	Nhấp vào vùng tối rồi chọn “Thoát chế độ tập trung”.
 Tags.create	Thẻ mới…
 Tags.rename	Đổi tên thẻ…
 Tags.color	Màu thẻ…
@@ -1669,7 +1670,7 @@ Tags.removeRule	Xóa quy tắc
 Tags.ruleHint	Nhập văn bản cần tìm. Thẻ được thêm khi có bất kỳ quy tắc nào khớp.
 Tags.removeWindow	Gỡ thẻ khỏi cửa sổ này
 Tags.maskOpacity	Độ đục của lớp phủ (%)
-Tags.maskHelp	Ở mức 100%, nền chuyển sang màu đen. Nhấp vào vùng tối để hiện thanh tập trung.
+Tags.maskHelp	Ở mức 100%, nền chuyển sang màu đen. Nhấp vào vùng tối để xem tùy chọn thoát chế độ tập trung.
 Tags.addFocus	Thêm vào phạm vi tập trung
 Tags.removeFocus	Bỏ khỏi phạm vi tập trung
 Tags.exit	Thoát

@@ -1616,6 +1616,7 @@ Tags.section	Étiquettes et concentration
 Tags.titleMenu	Étiquettes
 Tags.keywords	Étiquettes de fenêtre Groupes virtuels
 Tags.focus	Mode concentration
+Tags.focusMenu	Concentration
 Tags.dots	Afficher les couleurs des étiquettes sur les onglets
 Tags.dotsHelp	Les points de couleur apparaissent à gauche de l’icône de l’application. Faites un clic droit sur un onglet pour modifier ses étiquettes.
 Tags.minimizeOnFocus	Réduire les autres fenêtres
@@ -1644,7 +1645,7 @@ Tags.extendWindow	Ajouter la fenêtre au mode concentration
 Tags.extendGroup	Ajouter le groupe au mode concentration
 Tags.extendTag	Ajouter une étiquette au mode concentration…
 Tags.stop	Quitter le mode concentration
-Tags.exitHint	Cliquez sur la zone sombre pour afficher la barre de concentration, puis choisissez « Quitter ».
+Tags.exitHint	Cliquez sur la zone sombre et choisissez « Quitter le mode concentration ».
 Tags.create	Nouvelle étiquette…
 Tags.rename	Renommer l’étiquette…
 Tags.color	Couleur de l’étiquette…
@@ -1669,7 +1670,7 @@ Tags.removeRule	Supprimer la règle
 Tags.ruleHint	Saisissez le texte à rechercher. L’étiquette est ajoutée si une règle correspond.
 Tags.removeWindow	Retirer l’étiquette de cette fenêtre
 Tags.maskOpacity	Opacité du masque (%)
-Tags.maskHelp	À 100 %, le fond est noir. Cliquez sur la zone sombre pour afficher la barre de concentration.
+Tags.maskHelp	À 100 %, le fond est noir. Cliquez sur la zone sombre pour afficher l’option de sortie du mode concentration.
 Tags.addFocus	Ajouter à la sélection active
 Tags.removeFocus	Retirer de la sélection active
 Tags.exit	Quitter

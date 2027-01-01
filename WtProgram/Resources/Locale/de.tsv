@@ -1616,6 +1616,7 @@ Tags.section	Tags und Fokus
 Tags.titleMenu	Tags
 Tags.keywords	Fenster-Tags Virtuelle Gruppen
 Tags.focus	Fokusmodus
+Tags.focusMenu	Fokus
 Tags.dots	Tag-Farben auf Tabs anzeigen
 Tags.dotsHelp	Farbpunkte links vom App-Symbol zeigen die Tags. Ein Rechtsklick auf den Tab öffnet das Menü.
 Tags.minimizeOnFocus	Andere Fenster minimieren
@@ -1644,7 +1645,7 @@ Tags.extendWindow	Fenster zum Fokus hinzufügen
 Tags.extendGroup	Gruppe zum Fokus hinzufügen
 Tags.extendTag	Tag zum Fokus hinzufügen…
 Tags.stop	Fokusmodus beenden
-Tags.exitHint	Klicken Sie auf die abgedunkelte Fläche und wählen Sie in der Fokusleiste „Beenden“.
+Tags.exitHint	Klicken Sie auf die abgedunkelte Fläche und wählen Sie „Fokusmodus beenden“.
 Tags.create	Neuer Tag…
 Tags.rename	Tag umbenennen…
 Tags.color	Tag-Farbe…
@@ -1669,7 +1670,7 @@ Tags.removeRule	Regel entfernen
 Tags.ruleHint	Suchtext eingeben. Sobald eine Regel zutrifft, wird der Tag hinzugefügt.
 Tags.removeWindow	Tag von diesem Fenster entfernen
 Tags.maskOpacity	Deckkraft der Maske (%)
-Tags.maskHelp	Bei 100 % ist der Hintergrund schwarz. Ein Klick auf die abgedunkelte Fläche zeigt die Fokusleiste.
+Tags.maskHelp	Bei 100 % ist der Hintergrund schwarz. Ein Klick auf die abgedunkelte Fläche zeigt die Option zum Beenden des Fokusmodus.
 Tags.addFocus	Zum Fokus hinzufügen
 Tags.removeFocus	Aus Fokus entfernen
 Tags.exit	Beenden

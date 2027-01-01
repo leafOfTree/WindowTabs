@@ -55,6 +55,7 @@ module Strings =
         let titleMenu = loc "Tags.titleMenu"
         let private searchTerms = loc "Tags.keywords"
         let focus = loc "Tags.focus"
+        let focusMenu = loc "Tags.focusMenu"
         let dots = { caption=loc "Tags.dots"; description=loc "Tags.dotsHelp"; keywords=focus }
         let background = { caption=loc "Tags.background"; description=loc "Tags.minimizeHelp"; keywords=focus }
         let mask = loc "Tags.mask"

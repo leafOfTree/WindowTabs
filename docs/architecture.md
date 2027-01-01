@@ -350,9 +350,9 @@ when switching back to All windows with keyboard replacement disabled.
 The scope header uses the same ordered snapshot as filtering. It builds
 group icon strips with the menu helper and caches them until the selection
 or DPI changes. Each group symbol stays with its icons. The header keeps
-group names in its accessible description and leaves window counts in the
-menus. It caches the row on an opaque background so the layered views
-preserve native menu text rendering.
+group names in its accessible description. Only the All windows and tag rows
+in the scope menu display counts. The header caches its row on an opaque
+background so the layered views preserve native menu text rendering.
 The switcher caches up to three dot colors per window and hides the
 redundant dot for a single selected tag. Editing membership clears this
 cache and repaints the view, including cached Magic card faces.
@@ -790,17 +790,24 @@ normal application filter still governs automatic grouping, and an explicit
 merge checks the physical eligibility of every member again on confirmation.
 
 The tab menu starts focus on the entire group, including for a multiselection.
-It offers a choice between the group and a tag when tags exist. The command
-palette and shortcuts use the same toggle and quick-add actions for a group
-or an independent window. Existing start-only, exit-only and group-specific
-IDs still work in scripts and saved bindings. During focus the
-menu and floating bar share a picker with one row per frame. A menu invocation
-promotes the clicked group and presents the clicked tab.
+The Groups submenu shares its icons and title measurement with the
+Alt+Tab scope menu. Both show group names without a count column. The main
+STA checks the strip token and membership on each selection. Changes present
+the selected frames without activating them so the menu can keep input.
+Live rows update the checks and switch between start and exit actions in
+place. The command palette and shortcuts use the same toggle and quick-add
+actions for a group or an independent window. Existing start-only, exit-only
+and group-specific IDs still work in scripts and saved bindings. During
+focus the menu and floating bar share a picker with one row per frame.
+Opening the picker from a tab puts its group first. Choosing that group
+presents the clicked tab.
 
 `FocusMode` snapshots each added frame or tag as a separate selection
 with stamped HWNDs. Its effective set is their union. Removing one selection
-retains shared windows. A close notification prunes the corresponding handle
-and ends focus when the last target disappears. Each physical group presents
+retains shared windows. Selecting a regrouped strip consolidates its previous
+group selections. Detached members keep their own remove action and tag
+selections stay intact. A close notification prunes the corresponding
+handle and ends focus when the last target disappears. Each physical group presents
 one matching tab and keeps its split panes together. The owning STA verifies
 membership and defers presentation during a restore.
 
@@ -817,8 +824,11 @@ layer per monitor working area on the main STA. On changes to the selection,
 the layers rise and only the selected frames are presented. A short
 [placement check](background-timers.md) puts the layers behind the selected
 windows as asynchronous requests finish. The mask consumes both halves of a
-click and reveals the floating controls on release. There is no persistent Z-order enforcement.
-Settings can change opacity in place or switch between masking and minimizing.
+click before opening a single exit command beside the release point. All
+layers share one menu. A second press on any layer dismisses it. The exit
+action checks its session before running on the next UI turn. There is no
+persistent Z-order enforcement. Settings can change opacity in place or
+switch between masking and minimizing.
 
 The mask uses one elapsed-time fade for all screens, respecting Windows
 animation effects and high contrast. A reversal reuses the current opacity.
@@ -826,21 +836,34 @@ Peek keeps the layers in place at zero opacity with click-through enabled,
 so returning needs no foreground request or group presentation. A hotkey
 captures the assigned chord and checks for release only during the peek.
 Other entry points use a short timeout. Shutdown clears layers synchronously.
-The bar starts at the bottom right of the first target's work area and
-collapses to a small nonactivating handle. Mouse entry restores the bar
-without an idle pointer poll or hook. Both surfaces use mouse capture for
-dragging. Release saves the screen name and fractions of the work area
-available for movement. Loss of capture rolls back an unfinished drag.
-Rebuilding the bar uses the saved screen if connected and the target's
-screen otherwise. A notice moves up if it would cover the focus controls.
+The bar and handle share the bottom edge of the first target's work area by
+default. The handle fits inside the bar's padding, away from its buttons.
+The bar draws its controls into an opaque layered surface before expanding
+the window region. Only the clip changes during the animation. Hover and
+timer changes update the image. The native buttons keep their hit targets
+and accessibility names. A reversal uses the current extent. High contrast,
+reduced motion and a failed layered transfer skip the transition.
+The handle waits briefly on hover so a press can start a drag immediately.
+The six dots also start a drag. Once the pointer crosses the drag threshold,
+the handle takes capture before the bar hides. It follows the original
+grab point or centers on the pointer for a drag from the dots. A fallback
+samples the pointer only during a physical press. A drop saves the monitor
+and the handle's relative position. The handle stays compact until the
+pointer leaves, including after a rebuild at a different DPI. Losing
+capture cancels an unfinished drag. If the saved screen is unavailable,
+the controls use the target's screen. A notice moves up if it would cover
+the focus controls.
 
 `FocusOverlay` owns a `FocusTimer` independently of the bar's lifetime.
-The bar and the collapsed handle share its reading. A suspended countdown
-keeps the precise remaining duration. A running countdown uses a monotonic
-deadline, including when a late tick crosses from Pomodoro work into the
-break. Finishing raises a nonactivating notice and clears only the timer.
-Exiting focus cancels it without notification. The bar and the command
-palette open the same two-row menu on the main STA.
+The collapsed handle shows progress for the current phase. The expanded
+bar uses the same track width and adds the remaining time beside it. The
+timer menu only starts a countdown or a Pomodoro. During a session the
+bar exposes separate pause/resume and stop buttons. The command palette
+reveals those controls without changing the timer or opening a menu.
+A pause keeps the precise remaining duration and original phase length.
+The countdown uses a monotonic deadline even if a late tick crosses from
+Pomodoro work into the break. Finishing raises a nonactivating notice
+and clears only the timer. Exiting focus cancels it without notification.
 
 `FocusMode` remembers the original minimized state of windows it changes,
 guarded by a property stamp against handle reuse. One minimize-start hook

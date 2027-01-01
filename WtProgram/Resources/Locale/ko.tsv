@@ -1616,6 +1616,7 @@ Tags.section	태그 및 집중 모드
 Tags.titleMenu	태그
 Tags.keywords	창 태그 가상 그룹
 Tags.focus	집중 모드
+Tags.focusMenu	집중
 Tags.dots	탭에 태그 색상 표시
 Tags.dotsHelp	앱 아이콘 왼쪽에 색상 점이 표시됩니다. 태그를 변경하려면 탭을 마우스 오른쪽 버튼으로 클릭하세요.
 Tags.minimizeOnFocus	다른 창 최소화
@@ -1644,7 +1645,7 @@ Tags.extendWindow	집중 대상에 창 추가
 Tags.extendGroup	집중 대상에 그룹 추가
 Tags.extendTag	집중 대상에 태그 추가…
 Tags.stop	집중 모드 종료
-Tags.exitHint	어두운 부분을 클릭하여 집중 표시줄을 열고 ‘종료’를 선택하세요.
+Tags.exitHint	어두운 부분을 클릭하고 ‘집중 모드 종료’를 선택하세요.
 Tags.create	새 태그…
 Tags.rename	태그 이름 바꾸기…
 Tags.color	태그 색상…
@@ -1669,7 +1670,7 @@ Tags.removeRule	규칙 제거
 Tags.ruleHint	찾을 텍스트를 입력하세요. 규칙 하나라도 일치하면 태그가 추가됩니다.
 Tags.removeWindow	이 창에서 태그 제거
 Tags.maskOpacity	마스크 불투명도 (%)
-Tags.maskHelp	100%로 설정하면 배경이 검게 변합니다. 마스크를 클릭하면 집중 표시줄이 나타납니다.
+Tags.maskHelp	100%로 설정하면 배경이 검게 변합니다. 마스크를 클릭하면 집중 모드 종료 옵션이 나타납니다.
 Tags.addFocus	집중 대상에 추가
 Tags.removeFocus	집중 대상에서 제거
 Tags.exit	종료

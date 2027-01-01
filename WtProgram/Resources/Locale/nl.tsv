@@ -1616,6 +1616,7 @@ Tags.section	Tags en focus
 Tags.titleMenu	Tags
 Tags.keywords	Venstertags Virtuele groepen
 Tags.focus	Focusmodus
+Tags.focusMenu	Focus
 Tags.dots	Tagkleuren op tabbladen tonen
 Tags.dotsHelp	Gekleurde stippen staan links van het app-pictogram. Klik met de rechtermuisknop op een tabblad om de tags te wijzigen.
 Tags.minimizeOnFocus	Andere vensters minimaliseren
@@ -1644,7 +1645,7 @@ Tags.extendWindow	Venster aan focus toevoegen
 Tags.extendGroup	Groep aan focus toevoegen
 Tags.extendTag	Tag aan focus toevoegen…
 Tags.stop	Focusmodus afsluiten
-Tags.exitHint	Klik op het donkere vlak om de focusbalk te tonen en kies ‘Afsluiten’.
+Tags.exitHint	Klik op het donkere vlak en kies ‘Focusmodus afsluiten’.
 Tags.create	Nieuwe tag…
 Tags.rename	Tag hernoemen…
 Tags.color	Tagkleur…
@@ -1669,7 +1670,7 @@ Tags.removeRule	Regel verwijderen
 Tags.ruleHint	Voer zoektekst in. Als een regel overeenkomt, wordt de tag toegevoegd.
 Tags.removeWindow	Tag van dit venster verwijderen
 Tags.maskOpacity	Dekking van masker (%)
-Tags.maskHelp	Bij 100% is de achtergrond zwart. Klik op het donkere vlak om de focusbalk te tonen.
+Tags.maskHelp	Bij 100% is de achtergrond zwart. Klik op het donkere vlak om de optie voor het afsluiten van de focusmodus te zien.
 Tags.addFocus	Toevoegen aan focus
 Tags.removeFocus	Uit focus verwijderen
 Tags.exit	Afsluiten

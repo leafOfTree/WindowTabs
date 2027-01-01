@@ -102,11 +102,12 @@ type DispatchedWindowTags(inner:IWindowTags, dispatcher:IDispatcher) =
         member _.FollowingScope = inner.FollowingScope
         member _.AltTabScope = inner.AltTabScope
         member _.ScopeGroups() = dispatcher.Send(fun () -> inner.ScopeGroups())
+        member _.FocusGroups hwnd = dispatcher.Send(fun () -> inner.FocusGroups hwnd)
         member _.CreateAndAssign(text,windows) = dispatcher.Send(fun () -> inner.CreateAndAssign(text,windows))
         member _.Run action =
             // The open submenu rebuilds its checks as soon as the click returns.
             match action with
-            | ToggleTag _ | ToggleAltTabSource _ | SetAltTabScope _ -> dispatcher.Send(fun () -> inner.Run action)
+            | ToggleTag _ | ToggleAltTabSource _ | SetAltTabScope _ | ToggleFocusGroup _ -> dispatcher.Send(fun () -> inner.Run action)
             | _ -> dispatcher.Post(fun () -> inner.Run action)
         member _.FocusChanged = inner.FocusChanged
 
