@@ -187,6 +187,9 @@ type Program(lifetime:LifetimeScope, ?settings:Settings, ?readMergeDesktop:IntPt
     // Each hotkey runs the command its shortcut key belongs to; the commands and their default
     // shortcuts live in Commands and SettingsCatalog.
     let hotKeyManager = lifetime.Own(new HotKeyManager())
+    let tags = lifetime.Own(new WindowTagActions(settingsManager,hotKeyManager,this.activateWindow,
+                                            this.showChoices,this.showQuestion,this.showTagEditor,this.browseTags,this.applyGroupEdits))
+    let suppressedDefaults = FocusShortcuts.suppressedDefaults settingsManager.readJson (tags :> IWindowTags).Snapshot
     /// The window each key was given to in the window search, by its code: the key goes there while
     /// it is open, whatever its name has become or however many share it.
     let boundWindows = Dictionary<int,IntPtr>()
@@ -302,6 +305,7 @@ type Program(lifetime:LifetimeScope, ?settings:Settings, ?readMergeDesktop:IntPt
             member _.Dispose() = taskSwitchCell.value.iter(fun switcher -> (switcher :> IDisposable).Dispose())}) |> ignore
         lifetime.Own({new IDisposable with
             member _.Dispose() = tabSearchCell.value.iter(fun search -> search.Close())}) |> ignore
+        Services.register(DispatchedWindowTags(tags,invoker :> IDispatcher) :> IWindowTags)
         this.registerHotKeys()
         // A reload can remove a file temporarily. Release its chord, retaining the
         // binding in settings so putting the file back restores it without a restart.
@@ -313,6 +317,13 @@ type Program(lifetime:LifetimeScope, ?settings:Settings, ?readMergeDesktop:IntPt
                 let code = (this :> IProgram).getHotKey name
                 if code<>0 then Commands.byShortcut name |> Option.iter(fun command -> this.restoreCommandKey command name code))) |> ignore
         this.holdHotKeys()
+        lifetime.Own((tags :> IWindowTags).FocusChanged.Subscribe(fun () -> this.holdHotKeys())) |> ignore
+        let mutable hadTags = not (tags :> IWindowTags).Snapshot.tags.IsEmpty
+        lifetime.Own(Services.settings.notifyValue "windowTags" (fun _ ->
+            let any = not (tags :> IWindowTags).Snapshot.tags.IsEmpty
+            if any<>hadTags then
+                hadTags <- any
+                this.holdHotKeys())) |> ignore
         // While a shortcut is recorded, the keys go to the box rather than to what they run.
         lifetime.Own(ShortcutRecording.Changed.Subscribe(fun recording ->
             recordingShortcut <- recording
@@ -322,8 +333,12 @@ type Program(lifetime:LifetimeScope, ?settings:Settings, ?readMergeDesktop:IntPt
         lifetime.Own(os.setSingleWinEvent WinEvent.EVENT_SYSTEM_FOREGROUND (fun hwnd ->
             this.receive(WinEvent(hwnd,WinEvent.EVENT_SYSTEM_FOREGROUND)))) |> ignore
         lifetime.Own(Services.settings.notifyValue "disabledShortcutPaths" (fun _ -> this.holdHotKeys())) |> ignore
-        Services.desktop.groupChanged.Add <| fun _ -> invoker.asyncInvoke(fun() -> this.holdHotKeys())
-        Services.desktop.groupExited.Add <| fun _ -> invoker.asyncInvoke(fun() -> this.holdHotKeys())
+        Services.desktop.groupChanged.Add <| fun _ ->
+            tags.DesktopChanged()
+            invoker.asyncInvoke(fun() -> this.holdHotKeys())
+        Services.desktop.groupExited.Add <| fun _ ->
+            tags.GroupExited()
+            invoker.asyncInvoke(fun() -> this.holdHotKeys())
         lifetime.Own({new IDisposable with
             member _.Dispose() = for hook in [fullScreenForeground;fullScreenResize] do hook |> Option.iter(fun hook -> hook.Dispose())}) |> ignore
         fullScreenFollowUp.Tick.Add(fun _ ->
@@ -344,6 +359,11 @@ type Program(lifetime:LifetimeScope, ?settings:Settings, ?readMergeDesktop:IntPt
         let startupSubscription = Services.settings.notifyValue "runAtStartup" this.updateRunAtStartup
         let switcherSubscription = Services.settings.notifyValue "replaceAltTab" (fun value ->
             if initialDiscoveryComplete then this.updateTaskSwitcher value)
+        lifetime.Own(tags.AltTabChanged.Subscribe(fun () ->
+            if initialDiscoveryComplete && not inShutdown.value &&
+               not (taskSwitchCell.value |> Option.exists(fun (controller:TaskSwitcher) -> controller.RefreshingScope)) then
+                taskSwitchCell.value.iter(fun (controller:TaskSwitcher) -> controller.Cancel())
+                this.updateTaskSwitcher(Services.settings.getValue "replaceAltTab"))) |> ignore
         let languageSubscription = Services.settings.notifyValue "language" (fun value -> Localization.setPreference (unbox value))
         lifetime.Own(startupSubscription) |> ignore
         lifetime.Own(switcherSubscription) |> ignore
@@ -459,6 +479,7 @@ type Program(lifetime:LifetimeScope, ?settings:Settings, ?readMergeDesktop:IntPt
                 hotKeyManager.hold (fun name ->
                     match Commands.byShortcut name with
                     | Some command when command.scope=CommandScope.TabbedWindow -> command.enabled foreground && not keepsKeys.Value
+                    | Some command when command.scope=CommandScope.WhileEnabled -> command.enabled foreground
                     | _ -> true)
             if DebugLog.enabled && changed then
                 DebugLog.writef "Shortcuts follow %A (%s), keeps keys %b" foreground (IO.Path.GetFileName path) keepsKeys.Value
@@ -1090,7 +1111,10 @@ type Program(lifetime:LifetimeScope, ?settings:Settings, ?readMergeDesktop:IntPt
             | Some command ->
                 let hwnd = WinUserApi.GetForegroundWindow()
                 if not (command.enabled hwnd) then Result.Error (tr (Strings.CommandLine.unavailable (tr command.text.caption))) else
-                match command.run hwnd with
+                let run() =
+                    if id="alt-tab-scope" && choice.IsSome then Choose(Commands.altTabChoices true (tags :> IWindowTags))
+                    else command.run hwnd
+                match run() with
                 | Done | Stay | Again _ -> Result.Ok ""
                 // The value on the command line, as typed in the palette.
                 | Ask question ->
@@ -1104,7 +1128,17 @@ type Program(lifetime:LifetimeScope, ?settings:Settings, ?readMergeDesktop:IntPt
                     match choice with
                     | None -> this.showChoices(tr command.text.caption,options); Result.Ok ""
                     | Some wanted ->
-                        match options |> List.tryFind(fun option -> String.Equals(option.label,wanted,StringComparison.CurrentCultureIgnoreCase)) with
+                        // A hash identifies a tag even if it shares the localized
+                        // "All windows" label. The reset row has no tag color.
+                        let matches (option:CommandChoice) =
+                            let isTag =
+                                match option.shortcutKey with
+                                | Some key -> key.StartsWith("tag:",StringComparison.Ordinal)
+                                | None -> id="alt-tab-scope" && option.swatch.IsSome
+                            if isTag then
+                                String.Equals(option.label,wanted.TrimStart('#'),StringComparison.OrdinalIgnoreCase)
+                            else String.Equals(option.label,wanted,StringComparison.CurrentCultureIgnoreCase)
+                        match options |> List.tryFind matches with
                         | Some option ->
                             match option.run() with
                             | Done | Stay | Again _ -> Result.Ok ""
@@ -1192,10 +1226,13 @@ type Program(lifetime:LifetimeScope, ?settings:Settings, ?readMergeDesktop:IntPt
     member this.receive message =
         match message with
         | WinEvent(hwnd,WinEvent.EVENT_SYSTEM_FOREGROUND) ->
+            tags.Foreground hwnd
             taskSwitchCell.value.iter(fun (switcher:TaskSwitcher) -> switcher.foregroundChanged hwnd)
             if isSubscribed.Contains hwnd then lastActivated.[hwnd] <- Stopwatch.GetTimestamp()
             this.holdHotKeys()
-        | WinEvent(hwnd, evt) -> refreshQueue.RequestWindow(hwnd)
+        | WinEvent(hwnd, evt) ->
+            if evt<>WinEvent.EVENT_OBJECT_LOCATIONCHANGE then tags.DesktopChanged()
+            refreshQueue.RequestWindow(hwnd)
         | ShellEvent(hwnd, evt) ->
             match evt with
             // Capture the drag before the queued scan: the mouse may already be up by then.
@@ -1229,6 +1266,7 @@ type Program(lifetime:LifetimeScope, ?settings:Settings, ?readMergeDesktop:IntPt
         isDroppedAndAwaitingGrouping.map(fun s -> s.remove hwnd)
         windowNameOverride <- windowNameOverride.remove hwnd
         windowColors.remove hwnd
+        tags.Closed hwnd
         iconLayouts <- iconLayouts.Remove hwnd
         windowIcons <- windowIcons.Remove hwnd
         ImgHelper.forgetWindowIcon hwnd
@@ -1259,7 +1297,8 @@ type Program(lifetime:LifetimeScope, ?settings:Settings, ?readMergeDesktop:IntPt
 
     member this.updateTaskSwitcher(value) =
         let replaceAltTab = value.cast<bool>()
-        if replaceAltTab then
+        let tagService = tags :> IWindowTags
+        if replaceAltTab || not tagService.AltTabScope.IsEmpty then
             if taskSwitchCell.value.IsNone then
                 let tsDesktop = {
                     new ITaskSwitchDesktop with
@@ -1280,10 +1319,19 @@ type Program(lifetime:LifetimeScope, ?settings:Settings, ?readMergeDesktop:IntPt
                     if settingsManager.settings.switcherStyle="Wheel" then
                         entries |> List.map(fun entry -> TabSearch.wheelEntry (name entry.hwnd) entry) |> TabSearch.switcherResults
                     else TabSearch.switcherResults entries
-                taskSwitchCell.set(Some(new TaskSwitcher(settingsManager, tsDesktop,search=search,highlight=TabSearch.highlights,popupOrigin=popupOrigin)))
+                let tagCandidates() = FocusDesktop.tagWindows() |> Set.ofList
+                let controller = new TaskSwitcher(settingsManager, tsDesktop,search=search,highlight=TabSearch.highlights,
+                                                  popupOrigin=popupOrigin,tags=tagService,tagCandidates=tagCandidates)
+                controller.Dismissed.Add(fun () ->
+                    if not settingsManager.settings.replaceAltTab && tagService.AltTabScope.IsEmpty &&
+                       taskSwitchCell.value=Some controller then
+                        taskSwitchCell.set None
+                        controller.Retire())
+                taskSwitchCell.set(Some controller)
         else
-            taskSwitchCell.value.iter <| fun s -> (s :> IDisposable).Dispose()
+            let previous = taskSwitchCell.value
             taskSwitchCell.set(None)
+            previous.iter(fun controller -> controller.Retire())
         
 
 
@@ -1601,6 +1649,22 @@ type Program(lifetime:LifetimeScope, ?settings:Settings, ?readMergeDesktop:IntPt
         | Some search -> scope |> Option.iter search.SetScope
         | None -> (this.openPalette(scope) : TabSearchForm).Show()
 
+    member private this.browseTags(tag:WindowTag option) =
+        tabSearchCell.value |> Option.iter(fun search -> search.Close())
+        // The tag browser lists switchable members of this desktop.
+        // Ordinary window search also includes windows from other desktops.
+        let handles = FocusDesktop.tagWindows()
+        let search = this.openPalette(None,tagWindows=handles)
+        search.ShowTags(tag)
+
+    member private this.showTagEditor(page:TagEditorPage) =
+        tabSearchCell.value |> Option.iter(fun search -> search.Close())
+        let _,screen = popupOrigin.Current()
+        let editor = TabSearchForm([],[],screen=screen,tagEditor=page)
+        editor.Ended.Add(fun () -> tabSearchCell.set None)
+        tabSearchCell.set(Some editor)
+        editor.Show()
+
     member private this.switchGroupWindows(hwnd:IntPtr) =
         match this.desktop.groups.tryFind(fun group -> group.windows.contains((=)hwnd) && group.windows.count>1) with
         | Some group ->
@@ -1613,7 +1677,7 @@ type Program(lifetime:LifetimeScope, ?settings:Settings, ?readMergeDesktop:IntPt
 
     /// The box over the window in front, built but not shown: the window search for no scope,
     /// else Switch groups or the command palette on that scope.
-    member private this.openPalette(scope:PaletteScope option, ?groupTarget:IntPtr*IGroup, ?saveTemplate:bool) : TabSearchForm =
+    member private this.openPalette(scope:PaletteScope option, ?groupTarget:IntPtr*IGroup, ?saveTemplate:bool, ?tagWindows:IntPtr list) : TabSearchForm =
         let saving = defaultArg saveTemplate false
         // Capture the window and its monitor together before building the command and window lists.
         let active,screen =
@@ -1621,10 +1685,15 @@ type Program(lifetime:LifetimeScope, ?settings:Settings, ?readMergeDesktop:IntPt
             | Some(hwnd,_) -> hwnd,Screen.FromHandle hwnd
             | None -> popupOrigin.Current()
         let mutable activeGroupId = IntPtr.Zero
+        let nameOverride hwnd = windowNameOverride.tryFind(hwnd).bind(id)
+        let tagSearch entries = WindowTagSearch((tags :> IWindowTags).Snapshot,entries)
         let search =
             match scope with
+            | None when tagWindows.IsSome ->
+                let entries = TabSearch.groupTabs nameOverride IntPtr.Zero tagWindows.Value
+                TabSearchForm(entries,[],settings=(settingsManager :> ISettings),pick=this.activateWindow,
+                              screen=screen,tagSearch=tagSearch entries)
             | None | Some GroupTabs ->
-                let nameOverride hwnd = windowNameOverride.tryFind(hwnd).bind(id)
                 // The desktop keeps each group's windows in tab order.
                 let group,rows =
                     match groupTarget with
@@ -1683,6 +1752,7 @@ type Program(lifetime:LifetimeScope, ?settings:Settings, ?readMergeDesktop:IntPt
                                                  restore=(fun () -> replace [] keys |> ignore) })
                                            |> Option.orElseWith(fun () -> this.groupShortcutHolder(code))
                                            |> Option.orElseWith(fun () -> this.customCommandHolder(code))
+                                           |> Option.orElseWith(fun () -> tags.Holder code)
                                // The row's keys give way to this one, which goes to this window.
                                set=fun code -> replace (landing entry.hwnd) [{ path=path; title=entry.title; code=code },Some entry.hwnd]
                                inList=false }
@@ -1698,6 +1768,7 @@ type Program(lifetime:LifetimeScope, ?settings:Settings, ?readMergeDesktop:IntPt
                 TabSearchForm(entries,group,settings=(settingsManager :> ISettings),pick=this.activateWindow,
                               ?fixedGroup=(groupTarget |> Option.map(fun (_,g) -> g.hwnd)),
                               screen=screen,
+                              ?tagSearch=(if groupTarget.IsSome then None else Some(tagSearch entries)),
                               windowShortcut=windowShortcut,windowShortcutText=windowShortcutText)
             | Some GroupScope ->
                 let snapshots = this.groupSnapshots()
@@ -1754,6 +1825,7 @@ type Program(lifetime:LifetimeScope, ?settings:Settings, ?readMergeDesktop:IntPt
                                             restore=(fun () -> replace [] keys |> ignore) })
                                       |> Option.orElseWith(fun () -> this.windowShortcutHolder(code))
                                       |> Option.orElseWith(fun () -> this.customCommandHolder(code))
+                                      |> Option.orElseWith(fun () -> tags.Holder code)
                           set=fun code ->
                               replace (replaceable group.groupToken code)
                                       [{ ruleGroupId=defaultArg group.ruleGroupId ""; groupToken=group.groupToken; paths=group.paths; titles=group.titles; label=group.label; code=code },Some group.groupToken]
@@ -1822,6 +1894,7 @@ type Program(lifetime:LifetimeScope, ?settings:Settings, ?readMergeDesktop:IntPt
         match scope with
         | Some GroupScope when saving -> search.SelectFirst()
         | Some GroupTabs -> search.SelectFirst()
+        | None when tagWindows.IsSome -> ()
         | None ->
             search.Query <- lastWindowQuery
             search.SelectFirst(?preferred=(lastWindowRow |> Option.filter((<>) active)))
@@ -1835,6 +1908,7 @@ type Program(lifetime:LifetimeScope, ?settings:Settings, ?readMergeDesktop:IntPt
             match scope with
             | Some GroupScope when saving -> ()
             | Some GroupTabs -> ()
+            | None when search.IsTagSearch -> ()
             | None ->
                 lastWindowQuery <- search.BaseQuery
                 lastWindowRow <- search.BaseRow
@@ -1948,6 +2022,7 @@ type Program(lifetime:LifetimeScope, ?settings:Settings, ?readMergeDesktop:IntPt
         for shortcut in this.windowShortcuts() do this.registerWindowShortcut(shortcut,saved=true) |> ignore
         for shortcut in this.groupShortcuts() do this.registerGroupShortcut(shortcut,saved=true) |> ignore
         for command in this.customCommands() do this.registerCustomCommand(command,saved=true) |> ignore
+        tags.Register()
 
     member private _.bindShortcut saved =
         if defaultArg saved false then hotKeyManager.restore else hotKeyManager.register
@@ -2181,11 +2256,16 @@ type Program(lifetime:LifetimeScope, ?settings:Settings, ?readMergeDesktop:IntPt
     member this.runCommand (command:Command) () =
         let hwnd = WinUserApi.GetForegroundWindow()
         // Its key does nothing where the palette would show it dimmed, rather than offer choices that do nothing.
-        if not (command.enabled hwnd) then () else
-        match command.run hwnd with
-        | Done | Stay | Again _ -> ()
-        | Choose options -> this.showChoices(tr command.text.caption,options)
-        | Ask question -> this.showQuestion(tr command.text.caption,question)
+        if not (command.enabled hwnd) then ()
+        elif command.id="peek-focus" then
+            // A fast tap may already be up when WM_HOTKEY arrives. Only a palette/CLI
+            // invocation should run a timed preview in that case.
+            (tags :> IWindowTags).Run(PeekFocus(command.shortcut |> Option.map (this :> IProgram).getHotKey))
+        else
+            match command.run hwnd with
+            | Done | Stay | Again _ -> ()
+            | Choose options -> this.showChoices(tr command.text.caption,options)
+            | Ask question -> this.showQuestion(tr command.text.caption,question)
 
    
     member this.isInGroup hwnd : bool =
@@ -2253,6 +2333,7 @@ type Program(lifetime:LifetimeScope, ?settings:Settings, ?readMergeDesktop:IntPt
         member x.shutdown() =
             if DebugLog.enabled then DebugLog.writef "Shutting down, pid %d" (Diagnostics.Process.GetCurrentProcess().Id)
             sessionSoon.Cancel()
+            tags.StopForShutdown()
             // From the layouts last read: the groups are about to go and cannot be asked.
             if this.sessionMode<>"Off" && sessionReady && not sessionEnding then
                 try sessions.saveSessionNow() with error -> Diagnostics.Trace.TraceWarning("Session save failed: {0}",error.Message)
@@ -2432,9 +2513,12 @@ type Program(lifetime:LifetimeScope, ?settings:Settings, ?readMergeDesktop:IntPt
 
         member _.tabMenuState path = TabMenuState.read (this :> IProgram) Services.filter path
         member x.getHotKey key =
-            (settingsManager :> ISettings).hotKey key |> Option.defaultValue (SettingsCatalog.shortcutDefault key)
+            if key.StartsWith("tag:",StringComparison.Ordinal) then tags.GetKey(key.Substring(4)) else
+            (settingsManager :> ISettings).hotKey key
+            |> Option.defaultWith(fun () -> if suppressedDefaults.Contains key then 0 else SettingsCatalog.shortcutDefault key)
 
         member x.setHotKey key value =
+            if key.StartsWith("tag:",StringComparison.Ordinal) then tags.SetKey (key.Substring(4)) value else
             match Commands.byShortcut key with
             | None -> false
             | Some command ->
@@ -2499,6 +2583,7 @@ type Program(lifetime:LifetimeScope, ?settings:Settings, ?readMergeDesktop:IntPt
                 this.windowShortcutHolder(code)
                 |> Option.orElseWith(fun () -> this.groupShortcutHolder(code))
                 |> Option.orElseWith(fun () -> this.customCommandHolder(code))
+                |> Option.orElseWith(fun () -> tags.Holder code)
 
         // As a tab dragged out onto the desktop: marked as dropped, it starts a group by hand when
         // the next scan finds it on its own.
@@ -2552,6 +2637,7 @@ type Program(lifetime:LifetimeScope, ?settings:Settings, ?readMergeDesktop:IntPt
                                         if not target.isExited then Services.get<TabStripDecorator>().landBatch(batch.grabbed,pt,?split=batch.split,?splitFrame=batch.frame)))))) :> IBatchMove)
         Services.register(DispatchedProgram(this, dispatcher) :> IProgram)
         Services.register(DispatchedFilterService(FilterService(), dispatcher) :> IFilterService)
+        this.holdHotKeys()
         Services.register(DispatchedManagerView(ManagerViewService(), dispatcher) :> IManagerView)
         TabTitleColors.manage <- fun hwnd -> dispatcher.Post(fun () -> TitleColorRulesWindow.show hwnd)
         Services.register<ITabThemeActions>(
@@ -2572,16 +2658,8 @@ type Program(lifetime:LifetimeScope, ?settings:Settings, ?readMergeDesktop:IntPt
                             let temporary = taskSwitchCell.value.IsNone
                             if temporary then this.updateTaskSwitcher(box true)
                             taskSwitchCell.value.iter(fun controller ->
-                                let current = controller.OpenForMouse()
-                                if temporary then
-                                    let release() =
-                                        if not (Services.settings.getValue("replaceAltTab") :?> bool) &&
-                                           (taskSwitchCell.value |> Option.exists(fun active -> obj.ReferenceEquals(controller,active))) then
-                                            taskSwitchCell.set None
-                                            controller.Retire()
-                                    match current with
-                                    | Some popup -> popup.ended.Add release
-                                    | None -> release())) })
+                                if controller.OpenForMouse().IsNone && temporary then
+                                    this.updateTaskSwitcher(box false))) })
         SettingsAlert.install()
         plugins.iter(fun plugin ->
             match plugin with

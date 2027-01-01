@@ -901,8 +901,8 @@ let main() =
         match (Commands.find "tab-color").Value.run IntPtr.Zero with
         | Choose options ->
             let labels = options |> List.map(fun option -> option.label)
-            check (List.contains (tr Strings.Settings.customTabColor) labels && List.contains (tr Strings.Settings.clearTabColor) labels &&
-                   List.last labels=tr Strings.Settings.manageTitleColors) "The tab colour list left out Custom, Clear or the title rule manager"
+            check (List.contains (tr Strings.Settings.customTabColor) labels && not (List.contains (tr Strings.Settings.clearTabColor) labels) &&
+                   List.last labels=tr Strings.Settings.manageTitleColors) "The tab colour list must keep Custom and the title manager but omit Clear with no target"
             // Each found by name among the actions too, not only inside Tab color….
             let actions = CommandPalette.actionsPage IntPtr.Zero
             for caption in [Strings.Commands.customTabColor;Strings.Commands.rememberTabColor;Strings.Commands.rememberTitleColor;Strings.Commands.rememberTitlePartColor;Strings.Commands.clearTabColor;Strings.Commands.manageTitleColors] do

@@ -752,7 +752,7 @@ Commands.rememberTabColor.description	Imposta il colore della scheda attiva come
 Commands.rememberGroupColor.caption	Memorizza il colore della scheda per questo gruppo
 Commands.rememberGroupColor.description	Imposta il colore della scheda attiva come predefinito per un gruppo di più app o creato manualmente. Esegui di nuovo il comando per rimuovere il colore salvato per il gruppo.
 Commands.clearTabColor.caption	Rimuovi il colore della scheda
-Commands.clearTabColor.description	Rimuove il colore della scheda attiva e i colori salvati per la sua app e il suo gruppo.
+Commands.clearTabColor.description	Rimuove il colore della scheda attiva e i colori salvati per la sua app, il suo titolo e il suo gruppo.
 Commands.moveTabLeft.caption	Sposta scheda a sinistra
 Commands.moveTabLeft.description	Sposta la scheda di un posto a sinistra, o in alto se la barra è verticale.
 Commands.moveTabLeft.keywords	riordina alto
@@ -1599,3 +1599,82 @@ Themes.limeGradient	Sfumatura lime
 Themes.moonlightGradient	Sfumatura lunare
 Themes.highContrastMono	Monocromatico a contrasto elevato
 Themes.retroTerminal	Terminale rétro
+FocusTimer.command	Timer di concentrazione…
+FocusTimer.timer	Timer
+FocusTimer.minutes	Timer (minuti)
+FocusTimer.start	Avvia
+FocusTimer.range	Inserisci un numero intero da 1 a 1440.
+FocusTimer.pomodoro	Pomodoro
+FocusTimer.cycle	25 + 5 min
+FocusTimer.rest	Pausa
+FocusTimer.takeBreak	È ora di fare una pausa di 5 minuti.
+FocusTimer.finished	Tempo scaduto.
+FocusTimer.pause	Metti in pausa
+FocusTimer.resume	Riprendi
+FocusTimer.stop	Ferma timer
+Tags.section	Tag e concentrazione
+Tags.titleMenu	Tag
+Tags.keywords	Tag finestra Gruppi virtuali
+Tags.focus	Modalità concentrazione
+Tags.focusMenu	Concentrazione
+Tags.dots	Mostra i colori dei tag sulle schede
+Tags.dotsHelp	I punti colorati appaiono a sinistra dell’icona dell’app. Fai clic destro su una scheda per modificarne i tag.
+Tags.minimizeOnFocus	Riduci le altre finestre a icona
+Tags.minimizeHelp	Per impostazione predefinita, una maschera oscura lo sfondo e lascia le altre finestre al loro posto.
+Tags.edit	Modifica tag…
+Tags.assign	Assegna tag…
+Tags.manage	Gestisci tag…
+Tags.search	Cerca per tag…
+Tags.altTab	Ambito di Alt+Tab…
+Tags.altTabHelp	Passa tra le finestre di uno qualsiasi dei tag o gruppi selezionati. Scegli «Tutte le finestre» o riavvia WindowTabs per ripristinare l’ambito.
+Tags.followScope	Segui l’ambito di Alt+Tab
+Tags.followScopeHelp	La modalità concentrazione segue i tag e i gruppi selezionati. «Tutte le finestre» termina questa sessione.
+Tags.tagHelp	Usa i tag per raggruppare e trovare le finestre senza cambiare i gruppi di schede.
+Tags.toggleFocus	Attiva o disattiva la modalità concentrazione
+Tags.toggleHelp	Concentrati sulla finestra corrente e sulle sue schede. Premi di nuovo per uscire.
+Tags.addCurrent	Aggiungi la finestra corrente alla concentrazione
+Tags.addCurrentHelp	Passa a un’altra finestra e aggiungila alla sessione insieme alle sue schede.
+Tags.peek	Mostra temporaneamente lo sfondo
+Tags.peekHelp	Tieni premuto per vedere lo sfondo. Rilascia per ripristinare la maschera.
+Tags.focusWindow	Concentrati su questa finestra
+Tags.focusGroup	Concentrati su questo gruppo
+Tags.focusTag	Concentrati su un tag…
+Tags.thisGroup	Questo gruppo
+Tags.byTag	Per tag…
+Tags.extendWindow	Aggiungi finestra alla modalità concentrazione
+Tags.extendGroup	Aggiungi gruppo alla modalità concentrazione
+Tags.extendTag	Aggiungi tag alla modalità concentrazione…
+Tags.stop	Esci dalla modalità concentrazione
+Tags.exitHint	Fai clic sull’area scura e scegli «Esci dalla modalità concentrazione».
+Tags.create	Nuovo tag…
+Tags.rename	Rinomina tag…
+Tags.color	Colore del tag…
+Tags.delete	Elimina tag
+Tags.nameHint	Inserisci un nome da 1 a 48 caratteri, ad esempio “Progetto A”.
+Tags.duplicate	Questo tag esiste già.
+Tags.empty	Nessun tag.
+Tags.cannotEdit	Impossibile aggiornare alcune finestre.
+Tags.noWindows	Nessuna finestra corrispondente su questo desktop.
+Tags.needTwo	Scegli un tag con almeno due finestre su questo desktop.
+Tags.find	Trova finestre
+Tags.cycle	Passa alla finestra successiva con questo tag
+Tags.show	Mostra gruppi e finestre corrispondenti
+Tags.minimize	Riduci a icona gruppi e finestre corrispondenti
+Tags.merge	Sposta le finestre con tag in un nuovo gruppo
+Tags.rules	Tag automatici…
+Tags.app	Nome del file dell’app
+Tags.title	Il titolo della finestra contiene
+Tags.path	Il percorso del programma contiene
+Tags.document	Ricorda questa app e questo titolo
+Tags.removeRule	Rimuovi regola
+Tags.ruleHint	Inserisci il testo da cercare. Basta una regola corrispondente per aggiungere il tag.
+Tags.removeWindow	Rimuovi il tag da questa finestra
+Tags.maskOpacity	Opacità della maschera (%)
+Tags.maskHelp	Al 100% lo sfondo è nero. Fai clic sull’area scura per visualizzare l’opzione per uscire dalla modalità concentrazione.
+Tags.addFocus	Aggiungi alla concentrazione
+Tags.removeFocus	Rimuovi dalla concentrazione
+Tags.exit	Esci
+Tags.add	Aggiungi
+Tags.window	Finestra
+Tags.background	Sfondo in modalità concentrazione
+Tags.mask	Maschera

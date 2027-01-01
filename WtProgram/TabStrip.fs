@@ -39,7 +39,7 @@ type private CloseMotion = {
         let between a b = a + int(Math.Round(progress * float(b-a)))
         if strip.isVertical then
             // A zero-row reveal holds just the shrinking gap, with no hit target.
-            let gap = {first=this.removed;count=0;pixels=between strip.rowStep 0}
+            let gap = RevealRows(this.removed,0,between strip.rowStep 0)
             let frame = {strip with columnReveal=Some gap}
             let height = frame.columnContentHeight + (if frame.reserveAddButton then frame.rowStep else 0)
             let size = column |> Option.map(fun room -> (room.bounds height).size) |> Option.defaultValue strip.size
@@ -443,6 +443,7 @@ type TabStrip(monitor:ITabStripMonitor, ?appKey:Tab -> string) as this =
             numberBadge = Map.tryFind tab badges
             bgColor = if selected then Some (SettingsColors.current().accent) else attention
             TabDisplayInfo.text = ti.text
+            tagDots = ti.tagDots
             splitOwner = ti.splitOwner
             splitTrail = ti.splitTrail
             isPinned = ti.isPinned
@@ -647,7 +648,7 @@ type TabStrip(monitor:ITabStripMonitor, ?appKey:Tab -> string) as this =
                 let opening = not (stackState.value.expanded.Contains key)
                 let start =
                     match stackMotion with
-                    | Some current when current.key=key && current.dock=this.dock ->
+                    | Some current when current.key=Some key && current.dock=this.dock ->
                         // Folding can already have clamped the destination's scroll range to zero.
                         match current.transition with
                         | ColumnTransition(_,_,scroll) -> scrollOffsetCell.set(scroll)
@@ -732,23 +733,35 @@ type TabStrip(monitor:ITabStripMonitor, ?appKey:Tab -> string) as this =
     member _.stackByApp = stackState.value.byAppChecked stackModeCell.value
     member _.stackByAppChoice = stackState.value.byApp
 
-    member private this.changeStacking state =
+    member private this.changeStacking state animate =
         if state<>stackState.value then
             this.withUpdate(fun () ->
+                let before =
+                    if animate && this.visible && reveal>=1.0 && this.slide.IsNone && not this.batchCovered &&
+                       not showingDropSlots.value && not numberBadgesCell.value && TabReveal.enabled() then
+                        Some this.paintedStrip
+                    else None
                 this.applyStackState state
                 selection.clear()
                 marked.set Set.empty
                 heldLayoutCell.set None
-                this.ensureSelectedVisible())
+                this.ensureSelectedVisible()
+                before |> Option.iter(fun previous ->
+                    stackMotion <- TabStacks.restack previous (this.stackLayout,this.ts)
+                    motionProgress <- 0.0
+                    closing <- None
+                    reorderOffsets <- Map.empty
+                    reorderClock.Restart()
+                    reorderTimer.Enabled <- stackMotion.IsSome))
 
-    member this.toggleStackByApp() = this.changeStacking (stackState.value.toggleByApp stackModeCell.value)
-    member this.restoreStackByApp choice = this.changeStacking (stackState.value.withByApp stackModeCell.value choice)
+    member this.toggleStackByApp() = this.changeStacking (stackState.value.toggleByApp stackModeCell.value) true
+    member this.restoreStackByApp choice = this.changeStacking (stackState.value.withByApp stackModeCell.value choice) false
 
     member internal _.stackSnapshot = stackState.value
     member internal this.applyStackEdits(before,after) =
         let live = lorderCell.value.list |> List.map(fun (Tab h) -> h)
         let next = (TabStacks.patch before after stackState.value).restrict live
-        this.changeStacking next
+        this.changeStacking next false
 
     member this.setStackStyle(tab,style) =
         match this.stackLayout.group tab with
@@ -781,7 +794,8 @@ type TabStrip(monitor:ITabStripMonitor, ?appKey:Tab -> string) as this =
         match this.changedStack operation with
         | None -> false
         | Some state ->
-            this.changeStacking state
+            let animate = match operation with StackApp _ | UnstackApp _ | Unstack _ -> true | _ -> false
+            this.changeStacking state animate
             true
 
     member private this.stripFor direction (view:StackLayout) =
@@ -2276,6 +2290,7 @@ type TabStrip(monitor:ITabStripMonitor, ?appKey:Tab -> string) as this =
         tabInfoCell.value.tryFind(tab).def({
             text = ""
             isRenamed = false
+            tagDots = []
             splitOwner = System.IntPtr.Zero
             splitTrail = None
             isPinned = false

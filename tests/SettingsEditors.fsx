@@ -774,12 +774,19 @@ let main() =
         do
             let rec all (control:Control) = seq { yield control; for child in control.Controls do yield! all child }
             let boxes = all view.control |> Seq.choose(function :? SettingsShortcutInput as box -> Some box | _ -> None) |> List.ofSeq
-            // Default shortcuts fit the standard box, which also makes room for its translated prompts.
+            // The three focus rows reserve equal space for the longest default and its ×.
+            let focusKeys = ["focus-mode";"peek-focus";"add-to-focus"]
             let expectedWidth (box:SettingsShortcutInput) =
                 let promptWidth text =
                     let size = TextRenderer.MeasureText(tr text,box.Font,Size.Empty,TextFormatFlags.NoPadding)
                     size.Width+2*Dpi.scale 12
-                List.max [Dpi.scale SettingsShapes.editorWidth; promptWidth Strings.Shortcuts.pressShortcut; promptWidth Strings.Shortcuts.notSet]
+                let required key =
+                    let caps = SettingsShortcut.parts (SettingsCatalog.shortcutDefault key) |> List.sumBy(fun label ->
+                        let text = TextRenderer.MeasureText(label,box.Font,Size.Empty,TextFormatFlags.NoPadding)
+                        max (box.Height-Dpi.scale 14) (text.Width+Dpi.scale 8)+Dpi.scale 2)
+                    Dpi.scale 8+caps+Dpi.scale 18+Dpi.scale 3
+                let focus = if List.contains box.Name focusKeys then List.map required focusKeys |> List.max else 0
+                List.max [Dpi.scale SettingsShapes.editorWidth; promptWidth Strings.Shortcuts.pressShortcut; promptWidth Strings.Shortcuts.notSet; focus]
             assertTrue (not boxes.IsEmpty && boxes |> List.forall(fun box -> box.Width=expectedWidth box))
                        (sprintf "Shortcut boxes are not editor width: %A" (boxes |> List.map(fun box -> box.Width)))
             use image = new Bitmap(form.Width,form.Height)
@@ -1003,6 +1010,20 @@ let main() =
         assertTrue (hotKeys.["searchTabs"]=1620 && search.Shortcut=1620) "Restore default must set tab search to Ctrl+Alt+T"
         let switchGroups = view.control.Controls.Find("switch-groups",true).[0] :?> SettingsShortcutInput
         assertTrue (hotKeys.["switchGroups"]=1607 && switchGroups.Shortcut=1607) "Restore default must set group search to Ctrl+Alt+G"
+        Application.DoEvents()
+        let focusBoxes =
+            [ for key in ["focus-mode";"peek-focus";"add-to-focus"] do
+                  let input = view.control.Controls.Find(key,true) |> Array.exactlyOne :?> SettingsShortcutInput
+                  let expected = SettingsCatalog.shortcutDefault key
+                  assertTrue (expected<>0 && hotKeys.[key]=expected && input.Shortcut=expected) ("Missing focus shortcut after reset: "+key)
+                  yield input ]
+        let focusCard = focusBoxes.Head.Parent.Parent
+        let edges = focusBoxes |> List.map(fun input -> input.Parent.Left+input.Left,input.Parent.Left+input.Right)
+        assertTrue (List.distinct edges |> List.length=1 && fst edges.Head>=0 && snd edges.Head<=focusCard.ClientSize.Width)
+            (sprintf "Focus shortcut boxes misaligned or clipped: %A in %A" edges focusCard.ClientSize)
+        use focusImage = new Bitmap(focusCard.Width,focusCard.Height)
+        focusCard.DrawToBitmap(focusImage,Rectangle(Point.Empty,focusImage.Size))
+        focusImage.Save(Path.Combine(__SOURCE_DIRECTORY__,"Debug",sprintf "focus-shortcuts-%A.png" mode))
         let newTab = view.control.Controls.Find("new-tab",true).[0] :?> SettingsShortcutInput
         assertTrue (hotKeys.["newTab"]=1614 && newTab.Shortcut=1614) "Restore default must set new tab to Ctrl+Alt+N"
         hotKeys.["prevTab"] <- 3621

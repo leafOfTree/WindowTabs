@@ -24,6 +24,13 @@ without overriding an application AppID. Explorer-only groups have no badge time
 | Trigger | Interval and stopping condition |
 | --- | --- |
 | [Keyboard hook recovery](../WtProgram/Shared/KeyboardHooks.fs) | One check on the shared keyboard STA 50 ms after a failed installation, a callback taking at least 1 s or a physical keyboard event delayed by at least 1 s. Defer until outside callbacks. A fresh callback clears the timeout for that hook. Retry failed repairs after 500 ms and 1 s. Stop after success, cleared timeouts, exhausted retries or removal of the last hook. No idle polling. |
+| [Focus mask placement](../WtProgram/FocusOverlay.fs) | After presenting the selection, check the native stacking order every 40 ms until each chosen frame has arrived or 12 ticks have elapsed. Changing the selection restarts the check. Exiting focus or switching to minimize cancels it. |
+| [Focus mask fade](../WtProgram/FocusOverlay.fs) | One main-thread timer for all screens updates opacity every 15 ms during entry (170 ms), exit (150 ms), peek (100 ms) or return (130 ms). A reversal starts at the displayed opacity. Stop on completion, a direct opacity change or teardown. Skip animation in high contrast or with Windows animations off. |
+| [Focus peek](../WtProgram/FocusOverlay.fs) | During a held peek only, check the registered chord every 25 ms until any required key is released. Palette, gesture and command-line previews use one 1.5 s timeout. Ending the mask or disposing the overlay cancels either. |
+| [Focus bar](../WtProgram/FocusOverlay.fs) | One main-thread delay opens the handle after 180 ms of hover, giving an immediate drag priority. The bar starts folding 200 ms after the pointer leaves. Opening the bar by command or closing the timer menu allows 2.2 s to read it. A press, pointer entry on the bar, leaving the handle, a peek or disposal cancels the pending delay. A drop keeps the handle compact until the pointer leaves. |
+| [Focus bar drag](../WtProgram/FocusOverlay.fs) | A 15 ms main-thread fallback checks the pointer and primary button only during a physical press on the handle or the six dots. A nonactivating window can miss moves or the release over another app. Mouse events still update the position immediately. Release, capture loss, peek or disposal stops the fallback. |
+| [Focus bar animation](../WtProgram/FocusOverlay.fs) | A 15 ms main-thread timer clips the bar to the area expanding from or returning to the handle. Start on first presentation, hover, automatic collapse or return from a peek. A complete transition takes 150 ms, shortened on reversal. Stop at the endpoint, on drag, opening the timer menu, peek or disposal. Skip the animation in high contrast, with Windows animations off or if the bar cannot present a buffered frame. |
+| [Focus timer](../WtProgram/FocusTimer.fs) | One main-thread timer tracks an optional countdown or a single 25-minute Pomodoro followed by a 5-minute break. Schedule each tick for the next second of the remaining time (1–1000 ms), using a monotonic deadline. The collapsed handle shows progress for the current phase. The expanded bar shows the remaining time next to its timer controls. Pause stops ticks until resume. Completion, manual stop, leaving focus and disposal stop the clock. Untimed focus needs no ticks. |
 | [Group template capture](../WtProgram/GroupTemplateLauncher.fs) | Check Explorer queries every 100 ms during a save. Stop when all finish, after 3 s or on disposal. Keep completed results and report unavailable locations. |
 | [Explorer title change](../WtProgram/Shared/WindowIconCache.fs) | Read the icon immediately and once more after 250 ms because Explorer can update it after the title. A new navigation restarts the delay for that window. Removing the entry or closing the group cancels it. |
 | [Standalone outline changes](../WtProgram/WindowGroup.fs) | Coalesce WinEvents for 16 ms. Refresh affected windows on movement, visibility, minimization or destruction. A desktop stacking change refreshes all tracked windows. |
@@ -133,8 +140,10 @@ without overriding an application AppID. Explorer-only groups have no badge time
   It stops when the strip hides, the tab leaves or the 180 ms transition ends.
   When a visible tab closes, the same timer moves the remaining tabs into place
   for up to 150 ms. Hiding, dragging or changing the layout ends it early.
-  The same timer animates stack toggles in rows and columns for up to 150 ms. A second
-  click reverses the motion. A changed layout, hiding or disposal ends it early.
+  The same timer animates accordion toggles and changes to stacking by app
+  (current app or whole group) in rows and columns for up to 150 ms. A second
+  click reverses from the displayed positions. A changed layout, hiding or
+  disposal ends it early. Reduced motion skips these transitions.
 - [Edit groups](../WtProgram/GroupEditor.fs) reuses its 15 ms tab slide timer
   for inline stack transitions when Windows animations are enabled. Each click
   moves the tabs and live thumbnails for up to 150 ms. A second click starts

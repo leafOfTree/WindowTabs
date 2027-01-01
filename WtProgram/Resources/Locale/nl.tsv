@@ -752,7 +752,7 @@ Commands.rememberTabColor.description	Stelt de kleur van het actieve tabblad in 
 Commands.rememberGroupColor.caption	Tabbladkleur voor deze groep onthouden
 Commands.rememberGroupColor.description	Stelt de kleur van het actieve tabblad in als standaardkleur voor een groep met meerdere apps of een handmatig gemaakte groep. Voer de opdracht opnieuw uit om de opgeslagen groepskleur te wissen.
 Commands.clearTabColor.caption	Tabbladkleur verwijderen
-Commands.clearTabColor.description	Verwijdert de kleur van het actieve tabblad en de kleuren die voor de bijbehorende app en groep zijn opgeslagen.
+Commands.clearTabColor.description	Verwijdert de kleur van het actieve tabblad en de kleuren die zijn opgeslagen voor de app, de titel en de groep van dat tabblad.
 Commands.moveTabLeft.caption	Tabblad naar links verplaatsen
 Commands.moveTabLeft.description	Verplaatst het tabblad één plaats naar links, of omhoog op een verticale balk.
 Commands.moveTabLeft.keywords	volgorde omhoog
@@ -1599,3 +1599,82 @@ Themes.limeGradient	Limoen
 Themes.moonlightGradient	Maanlicht
 Themes.highContrastMono	Hoog contrast zwart-wit
 Themes.retroTerminal	Retroterminal
+FocusTimer.command	Focustimer…
+FocusTimer.timer	Timer
+FocusTimer.minutes	Timer (minuten)
+FocusTimer.start	Start
+FocusTimer.range	Vul een geheel getal van 1 tot 1440 in.
+FocusTimer.pomodoro	Pomodoro
+FocusTimer.cycle	25 + 5 min
+FocusTimer.rest	Pauze
+FocusTimer.takeBreak	Tijd voor 5 minuten pauze.
+FocusTimer.finished	De tijd is om.
+FocusTimer.pause	Pauzeren
+FocusTimer.resume	Hervatten
+FocusTimer.stop	Timer stoppen
+Tags.section	Tags en focus
+Tags.titleMenu	Tags
+Tags.keywords	Venstertags Virtuele groepen
+Tags.focus	Focusmodus
+Tags.focusMenu	Focus
+Tags.dots	Tagkleuren op tabbladen tonen
+Tags.dotsHelp	Gekleurde stippen staan links van het app-pictogram. Klik met de rechtermuisknop op een tabblad om de tags te wijzigen.
+Tags.minimizeOnFocus	Andere vensters minimaliseren
+Tags.minimizeHelp	Standaard maakt een masker de achtergrond donkerder. Andere vensters blijven staan.
+Tags.edit	Tags bewerken…
+Tags.assign	Tags toewijzen…
+Tags.manage	Tags beheren…
+Tags.search	Zoeken op tag…
+Tags.altTab	Bereik van Alt+Tab…
+Tags.altTabHelp	Schakel tussen vensters met een van de gekozen tags of uit een gekozen groep. Kies ‘Alle vensters’ of start WindowTabs opnieuw om de selectie te wissen.
+Tags.followScope	Bereik van Alt+Tab volgen
+Tags.followScopeHelp	De focusmodus volgt de geselecteerde tags en groepen. ‘Alle vensters’ beëindigt deze focussessie.
+Tags.tagHelp	Groepeer en vind vensters met tags zonder de tabbladgroepen te wijzigen.
+Tags.toggleFocus	Focusmodus in- of uitschakelen
+Tags.toggleHelp	Focus op het huidige venster en de bijbehorende tabbladen. Druk opnieuw om af te sluiten.
+Tags.addCurrent	Huidig venster aan focus toevoegen
+Tags.addCurrentHelp	Schakel over naar een ander venster en voeg het met de tabbladen toe aan de huidige sessie.
+Tags.peek	Achtergrond tijdelijk bekijken
+Tags.peekHelp	Houd de sneltoets ingedrukt om de achtergrond te zien. Laat los om het masker te herstellen.
+Tags.focusWindow	Focus op dit venster
+Tags.focusGroup	Focus op deze groep
+Tags.focusTag	Focus op een tag…
+Tags.thisGroup	Deze groep
+Tags.byTag	Op tag…
+Tags.extendWindow	Venster aan focus toevoegen
+Tags.extendGroup	Groep aan focus toevoegen
+Tags.extendTag	Tag aan focus toevoegen…
+Tags.stop	Focusmodus afsluiten
+Tags.exitHint	Klik op het donkere vlak en kies ‘Focusmodus afsluiten’.
+Tags.create	Nieuwe tag…
+Tags.rename	Tag hernoemen…
+Tags.color	Tagkleur…
+Tags.delete	Tag verwijderen
+Tags.nameHint	Voer een naam in van 1 tot 48 tekens, zoals ‘Project A’.
+Tags.duplicate	Deze tag bestaat al.
+Tags.empty	Nog geen tags.
+Tags.cannotEdit	Sommige vensters konden niet worden bijgewerkt.
+Tags.noWindows	Geen overeenkomende vensters op dit bureaublad.
+Tags.needTwo	Kies een tag met minstens twee vensters op dit bureaublad.
+Tags.find	Vensters zoeken
+Tags.cycle	Naar het volgende venster met deze tag
+Tags.show	Overeenkomende groepen en vensters tonen
+Tags.minimize	Overeenkomende groepen en vensters minimaliseren
+Tags.merge	Getagde vensters naar een nieuwe groep verplaatsen
+Tags.rules	Automatische tags…
+Tags.app	Bestandsnaam van de app
+Tags.title	Venstertitel bevat
+Tags.path	Programmapad bevat
+Tags.document	Deze app en titel onthouden
+Tags.removeRule	Regel verwijderen
+Tags.ruleHint	Voer zoektekst in. Als een regel overeenkomt, wordt de tag toegevoegd.
+Tags.removeWindow	Tag van dit venster verwijderen
+Tags.maskOpacity	Dekking van masker (%)
+Tags.maskHelp	Bij 100% is de achtergrond zwart. Klik op het donkere vlak om de optie voor het afsluiten van de focusmodus te zien.
+Tags.addFocus	Toevoegen aan focus
+Tags.removeFocus	Uit focus verwijderen
+Tags.exit	Afsluiten
+Tags.add	Toevoegen
+Tags.window	Venster
+Tags.background	Achtergrond in focusmodus
+Tags.mask	Masker

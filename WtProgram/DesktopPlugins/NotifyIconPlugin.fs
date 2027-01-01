@@ -6,6 +6,7 @@ type NotifyIconPlugin() =
     let Cell = CellScope()
     let mutable disposed = false
     let mutable languageSubscription : IDisposable option = None
+    let mutable focusSubscription : IDisposable option = None
     let mutable errorSubscription : IDisposable option = None
     let mutable updateTimer : IDisposable option = None
     let mutable errorNoticeShown = false
@@ -37,6 +38,14 @@ type NotifyIconPlugin() =
         if not disposed then
             let item text run = CmiRegular { text=text; image=None; click=run; flags=List2() }
             let items = List2([ item (tr Strings.TabMenu.settings) (fun () -> Services.managerView.show())
+                                match Services.tryGet<IWindowTags>() with
+                                | Some service ->
+                                    item (tr Strings.Tags.manage.caption) (fun () -> service.Run(ManageTags IntPtr.Zero))
+                                    TagMenu.scopeMenu service
+                                    if service.Focusing then item (tr Strings.Tags.stop.caption) (fun () -> service.Run EndFocus)
+                                    elif not service.Snapshot.tags.IsEmpty then
+                                        item (tr Strings.Tags.focusTag.caption) (fun () -> service.Run(ChooseFocusTag false))
+                                | None -> ()
                                 if UpdateDialog.available() then item (tr Strings.Updates.available) (fun () -> UpdateDialog.show null)
                                 CmiSeparator
                                 item (tr Strings.Tray.exit) (fun () -> Services.program.shutdown()) ])
@@ -50,6 +59,9 @@ type NotifyIconPlugin() =
         member this.init() =
             updateTimer <- Some(UpdateDialog.start(fun () -> if not disposed && not (menu |> Option.exists(fun m -> m.Visible)) then this.prepareMenu true))
             this.prepareMenu true
+            focusSubscription <- Services.tryGet<IWindowTags>() |> Option.map(fun service ->
+                service.FocusChanged.Subscribe(fun () -> invoker.asyncInvoke(fun () ->
+                    if not disposed && not(menu |> Option.exists(fun m -> m.Visible)) then this.prepareMenu true)))
             languageSubscription <- Some(Services.settings.notifyValue "language" (fun _ ->
                 invoker.asyncInvoke(fun () -> this.prepareMenu true)))
             // Once per session: later errors go to the same log without another notice.
@@ -65,6 +77,7 @@ type NotifyIconPlugin() =
                 disposed <- true
                 updateTimer |> Option.iter(fun t -> t.Dispose())
                 languageSubscription |> Option.iter (fun subscription -> subscription.Dispose())
+                focusSubscription |> Option.iter (fun subscription -> subscription.Dispose())
                 errorSubscription |> Option.iter (fun subscription -> subscription.Dispose())
                 menu |> Option.iter(fun idle -> if not idle.Visible then idle.Dispose())
                 let icon = this.icon.Icon

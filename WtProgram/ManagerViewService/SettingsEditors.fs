@@ -467,6 +467,7 @@ type SettingsShortcutInput() as this =
     /// In a sequence, a pause after a key ends the recording.
     let pauseTimer = new Timer(Interval=3000)
     let mutable sequential = false
+    let mutable reservedShortcuts : int list = []
     let prompt() = if sequential then Strings.Shortcuts.pressKeys else Strings.Shortcuts.pressShortcut
     let mutable hovering = false
     let mutable hoveringClear = false
@@ -579,6 +580,7 @@ type SettingsShortcutInput() as this =
         let caps = combos |> List.sumBy(fun code -> SettingsShortcut.parts code |> List.sumBy(fun label -> capWidth label+Dpi.scale 2))
         Dpi.scale 8+caps+commaWidth()*(max 0 (combos.Length-1))
     let capsEnd() = capsFor (codes())
+    let clearWidth() = Dpi.scale 18+Dpi.scale 3
     /// At the right edge, shown only while the pointer is on the box or it has the focus.
     let clearBounds() =
         let size = Dpi.scale 18
@@ -587,11 +589,13 @@ type SettingsShortcutInput() as this =
     /// other editors, so the rows line up.
     let fitWidth() =
         let measure (text:string) = TextRenderer.MeasureText(text,this.Font,Size.Empty,TextFormatFlags.NoPadding).Width
-        let clear = if shortcut<>0 then Dpi.scale 18+Dpi.scale 3 else Dpi.scale 8
+        let clear = if shortcut<>0 then clearWidth() else Dpi.scale 8
         let prompts = [prompt();Strings.Shortcuts.notSet] |> List.map(fun text -> Dpi.scale 12+measure (tr text)+Dpi.scale 12)
         // Keys one after another: as wide from the start as three of them, Ctrl+A, Ctrl+B, Ctrl+C,
         // with the clear button, so the box and the one beside it stay put as keys are added.
-        let room = if sequential then [capsFor [0x241;0x242;0x243]+Dpi.scale 18+Dpi.scale 3] else []
+        let room =
+            if sequential then [capsFor [0x241;0x242;0x243]+clearWidth()]
+            else reservedShortcuts |> List.map(fun code -> capsFor [code]+clearWidth())
         let wanted = List.max ((capsEnd()+clear)::prompts@room)
         let width = max (Dpi.scale SettingsShapes.editorWidth) wanted
         if this.Dock<>DockStyle.Fill && this.Width<>width then this.Width <- width
@@ -623,6 +627,10 @@ type SettingsShortcutInput() as this =
     /// For keys sent to a window one after another: while recording, each one pressed is added,
     /// up to three, and a pause ends it. Only with AnyKey.
     member _.Sequential with get() = sequential and set(value) = sequential <- value; fitWidth()
+    /// Keep sibling fields aligned when a default chord needs more room than a standard editor.
+    member internal _.ReserveShortcuts defaults =
+        reservedShortcuts <- defaults
+        fitWidth()
     override this.OnFontChanged(e) = base.OnFontChanged(e); fitWidth()
     member _.Changed = changed.Publish
     member _.IsRecording = recording
@@ -1150,6 +1158,9 @@ type SettingsColorInput() as this =
     member _.PickerKey = pickerKey.Publish
     /// The hex code's box, for a host that acts on what is typed, as the palette does.
     member _.TextBox = text
+    /// A live editor has saved this code. Keep it for Esc without moving the caret.
+    member internal _.RememberAcceptedCode() =
+        SettingsHex.parse text.Text |> Option.iter(fun next -> color <- next)
     override this.ApplyTheme() =
         base.ApplyTheme()
         swatch.Invalidate()

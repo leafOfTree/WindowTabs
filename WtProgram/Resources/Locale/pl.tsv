@@ -752,7 +752,7 @@ Commands.rememberTabColor.description	Ustawia kolor aktywnej karty jako domyśln
 Commands.rememberGroupColor.caption	Zapamiętaj kolor karty dla tej grupy
 Commands.rememberGroupColor.description	Ustawia kolor aktywnej karty jako domyślny dla grupy różnych aplikacji lub grupy utworzonej ręcznie. Powtórz polecenie, aby usunąć zapisany kolor grupy.
 Commands.clearTabColor.caption	Usuń kolor karty
-Commands.clearTabColor.description	Usuwa kolor aktywnej karty i kolory zapisane dla jej aplikacji oraz grupy.
+Commands.clearTabColor.description	Usuwa kolor aktywnej karty oraz kolory zapisane dla jej aplikacji, tytułu i grupy.
 Commands.moveTabLeft.caption	Przesuń kartę w lewo
 Commands.moveTabLeft.description	Przesuwa kartę o jedno miejsce w lewo, a na pasku bocznym w górę.
 Commands.moveTabLeft.keywords	kolejność w górę
@@ -1599,3 +1599,82 @@ Themes.limeGradient	Limonka
 Themes.moonlightGradient	Blask księżyca
 Themes.highContrastMono	Kontrastowy monochrom
 Themes.retroTerminal	Terminal retro
+FocusTimer.command	Minutnik skupienia…
+FocusTimer.timer	Minutnik
+FocusTimer.minutes	Minutnik (minuty)
+FocusTimer.start	Start
+FocusTimer.range	Wpisz liczbę całkowitą od 1 do 1440.
+FocusTimer.pomodoro	Pomodoro
+FocusTimer.cycle	25 + 5 min
+FocusTimer.rest	Przerwa
+FocusTimer.takeBreak	Czas na 5 minut przerwy.
+FocusTimer.finished	Czas minął.
+FocusTimer.pause	Wstrzymaj
+FocusTimer.resume	Wznów
+FocusTimer.stop	Zatrzymaj minutnik
+Tags.section	Tagi i skupienie
+Tags.titleMenu	Tagi
+Tags.keywords	Tagi okna Grupy wirtualne
+Tags.focus	Tryb skupienia
+Tags.focusMenu	Skupienie
+Tags.dots	Pokaż kolory tagów na kartach
+Tags.dotsHelp	Kolorowe kropki pojawiają się po lewej stronie ikony aplikacji. Kliknij kartę prawym przyciskiem myszy, aby zmienić tagi.
+Tags.minimizeOnFocus	Minimalizuj inne okna
+Tags.minimizeHelp	Domyślnie maska przyciemnia tło, pozostawiając inne okna na miejscu.
+Tags.edit	Edytuj tagi…
+Tags.assign	Przypisz tagi…
+Tags.manage	Zarządzaj tagami…
+Tags.search	Szukaj według tagu…
+Tags.altTab	Zakres Alt+Tab…
+Tags.altTabHelp	Przełączaj się między oknami z dowolnym wybranym tagiem lub z wybranej grupy. Aby zresetować zakres, wybierz „Wszystkie okna” lub uruchom ponownie WindowTabs.
+Tags.followScope	Podążaj za zakresem Alt+Tab
+Tags.followScopeHelp	Tryb skupienia uwzględnia wybrane tagi i grupy. Wybranie „Wszystkie okna” kończy tę sesję skupienia.
+Tags.tagHelp	Używaj tagów, aby grupować i znajdować okna bez zmiany grup kart.
+Tags.toggleFocus	Przełącz tryb skupienia
+Tags.toggleHelp	Skup się na bieżącym oknie i jego kartach. Naciśnij ponownie, aby zakończyć.
+Tags.addCurrent	Dodaj bieżące okno do trybu skupienia
+Tags.addCurrentHelp	Przełącz się do innego okna i dodaj je wraz z kartami do bieżącej sesji.
+Tags.peek	Podejrzyj tło
+Tags.peekHelp	Przytrzymaj skrót, aby zobaczyć tło. Zwolnij, aby przywrócić maskę.
+Tags.focusWindow	Skup się na tym oknie
+Tags.focusGroup	Skup się na tej grupie
+Tags.focusTag	Skup się na tagu…
+Tags.thisGroup	Ta grupa
+Tags.byTag	Według tagu…
+Tags.extendWindow	Dodaj okno do trybu skupienia
+Tags.extendGroup	Dodaj grupę do trybu skupienia
+Tags.extendTag	Dodaj tag do trybu skupienia…
+Tags.stop	Zakończ tryb skupienia
+Tags.exitHint	Kliknij przyciemniony obszar i wybierz „Zakończ tryb skupienia”.
+Tags.create	Nowy tag…
+Tags.rename	Zmień nazwę tagu…
+Tags.color	Kolor tagu…
+Tags.delete	Usuń tag
+Tags.nameHint	Wpisz nazwę o długości od 1 do 48 znaków, np. „Projekt A”.
+Tags.duplicate	Ten tag już istnieje.
+Tags.empty	Brak tagów.
+Tags.cannotEdit	Nie udało się zaktualizować niektórych okien.
+Tags.noWindows	Na tym pulpicie nie ma pasujących okien.
+Tags.needTwo	Wybierz tag z co najmniej dwoma oknami na tym pulpicie.
+Tags.find	Znajdź okna
+Tags.cycle	Przełącz na następne okno z tym tagiem
+Tags.show	Pokaż pasujące grupy i okna
+Tags.minimize	Minimalizuj pasujące grupy i okna
+Tags.merge	Przenieś oznaczone okna do nowej grupy
+Tags.rules	Automatyczne tagi…
+Tags.app	Nazwa pliku aplikacji
+Tags.title	Tytuł okna zawiera
+Tags.path	Ścieżka programu zawiera
+Tags.document	Zapamiętaj tę aplikację i tytuł
+Tags.removeRule	Usuń regułę
+Tags.ruleHint	Wpisz szukany tekst. Dopasowanie dowolnej reguły dodaje tag.
+Tags.removeWindow	Usuń tag z tego okna
+Tags.maskOpacity	Krycie maski (%)
+Tags.maskHelp	Przy 100% tło jest czarne. Kliknij przyciemniony obszar, aby wyświetlić opcję zakończenia trybu skupienia.
+Tags.addFocus	Dodaj do trybu skupienia
+Tags.removeFocus	Usuń z trybu skupienia
+Tags.exit	Wyjdź
+Tags.add	Dodaj
+Tags.window	Okno
+Tags.background	Tło trybu skupienia
+Tags.mask	Maska

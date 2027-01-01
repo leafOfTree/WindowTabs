@@ -124,6 +124,9 @@ type HotKeyView() =
     /// Every command's shortcut and the lists' keys go back to their defaults, those given in the
     /// palette too, which most often means none, and keys given to windows in the window search go.
     let restoreDefaults() =
+        Services.tryGet<IWindowTags>() |> Option.iter(fun service ->
+            for tag in service.Snapshot.tags do
+                if tag.cycleKey<>0 then Services.program.setHotKey (WindowTags.key tag.tagId) 0 |> ignore)
         for shortcut in Services.program.windowShortcuts() do
             Services.program.setWindowShortcut { shortcut with code=0 } |> ignore
         for command in Services.program.customCommands() do
@@ -268,12 +271,19 @@ type HotKeyView() =
         dependOn leaderEnabled [leaderEditor.Parent :?> SettingsRow;keysEditor.Parent :?> SettingsRow]
         // Last: seldom changed.
         SettingsBindings.toggleRow keyboard "pause-in-full-screen"
+        let focus = SettingsUi.sectionCard table (tr Strings.Tags.focus)
+        let focusDefaults = SettingsCatalog.focusShortcuts |> List.map(fun item -> SettingsCatalog.shortcutDefault item.id)
+        for item in SettingsCatalog.focusShortcuts do
+            let input = shown.[item.id]
+            input.ReserveShortcuts focusDefaults
+            SettingsUi.settingRow focus item.id input
         // Offered only while a shortcut differs from its default; otherwise it would do nothing.
         let updateRestore() =
             restore.Offered <- editors |> List.exists(fun (key,editor) -> editor.Shortcut<>SettingsCatalog.shortcutDefault key)
                                || not (List.isEmpty (Services.program.windowShortcuts()))
                                || (Services.program.customCommands() |> List.exists(fun c -> c.code<>0))
                                || not (List.isEmpty (Services.program.groupShortcuts()))
+                               || (Services.tryGet<IWindowTags>() |> Option.exists(fun service -> service.Snapshot.tags |> List.exists(fun t -> t.cycleKey<>0)))
                                || (Commands.choiceCommands() |> List.exists(fun command -> Services.program.getHotKey command.id<>0))
         for _,editor in editors do editor.Changed.Add(fun _ -> updateRestore())
         let pointer = SettingsUi.sectionCard table (tr Strings.Shortcuts.mouse)
@@ -378,7 +388,8 @@ type HotKeyView() =
                         if not customCard.IsDisposed then rebuildCustom())) |> ignore
                 else rebuildCustom()
         let customSub = Services.settings.notifyValue "customCommands" (fun _ -> if not savingCustomKey then scheduleRebuild())
-        customCard.Disposed.Add(fun _ -> customSub.Dispose())
+        let tagSub = Services.settings.notifyValue "windowTags" (fun _ -> updateRestore())
+        customCard.Disposed.Add(fun _ -> customSub.Dispose(); tagSub.Dispose())
         restore.Click.Add(fun _ -> restoreDefaults(); rebuildCustom(); updateRestore())
         rebuildCustom()
         updateRestore()

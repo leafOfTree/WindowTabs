@@ -433,6 +433,7 @@ module SwitchWheel =
         inFan:bool; tabFocus:float32; previousMember:int
         icon:int -> Bitmap option; hints:string[]; memberTitle:int -> string
         memberIcon:int -> Bitmap option; layerShortcut:bool
+        dots:bool -> int -> Color list
         name:string; title:string; highlights:(int*int) list; nameHighlights:(int*int) list }
 
     let private hint (g:Graphics) (p:SettingsPalette) (font:Font) (labels:string[]) index x y =
@@ -508,7 +509,9 @@ module SwitchWheel =
                 let offset = if image.IsSome then side+10.f else 0.f
                 let hintWidth = if view.inFan && view.hints.Length>0 then 26.f else 0.f
                 image |> Option.iter(fun bitmap ->
-                    g.DrawImage(bitmap,RectangleF(bounds.Left+14.f,float32 y-side/2.f,side,side)))
+                    let icon = RectangleF(bounds.Left+14.f,float32 y-side/2.f,side,side)
+                    TagDot.besideIcon g (Rectangle.Round icon) 5 active (view.dots true index)
+                    g.DrawImage(bitmap,icon))
                 use brush = new SolidBrush(ink)
                 lines.Alignment <- StringAlignment.Near
                 let room = bounds.Width-28.f-offset-hintWidth
@@ -521,7 +524,9 @@ module SwitchWheel =
                 let height = lineCount*font.GetHeight(g)+1.f
                 let top = point.Y-(offset+height)/2.f
                 image |> Option.iter(fun bitmap ->
-                    g.DrawImage(bitmap,RectangleF(point.X-side/2.f,top,side,side)))
+                    let icon = RectangleF(point.X-side/2.f,top,side,side)
+                    TagDot.besideIcon g (Rectangle.Round icon) 5 active (view.dots true index)
+                    g.DrawImage(bitmap,icon))
                 use brush = new SolidBrush(ink)
                 g.DrawString(title,font,brush,RectangleF(point.X-width/2.f,top+offset,width,height),lines)
                 if view.inFan then
@@ -548,6 +553,7 @@ module SwitchWheel =
                 let alpha = 255.f+focus*float32 (int p.selection.A-255)
                 use backing = new SolidBrush(Color.FromArgb(int alpha,tint))
                 g.FillPath(backing,shape)
+            TagDot.besideIcon g (Rectangle.Round box) 5 active (view.dots false slot.index)
             match view.icon slot.index with
             | Some image -> g.DrawImage(image,box)
             | None ->

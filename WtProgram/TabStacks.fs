@@ -71,10 +71,11 @@ type StackColumn = {
 type internal StackTransition =
     | RowTransition of folded:(int * int) array * expanded:ExpandedRow
     | ColumnTransition of first:int * count:int * scroll:int
+    | ColumnChange of before:(int * int) array * after:(int * int) array * height:int * scroll:int
 
 /// Keep only geometry and window ids between frames. A window's icon can change at any time.
 type internal StackMotion = {
-    key: StackKey
+    key: StackKey option
     opened: StackLayout
     target: StackLayout
     size: Sz
@@ -90,6 +91,12 @@ type internal StackMotion = {
         if fraction>=1.0 then this.finish else this.start + (this.finish-this.start)*TabReveal.ease fraction
     member this.frame progress (strip:TabStripSprite<Tab>) (column:StackColumn option) =
         let between a b = a + int(Math.Round(progress * float(b-a)))
+        let columnFrame reveal scroll =
+            let frame = {strip with columnReveal=Some reveal}
+            let height = frame.columnContentHeight + (if frame.reserveAddButton then frame.rowStep else 0)
+            let size = column |> Option.map(fun room -> (room.bounds height).size) |> Option.defaultValue strip.size
+            let frame = {frame with size=size}
+            {frame with scrollOffset=min scroll frame.scrollMaximum}
         match this.transition with
         | RowTransition(folded,expanded) ->
             let spans = Array.map2 (fun (a,b) (c,d) ->
@@ -97,22 +104,18 @@ type internal StackMotion = {
                 left,max (left+1) (between b d)) folded expanded.spans
             {strip with expandedRow=Some {expanded with spans=spans}}
         | ColumnTransition(first,count,scroll) ->
-            let reveal = {first=first;count=count;pixels=between 0 (count*strip.rowStep)}
-            let frame = {strip with columnReveal=Some reveal}
-            let frame =
-                match column with
-                | None -> frame
-                | Some room ->
-                    let height = frame.columnContentHeight + (if frame.reserveAddButton then frame.rowStep else 0)
-                    {frame with size=(room.bounds height).size}
-            {frame with scrollOffset=min scroll frame.scrollMaximum}
+            columnFrame (RevealRows(first,count,between 0 (count*strip.rowStep))) scroll
+        | ColumnChange(before,after,height,scroll) ->
+            let spans = Array.map2 (fun (a,b) (c,d) -> between a c,between b d) before after
+            let pixels = between height (this.target.order.count*strip.rowStep)
+            columnFrame (MovingRows(spans,pixels)) (between scroll strip.scrollOffset)
 
 module internal TabStacks =
     let motion key first start opening (before:StackLayout,oldRow:TabStripSprite<Tab>) (after:StackLayout,newRow:TabStripSprite<Tab>) =
         let (folded,small),(opened,large) =
             if opening then (before,oldRow),(after,newRow) else (after,newRow),(before,oldRow)
         let create transition =
-            { key=key; opened=opened; target=after; size=large.size; direction=large.direction; dock=large.dock
+            { key=Some key; opened=opened; target=after; size=large.size; direction=large.direction; dock=large.dock
               transition=transition; start=start; finish=if opening then 1.0 else 0.0 }
         if large.isVertical then
             let index = opened.order.findIndex ((=) first)
@@ -128,6 +131,48 @@ module internal TabStacks =
                         // Reveal the extra members from the folded slot's trailing edge.
                         if id=slot && tab<>first then box.Right,box.Right else box.Left,box.Right) |> List.toArray
                 create (RowTransition(spans,expanded)))
+
+    /// Animate the union of both layouts, including tabs which are already
+    /// partway through a previous transition. Only the target owns input.
+    let restack (oldRow:TabStripSprite<Tab>) (after:StackLayout,row:TabStripSprite<Tab>) =
+        let oldTabs = Set.ofList oldRow.lorder.list
+        let newTabs = Set.ofList row.lorder.list
+        if row.lorder.isEmpty || oldRow.lorder.isEmpty then None else
+        if oldRow.lorder.list=row.lorder.list && oldRow.expandedRow.IsNone && oldRow.columnReveal.IsNone then None else
+        let withOld tabs = tabs |> List.filter(fun tab -> not (newTabs.Contains tab))
+        let order = if Set.isSubset newTabs oldTabs then oldRow.lorder else List2(row.lorder.list @ withOld oldRow.lorder.list)
+        let front = List2(row.zorder.list @ withOld oldRow.zorder.list)
+        let opened = {after with order=order;front=front;hidden=Map.empty}
+        let spans (strip:TabStripSprite<Tab>) =
+            let step = strip.rowStep
+            let positions =
+                strip.lorder.list |> List.mapi(fun index tab ->
+                    let edges =
+                        if strip.isVertical then
+                            match strip.columnReveal with
+                            | Some frame -> let y = frame.offset step index in y,y+frame.extent step index
+                            | None -> index*step,(index+1)*step
+                        else
+                            let box = strip.tabBounds tab
+                            box.Left,box.Right
+                    tab,edges) |> Map.ofList
+            // Shrink a disappearing slot to its neighbour's edge. Flying across
+            // unrelated tabs to the active member would punch holes in the strip.
+            let right = positions |> Map.toSeq |> Seq.map(snd >> snd) |> Seq.max
+            let add tab edge =
+                let edges = positions.TryFind tab |> Option.defaultValue (edge,edge)
+                edges,fst edges
+            List.mapFoldBack add order.list right |> fst |> List.toArray
+        let first = spans oldRow
+        let last = spans row
+        if first=last then None else
+        let transition =
+            if row.isVertical then
+                ColumnChange(first,last,oldRow.columnContentHeight-Dpi.scale 4,oldRow.scrollOffset)
+            else
+                RowTransition(first,{spans=last;foldedLayout=row.layout;foldedSpan=row.rowSpan;dragSlot=None})
+        Some {key=None;opened=opened;target=after;size=row.size;direction=row.direction;dock=row.dock
+              transition=transition;start=0.0;finish=1.0}
 
     let plain order front = { order=order; front=front; marks=Map.empty; hidden=Map.empty; groups=[] }
 

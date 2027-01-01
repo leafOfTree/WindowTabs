@@ -10,6 +10,12 @@ open System.Windows.Forms
 open Bemo
 
 let check condition message = if not condition then failwith message
+let pumpFor (milliseconds:int64) =
+    let clock = Diagnostics.Stopwatch.StartNew()
+    while clock.ElapsedMilliseconds<milliseconds do
+        Application.DoEvents()
+        Threading.Thread.Sleep(10)
+
 let sameColor (expected:Color) (actual:Color) = expected.ToArgb()=actual.ToArgb()
 let composited (control:Control) =
     (WinUserApi.GetWindowLong(control.Handle,WindowLongFieldOffset.GWL_EXSTYLE).ToInt64() &&& 0x02000000L)<>0L
@@ -216,7 +222,7 @@ let checkWheelZoom() =
                 SwitchWheel.drawCached (if cached then Some cache else None) canvas layout fan
                     { selected=selected; hovered=None; activeMember=0; progress=0.6f; glass=Some texture
                       inFan=false; tabFocus=0.f; previousMember= -1; icon=(fun _ -> Some icon); hints=[||]
-                      memberTitle=(fun _ -> "Tab"); memberIcon=(fun _ -> None); layerShortcut=false
+                      memberTitle=(fun _ -> "Tab"); memberIcon=(fun _ -> None); dots=(fun _ _ -> []); layerShortcut=false
                       name="Browser"; title=""; highlights=[]; nameHighlights=[] }
             for selection,fan in [2,tiles;3,[||]] do
                 render false selection fan
@@ -237,7 +243,7 @@ let checkWheelZoom() =
             SwitchWheel.draw g layout [||]
                 { selected=2; hovered=None; activeMember= -1; progress=1.f; glass=None
                   inFan=false; tabFocus=0.f; previousMember= -1; icon=(fun _ -> None); hints=[||]
-                  memberTitle=(fun _ -> ""); memberIcon=(fun _ -> None); layerShortcut=false
+                  memberTitle=(fun _ -> ""); memberIcon=(fun _ -> None); dots=(fun _ _ -> []); layerShortcut=false
                   name="Browser"; title=title; highlights=marks; nameHighlights=[] }
             let mid = layout.size/2
             [| for y in top..bottom do
@@ -252,7 +258,7 @@ let checkWheelZoom() =
             SwitchWheel.draw g layout [||]
                 { selected=2; hovered=None; activeMember= -1; progress=progress; glass=None
                   inFan=false; tabFocus=0.f; previousMember= -1; icon=(fun _ -> Some icon); hints=[||]
-                  memberTitle=(fun _ -> ""); memberIcon=(fun _ -> None); layerShortcut=false
+                  memberTitle=(fun _ -> ""); memberIcon=(fun _ -> None); dots=(fun _ _ -> []); layerShortcut=false
                   name=""; title=""; highlights=[]; nameHighlights=[] }
             let mutable x,y,weight = 0.,0.,0.
             for dx in -extent..extent do
@@ -282,6 +288,21 @@ let checkWheelView() =
     let windows = List2([item first;TaskWindowItem(front.Handle,Some(GroupOfApps []));item last])
     let members hwnd =
         if hwnd=front.Handle || hwnd=other.Handle || hwnd=third.Handle then [item other;item front;item third] else []
+    for style in ["Icons";"List";"Magic";"Wheel"] do
+        for moved in [false;true] do
+            let mutable cursor = Cursor.Position
+            let mutable committed = false
+            let action = TaskSwitchAction(windows,style,shortcutsEnabled=false,pointerPosition=(fun () -> cursor),
+                                          activate=(fun _ -> committed <- true))
+            try
+                cursor <- Point(cursor.X+(if moved then Dpi.scale 20 else 1),cursor.Y)
+                action.releaseAlt()
+                check (action.browsingWithoutAlt=moved && committed<>moved)
+                    (style+" did not distinguish mouse movement from jitter on Alt release")
+                if moved then
+                    action.switchEnd(false)
+                    check committed (style+" did not confirm the mouse selection")
+            finally action.switchEnd(true)
     let reverse = TaskSwitchAction(windows,"Wheel",backward=true,activate=(fun _ -> failwith "Escape activated a window"),groupWindows=members)
     try
         let openWheel = Application.OpenForms |> Seq.cast<Form> |> Seq.exists(fun form -> form.AccessibleName=tr Strings.Appearance.switcherWheel)
@@ -1203,6 +1224,56 @@ let checkSwitcherKeys (settings:Settings) =
         | "ab" -> [row second]
         | _ -> []
     let testItems = List2([for f in [first;second;third] -> TaskWindowItem(f.Handle,None)])
+    let tag = WindowTags.create "Research" WindowTags.empty
+    let tagged = List2(testItems.list |> List.take 2)
+    let siblingSearch _ _ =
+        [for f in [third;second] -> {window=TaskWindowItem(f.Handle,None);title=f.Text;highlights=[]}]
+    for style in ["Icons";"List";"Magic";"Wheel"] do
+        activated.Clear()
+        let action = TaskSwitchAction(tagged,style,activate=activated.Add,origin=third.Handle,tag=tag,
+                                      groupWindows=(fun _ -> testItems.list),startInGroup=true,search=siblingSearch)
+        try
+            pump()
+            let view = typeof<TaskSwitchAction>.GetField("form",flags).GetValue(action) :?> ITaskSwitchView
+            check (view.inputControl.AccessibleDescription=tag.tagName) (style+" missed the active tag")
+            let render suffix =
+                // Wait for the raised card and any outgoing search results to settle.
+                if style="Magic" then pumpFor 300L
+                use frame =
+                    match view with
+                    | :? TaskSwitchIconView as icons -> icons.Render()
+                    | :? TaskSwitchWheelView as wheel -> wheel.Render()
+                    | _ ->
+                        let host = view.inputControl.FindForm()
+                        let image = new Bitmap(host.Width,host.Height)
+                        host.DrawToBitmap(image,Rectangle(Point.Empty,image.Size))
+                        image
+                frame.Save(Path.Combine(__SOURCE_DIRECTORY__,"Debug","switch-tag-"+style+suffix+".png"))
+            render ""
+            check (action.selectedHwnd=first.Handle && not(action.toggleGroup()) && not(action.toggleGroup(target=true)))
+                (style+" skipped the first tagged window or entered a physical group")
+            action.switchPrev()
+            check (action.selectedHwnd=second.Handle) (style+" did not advance within its tag")
+            action.switchPrev()
+            check (action.selectedHwnd=first.Handle) (style+" navigated outside the tag")
+            action.enterSearch()
+            pump()
+            check (view.inputControl.AccessibleDescription=tag.tagName) (style+" cleared the accessible tag during search")
+            (editors() |> List.exactlyOne).Text <- "window"
+            pump()
+            action.switchPrev()
+            check (action.selectedHwnd=second.Handle) (style+" search included a matching but untagged sibling")
+            render "-search"
+            action.switchPrev()
+            check (action.selectedHwnd=second.Handle) (style+" search cycled outside the tag")
+            action.switchEnd(false)
+            check (List.ofSeq activated=[second.Handle]) (style+" committed the wrong tag member")
+        finally action.switchEnd(true)
+        pump()
+    for origin,backward,expected in [third,true,second; first,false,second; second,false,first] do
+        let action = TaskSwitchAction(tagged,"Icons",activate=ignore,origin=origin.Handle,tag=tag,backward=backward)
+        try check (action.selectedHwnd=expected.Handle) "Alt+Tab did not start relative to the tagged foreground window"
+        finally action.switchEnd(true)
     for style in ["List";"Wheel";"Magic"] do
         activated.Clear()
         let action = TaskSwitchAction(testItems,style,activate=activated.Add,search=testSearch)
@@ -1281,6 +1352,57 @@ let checkSwitcherKeys (settings:Settings) =
            popupKey WindowMessages.WM_KEYUP up=Some 1) "Enter repeated or released into the activated app"
     pump()
     check (disposed()) "A temporary controller survived the final release"
+    let autoTag = {tag with rules=[TitleContains "First window"]}
+    let taggedState = WindowTags.update autoTag WindowTags.empty
+    let handles = [first.Handle;second.Handle;third.Handle]
+    let uiThread = Environment.CurrentManagedThreadId
+    let changed = Event<unit>()
+    let tags =
+        { new IWindowTags with
+            member _.Snapshot =
+                check (Environment.CurrentManagedThreadId=uiThread) "The Alt+Tab hook resolved window tags off the UI thread"
+                taggedState
+            member _.ScopeSnapshot() = failwith "Unexpected scope menu"
+            member _.DesktopSnapshot() = failwith "Switching enumerated the menu's desktop windows"
+            member _.AltTabScope = [ScopeTag autoTag.tagId]
+            member _.ScopeGroups() = []
+            member _.FocusGroups _ = []
+            member _.FollowingScope = false
+            member _.Dots = true
+            member _.Focusing = false
+            member _.Run _ = failwith "Switching changed tag state"
+            member _.CreateAndAssign(_,_) = failwith "Switching created a tag"
+            member _.FocusChanged = changed.Publish }
+    api.setValue("switcherStyle",box "Icons")
+    let mutable eligible = Set.empty
+    use scoped = new TaskSwitcher(settings,desktop,tags=tags,tagCandidates=(fun () -> eligible))
+    check scoped.windows.isEmpty "An automatic rule included a window unavailable in Manage tags"
+    eligible <- Set.ofList handles
+    let sendScoped msg vk flags = fromKeyboard(fun () -> scoped.Handle(msg,KBDLLHOOKSTRUCT(vkCode=int vk,flags=flags)))
+    let switchPopup = typeof<TaskSwitcher>.GetField("switcherCell",flags).GetValue(scoped) :?> Cell<TaskSwitchAction option>
+    let switchToFirst changeTitle =
+        activated.Clear()
+        check (sendScoped WindowMessages.WM_SYSKEYDOWN Keys.Tab alt=Some 1 &&
+               sendScoped WindowMessages.WM_SYSKEYUP Keys.Tab (alt ||| up)=Some 1) "The tag did not enable temporary switching"
+        pump()
+        check (switchPopup.value.Value.selectedHwnd=first.Handle) "Title rules were ignored by Alt+Tab"
+        if changeTitle then first.Text <- "No longer matching"
+        sendScoped WindowMessages.WM_SYSKEYUP Keys.LMenu up |> ignore
+        pump()
+        check (switchPopup.value.IsNone && List.ofSeq activated=(if changeTitle then [] else [first.Handle]))
+            "Alt release activated a window outside the current tag or missed a valid window"
+    switchToFirst true
+    check scoped.windows.isEmpty "Alt+Tab retained a window that lost its automatic tag"
+    first.Text <- "First window"
+    switchToFirst false
+    let gestures = scoped.OpenForMouse().Value
+    try
+        let mutable seen = Set.empty
+        for _ in 1..switcher.windows.length do
+            seen <- seen.Add gestures.selectedHwnd
+            gestures.switchPrev()
+        check (seen.Contains second.Handle && seen.Contains third.Handle) "Alt+Tab scope limited the mouse gesture switcher"
+    finally gestures.switchEnd(true)
     api.setValue("replaceAltTab",box previousReplacement)
     api.setValue("switcherStyle",box "Icons")
     api.setValue("switcherShortcuts",box true)
@@ -1420,11 +1542,6 @@ let main() =
         // own notifications, whole once it has slid in; a failure takes it away at once.
         use notice = new NoticeWindow()
         notice.show("Workspace 1","Saved with 2 windows",Info)
-        let pumpFor (milliseconds:int64) =
-            let clock = Diagnostics.Stopwatch.StartNew()
-            while clock.ElapsedMilliseconds<milliseconds do
-                Application.DoEvents()
-                Threading.Thread.Sleep(10)
         pumpFor 600L
         let area = Screen.PrimaryScreen.WorkingArea
         check (notice.Visible && notice.Opacity=1.0) (sprintf "The notice did not finish coming in: opacity %f" notice.Opacity)

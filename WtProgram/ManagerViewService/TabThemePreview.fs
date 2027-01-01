@@ -123,7 +123,7 @@ module internal TabThemePreview =
         { textFont=font; tint=None; colorStyle="Stripe"
           selected=false; stack=None; pinnedStack=false; numberBadge=None; bgColor=None
           text=text; icon=SystemIcons.Application; textBrush=SystemBrushes.MenuText
-          splitOwner=IntPtr.Zero; splitTrail=None; isPinned=false; activeIndicator=indicator; closeButton="Never" }
+          tagDots=[]; splitOwner=IntPtr.Zero; splitTrail=None; isPinned=false; activeIndicator=indicator; closeButton="Never" }
 
     let private sampleTab appearance content active x width height : TabSprite<int> =
         { id=x; isTop=active; appearance=appearance; size=Sz(width,height); displayInfo=content

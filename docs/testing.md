@@ -80,6 +80,79 @@ the full default suite when evaluating the CI coverage floors.
 measurements normally use a warm-up and up to four repeats. Set
 `WINDOWTABS_GROUP_BENCHMARKS=1` for the [full dispatch timing samples](performance.md#grouped-operations).
 
+TagsAndFocus checks tag storage, rules, search, shortcut assignment and focus
+transitions. Its native fixture opens ordinary windows in a separate process
+on the runner's hidden desktop. It creates and toggles tags in one context menu,
+checks name validation, keyboard and button submission, and verifies that the
+hover highlight, draft and caret survive a toggle. It checks the first tag
+editor in four languages at four DPI settings. The prompt and button must
+fit without widening the menu, including when it opens to the left.
+It checks the round menu markers and the searchable editor list. It exercises
+the edit and delete buttons on filtered rows, cancellation by dragging off
+a button, double clicks and immediate deletion from the details page. Back
+preserves the selected tag and filter, including after a live color change.
+Color changes must reach open tabs immediately and survive Esc, dismissal
+and reopening. It also checks the unified tag list, repeated additions,
+member removal, expanded tag search and removal on an inactive tab. It opens the switcher's context menu in all
+four views, checks that tag dots refresh and omit the active scope,
+compares the scope menus, cancels inline input, creates a tag from a
+temporary mouse switcher and checks that deleting it restores normal Alt+Tab.
+It checks that a left or right click on a tag dot reaches the tab, verifies each
+monitor's mask and native stacking order, and adds and removes overlapping
+selections through the focus bar and the tab's focus menu. It checks that each
+group appears once, keeps the clicked tab in front and survives its closure.
+It selects and clears multiple groups in a single open menu, checks that
+manual selection leaves the Alt+Tab scope intact and tries a stale group
+after its strip closes. The focus model checks that reselecting a merged
+or split group keeps its remaining windows and overlapping tags removable.
+The fixture checks the back button on filtered results and editor pages,
+pinned applications, background placement, split groups and changes
+between masking and minimizing. Mask checks cover exit menu placement,
+Escape, a second press on another monitor, outside clicks and explicit exit.
+The fixture checks quick add, toggle, timed and held peeks, releasing a
+modifier, fade reversal, reduced motion and the floating handle. It checks
+handle placement across DPIs, dragging from the six dots or the collapsed
+handle, capture transfer, rollback on capture loss and one save per drop.
+On multi-monitor hosts it drags the handle to a second display and checks
+that it stays compact. It verifies menu direction and reminder placement.
+It injects key states, hover events and window messages without moving
+the desktop pointer. A controlled clock exercises pause, delayed ticks,
+reminders and the end of a single Pomodoro. Tests compare the rendered
+progress track lengths on the bar and the handle, including when paused.
+They check progress and pause state across bar rebuilds, remaining time,
+inline timer controls, the longest countdown, input, validation and
+cancellation. They check the shared edge at
+four DPI settings, the buffered background during reveal, native button
+hit targets, cursor feedback and immediate expansion with reduced motion.
+The suite verifies restoration when the last target closes or the
+application exits. The native case skips on the interactive desktop so it
+cannot minimize unrelated applications.
+
+TagsAndFocus also checks the session-only Alt+Tab scope, including temporary
+keyboard replacement, automatic rules, manual exclusions, empty tags,
+overlapping tags and groups, optional focus following, title changes in
+background windows, mask clicks and reset on deletion. The menu tests verify
+that group names fit without a count column, unavailable groups stay hidden
+unless selected, and single-window tags still show their count and remain
+selectable. Header tests cover same-color tags, interleaved groups, narrow
+layouts and native menu text rendering. They compare group icons with the
+menu artwork at four DPI settings and check the position of each group
+symbol. All four views must refresh without replacing the popup or shifting
+its rows. Holding Enter during a refresh must toggle a tag only once.
+
+PopupRendering checks forward and reverse navigation, search in all four
+styles, unrestricted mouse gestures, candidate eligibility and loss of an
+automatic tag before Alt release.
+
+TabShadow compares tabs with zero to three tag dots at several scales,
+widths and dock positions. It verifies that the dots stay in one column,
+that icon and title positions stay fixed and that clicks reach the tab.
+It checks that dots follow the background's drop in lightness on plain
+and filled tabs, stay unchanged on lighter backgrounds and remain visible
+on dark wood grain. WindowIcon checks that the center keeps its color at
+the same dimming level across backgrounds and that the edge remains visible
+on a matching surface.
+
 GroupLifecycle exercises real, hidden helper HWNDs through the production desktop
 and group STAs: add, duplicate add, queued remove-then-add, reorder, cross-group transfer, removal after
 HWND destruction and ungrouping without closing application windows. Its duplicate

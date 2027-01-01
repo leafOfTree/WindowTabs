@@ -109,7 +109,16 @@ type Settings(isStandAlone, ?saveDelay:int) as this =
     member this.settingsJson
         with get() = 
             try
-                this.settingsString.map(JObject.Parse).def(JObject())
+                let json = this.settingsString.map(JObject.Parse).def(JObject())
+                // Make the old shortcut editable on the merged row. Preserve a
+                // second, distinct binding if the user had assigned both commands.
+                json.getObject("hotKeys") |> Option.iter(fun keys ->
+                    match keys.getInt32("edit-tags"),keys.getInt32("manage-tags") with
+                    | Some old,current when old<>0 && (current |> Option.forall((=) old)) ->
+                        keys.setInt32("manage-tags",old)
+                        keys.Remove("edit-tags") |> ignore
+                    | _ -> ())
+                json
             with ex ->
                 let errorMessage = tr (Strings.Messages.errorLoadingSettings this.path ex.Message)
                 Alert.showSystem AlertKind.Warning (tr Strings.Messages.settingsError) errorMessage
@@ -292,6 +301,9 @@ type Settings(isStandAlone, ?saveDelay:int) as this =
                         enableCtrlScroll = settingsJson.getBool("enableCtrlScroll").def(SettingsCatalog.toggleDefault "enableCtrlScroll" hasExistingSettings)
                         enableMiddleClickClose = settingsJson.getBool("enableMiddleClickClose").def(SettingsCatalog.toggleDefault "enableMiddleClickClose" hasExistingSettings)
                         tabHoverPreview = settingsJson.getBool("tabHoverPreview").def(SettingsCatalog.toggleDefault "tabHoverPreview" hasExistingSettings)
+                        showTagDots = settingsJson.getBool("showTagDots").def(SettingsCatalog.toggleDefault "showTagDots" hasExistingSettings)
+                        focusBackground = settingsJson.getString("focusBackground").def(SettingsCatalog.choiceDefault "focusBackground") |> SettingsCatalog.normalizeChoice "focusBackground"
+                        focusMaskOpacity = settingsJson.getInt32("focusMaskOpacity").def(SettingsCatalog.maskOpacityDefault) |> between SettingsCatalog.maskOpacityRange
                         groupEditorPreviews = settingsJson.getBool("groupEditorPreviews").def(SettingsCatalog.toggleDefault "groupEditorPreviews" hasExistingSettings)
                         workspaceIncludeIndependent = settingsJson.getBool("workspaceIncludeIndependent").def(SettingsCatalog.toggleDefault "workspaceIncludeIndependent" hasExistingSettings)
                         workspaceLaunchMissing = settingsJson.getBool("workspaceLaunchMissing").def(SettingsCatalog.toggleDefault "workspaceLaunchMissing" hasExistingSettings)
@@ -430,6 +442,11 @@ type Settings(isStandAlone, ?saveDelay:int) as this =
             settingsJson.setBool("enableCtrlScroll", settings.enableCtrlScroll)
             settingsJson.setBool("enableMiddleClickClose", settings.enableMiddleClickClose)
             settingsJson.setBool("tabHoverPreview", settings.tabHoverPreview)
+            settingsJson.setBool("showTagDots", settings.showTagDots)
+            // The preview persisted true even when the user had never opted into minimizing.
+            settingsJson.Remove("minimizeOnFocus") |> ignore
+            settingsJson.setString("focusBackground", settings.focusBackground)
+            settingsJson.setInt32("focusMaskOpacity", settings.focusMaskOpacity)
             settingsJson.setBool("groupEditorPreviews", settings.groupEditorPreviews)
             settingsJson.setBool("workspaceIncludeIndependent", settings.workspaceIncludeIndependent)
             settingsJson.setBool("workspaceLaunchMissing", settings.workspaceLaunchMissing)
@@ -495,8 +512,9 @@ type Settings(isStandAlone, ?saveDelay:int) as this =
             let api = x :> ISettings
             let value = if key="tabSearchScope" then box(SettingsCatalog.normalizeTabSearchScope (unbox value)) else value
             let value = if key="numberLeaderKeys" then box(NumberLeaderKeys.normalize (unbox value)) else value
-            let value = if key="alignment" || key="language" || key="autoHideMode" || key="autoHideStyle" || key="singleTabMode" || key="titleBarDrop" || key="switcherStyle" || key="wheelTabLayout" || key="numberHotKeyModifier" || key="tabColorStyle" || key="tabColorMode" || key="tabPosition" || key="sessionRestore" || key="tabAddButton" || key="activeTabIndicator" || key="tabCloseButton" || key="tabTextWeight" || key="tabStacking" || key="tabBarMode" || key="unifiedBackground" then box(SettingsCatalog.normalizeChoice key (unbox value)) else value
+            let value = if key="alignment" || key="language" || key="autoHideMode" || key="autoHideStyle" || key="singleTabMode" || key="titleBarDrop" || key="switcherStyle" || key="wheelTabLayout" || key="numberHotKeyModifier" || key="tabColorStyle" || key="tabColorMode" || key="tabPosition" || key="sessionRestore" || key="focusBackground" || key="tabAddButton" || key="activeTabIndicator" || key="tabCloseButton" || key="tabTextWeight" || key="tabStacking" || key="tabBarMode" || key="unifiedBackground" then box(SettingsCatalog.normalizeChoice key (unbox value)) else value
             let value = if key="tabColumnWidth" then box(between SettingsCatalog.columnWidthRange (unbox<int> value)) else value
+            let value = if key="focusMaskOpacity" then box(between SettingsCatalog.maskOpacityRange (unbox<int> value)) else value
             let value = if key="tabOpacity" then box(between SettingsCatalog.opacityRange (unbox<int> value)) else value
             let value = if key="freehandSimilarity" then box(between SettingsCatalog.freehandSimilarityRange (unbox<int> value)) else value
             let value = if key="hotCornerDelay" then box(between SettingsCatalog.hotCornerDelayRange (unbox<int> value)) else value

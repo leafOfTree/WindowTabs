@@ -25,6 +25,7 @@ type TreeListGlyph =
     | LaunchGroupGlyph
     | EditGlyph
     | DeleteGlyph
+    | RemoveGlyph
     /// Two halves pulled apart: take a group's windows apart.
     | UngroupGlyph
 
@@ -201,8 +202,11 @@ type SettingsTreeList(columns:TreeListColumn list) as this =
     member private this.colors() = match this.FixedColors with Some p -> p | None -> SettingsColors.current()
     /// Said in the muted colour while the list has no rows: what would be listed, and how.
     member val EmptyText = "" with get,set
+    member val PaintIconMargin : (Graphics -> Rectangle -> TreeListItem -> bool -> unit) option = None with get,set
     member val IconSize = 16 with get,set
     member val ActionIconSize : int option = None with get,set
+    /// Align plain choices with a heading that has a leading button.
+    member val ReserveIconSpace = false with get,set
     /// Reserve space after the first column's text for the row's icons.
     member val IconsAfterName = false with get,set
     member private this.iconGap = Dpi.scale 4
@@ -220,6 +224,8 @@ type SettingsTreeList(columns:TreeListColumn list) as this =
     member val ShowHeader = true with get,set
     member val ShowTruncatedNameTip = true with get,set
     member val ShowExpanders = true with get,set
+    /// A single click runs a command in a palette, but usually just selects a settings row.
+    member val ClickableRows = false with get,set
     /// When false, double-clicking a row raises ItemActivated instead of expanding it; the
     /// arrow and the Left/Right keys still expand.
     member val RowSelection : (TreeListItem -> bool) option = None with get,set
@@ -227,6 +233,7 @@ type SettingsTreeList(columns:TreeListColumn list) as this =
     /// Raised on Enter, and on double-click when ExpandOnDoubleClick is false.
     member _.ItemActivated = itemActivated.Publish
     member _.Roots = roots
+    member internal _.VisibleItems = rows |> Seq.map fst
     member _.SelectionChanged = selectionChanged.Publish
     /// Raised after a check box is toggled by the user: item, column, new value.
     member _.CheckChanged = checkChanged.Publish
@@ -401,6 +408,12 @@ type SettingsTreeList(columns:TreeListColumn list) as this =
             expandedChanged.Trigger(item)
             this.Rebuild()
 
+    /// Keep movement from a search field in sync with the list's expanded rows.
+    member internal this.MoveSelection(delta:int) =
+        if rows.Length>0 then
+            let current = this.indexOf selected |> Option.defaultValue -1
+            this.SelectedItem <- fst rows.[max 0 (min (rows.Length-1) (current+delta))]
+
     member private this.rowAt(y:int) =
         if y < this.headerHeight then None
         else
@@ -442,7 +455,7 @@ type SettingsTreeList(columns:TreeListColumn list) as this =
             | None -> size,size
         let iconBox = Rectangle(iconLeft,top+(this.rowHeight-height)/2+Dpi.scale this.IconOffsetY,width,height)
         // Names line up with the widest strip of icons in the visible rows.
-        let hasIcon = item.Sample.IsSome || not (isNull item.Icon) || item.Glyph<>NoGlyph || item.Swatch.IsSome
+        let hasIcon = this.ReserveIconSpace || item.Sample.IsSome || not (isNull item.Icon) || item.Glyph<>NoGlyph || item.Swatch.IsSome
         let x = if hasIcon && not this.IconsAfterName then left+max width this.iconStripWidth+Dpi.scale 8 else left
         let edge = if this.IconsAfterName then iconLeft-Dpi.scale 8 else right
         iconBox,Rectangle(x,top,max 1 (edge-x),this.rowHeight)
@@ -561,7 +574,7 @@ type SettingsTreeList(columns:TreeListColumn list) as this =
     member private this.actions(item:TreeListItem) = item.Actions |> Option.defaultValue this.RowActions
 
     /// The row action under a point, with its row.
-    member private this.actionAt(point:Point) =
+    member internal this.ActionAt(point:Point) =
         match this.rowAt point.Y with
         | Some(index,(item,_)) ->
             this.actionButtons(item,this.rowTop index)
@@ -589,6 +602,7 @@ type SettingsTreeList(columns:TreeListColumn list) as this =
         let code =
             match glyph with
             | AddGlyph -> Some 0xE710 | EditGlyph -> Some 0xE70F | DeleteGlyph -> Some 0xE74D | WindowGlyph -> Some 0xE737
+            | RemoveGlyph -> Some 0xE711
             | SaveTemplateGlyph -> Some 0xE74E | LaunchGroupGlyph -> Some 0xE768
             | GroupGlyph | FolderGlyph -> Some 0xE8B7
             | WorkspaceGlyph -> SettingsPageIcons.glyph SettingsViewType.LayoutSettings
@@ -609,6 +623,9 @@ type SettingsTreeList(columns:TreeListColumn list) as this =
             | AddGlyph ->
                 g.DrawLine(pen,3.0f,8.0f,13.0f,8.0f)
                 g.DrawLine(pen,8.0f,3.0f,8.0f,13.0f)
+            | RemoveGlyph ->
+                g.DrawLine(pen,3.f,3.f,13.f,13.f)
+                g.DrawLine(pen,3.f,13.f,13.f,3.f)
             | WindowGlyph ->
                 use frame = SettingsShapes.rounded (RectangleF(1.5f,2.5f,13.0f,11.0f)) 2.0f
                 g.DrawPath(pen,frame)
@@ -710,6 +727,11 @@ type SettingsTreeList(columns:TreeListColumn list) as this =
         this.ShowExpanders && item.Children.Count>0 &&
         (this.expanderBounds(level,this.rowTop index)).Contains(point)
 
+    /// An expander already acted on mouse down. A row click must not undo it.
+    member internal this.ExpanderAt(point:Point) =
+        this.ShowExpanders && (this.rowAt point.Y |> Option.exists(fun (index,(item,level)) ->
+            this.onExpander(index,item,level,point)))
+
     /// The check column whose box is under the point, if any.
     member private this.checkAt(index,item:TreeListItem,point:Point) =
         let rowTop = this.rowTop index
@@ -724,7 +746,7 @@ type SettingsTreeList(columns:TreeListColumn list) as this =
         tooltipText <- ""
         tooltip.Hide()
         this.Focus() |> ignore
-        match this.rowAt e.Y, this.actionAt e.Location with
+        match this.rowAt e.Y, this.ActionAt e.Location with
         | _,_ when e.Button=MouseButtons.Left && (this.chipCloseAt e.Location).IsSome ->
             let item,chip = (this.chipCloseAt e.Location).Value
             this.SelectedItem <- item
@@ -793,7 +815,7 @@ type SettingsTreeList(columns:TreeListColumn list) as this =
         | Some(index,(item,level)) when not (this.onExpander(index,item,level,e.Location))
                                         && (this.checkAt(index,item,e.Location)).IsNone
                                         && (this.chipCloseAt e.Location).IsNone && (this.chipMenuAt e.Location).IsNone
-                                        && (this.chipAddAt e.Location).IsNone && (this.actionAt e.Location).IsNone ->
+                                        && (this.chipAddAt e.Location).IsNone && (this.ActionAt e.Location).IsNone ->
             if not this.ExpandOnDoubleClick then itemActivated.Trigger(item)
             elif item.Children.Count>0 then this.SetExpanded(item,not item.Expanded)
         | _ -> ()
@@ -820,7 +842,7 @@ type SettingsTreeList(columns:TreeListColumn list) as this =
         if rowChanged then
             hovered <- item
             this.Invalidate()
-        let action = this.actionAt e.Location |> Option.map snd |> Option.defaultValue -1
+        let action = this.ActionAt e.Location |> Option.map snd |> Option.defaultValue -1
         if action<>hoveredAction then
             hoveredAction <- action
             this.Invalidate()
@@ -835,7 +857,8 @@ type SettingsTreeList(columns:TreeListColumn list) as this =
         let hit = this.chipAt e.Location
         let menu = hit |> Option.filter(fun (item,_) -> item.ChipMenu)
         let clickable = hit |> Option.filter(fun (item,i) -> item.ActivateChips && not item.Chips.[i].Faded)
-        this.Cursor <- if clickable.IsSome then Cursors.Hand else Cursors.Default
+        let clickableRow = this.ClickableRows && not (isNull item) && not item.Dimmed
+        this.Cursor <- if clickableRow || action>=0 || clickable.IsSome then Cursors.Hand else Cursors.Default
         let pointed = menu |> Option.orElse clickable
         let sameMenu = match pointed,hoveredChipMenu with
                        | Some(a,i),Some(b,j) -> Object.ReferenceEquals(a,b) && i=j
@@ -852,7 +875,7 @@ type SettingsTreeList(columns:TreeListColumn list) as this =
         // when the tree column truncates it.
         let around = Rectangle(e.X-Dpi.scale 8,e.Y-Dpi.scale 8,Dpi.scale 16,Dpi.scale 16)
         let text,part =
-            match this.actionAt e.Location,this.rowAt e.Y with
+            match this.ActionAt e.Location,this.rowAt e.Y with
             | Some(item,action),Some(index,_) ->
                 this.GlyphTips.TryFind((this.actions item).[action]) |> Option.defaultValue "",
                 (this.actionButtons(item,this.rowTop index)).[action]
@@ -916,6 +939,7 @@ type SettingsTreeList(columns:TreeListColumn list) as this =
 
     override this.OnMouseLeave(e) =
         base.OnMouseLeave(e)
+        this.Cursor <- Cursors.Default
         hovered <- null
         hoveredAction <- -1
         hoveredChip <- None
@@ -1022,6 +1046,8 @@ type SettingsTreeList(columns:TreeListColumn list) as this =
                     let iconBox,bounds = this.nameLayout(item,level,top)
                     let editing = rowEditor |> Option.exists(fun (row,_,_) -> Object.ReferenceEquals(row,item))
                     let hidesIcon = rowEditor |> Option.exists(fun (row,_,includeIcon) -> includeIcon && Object.ReferenceEquals(row,item))
+                    if not hidesIcon then
+                        this.PaintIconMargin |> Option.iter(fun paint -> paint g iconBox item isSelected)
                     if not hidesIcon && item.Sample.IsSome then
                         let _,paint = item.Sample.Value
                         paint g iconBox

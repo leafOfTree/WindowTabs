@@ -355,7 +355,7 @@ let main() =
                     | :? ThemedContextMenu as menu when menu.Visible -> Some menu
                     | _ -> None)
                 |> Option.defaultWith(fun () -> failwith "Right-click did not open the tab menu")
-            let pointsOn (g:WindowGroup) hwnd part =
+            let hitsOn (g:WindowGroup) hwnd part =
                 let strip = g.ts
                 let tab = Tab(defaultArg hwnd g.topWindow)
                 let row = strip.rowTab tab
@@ -366,8 +366,11 @@ let main() =
                 let hits =
                     [row.x-strip.bounds.x..row.right-strip.bounds.x-1]
                     |> List.filter(fun x -> strip.tryHit(Pt(x,y))=Some(tab,part))
+                row,(hits |> List.map(fun x -> IntPtr((y <<< 16) ||| x)))
+            let pointsOn g hwnd part =
+                let row,hits = hitsOn g hwnd part
                 check (not hits.IsEmpty) (sprintf "No %A on stacked tab %A" part row)
-                hits |> List.map(fun x -> IntPtr((y <<< 16) ||| x))
+                hits
             let clickOn hwnd part =
                 run (fun g ->
                     let hits = pointsOn g hwnd part
@@ -379,6 +382,7 @@ let main() =
                 let row = strip.rowTab(Tab hwnd)
                 Pt(row.x-strip.bounds.x+row.width/2,row.y-strip.bounds.y+row.height/2)
             let titleReady (g:WindowGroup) hwnd = g.ts.tryHit(titlePoint g.ts hwnd)=Some(Tab hwnd,TabBackground)
+            let separated (g:WindowGroup) = g.ts.tabSprites.count=2 && titleReady g a && titleReady g b
             let pressTab (g:WindowGroup) hwnd ctrl =
                 let strip = g.ts
                 let pt = titlePoint strip hwnd
@@ -447,7 +451,7 @@ let main() =
                           "Stack by app closed the submenu or failed to refresh its actions"
                     (item Strings.TabMenu.unstack).PerformClick()
                     check (not popup.Visible) "Dissolving the stack kept the menu open")
-                pumpUntil "Dissolve did not separate the two tabs" (fun () -> count()=2)
+                pumpUntil "Dissolve did not separate the two tabs" (fun () -> run separated)
                 stackMenu a (fun item ->
                     let popup = (item Strings.TabMenu.stackByApp).Owner
                     check (not (item Strings.TabMenu.unstack).Enabled && not (item Strings.TabMenu.stackByApp).Checked)
@@ -503,7 +507,7 @@ let main() =
                     run (fun g -> g.ts.stackStyle(Tab b)=Some StackAccordion))
                 stackMenu a (fun item -> (item Strings.TabMenu.stackByApp).PerformClick())
                 pumpUntil "The checked menu item could not turn off group stacking" (fun () ->
-                    count()=2 && run (fun g -> g.ts.stackByAppChoice.IsNone && g.lorder.list=order))
+                    run (fun g -> separated g && g.ts.stackByAppChoice.IsNone && g.lorder.list=order))
                 stackMenu b (fun item ->
                     let byApp = item Strings.TabMenu.stackByApp
                     check (byApp.Enabled && not byApp.Checked) "A neighbour showed the wrong group setting"
@@ -514,7 +518,7 @@ let main() =
                 pumpUntil "The stack kept its explicit accordion" (fun () ->
                     run (fun g -> g.ts.stackStyle(Tab a)=Some FollowStackSetting))
                 stackMenu a (fun item -> (item Strings.TabMenu.stackByApp).PerformClick())
-                pumpUntil "Could not restore separate tabs after checking inheritance" (fun () -> count()=2)
+                pumpUntil "Could not restore separate tabs after checking inheritance" (fun () -> run separated)
                 run (fun g -> pressTab g a true; pressTab g b true)
                 let batch label = withMenu b (fun menu -> (find label menu.Items).PerformClick())
                 withMenu b (fun menu ->
@@ -542,6 +546,9 @@ let main() =
                 colour Strings.Settings.tabColorNames.[3]
                 check (colourSaves=beforeColour+1) "A batch colour saved once per tab"
                 check (run (fun g -> order |> List.forall(fun h -> g.tabColor h=Some(PaletteColor 3)))) "A colour missed a selected window"
+                colour Strings.Settings.tabColorNames.[3]
+                pumpUntil "Choosing the checked colour again left overrides" (fun () -> overrides.IsEmpty)
+                colour Strings.Settings.tabColorNames.[3]
                 run (fun g -> g.setTabColor(a,Some(PaletteColor 5)))
                 let show = ColorPicker.show
                 let mutable preview = false
@@ -941,16 +948,18 @@ let main() =
                     check (byApp.Checked && byApp.Enabled) "The inherited global mode was not checked"
                     byApp.PerformClick())
                 pumpUntil "Opting out of global stacking left hidden tabs" (fun () ->
-                    count()=2 && run (fun g -> g.ts.stackByAppChoice=Some false && g.ts.stackMode="Dropdown"))
+                    run (fun g -> separated g && g.ts.stackByAppChoice=Some false && g.ts.stackMode="Dropdown"))
                 run (fun g -> pressTab g a true; pressTab g b true; g.run ToggleStackByApp)
                 pumpUntil "The group command did not restore global stacking" (fun () ->
                     count()=1 && run (fun g -> g.ts.stackByAppChoice.IsNone))
                 run (fun g -> g.run ToggleStackByApp)
-                pumpUntil "The group command did not separate the tabs" (fun () -> count()=2)
+                pumpUntil "The group command did not separate the tabs" (fun () -> run separated)
                 stackMenu b (fun item ->
                     check (not (item Strings.TabMenu.stackSelected).Enabled) "A group command left an invisible multi-selection"
                     (item Strings.TabMenu.stackByApp).PerformClick())
-                pumpUntil "Restoring the global dropdown left separate tabs" (fun () -> count()=1)
+                // The command changes the logical layout before the button arrives in its new slot.
+                pumpUntil "Restoring the global dropdown left no usable stack button" (fun () ->
+                    count()=1 && run (fun g -> not (snd (hitsOn g None TabStack)).IsEmpty))
                 let choose target =
                     click TabStack
                     run (fun g ->
@@ -2802,16 +2811,18 @@ let main() =
                 check (before |> List.forall WinUserApi.IsIconic) "A repeated taskbar minimize restored a grouped window"
                 WinUserApi.ShowWindow(before.Head, ShowWindowCommands.SW_RESTORE) |> ignore
                 pumpUntil "A combined group did not restore with its tab" (fun () -> before |> List.forall (WinUserApi.IsIconic >> not))
-                pumpUntil (sprintf "Restoring a combined group changed its tab order: %A, was %A" (zorder()) before) (fun () -> zorder() = before)
-                simulatedForeground <- Some before.Head
-                pumpUntil "Combined restore did not finish" (fun () ->
-                    onGroup combined (fun group ->
-                        if not group.isPlacementIdle then false else
-                        check group.wasRecentlyExternallyRestored "Combined restore did not start the external-restore grace period"
-                        sendGroupCommand SystemMenuCommandValues.SC_RESTORE
-                        // The group STA is busy until after the grace period. This is still a retry.
-                        Thread.Sleep(225)
-                        true))
+                // Issue the duplicate on the same turn that observes the restored group.
+                // Several dispatcher round trips can consume the entire 150 ms grace period.
+                pumpUntilShowing "Combined restore did not settle in its original order"
+                    (fun () -> sprintf "order %A, expected %A" (zorder()) before) (fun () ->
+                        onGroup combined (fun group ->
+                            if not group.isPlacementIdle || group.zorder.value.list<>before then false else
+                            check group.wasRecentlyExternallyRestored "External restore did not arm the taskbar retry guard"
+                            simulatedForeground <- Some before.Head
+                            sendGroupCommand SystemMenuCommandValues.SC_RESTORE
+                            // The group STA is busy until after the grace period. This is still a retry.
+                            Thread.Sleep(225)
+                            true))
                 onGroup combined (fun _ -> ())
                 pumpUntil "Repeated taskbar restore did not settle" (fun () -> onGroup combined (fun group -> group.isPlacementIdle))
                 check (before |> List.forall (WinUserApi.IsIconic >> not)) "A repeated taskbar restore minimized a grouped window"

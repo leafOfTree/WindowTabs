@@ -80,6 +80,7 @@
     <Compile Include="Shared\Alert.fs" />
     <Compile Include="Shared\SettingsCatalog.fs" />
     <Compile Include="Shared\SettingsShortcut.fs" />
+    <Compile Include="Shared\WindowTags.fs" />
     <Compile Include="Shared\MouseGesturePresets.fs" />
     <Compile Include="Shared\DragDrop.fs" />
     <Compile Include="Shared\Serialize.fs" />
@@ -194,6 +195,7 @@
     <Compile Include="DesktopPlugins\NotifyIconPlugin.fs" />
     <Compile Include="DesktopPlugins\ExceptionHandlerPlugin.fs" />
     <Compile Include="SwitchWheel.fs" />
+    <Compile Include="SwitchTags.fs" />
     <Compile Include="TaskSwitch.fs" />
     <Compile Include="TabSearch.fs" />
     <Compile Include="CommandPalette.fs" />
@@ -205,6 +207,10 @@
     <Compile Include="GroupEditorDesktopBar.fs" />
     <Compile Include="GroupEditor.fs" />
     <Compile Include="WindowCustomizations.fs" />
+    <Compile Include="FocusMode.fs" />
+    <Compile Include="FocusTimer.fs" />
+    <Compile Include="FocusOverlay.fs" />
+    <Compile Include="WindowTagActions.fs" />
     <Compile Include="Program.fs" />
   </ItemGroup>
 

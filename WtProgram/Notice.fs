@@ -33,6 +33,10 @@ type NoticeDetail =
 /// title, at its place in the notice.
 type NoticeRow = { text:string; muted:bool; bullet:bool; image:Bitmap option; bounds:Rectangle }
 
+/// Space reserved by floating controls on the main UI thread.
+type internal INoticeObstacle =
+    abstract NoticeBounds:Rectangle
+
 /// A card at the bottom right of the main monitor, where Windows shows its own notifications, in
 /// the theme's colours, over everything and taking no focus: what WindowTabs is doing to the
 /// windows just now, so a user does not pull at them meanwhile. One at a time; it slides in, and
@@ -438,7 +442,17 @@ type NoticeWindow() =
         let header = Dpi.scale NoticeWindow.size.Height
         this.layout(min (Dpi.scale NoticeWindow.maxHeight) (area.Height-2*margin)-header-Dpi.scale 8)
         let bounds = Size(Dpi.scale NoticeWindow.size.Width,min (area.Height-2*margin) (header+listHeight))
-        target <- Rectangle(area.Right-margin-bounds.Width,area.Bottom-margin-bounds.Height,bounds.Width,bounds.Height)
+        let corner = Rectangle(area.Right-margin-bounds.Width,area.Bottom-margin-bounds.Height,bounds.Width,bounds.Height)
+        target <-
+            Application.OpenForms |> Seq.cast<obj> |> Seq.tryPick(function
+                | :? INoticeObstacle as tool ->
+                    let reserved = tool.NoticeBounds
+                    let top = reserved.Top-margin-bounds.Height
+                    if corner.IntersectsWith reserved && top>=area.Top+margin then
+                        Some(Rectangle(corner.Left,top,bounds.Width,bounds.Height))
+                    else None
+                | _ -> None)
+            |> Option.defaultValue corner
         // A notice on its way out comes back in rather than going with the new text.
         let entering = not this.Visible || leaving
         leaving <- false
