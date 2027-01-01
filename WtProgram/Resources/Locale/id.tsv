@@ -196,7 +196,7 @@ TabMenu.windowBehavior	Perilaku jendela
 TabMenu.groupTopmost	Selalu tampilkan grup di atas
 TabMenu.keepWindowSizes	Pertahankan ukuran dan posisi setiap jendela
 TabMenu.transparentMode	Pertahankan jendela yang tidak aktif di luar layar
-TabMenu.transparentModeNote	Berguna untuk jendela transparan.
+TabMenu.transparentModeNote	Mencegah bayangan bertumpuk dan jendela lain terlihat di balik jendela transparan.
 TabMenu.dragToPlace	Tahan tombol kanan mouse dan seret tab di sepanjang tepi jendela
 TabMenu.dragToChangePosition	Tahan tombol kanan mouse dan seret tab ke tepi lain jendela
 TabMenu.draggedPlace	Posisi khusus

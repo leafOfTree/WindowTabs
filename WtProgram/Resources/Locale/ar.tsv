@@ -196,7 +196,7 @@ TabMenu.windowBehavior	سلوك النوافذ
 TabMenu.groupTopmost	إبقاء المجموعة في المقدمة
 TabMenu.keepWindowSizes	الاحتفاظ بحجم كل نافذة وموضعها
 TabMenu.transparentMode	إبقاء النوافذ غير النشطة في المجموعة خارج الشاشة
-TabMenu.transparentModeNote	مفيد للنوافذ الشفافة.
+TabMenu.transparentModeNote	يمنع تراكب الظلال وظهور النوافذ الأخرى خلف النوافذ الشفافة.
 TabMenu.dragToPlace	اضغط باستمرار على زر الفأرة الأيمن واسحب علامة التبويب على طول حافة النافذة
 TabMenu.dragToChangePosition	اضغط باستمرار على زر الفأرة الأيمن واسحب علامة التبويب إلى حافة أخرى للنافذة
 TabMenu.draggedPlace	موضع مخصّص

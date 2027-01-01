@@ -196,7 +196,7 @@ TabMenu.windowBehavior	視窗行為
 TabMenu.groupTopmost	將群組保持在最上層
 TabMenu.keepWindowSizes	保留各視窗的大小和位置
 TabMenu.transparentMode	將同一群組的非作用中視窗移出螢幕
-TabMenu.transparentModeNote	適合透明視窗。
+TabMenu.transparentModeNote	避免視窗陰影重疊，也能防止透明視窗透出同群組的其他視窗。
 TabMenu.dragToPlace	按住滑鼠右鍵，沿著視窗邊緣拖曳分頁
 TabMenu.dragToChangePosition	按住滑鼠右鍵，將分頁拖曳到視窗的另一側
 TabMenu.draggedPlace	自訂位置

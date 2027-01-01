@@ -196,7 +196,7 @@ TabMenu.windowBehavior	Comportement des fenêtres
 TabMenu.groupTopmost	Garder le groupe au premier plan
 TabMenu.keepWindowSizes	Conserver la taille et la position de chaque fenêtre
 TabMenu.transparentMode	Garder les fenêtres inactives hors de l’écran
-TabMenu.transparentModeNote	Utile pour les fenêtres transparentes.
+TabMenu.transparentModeNote	Évite le cumul des ombres et masque les autres fenêtres derrière les fenêtres transparentes.
 TabMenu.dragToPlace	Faites glisser un onglet le long du bord de la fenêtre avec le bouton droit enfoncé
 TabMenu.dragToChangePosition	Faites glisser un onglet vers un autre bord de la fenêtre avec le bouton droit enfoncé
 TabMenu.draggedPlace	Position personnalisée

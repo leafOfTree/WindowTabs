@@ -32,6 +32,7 @@ type GeneralView() =
         SettingsBindings.choiceRow behaviour "hide-single-tab" |> ignore
         // After auto-hide, as the tab menu lists them.
         SettingsBindings.choiceRow behaviour "title-bar-drop" |> ignore
+        SettingsBindings.toggleRow behaviour "keep-inactive-off-screen"
         let manageTags = SettingsUi.button (tr Strings.Tags.manage.caption)
         manageTags.AccessibleName <- tr Strings.Tags.manage.caption
         manageTags.Click.Add(fun _ -> Services.tryGet<IWindowTags>() |> Option.iter(fun service -> service.Run(ManageTags IntPtr.Zero)))

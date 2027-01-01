@@ -226,6 +226,37 @@ after a drag, and the empty pane's frame colour. One pass sits beside a window t
 on each resize, and one beside a window of another process, clicked first so that it is raised,
 as a slow app such as Explorer is in use.
 
+## Comparing off-screen placement with shared frames
+
+The global **Keep inactive windows off-screen** option defaults to off.
+`SettingsTheme` checks the default. `CommandPalette` checks both switch values,
+the group override and resets. `GroupLifecycle` checks native window placement
+on a hidden desktop, including three-window switching and recovery.
+
+For a compatibility trial, use a dedicated interactive session. Compare the
+same build with the setting off and on, then repeat in reverse order. Use new
+groups of resizable windows with **Keep each window’s size and position** off.
+That option and fixed-size windows can already move inactive windows off screen.
+Confirm the effective group setting before each run.
+
+- Run the [real application scenarios](desktop-e2e.md#manual-real-application-scenario)
+  with Explorer, Notepad and Windows Terminal. Include a Chromium browser and
+  an Electron app in manual switching and taskbar preview checks. Record app
+  versions, Windows build, monitor scaling and whether taskbar icons are combined.
+- Switch rapidly, maximize and restore, cancel a tab drag and move the group
+  between monitors with different scaling. Check the selected window, focus,
+  title bar access, previews and any blank frames. Compare median and p95 time
+  from selection to visible content. The desktop latency runner writes its own
+  settings, so set `keepInactiveOffScreen` explicitly in its fixture for each run.
+- Ungroup, exit normally and restart. In a disposable session, also interrupt
+  WindowTabs with a background tab off screen and restart it. Check that every
+  window is reachable when selected and that reopening each app restores it on
+  a connected display.
+
+Investigate any lost window, wrong focus, stale preview or repeatable switching
+slowdown before considering a default change. Record which cases were tested on
+real applications separately from the hidden-desktop results.
+
 ## Remaining coverage plan
 
 The separate [desktop E2E suite](desktop-e2e.md) exercises the actual Release

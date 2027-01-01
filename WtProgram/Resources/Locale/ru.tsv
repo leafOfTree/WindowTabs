@@ -196,7 +196,7 @@ TabMenu.windowBehavior	Поведение окон
 TabMenu.groupTopmost	Держать группу поверх других окон
 TabMenu.keepWindowSizes	Сохранять размер и положение каждого окна
 TabMenu.transparentMode	Держать неактивные окна за пределами экрана
-TabMenu.transparentModeNote	Полезно для прозрачных окон.
+TabMenu.transparentModeNote	Не даёт теням накладываться друг на друга, а другим окнам — просвечивать сквозь прозрачные окна.
 TabMenu.dragToPlace	Удерживая правую кнопку мыши, перетащите вкладку вдоль края окна
 TabMenu.dragToChangePosition	Удерживая правую кнопку мыши, перетащите вкладку к другому краю окна
 TabMenu.draggedPlace	Произвольное положение

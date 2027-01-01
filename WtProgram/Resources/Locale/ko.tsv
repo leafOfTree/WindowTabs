@@ -196,7 +196,7 @@ TabMenu.windowBehavior	창 동작
 TabMenu.groupTopmost	그룹을 항상 위에 고정
 TabMenu.keepWindowSizes	각 창의 크기와 위치 유지
 TabMenu.transparentMode	비활성 창을 화면 밖에 두기
-TabMenu.transparentModeNote	투명한 창에 유용합니다.
+TabMenu.transparentModeNote	그림자가 겹치거나 투명한 창 뒤로 다른 창이 비치는 것을 방지합니다.
 TabMenu.dragToPlace	마우스 오른쪽 버튼을 누른 채 탭을 창 가장자리를 따라 끌기
 TabMenu.dragToChangePosition	마우스 오른쪽 버튼을 누른 채 탭을 창의 다른 가장자리로 끌기
 TabMenu.draggedPlace	사용자 지정 위치

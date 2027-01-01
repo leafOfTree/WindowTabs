@@ -289,6 +289,7 @@ let main() =
         check (not (api.getValue("borderIncludesTabs") :?> bool)) "Including tabs should be opt-in"
         api.setValue("borderIncludesTabs",box true)
         api.setValue("showGroupBorders",box true)
+        api.setValue("keepInactiveOffScreen",box true)
         api.setValue("showIconsOnly",box true)
         settings.Flush() |> ignore
         settings.clearCaches()
@@ -300,6 +301,10 @@ let main() =
         pumpUntil "Showing icons only did not reach an existing group" (fun () -> iconOnly source)
         let iconDefaults = desktopApi.createGroup(false) :?> GroupInfo
         try
+            check (onGroup iconDefaults (fun group -> group.transparentMode)) "New group missed off-screen placement after reload"
+            api.setValue("keepInactiveOffScreen",box false)
+            pumpUntil "The global switch did not restore shared frames" (fun () ->
+                onGroup iconDefaults (fun group -> not group.transparentMode))
             check (onGroup iconDefaults (fun group -> group.groupBordersEnabled && group.borderStyle.width=2)) "New groups should inherit 2 px borders"
             let custom = {visibility=None;width=6;radius=14;includeTabs=true;activeOnly=true;opacity=83;color=Theme.parseTabColor "#884CF2"}
             onGroup iconDefaults (fun group -> group.run(SetGroupBorderWidth 5))
@@ -1854,6 +1859,36 @@ let main() =
             finally
                 (fixture :> IGroup).destroy()
                 pumpUntil "Independent fixture did not exit" (fun () -> fixture.isExited)
+
+        do
+            // Each on-screen frame casts a native shadow, even when another covers it (#275).
+            use first = new Form()
+            use second = new Form()
+            use third = new Form()
+            let windows = [first;second;third]
+            for form in windows do form.Show()
+            let handles = windows |> List.map(fun form -> form.Handle)
+            let fixture = desktopApi.createGroup(false) :?> GroupInfo
+            let visibleFrames() = handles |> List.filter(fun hwnd -> Mon.fromHwnd(hwnd).IsSome)
+            try
+                for hwnd in handles do (fixture :> IGroup).addWindow(hwnd,false)
+                pumpUntil "Expected all three frames on screen by default" (fun () ->
+                    visibleFrames()=handles && onGroup fixture (fun group -> group.lorder.list.Length=3 && group.isPlacementIdle))
+                api.setValue("keepInactiveOffScreen",box true)
+                pumpUntil "The global preference missed an existing group" (fun () ->
+                    onGroup fixture (fun group -> group.transparentMode))
+                for hwnd in handles do
+                    onGroup fixture (fun group -> group.tabActivate(Tab(hwnd),true))
+                    pumpUntil "A background window could still cast a shadow" (fun () ->
+                        visibleFrames()=[hwnd] && onGroup fixture (fun group -> group.topWindow=hwnd && group.isPlacementIdle))
+                onGroup fixture (fun group -> group.transparentMode <- false)
+                check (api.getValue("keepInactiveOffScreen")=box true) "A group override changed the global preference"
+                pumpUntil "Disabling off-screen placement did not restore all three windows" (fun () ->
+                    visibleFrames()=handles && onGroup fixture (fun group -> group.isPlacementIdle))
+            finally
+                api.setValue("keepInactiveOffScreen",box false)
+                (fixture :> IGroup).destroy()
+                pumpUntil "Shadow fixture did not exit" (fun () -> fixture.isExited)
 
         do
             use terminal = new Form(Opacity=0.6)

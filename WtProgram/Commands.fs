@@ -368,7 +368,9 @@ module Commands =
               key "width", Strings.Settings.tabColumnWidth.caption, UseGlobalWidth, (fun s -> s.inheritWidth)
               key "taskbar", Strings.TabMenu.combineTaskbarIcons, UseGlobalTaskbar, (fun s -> s.inheritTaskbar)
               "group-border-inherit", Strings.TabMenu.groupBorder, UseGlobalBorder, (fun s -> s.followsGlobalBorder)
-              key "stacking", Strings.TabMenu.stackByApp, UseGlobalStacking, (fun s -> s.stackByApp.IsNone) ]
+              key "stacking", Strings.TabMenu.stackByApp, UseGlobalStacking, (fun s -> s.stackByApp.IsNone)
+              key "inactive-off-screen", Strings.TabMenu.transparentMode, UseGlobalInactiveOffScreen,
+                  (fun s -> s.transparentMode=(Services.settings.getValue "keepInactiveOffScreen" :?> bool)) ]
         // Changing the taskbar can rebuild the group, so apply it last.
         let all = individual |> List.map (fun (_,_,command,_) -> command) |> List.sortBy (function UseGlobalTaskbar -> 1 | _ -> 0)
         [ for id,label,command,inherits in individual do yield id,label,[command],inherits
@@ -393,6 +395,7 @@ module Commands =
             | UseGlobalAlignment -> setting "tab-alignment"
             | UseGlobalAutoHide -> setting "auto-hide-tabs"
             | UseGlobalIcons -> toggle "showIconsOnly"
+            | UseGlobalInactiveOffScreen -> toggle "keepInactiveOffScreen"
             | UseGlobalStacking -> setting "tab-stacking"
             | UseGlobalWidth -> Some(Strings.TabMenu.borderPixels (Services.settings.getValue "tabColumnWidth" :?> int))
             | UseGlobalTaskbar -> toggle "combineIconsInTaskbar"
@@ -772,9 +775,11 @@ module Commands =
     /// A setting that is on or off, turned the other way; the setting's own text names it. On
     /// the palette's settings page as a switch, not among the commands.
     let private toggle (item:SettingDefinition) key =
-        { plain ("toggle-"+item.id) item.text SettingsCommands always (fun _ ->
+        { plain ("toggle-"+item.id) item.text SettingsCommands always (fun hwnd ->
               let current = Services.settings.getValue key :?> bool
-              Services.settings.setValue(key,box (not current)))
+              Services.settings.setValue(key,box (not current))
+              // Read after the setting notification has queued the group's change.
+              if key="keepInactiveOffScreen" then onGroup readAgain hwnd)
           with listed=false }
     let private iconChoices id restoreKey hwnd title restore current apply applyEmoji tabs =
         let pick (path:string,label) =

@@ -196,7 +196,7 @@ TabMenu.windowBehavior	Pencere davranışı
 TabMenu.groupTopmost	Grubu her zaman üstte tut
 TabMenu.keepWindowSizes	Her pencerenin boyutunu ve konumunu koru
 TabMenu.transparentMode	Etkin olmayan pencereleri ekran dışında tut
-TabMenu.transparentModeNote	Saydam pencereler için kullanışlıdır.
+TabMenu.transparentModeNote	Gölgelerin üst üste binmesini ve diğer pencerelerin saydam pencerelerin arkasından görünmesini önler.
 TabMenu.dragToPlace	Farenin sağ düğmesini basılı tutarak sekmeyi pencere kenarı boyunca sürükleyin
 TabMenu.dragToChangePosition	Farenin sağ düğmesini basılı tutarak sekmeyi pencerenin başka bir kenarına sürükleyin
 TabMenu.draggedPlace	Özel konum

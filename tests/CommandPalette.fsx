@@ -1027,10 +1027,12 @@ let main() =
             let resets = choicesOf "group-defaults" active
             let labels = [Strings.Settings.tabPosition.caption; Strings.Settings.tabAlignment.caption; Strings.Settings.autoHide.caption
                           Strings.TabMenu.showIconsOnly; Strings.Settings.tabColumnWidth.caption; Strings.TabMenu.combineTaskbarIcons
-                          Strings.TabMenu.groupBorder; Strings.TabMenu.stackByApp; Strings.Commands.restoreAllGroupDefaults]
+                          Strings.TabMenu.groupBorder; Strings.TabMenu.stackByApp; Strings.TabMenu.transparentMode
+                          Strings.Commands.restoreAllGroupDefaults]
             let toggle key = if api.getValue key :?> bool then Strings.TabSearch.on else Strings.TabSearch.off
             let values = [Strings.TabMenu.top;Strings.Common.center;Strings.Common.never;toggle "showIconsOnly"
-                          Strings.TabMenu.borderPixels (api.getValue "tabColumnWidth" :?> int);toggle "combineIconsInTaskbar";toggle "showGroupBorders";Strings.Settings.colorsOff]
+                          Strings.TabMenu.borderPixels (api.getValue "tabColumnWidth" :?> int);toggle "combineIconsInTaskbar";toggle "showGroupBorders";Strings.Settings.colorsOff
+                          toggle "keepInactiveOffScreen"]
             let expected = List.map2 Strings.TabMenu.withValue (List.take values.Length labels) values @ [List.last labels]
             note (List.map (fun (item:CommandChoice) -> item.label) resets=List.map tr expected) "Group reset choices lost their global values"
             api.setValue("autoHideMode",box "Maximized")
@@ -1051,6 +1053,7 @@ let main() =
                 note (onGroupOf active (fun g -> g.ts.widthChoice.IsNone)) "Group width reset lost inheritance"
                 let other = hwndOf "Delta"
                 let before = onGroupOf other (fun g -> g.menuChoices)
+                let globalHide = api.getValue "keepInactiveOffScreen" :?> bool
                 let info = (groupOf active).Value
                 info.isTaskbarChosen <- true
                 onGroupOf active (fun g ->
@@ -1060,6 +1063,7 @@ let main() =
                     g.run(SetGroupColumnWidth 310)
                     g.run ToggleIconsOnly
                     g.run ToggleStackByApp
+                    g.transparentMode <- not globalHide
                     g.run(SetGroupBorderWidth 5))
                 (List.last shortcuts).run active |> ignore
                 pumpUntil "Reset all left a group override" (fun () ->
@@ -1067,7 +1071,8 @@ let main() =
                         not current.isTaskbarChosen && onGroup current (fun g ->
                             let s = g.menuChoices
                             s.dock.IsNone && s.alignments.IsEmpty && g.ts.position.IsNone && s.autoHideMode.IsNone &&
-                            s.columnWidth.IsNone && s.iconOnly.IsNone && s.stackByApp.IsNone && s.border.IsNone)))
+                            s.columnWidth.IsNone && s.iconOnly.IsNone && s.stackByApp.IsNone && s.border.IsNone &&
+                            s.transparentMode=globalHide)))
                 note (onGroupOf other (fun g -> g.menuChoices)=before) "Reset all affected a different group"
                 onGroupOf active (fun g -> g.run(SetTabDock TabDockTop); g.run(SetTabAlignment TabLeft); g.run(SetAutoHide "Never"))
             | _ -> note false "Missing group width editor")
@@ -1253,6 +1258,11 @@ let main() =
                 let command = (Commands.find id).Value
                 palettePage.entries |> List.find(fun entry -> entry.title=tr command.text.caption)
             let keep,hide = behaviorRow keepId,behaviorRow hideId
+            let globalId = "toggle-keep-inactive-off-screen"
+            let globalHide = behaviorRow globalId
+            for entry in [hide;globalHide] do
+                note (TabSearch.matches "shadow" entry && TabSearch.matches "阴影" entry)
+                     "Window shadow settings were missing from palette search"
             let turn id row =
                 commandsRun.Add id |> ignore
                 match palettePage.choose row with Stay -> () | _ -> issues.Add(id+" closed the palette")
@@ -1261,6 +1271,19 @@ let main() =
                     (palettePage.aside "" keep).switch=Some keepSize && (palettePage.aside "" hide).switch=Some offScreen)
                 note (onGroupOf active (fun group -> group.keepWindowSizes,group.transparentMode)=(keepSize,offScreen))
                      "The palette and tab menu disagree about window behavior"
+            for enabled in [true;false] do
+                turn globalId globalHide
+                note ((palettePage.aside "" globalHide).switch=Some enabled) "The global off-screen switch stayed stale"
+                checkModes false enabled
+                turn hideId hide
+                checkModes false (not enabled)
+                let reset() =
+                    choicesOf "group-defaults" active
+                    |> List.find(fun item -> item.shortcutKey=Some(ChoiceShortcut.key "group-defaults" "inactive-off-screen"))
+                note ((reset()).detail="") "A group override was marked as following the global off-screen setting"
+                (reset()).run() |> ignore
+                checkModes false enabled
+                note ((reset()).detail="✓") "Reset did not mark the global off-screen setting"
             note (TabSearch.matches "window behavior" keep && TabSearch.matches "window behavior" hide && TabSearch.matches "透明" hide)
                  "Window behavior switches were missing from palette search"
             use standalone = new Form()
