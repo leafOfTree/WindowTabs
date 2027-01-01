@@ -23,7 +23,7 @@ let pumpUntil description predicate =
 /// As pumpUntil, with the state seen at the timeout in the message, for a wait that fails only now and then.
 let pumpUntilShowing description (state:unit -> string) predicate =
     try pumpUntil description predicate
-    with _ -> failwithf "%s: %s" description (state())
+    with error -> raise (Exception(sprintf "%s: %s" description (state()), error))
 
 let checkSnapDispatch() =
     let queued = SnapShortcut.message + 1
@@ -2811,12 +2811,12 @@ let main() =
                 check (before |> List.forall WinUserApi.IsIconic) "A repeated taskbar minimize restored a grouped window"
                 WinUserApi.ShowWindow(before.Head, ShowWindowCommands.SW_RESTORE) |> ignore
                 pumpUntil "A combined group did not restore with its tab" (fun () -> before |> List.forall (WinUserApi.IsIconic >> not))
-                // Issue the duplicate on the same turn that observes the restored group.
-                // Several dispatcher round trips can consume the entire 150 ms grace period.
-                pumpUntilShowing "Combined restore did not settle in its original order"
+                // Follower alignment can outlast the 150 ms retry guard. Send the duplicate
+                // on the group thread as soon as restoration finishes, then check placement.
+                pumpUntilShowing "Combined group did not restore in its original order"
                     (fun () -> sprintf "order %A, expected %A" (zorder()) before) (fun () ->
                         onGroup combined (fun group ->
-                            if not group.isPlacementIdle || group.zorder.value.list<>before then false else
+                            if group.isChangingMinimizeState || group.zorder.value.list<>before then false else
                             check group.wasRecentlyExternallyRestored "External restore did not arm the taskbar retry guard"
                             simulatedForeground <- Some before.Head
                             sendGroupCommand SystemMenuCommandValues.SC_RESTORE
@@ -2826,6 +2826,7 @@ let main() =
                 onGroup combined (fun _ -> ())
                 pumpUntil "Repeated taskbar restore did not settle" (fun () -> onGroup combined (fun group -> group.isPlacementIdle))
                 check (before |> List.forall (WinUserApi.IsIconic >> not)) "A repeated taskbar restore minimized a grouped window"
+                check (zorder()=before) "A repeated taskbar restore changed the tab order"
                 // Once settled past the external-restore grace period, clicking the combined button
                 // (which Explorer delivers as SC_RESTORE) minimizes and restores the whole group.
                 pumpUntil "External-restore grace period did not expire" (fun () -> onGroup combined (fun group -> not group.wasRecentlyExternallyRestored))
