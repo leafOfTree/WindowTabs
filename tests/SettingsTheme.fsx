@@ -3432,6 +3432,8 @@ let main() =
         // AltCover instruments the character comparisons in all 20 languages.
         // Exercise both queries twice under coverage and time the full burst on the normal build.
         let updates = if TestInit.isCoverage then 4 else 50
+        let mutable resultResizes = 0
+        result.SizeChanged.Add(fun _ -> resultResizes <- resultResizes+1)
         let searchTime = Diagnostics.Stopwatch.StartNew()
         for i in 1..updates do
             let query = if i%2=0 then "Theme" else "Tab"
@@ -3441,6 +3443,8 @@ let main() =
                   (sprintf "Search for %s left %A as the first result" query first)
         searchTime.Stop()
         printfn "%d search updates: %d ms" updates searchTime.ElapsedMilliseconds
+        // The result list and its frame may both resize, but never once per matching setting.
+        check (resultResizes<=updates*3) (sprintf "%d search updates resized the result list %d times" updates resultResizes)
         check (searchTime.ElapsedMilliseconds < 2000L)
               (sprintf "%d search updates took %d ms, expected less than 2000 ms" updates searchTime.ElapsedMilliseconds)
         search.Text <- "nonexistent-setting-xyz"

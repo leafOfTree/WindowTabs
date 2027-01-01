@@ -1157,6 +1157,7 @@ type SettingsChoiceList(?columns:int) =
     inherit ListBox()
     let columns = max 1 (defaultArg columns 1)
     let scrolled = Event<EventArgs>()
+    let mutable adding = false
     let wheel = Event<int>()
     do
         base.MultiColumn <- columns>1
@@ -1165,6 +1166,13 @@ type SettingsChoiceList(?columns:int) =
     override _.OnSelectedIndexChanged(e) =
         base.OnSelectedIndexChanged(e)
         scrolled.Trigger(EventArgs.Empty)
+    /// BeginUpdate defers painting, but the frame would still resize on every LB_ADDSTRING.
+    member internal this.AddResults(items:obj[]) =
+        adding <- true
+        try this.Items.AddRange(items)
+        finally
+            adding <- false
+            scrolled.Trigger(EventArgs.Empty)
     /// Use spare width on a short display before making the list scroll.
     static member FitColumns(preferred,count,room:Size,cell:Size) =
         let rows = max 1 (room.Height/cell.Height)
@@ -1211,8 +1219,10 @@ type SettingsChoiceList(?columns:int) =
             | 0x115 | 0x20A -> // WM_VSCROLL, WM_MOUSEWHEEL
                 this.Invalidate()
                 scrolled.Trigger(EventArgs.Empty)
-            // LB_ADDSTRING, LB_INSERTSTRING, LB_DELETESTRING, LB_RESETCONTENT, LB_SETTOPINDEX
-            | 0x180 | 0x181 | 0x182 | 0x184 | 0x197 -> scrolled.Trigger(EventArgs.Empty)
+            | 0x180 | 0x181 -> // LB_ADDSTRING, LB_INSERTSTRING
+                if not adding then scrolled.Trigger(EventArgs.Empty)
+            | 0x182 | 0x184 | 0x197 -> // LB_DELETESTRING, LB_RESETCONTENT, LB_SETTOPINDEX
+                scrolled.Trigger(EventArgs.Empty)
             | _ -> ()
 
 /// Shows a list with the settings scrollbar instead of the system one, scrolling smoothly as
