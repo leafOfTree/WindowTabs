@@ -1441,7 +1441,16 @@ let main() =
         check ((SettingsCatalog.find "tabColumnWidth").page=AppearanceSettings) "Column width search opens the wrong page"
         check ((SettingsCatalog.find "icons-only").page=AppearanceSettings) "Icons-only search should open Appearance"
         let width = controls appearance.control |> Seq.pick(function :? SettingsNumberInput as c when c.Name="tabColumnWidth" -> Some c | _ -> None)
-        check (width.Width=Dpi.scale 144 && position.Width=width.Width) "Number and short-choice editors do not share their default width"
+        // The translated tab positions can be too long for the default editor width.
+        do
+            use shortChoice = SettingsUi.choice [|"A";"B"|]
+            check (width.Width=Dpi.scale 144 && shortChoice.Width=width.Width) "Number and short-choice editors do not share their default width"
+            let longest =
+                SettingsBindings.labels "tab-position"
+                |> Array.map(fun text -> TextRenderer.MeasureText(text,position.Font).Width)
+                |> Array.max
+            let expected = max width.Width (longest+Dpi.scale 60)
+            check (position.Width=expected) (sprintf "Tab position is %dpx wide, expected %dpx" position.Width expected)
         check (position.ItemText(0)=tr Strings.TabMenu.top) "Tab position still labels the top strip as horizontal"
         check (position.ItemText(0)=tr Strings.TabMenu.top && position.ItemText(1)=tr Strings.TabMenu.bottom) "Tab position does not list top and bottom first"
         let alignment = controls general.control |> Seq.pick(function :? SettingsCombo as c when c.Name="tab-alignment" -> Some c | _ -> None)
@@ -1512,9 +1521,10 @@ let main() =
                       threads=27.0f; handles=800.0f; gdi=120.0f; user=340.0f; hooks=160.0f; desktopHooks=8.0f; groups=6.0f; tabs=14.0f }
         let support = DiagnosticsView() :> ISettingsView
         let beforeOpen = File.ReadAllText(settings.path)
-        let frame = DesktopManagerForm(views=[
+        let views = [
             general;appearance;placeholder HotKeySettings "Shortcuts";placeholder ProgramSettings "App rules"
-            placeholder LayoutSettings "Workspaces";support])
+            placeholder LayoutSettings "Workspaces";support]
+        let frame = DesktopManagerForm(views=views)
         use form = frame.window
         form.ShowInTaskbar <- false
         form.StartPosition <- FormStartPosition.Manual
@@ -3410,13 +3420,19 @@ let main() =
         choice.Enabled <- true
         api.setValue("tabThemeMode",box "dark")
         Application.DoEvents()
-        let search = controls form |> Seq.choose(function :? TextBox as input when input.AccessibleName="Search settings" -> Some input | _ -> None) |> Seq.head
+        let searchInput root =
+            controls root |> Seq.pick(function :? TextBox as input when input.AccessibleName=tr Strings.SettingsWindow.searchSettings -> Some input | _ -> None)
+        let searchResults root =
+            controls root |> Seq.pick(function :? ListBox as list when list.AccessibleName=tr Strings.SettingsWindow.searchResults -> Some list | _ -> None)
+        let search = searchInput form
         form.ActiveControl <- search
         Application.DoEvents()
         search.Text <- "Theme"
         Application.DoEvents()
-        let result = controls form |> Seq.choose(function :? ListBox as b when b.AccessibleName="Search results" -> Some b | _ -> None) |> Seq.head
-        result.SelectedIndex <- result.Items.IndexOf("Theme")
+        let result = searchResults form
+        let themeIndex = result.Items.IndexOf(tr Strings.Settings.theme.caption)
+        check (themeIndex>=0) "Searching for Theme did not find the localized theme setting"
+        result.SelectedIndex <- themeIndex
         // The list sits in a frame that swaps its system scrollbar for the settings one.
         let suggestions = result.Parent.Parent
         check (general.control.Visible) "Searching hid the current page"
@@ -3429,26 +3445,38 @@ let main() =
         typeof<ListBox>.GetMethod("OnKeyDown",Reflection.BindingFlags.Instance ||| Reflection.BindingFlags.NonPublic).Invoke(result,[|box(new KeyEventArgs(Keys.Enter))|]) |> ignore
         Application.DoEvents()
         check (search.Text="" && appearance.control.Visible) "Search result did not navigate to the setting"
+        // A match in the displayed caption comes before a match in another language.
+        let captions =
+            SettingsCatalog.all
+            |> List.filter(fun item -> SettingsCatalog.inSettingsWindow item && views |> List.exists(fun view -> view.key=item.page))
+            |> List.map(fun item -> item.text.caption)
+        let firstCaption (query:string) =
+            let matches (text:string) = text.IndexOf(query,StringComparison.OrdinalIgnoreCase)>=0
+            captions
+            |> List.tryFind(tr >> matches)
+            |> Option.defaultWith(fun () -> captions |> List.find(Localization.all >> List.exists matches))
+            |> tr
+        let themeFirst,tabFirst = firstCaption "Theme",firstCaption "Tab"
         // AltCover instruments the character comparisons in all 20 languages.
         // Exercise both queries twice under coverage and time the full burst on the normal build.
         let updates = if TestInit.isCoverage then 4 else 50
         let searchTime = Diagnostics.Stopwatch.StartNew()
         for i in 1..updates do
-            let query = if i%2=0 then "Theme" else "Tab"
+            let query,expected = if i%2=0 then "Theme",themeFirst else "Tab",tabFirst
             search.Text <- query
             let first = if result.Items.Count=0 then "" else string result.Items.[0]
-            check (first.IndexOf(query,StringComparison.OrdinalIgnoreCase)>=0)
-                  (sprintf "Search for %s left %A as the first result" query first)
+            check (first=expected)
+                  (sprintf "Search for %s left %A first, expected %A" query first expected)
         searchTime.Stop()
         printfn "%d search updates: %d ms" updates searchTime.ElapsedMilliseconds
         check (searchTime.ElapsedMilliseconds < 2000L)
               (sprintf "%d search updates took %d ms, expected less than 2000 ms" updates searchTime.ElapsedMilliseconds)
         search.Text <- "nonexistent-setting-xyz"
         Application.DoEvents()
-        check (controls form |> Seq.exists(fun c -> c.Text="No matching settings.")) "Missing empty search state"
+        check (controls form |> Seq.exists(fun c -> c.Text=tr Strings.SettingsWindow.noMatches)) "Missing empty search state"
         search.Clear()
         Application.DoEvents()
-        let nav = controls form |> Seq.choose (function :? Button as b when b.Text="Appearance" -> Some b | _ -> None) |> Seq.head
+        let nav = controls form |> Seq.pick(function :? Button as b when b.Text=tr Strings.Pages.appearance -> Some b | _ -> None)
         nav.PerformClick()
         Application.DoEvents()
         do
@@ -3719,7 +3747,7 @@ let main() =
                themeLabel.Right <= themePanel.Left &&
                themeLabel.Top < themePanel.Bottom && themePanel.Top < themeLabel.Bottom)
               "Theme heading did not sit beside the theme tiles on the same row"
-        let lightTile = tiles |> List.find (fun tile -> tile.Text="Light")
+        let lightTile = tiles |> List.find (fun tile -> tile.Text=tr Strings.Appearance.light)
         lightTile.Checked <- true
         Application.DoEvents()
         check (api.getValue("tabThemeMode") :?> string = "light") "Theme tile does not apply its mode"
@@ -3834,14 +3862,20 @@ let main() =
         WinUserApi.ShowWindow(lazyForm.Handle,ShowWindowCommands.SW_SHOWNOACTIVATE) |> ignore
         Application.DoEvents()
         check (generalLoads=1 && appearanceLoads=0 && unusedLoads=0) "Opening the frame eagerly loads pages"
-        // The session choice's options are short, so its description keeps to one line beside it.
+        // The English description fits on one line. Longer translations must fit without clipping.
         let sessionNote = controls lazyForm |> Seq.find(fun control -> control :? Label && control.Text=tr Strings.Settings.restoreSession.description)
-        let oneLine = TextRenderer.MeasureText("Xg",sessionNote.Font).Height
-        check (sessionNote.Height<oneLine*3/2) (sprintf "The session restore description wraps: %d px for a %d px line" sessionNote.Height oneLine)
-        let lazySearch = controls lazyForm |> Seq.choose(function :? TextBox as input when input.AccessibleName="Search settings" -> Some input | _ -> None) |> Seq.head
+        let room = sessionNote.ClientSize
+        let needed = TextRenderer.MeasureText(sessionNote.Text,sessionNote.Font,Size(room.Width,Int32.MaxValue),
+                                              TextFormatFlags.NoPrefix ||| TextFormatFlags.WordBreak)
+        check (needed.Width<=room.Width && needed.Height<=room.Height)
+              (sprintf "The session restore description needs %A, got %A" needed room)
+        if Localization.current()="en" then
+            let oneLine = TextRenderer.MeasureText("Xg",sessionNote.Font).Height
+            check (room.Height<oneLine*3/2) (sprintf "The session restore description wraps: %d px for a %d px line" room.Height oneLine)
+        let lazySearch = searchInput lazyForm
         lazySearch.Text <- "标签高度"
         Application.DoEvents()
-        let lazyResults = controls lazyForm |> Seq.choose(function :? ListBox as list when list.AccessibleName="Search results" -> Some list | _ -> None) |> Seq.head
+        let lazyResults = searchResults lazyForm
         check (lazyResults.Items.Count=1 && appearanceLoads=0) "Search loads pages or fails bilingual matching"
         api.setValue("tabThemeMode",box "dark")
         Application.DoEvents()
@@ -3968,8 +4002,14 @@ let main() =
         check (controls workspace.control |> Seq.forall(fun control -> control.AccessibleName<>tr Strings.Workspaces.includeIndependent && control.Text<>tr Strings.Workspaces.includeIndependent))
               "The ungrouped windows option should only appear in the command palette"
         let caption = label (tr Strings.Workspaces.launchMissing)
-        check (beside auto caption && auto.Right=auto.Parent.ClientSize.Width && (toPage auto).Y<restoreAt.Y+workspaces.restoreButton.Height)
-              "The automatic launch switch did not align with the restore button"
+        // Keep the label and switch together below the buttons only when they cannot fit beside them.
+        let occupied (c:Control) = c.Width+c.Margin.Horizontal
+        let rowWidth = occupied workspaces.newButton + occupied workspaces.restoreButton + occupied caption + occupied auto
+        let aligned =
+            if rowWidth<=workspaces.parts.ClientSize.Width then beside caption workspaces.restoreButton
+            else (toPage caption).Y>=restoreAt.Y+workspaces.restoreButton.Height
+        check (aligned && beside auto caption && auto.Right=auto.Parent.ClientSize.Width)
+              (sprintf "The automatic launch switch is misplaced: row %d, available %d" rowWidth workspaces.parts.ClientSize.Width)
         // Every match method but the regular expression stays in full view under a row's overlaid
         // edit and delete.
         let _,methodWidth = workspaces.list.ColumnSpans.[2]
