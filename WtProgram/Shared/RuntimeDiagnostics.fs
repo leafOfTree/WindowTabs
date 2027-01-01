@@ -308,6 +308,9 @@ module RuntimeDiagnostics =
         | :? int as release -> sprintf "4.x (release %d)" release
         | _ -> Environment.Version.ToString()
 
+    /// Whether this process runs natively as Arm64, X64, or X86.
+    let processArchitecture() = string RuntimeInformation.ProcessArchitecture
+
     /// Tab placement depends on each display's scale and work area, and on the taskbar edge.
     let private monitors() =
         JArray(Windows.Forms.Screen.AllScreens |> Array.map(fun screen ->
@@ -498,6 +501,7 @@ module RuntimeDiagnostics =
         let result =
             JObject(JProperty("version",AssemblyInfo.informationalVersion),JProperty("os",windowsVersion()),
                     JProperty("dotNet",dotNetVersion()),
+                    JProperty("architecture",processArchitecture()),
                     JProperty("settings",settingsSummary settings),
                     JProperty("otherTools",otherTools()),
                     JProperty("environment",environment()),JProperty("monitors",monitors()),

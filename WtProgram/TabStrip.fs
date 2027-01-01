@@ -236,6 +236,7 @@ type TabStrip(monitor:ITabStripMonitor, ?appKey:Tab -> string) as this =
     let tabBgColor = Cell.create(Map2())
     let mutable shadowWindow : TabShadowWindow option = None
     let mutable shadowRefreshPending = false
+    let mutable hiddenOwner = IntPtr.Zero
     let shadowRefreshMessage = 0x8000 + 67
     let hwndRef = ref IntPtr.Zero
     let backdrop = lazy (new GlassBackdrop(hwndRef.Value))
@@ -1211,6 +1212,13 @@ type TabStrip(monitor:ITabStripMonitor, ?appKey:Tab -> string) as this =
 
         match msg.msg with
         | message when message = shadowRefreshMessage ->
+            // Windows can hide the strip with its previous owner during a switch.
+            // Once ownership settles, show the retained pixels without raising the group.
+            if hiddenOwner<>IntPtr.Zero && this.visible && not mergePreview && not (WinUserApi.IsWindowVisible this.hwnd) then
+                let owner = this.window.parent
+                if owner.hwnd<>hiddenOwner && owner.isVisible && not owner.isMinimized && not (WindowCloaking.IsCloaked owner.hwnd) then
+                    WinUserApi.SetWindowPos(this.hwnd,IntPtr.Zero,0,0,0,0,
+                        moveFlags ||| SetWindowPosFlags.SWP_NOMOVE ||| SetWindowPosFlags.SWP_SHOWWINDOW) |> ignore
             shadowRefreshPending <- false
             shadowWindow |> Option.iter (fun shadow -> shadow.sync())
             0
@@ -1218,6 +1226,10 @@ type TabStrip(monitor:ITabStripMonitor, ?appKey:Tab -> string) as this =
         | WindowMessages.WM_SHOWWINDOW ->
             let result = msg.def()
             if not relocating then
+                if not this.visible || mergePreview || WinUserApi.IsWindowVisible msg.hwnd then
+                    hiddenOwner <- IntPtr.Zero
+                elif hiddenOwner=IntPtr.Zero then
+                    hiddenOwner <- this.window.parent.hwnd
                 shadowWindow |> Option.iter (fun shadow -> shadow.sync())
                 this.refreshShadow()
             result

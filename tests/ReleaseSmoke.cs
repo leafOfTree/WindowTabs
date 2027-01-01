@@ -1,18 +1,81 @@
 using System;
 using System.Drawing;
+using System.Drawing.Imaging;
 using System.IO;
 using System.Reflection;
 using System.Runtime.InteropServices;
+using System.Text;
 using System.Windows.Forms;
 
 // No reference to the application or its dependencies: resolve only the packaged EXE.
 internal static class ReleaseSmoke
 {
+    private const uint LOAD_LIBRARY_AS_DATAFILE = 0x00000002;
+    private static readonly IntPtr RT_MANIFEST = (IntPtr)24;
+
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+    private static extern IntPtr LoadLibraryEx(string fileName, IntPtr file, uint flags);
+
+    [DllImport("kernel32.dll", SetLastError = true)]
+    private static extern bool FreeLibrary(IntPtr module);
+
+    [DllImport("kernel32.dll", SetLastError = true)]
+    private static extern IntPtr FindResource(IntPtr module, IntPtr name, IntPtr type);
+
+    [DllImport("kernel32.dll", SetLastError = true)]
+    private static extern IntPtr LoadResource(IntPtr module, IntPtr resource);
+
+    [DllImport("kernel32.dll")]
+    private static extern IntPtr LockResource(IntPtr resourceData);
+
+    [DllImport("kernel32.dll", SetLastError = true)]
+    private static extern uint SizeofResource(IntPtr module, IntPtr resource);
+
+    private sealed class LayeredProbeForm : Form
+    {
+        protected override CreateParams CreateParams
+        {
+            get
+            {
+                CreateParams cp = base.CreateParams;
+                cp.ExStyle |= 0x00080000 | 0x00000080 | 0x08000000; // WS_EX_LAYERED | WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE
+                return cp;
+            }
+        }
+    }
+
     private sealed class FailingPaintControl : Control
     {
         protected override void OnPaint(PaintEventArgs e)
         {
             throw new InvalidOperationException("RELEASE_SMOKE_EXPECTED_PAINT_FAILURE");
+        }
+    }
+
+    private static string ReadEmbeddedManifest(string exePath)
+    {
+        IntPtr module = LoadLibraryEx(exePath, IntPtr.Zero, LOAD_LIBRARY_AS_DATAFILE);
+        if (module == IntPtr.Zero)
+            throw new Exception("Failed to open packaged executable as datafile: " + Marshal.GetLastWin32Error());
+        try
+        {
+            IntPtr resource = FindResource(module, (IntPtr)1, RT_MANIFEST);
+            if (resource == IntPtr.Zero)
+                throw new Exception("Packaged executable has no embedded RT_MANIFEST resource");
+            uint size = SizeofResource(module, resource);
+            IntPtr loaded = LoadResource(module, resource);
+            if (loaded == IntPtr.Zero || size == 0)
+                throw new Exception("Failed to load embedded RT_MANIFEST resource");
+            IntPtr data = LockResource(loaded);
+            if (data == IntPtr.Zero)
+                throw new Exception("Failed to lock embedded RT_MANIFEST resource");
+            byte[] bytes = new byte[size];
+            Marshal.Copy(data, bytes, 0, (int)size);
+            return Encoding.UTF8.GetString(bytes);
+        }
+        finally
+        {
+            FreeLibrary(module);
         }
     }
 
@@ -23,8 +86,19 @@ internal static class ReleaseSmoke
         {
             if (Environment.Is64BitOperatingSystem && !Environment.Is64BitProcess)
                 throw new Exception("Release smoke must run 64-bit on 64-bit Windows");
+            string arch = RuntimeInformation.ProcessArchitecture.ToString();
+            Console.WriteLine("Release smoke: process architecture = " + arch);
+            string expectedArch = Environment.GetEnvironmentVariable("WINDOWTABS_EXPECT_ARCH");
+            if (!string.IsNullOrEmpty(expectedArch) && !string.Equals(arch, expectedArch, StringComparison.OrdinalIgnoreCase))
+                throw new Exception("Expected process architecture " + expectedArch + ", got " + arch);
             Application.SetUnhandledExceptionMode(UnhandledExceptionMode.ThrowException);
-            var assembly = Assembly.LoadFrom(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "WindowTabs.exe"));
+            string exePath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "WindowTabs.exe");
+            string manifest = ReadEmbeddedManifest(exePath);
+            if (manifest.IndexOf("http://schemas.microsoft.com/SMI/2024/WindowsSettings", StringComparison.Ordinal) < 0 ||
+                manifest.IndexOf("amd64 arm64", StringComparison.Ordinal) < 0)
+                throw new Exception("Packaged manifest does not declare amd64 arm64 supportedArchitectures");
+            Console.WriteLine("Release smoke: embedded manifest checked");
+            var assembly = Assembly.LoadFrom(exePath);
             Console.WriteLine("Release smoke: assembly loaded");
             var version=(AssemblyInformationalVersionAttribute)Attribute.GetCustomAttribute(assembly,typeof(AssemblyInformationalVersionAttribute));
             if(version==null || string.IsNullOrWhiteSpace(version.InformationalVersion))
@@ -74,6 +148,50 @@ internal static class ReleaseSmoke
             if ((bool)theme.GetMethod("sameColors").Invoke(null, new[] { light, dark }))
                 throw new Exception("Light and dark palettes unexpectedly identical");
             Console.WriteLine("Release smoke: icon and palettes checked");
+            var svgType = assembly.GetType("Bemo.Win32.Forms.SvgBitmap", true);
+            byte[] svgBytes = Encoding.UTF8.GetBytes("<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\"><rect x=\"2\" y=\"2\" width=\"12\" height=\"12\" fill=\"#858585\"/></svg>");
+            using (var svgBitmap = (Bitmap)svgType.GetMethod("Render", new[] { typeof(byte[]) }).Invoke(null, new object[] { svgBytes }))
+            {
+                if (svgBitmap == null || svgBitmap.Width != 256 || svgBitmap.Height != 256 ||
+                    svgBitmap.GetPixel(0, 0).A != 0 || svgBitmap.GetPixel(128, 128).R != 133)
+                    throw new Exception("SvgBitmap.Render returned an unexpected bitmap");
+            }
+            Console.WriteLine("Release smoke: SvgBitmap.Render checked");
+            var backdropType = assembly.GetType("Bemo.Win32.Forms.GlassBackdrop", true);
+            using (var probeForm = new LayeredProbeForm())
+            using (var frame = new Bitmap(16, 16, PixelFormat.Format32bppPArgb))
+            {
+                probeForm.ShowInTaskbar = false;
+                probeForm.FormBorderStyle = FormBorderStyle.None;
+                probeForm.StartPosition = FormStartPosition.Manual;
+                probeForm.Location = new Point(-20000, -20000);
+                probeForm.Size = new Size(16, 16);
+                using (var g = Graphics.FromImage(frame))
+                    g.Clear(Color.FromArgb(200, 80, 120, 160));
+                frame.SetPixel(0, 0, Color.FromArgb(1, 0, 0, 0));
+                var handle = probeForm.Handle;
+                using (var backdrop = (IDisposable)Activator.CreateInstance(backdropType, new object[] { handle }))
+                {
+                    bool presented = (bool)backdropType.GetMethod("TryPresent").Invoke(backdrop, new object[] { new Point(-20000, -20000), frame, (byte)255, (byte)64 });
+                    if (presented)
+                    {
+                        bool active = (bool)backdropType.GetProperty("Active").GetValue(backdrop, null);
+                        object mask = backdropType.GetProperty("ShadowMask").GetValue(backdrop, null);
+                        if (!active || mask == null)
+                            throw new Exception("GlassBackdrop.TryPresent succeeded without activating or building ShadowMask");
+                        backdropType.GetMethod("Suspend").Invoke(backdrop, null);
+                        active = (bool)backdropType.GetProperty("Active").GetValue(backdrop, null);
+                        mask = backdropType.GetProperty("ShadowMask").GetValue(backdrop, null);
+                        if (active || mask != null)
+                            throw new Exception("GlassBackdrop.Suspend did not deactivate or clear ShadowMask");
+                        Console.WriteLine("Release smoke: GlassBackdrop checked");
+                    }
+                    else
+                    {
+                        Console.WriteLine("Release smoke: GlassBackdrop unavailable on this session");
+                    }
+                }
+            }
             // Painting reads Services.settings. Use a standalone store in this
             // isolated working directory, never the user's AppData settings.
             using (var settings = (IDisposable)Activator.CreateInstance(assembly.GetType("Bemo.Settings", true),
