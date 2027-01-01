@@ -2925,32 +2925,41 @@ let main() =
                 check (alpha()=1uy && strip.bounds.height=Dpi.scale 4) "The hidden edge must still accept hover without showing a bar"
                 strip.hideCollapsedBar <- false
                 check (alpha()=255uy) "Ordinary auto-hide lost its visible bar"
-                // Windows may hide an owned popup as the previous tab minimizes.
-                // Transfer it before the queued window notifications are dispatched.
-                do
+                // Transferring a popup during minimization can leave it cloaked by DWM
+                // even when user32 shows it again. Keep that HWND out of later hit tests.
+                let ownedStrip = new TabStrip(monitor)
+                try
+                    ownedStrip.setTabAppearance(ThemeService.currentAppearance().scaled)
+                    for tab in strip.lorder.list do ownedStrip.addTab tab
+                    ownedStrip.setPlacement(placement next larger false)
+                    ownedStrip.visible <- true
+                    ownedStrip.isShrunk <- true
                     use old = new Form(ShowInTaskbar=false,StartPosition=FormStartPosition.Manual,Location=Point(-20000,-20000))
                     let owner = os.windowFromHwnd old.Handle
-                    let native = os.windowFromHwnd strip.hwnd
+                    let native = os.windowFromHwnd ownedStrip.hwnd
                     owner.showNoActivate()
                     native.setOwner owner
                     Application.DoEvents()
                     owner.showWindow(ShowWindowCommands.SW_SHOWMINNOACTIVE)
-                    check (owner.isMinimized && not native.isVisible && strip.visible) "Minimizing the owner did not hide its popup"
+                    check (owner.isMinimized && not native.isVisible && ownedStrip.visible) "Minimizing the owner did not hide its popup"
+                    // Transfer it before the queued window notifications are dispatched.
                     native.setOwner (os.windowFromHwnd grab.Handle)
                     let focus = WinUserApi.GetForegroundWindow()
-                    let before = frames strip
+                    let before = frames ownedStrip
                     Application.DoEvents()
-                    check (native.isVisible && strip.isShrunk && alpha()=255uy) "A late hide from the previous owner lost the thin strip"
-                    check (frames strip=before && WinUserApi.GetForegroundWindow()=focus) "Recovering the thin strip repainted or activated it"
+                    let shownAlpha = alphaProperty.GetValue(ownedStrip) :?> byte
+                    check (native.isVisible && ownedStrip.isShrunk && shownAlpha=255uy) "A late hide from the previous owner lost the thin strip"
+                    check (frames ownedStrip=before && WinUserApi.GetForegroundWindow()=focus) "Recovering the thin strip repainted or activated it"
                     native.hide()
                     Application.DoEvents()
                     check (not native.isVisible) "An explicit hide was mistaken for the previous owner minimizing"
-                    strip.visible <- true
-                    strip.setMergePreview true
+                    ownedStrip.visible <- true
+                    ownedStrip.setMergePreview true
                     Application.DoEvents()
                     check (not native.isVisible) "A deferred refresh exposed the strip during a merge preview"
-                    strip.setMergePreview false
+                    ownedStrip.setMergePreview false
                     native.setOwner os.nullWindow
+                finally ownedStrip.destroy()
                 // Expanding and collapsing run over a few frames that only move outwards or inwards,
                 // and turning back part way starts from where the strip is, not from either end.
                 TabReveal.forced <- Some true
@@ -3225,15 +3234,22 @@ let main() =
                 let item = CmiRegular({text="Command";image=None;flags=List2();click=ignore})
                 let popup = CmiPopUp({text="Options";image=None;items=List2([item])})
                 use overlay = new ThemedContextMenu(List2([item;popup]),ignore)
+                check (not (WindowCloaking.IsCloaked strip.hwnd)) "The column was cloaked before its menu opened"
                 overlay.Show(strip.hwnd,60,60)
                 Application.DoEvents()
+                // The centre of a submenu item can be outside the column altogether.
+                let column = strip.bounds.Rectangle
+                let windowAt (point:Point) = WinUserApi.WindowFromPoint(Pt(point.X,point.Y).POINT)
                 let pointOn (entry:ToolStripItem) =
-                    let rect = entry.Owner.RectangleToScreen(entry.Bounds)
-                    Point(rect.X+rect.Width/2,rect.Y+rect.Height/2)
+                    let rect = Rectangle.Intersect(column,entry.Owner.RectangleToScreen(entry.Bounds))
+                    check (rect.Width>0 && rect.Height>0) "The menu item did not overlap the column"
+                    let point = Point(rect.X+rect.Width/2,rect.Y+rect.Height/2)
+                    check (strip.tryHit(Pt(point.X-column.X,point.Y-column.Y))).IsSome "The menu item did not cover a tab"
+                    check (windowAt point=entry.Owner.Handle) "Popup test pointer did not hit the real menu"
+                    point
                 let setPointer point = pointerProperty.SetValue(strip,box(fun () -> point))
                 let point = pointOn overlay.Items.[0]
                 setPointer point
-                check (WinUserApi.WindowFromPoint(Pt(point.X,point.Y).POINT)=overlay.Handle) "Popup test pointer did not hit the real menu"
                 api.setValue("enableHoverActivate",box true)
                 let beforePopup = activations.Count
                 send WindowMessages.WM_MOUSELEAVE Pt.empty
@@ -3250,9 +3266,11 @@ let main() =
                 overlay.Close()
                 Application.DoEvents()
                 api.setValue("enableHoverActivate",box false)
-                setPointer point
-                strip.refreshHover()
-                check strip.isMouseOver.value "Closing a covering menu did not restore tab hover"
+                for uncovered in [point;submenuPoint] do
+                    check (windowAt uncovered=strip.hwnd) "Closing the menu did not uncover the column"
+                    setPointer uncovered
+                    strip.refreshHover()
+                    check strip.isMouseOver.value "Closing a covering menu did not restore tab hover"
                 use cover = new Form(ShowInTaskbar=false,FormBorderStyle=FormBorderStyle.None,
                                      StartPosition=FormStartPosition.Manual,Location=Point(80,80),Size=Size(120,100),TopMost=true)
                 WinUserApi.ShowWindow(cover.Handle,ShowWindowCommands.SW_SHOWNOACTIVATE) |> ignore
