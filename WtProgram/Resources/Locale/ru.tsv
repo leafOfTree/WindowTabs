@@ -752,7 +752,7 @@ Commands.rememberTabColor.description	Задаёт цвет активной в�
 Commands.rememberGroupColor.caption	Запомнить цвет вкладки для этой группы
 Commands.rememberGroupColor.description	Задаёт цвет активной вкладки как цвет по умолчанию для группы из разных приложений или группы, созданной вручную. Повторите команду, чтобы удалить сохранённый цвет группы.
 Commands.clearTabColor.caption	Убрать цвет вкладки
-Commands.clearTabColor.description	Убирает цвет активной вкладки и цвета, сохранённые для её приложения и группы.
+Commands.clearTabColor.description	Убирает цвет активной вкладки и цвета, сохранённые для её приложения, заголовка и группы.
 Commands.moveTabLeft.caption	Переместить вкладку влево
 Commands.moveTabLeft.description	Сдвигает вкладку на одну позицию влево, а на боковой панели — вверх.
 Commands.moveTabLeft.keywords	порядок переставить вверх
@@ -1599,3 +1599,82 @@ Themes.limeGradient	Лайм
 Themes.moonlightGradient	Лунный свет
 Themes.highContrastMono	Контрастный монохром
 Themes.retroTerminal	Ретротерминал
+FocusTimer.command	Таймер фокусировки…
+FocusTimer.timer	Таймер
+FocusTimer.minutes	Таймер (минуты)
+FocusTimer.start	Начать
+FocusTimer.range	Введите целое число от 1 до 1440.
+FocusTimer.pomodoro	Помодоро
+FocusTimer.cycle	25 + 5 мин
+FocusTimer.rest	Перерыв
+FocusTimer.takeBreak	Пора сделать перерыв на 5 минут.
+FocusTimer.finished	Время вышло.
+FocusTimer.pause	Приостановить
+FocusTimer.resume	Продолжить
+FocusTimer.stop	Остановить таймер
+Tags.section	Метки и фокусировка
+Tags.titleMenu	Метки
+Tags.keywords	Метки окна Виртуальные группы
+Tags.focus	Режим фокусировки
+Tags.focusMenu	Фокус
+Tags.dots	Показывать цвета меток на вкладках
+Tags.dotsHelp	Цветные точки видны слева от значка приложения. Чтобы изменить метки, щёлкните вкладку правой кнопкой мыши.
+Tags.minimizeOnFocus	Свернуть другие окна
+Tags.minimizeHelp	По умолчанию маска затемняет фон, оставляя остальные окна на месте.
+Tags.edit	Изменить метки…
+Tags.assign	Назначить метки…
+Tags.manage	Управление метками…
+Tags.search	Поиск по метке…
+Tags.altTab	Область Alt+Tab…
+Tags.altTabHelp	Переключайтесь между окнами с любой из выбранных меток или из выбранных групп. Чтобы сбросить выбор, выберите «Все окна» или перезапустите WindowTabs.
+Tags.followScope	Следовать области Alt+Tab
+Tags.followScopeHelp	Режим фокусировки следует за выбранными метками и группами. Выбор «Все окна» завершает этот сеанс фокусировки.
+Tags.tagHelp	Метки позволяют группировать и находить окна, сохраняя их группы вкладок.
+Tags.toggleFocus	Переключить режим фокусировки
+Tags.toggleHelp	Сосредоточьтесь на текущем окне и его вкладках. Нажмите ещё раз для выхода.
+Tags.addCurrent	Добавить текущее окно в фокус
+Tags.addCurrentHelp	Переключитесь на другое окно и добавьте его вместе с вкладками в текущий сеанс.
+Tags.peek	Временно показать фон
+Tags.peekHelp	Удерживайте сочетание клавиш, чтобы увидеть фон. Отпустите, чтобы вернуть маску.
+Tags.focusWindow	Сосредоточиться на этом окне
+Tags.focusGroup	Сосредоточиться на этой группе
+Tags.focusTag	Выбрать метку для фокусировки…
+Tags.thisGroup	Эта группа
+Tags.byTag	По метке…
+Tags.extendWindow	Добавить окно в фокус
+Tags.extendGroup	Добавить группу в фокус
+Tags.extendTag	Добавить метку в фокус…
+Tags.stop	Выйти из режима фокусировки
+Tags.exitHint	Нажмите на затемнённую область и выберите «Выйти из режима фокусировки».
+Tags.create	Новая метка…
+Tags.rename	Переименовать метку…
+Tags.color	Цвет метки…
+Tags.delete	Удалить метку
+Tags.nameHint	Введите название длиной от 1 до 48 символов, например «Проект А».
+Tags.duplicate	Такая метка уже есть.
+Tags.empty	Меток пока нет.
+Tags.cannotEdit	Не удалось обновить некоторые окна.
+Tags.noWindows	На этом рабочем столе нет подходящих окон.
+Tags.needTwo	Выберите метку как минимум с двумя окнами на этом рабочем столе.
+Tags.find	Найти окна
+Tags.cycle	Перейти к следующему окну с этой меткой
+Tags.show	Показать подходящие группы и окна
+Tags.minimize	Свернуть подходящие группы и окна
+Tags.merge	Переместить окна с меткой в новую группу
+Tags.rules	Автоматические метки…
+Tags.app	Имя файла приложения
+Tags.title	Заголовок окна содержит
+Tags.path	Путь к программе содержит
+Tags.document	Запомнить приложение и заголовок
+Tags.removeRule	Удалить правило
+Tags.ruleHint	Введите текст для поиска. Метка добавляется при совпадении любого правила.
+Tags.removeWindow	Снять метку с этого окна
+Tags.maskOpacity	Непрозрачность маски (%)
+Tags.maskHelp	При 100 % фон становится чёрным. Нажмите на затемнённую область, чтобы увидеть команду выхода из режима фокусировки.
+Tags.addFocus	Добавить в фокус
+Tags.removeFocus	Убрать из фокуса
+Tags.exit	Выйти
+Tags.add	Добавить
+Tags.window	Окно
+Tags.background	Фон в режиме фокусировки
+Tags.mask	Маска

@@ -113,6 +113,9 @@ type SettingsRec = {
     enableMiddleClickClose: bool
     /// A picture of a tab's window while the pointer rests on the tab.
     tabHoverPreview: bool
+    showTagDots: bool
+    focusBackground: string
+    focusMaskOpacity: int
     groupEditorPreviews: bool
     workspaceIncludeIndependent: bool
     workspaceLaunchMissing: bool

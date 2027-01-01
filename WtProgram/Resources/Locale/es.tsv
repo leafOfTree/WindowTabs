@@ -752,7 +752,7 @@ Commands.rememberTabColor.description	Usa el color de la pestaña activa como pr
 Commands.rememberGroupColor.caption	Recordar el color de la pestaña para este grupo
 Commands.rememberGroupColor.description	Usa el color de la pestaña activa como predeterminado para un grupo de varias aplicaciones o creado manualmente. Repite el comando para quitar el color guardado para el grupo.
 Commands.clearTabColor.caption	Quitar color de pestaña
-Commands.clearTabColor.description	Quita el color de la pestaña activa y los colores guardados para su aplicación y su grupo.
+Commands.clearTabColor.description	Quita el color de la pestaña activa y los colores guardados para su aplicación, su título y su grupo.
 Commands.moveTabLeft.caption	Mover pestaña a la izquierda
 Commands.moveTabLeft.description	Mueve la pestaña una posición a la izquierda, o hacia arriba si la barra es vertical.
 Commands.moveTabLeft.keywords	reordenar arriba
@@ -1599,3 +1599,82 @@ Themes.limeGradient	Degradado de lima
 Themes.moonlightGradient	Degradado lunar
 Themes.highContrastMono	Monocromo de alto contraste
 Themes.retroTerminal	Terminal retro
+FocusTimer.command	Temporizador de concentración…
+FocusTimer.timer	Temporizador
+FocusTimer.minutes	Temporizador (minutos)
+FocusTimer.start	Iniciar
+FocusTimer.range	Introduce un número entero entre 1 y 1440.
+FocusTimer.pomodoro	Pomodoro
+FocusTimer.cycle	25 + 5 min
+FocusTimer.rest	Descanso
+FocusTimer.takeBreak	Es hora de descansar 5 minutos.
+FocusTimer.finished	Se acabó el tiempo.
+FocusTimer.pause	Pausar
+FocusTimer.resume	Reanudar
+FocusTimer.stop	Detener temporizador
+Tags.section	Etiquetas y enfoque
+Tags.titleMenu	Etiquetas
+Tags.keywords	Etiquetas de ventana Grupos virtuales
+Tags.focus	Modo de enfoque
+Tags.focusMenu	Enfoque
+Tags.dots	Mostrar colores de etiquetas en las pestañas
+Tags.dotsHelp	Los puntos de color aparecen a la izquierda del icono de la aplicación. Haz clic derecho en la pestaña para cambiar las etiquetas.
+Tags.minimizeOnFocus	Minimizar las demás ventanas
+Tags.minimizeHelp	Por defecto, una máscara oscurece el fondo y mantiene las demás ventanas en su sitio.
+Tags.edit	Editar etiquetas…
+Tags.assign	Asignar etiquetas…
+Tags.manage	Administrar etiquetas…
+Tags.search	Buscar por etiqueta…
+Tags.altTab	Alcance de Alt+Tab…
+Tags.altTabHelp	Cambia entre ventanas de cualquiera de las etiquetas o grupos seleccionados. Elige «Todas las ventanas» o reinicia WindowTabs para restablecer el alcance.
+Tags.followScope	Seguir el alcance de Alt+Tab
+Tags.followScopeHelp	El modo de enfoque sigue las etiquetas y los grupos seleccionados. «Todas las ventanas» finaliza esta sesión de enfoque.
+Tags.tagHelp	Usa etiquetas para agrupar y buscar ventanas sin cambiar sus grupos de pestañas.
+Tags.toggleFocus	Alternar el modo de concentración
+Tags.toggleHelp	Enfoca la ventana actual y sus pestañas. Vuelve a pulsar para salir.
+Tags.addCurrent	Añadir la ventana actual al modo de concentración
+Tags.addCurrentHelp	Cambia a otra ventana y añádela con sus pestañas a la sesión actual.
+Tags.peek	Ver el fondo temporalmente
+Tags.peekHelp	Mantén pulsado el atajo para ver el fondo. Suéltalo para restaurar la máscara.
+Tags.focusWindow	Enfocar esta ventana
+Tags.focusGroup	Enfocar este grupo
+Tags.focusTag	Enfocar una etiqueta…
+Tags.thisGroup	Este grupo
+Tags.byTag	Por etiqueta…
+Tags.extendWindow	Añadir ventana al enfoque
+Tags.extendGroup	Añadir grupo al enfoque
+Tags.extendTag	Añadir etiqueta al enfoque…
+Tags.stop	Salir del modo de enfoque
+Tags.exitHint	Haz clic en la zona oscurecida y elige «Salir del modo de enfoque».
+Tags.create	Nueva etiqueta…
+Tags.rename	Cambiar nombre de etiqueta…
+Tags.color	Color de etiqueta…
+Tags.delete	Eliminar etiqueta
+Tags.nameHint	Escribe un nombre de 1 a 48 caracteres, como «Proyecto A».
+Tags.duplicate	La etiqueta ya existe.
+Tags.empty	Aún no hay etiquetas.
+Tags.cannotEdit	No se pudieron actualizar algunas ventanas.
+Tags.noWindows	No hay ventanas coincidentes en este escritorio.
+Tags.needTwo	Elige una etiqueta con al menos dos ventanas en este escritorio.
+Tags.find	Buscar ventanas
+Tags.cycle	Cambiar a la siguiente ventana con esta etiqueta
+Tags.show	Mostrar grupos y ventanas coincidentes
+Tags.minimize	Minimizar grupos y ventanas coincidentes
+Tags.merge	Mover ventanas etiquetadas a un grupo nuevo
+Tags.rules	Etiquetas automáticas…
+Tags.app	Nombre del archivo de la aplicación
+Tags.title	El título de la ventana contiene
+Tags.path	La ruta del programa contiene
+Tags.document	Recordar esta aplicación y este título
+Tags.removeRule	Quitar regla
+Tags.ruleHint	Escribe el texto que se buscará. Si se cumple alguna regla, se añade la etiqueta.
+Tags.removeWindow	Quitar la etiqueta de esta ventana
+Tags.maskOpacity	Opacidad de la máscara (%)
+Tags.maskHelp	Al 100 %, el fondo es negro. Haz clic en la zona oscurecida para ver la opción de salir del modo de enfoque.
+Tags.addFocus	Añadir al modo de concentración
+Tags.removeFocus	Quitar del modo de concentración
+Tags.exit	Salir
+Tags.add	Añadir
+Tags.window	Ventana
+Tags.background	Fondo del modo de concentración
+Tags.mask	Máscara

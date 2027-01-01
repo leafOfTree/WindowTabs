@@ -124,7 +124,7 @@ let main () =
         tabBorderColor=Color.FromArgb(168,168,168) }
     let info text : TabDisplayInfo = {
         tint=None; colorStyle="Stripe"; selected=false; stack=None; pinnedStack=false; numberBadge=None; bgColor=None; text=text; icon=SystemIcons.Application
-        textFont=SystemFonts.MenuFont; textBrush=Brushes.Black; splitOwner=System.IntPtr.Zero; splitTrail=None; isPinned=false; activeIndicator="Off"; closeButton="ActiveAndHover" }
+        textFont=SystemFonts.MenuFont; textBrush=Brushes.Black; tagDots=[]; splitOwner=System.IntPtr.Zero; splitTrail=None; isPinned=false; activeIndicator="Off"; closeButton="ActiveAndHover" }
     let ts : TabStripSprite<int> = {
         tabs=Map2(List2([1,info "Active tab"; 2,info "Another window"]))
         lorder=List2([1;2]); zorder=List2([1;2]); size=Sz(420,28)
@@ -157,6 +157,159 @@ let main () =
     try
         for dpi in [96;120;144;192] do
             Dpi.set dpi
+            let tags = [Color.FromArgb(61,123,225);Color.FromArgb(172,83,204);Color.FromArgb(22,133,103)]
+            let marked = {info "Project notes" with tagDots=tags}
+            use titleFont = new Font(SystemFonts.MenuFont.FontFamily,float32 (Dpi.scale 12),GraphicsUnit.Pixel)
+            let tagged text dots = {info text with textFont=titleFont; tagDots=dots}
+            let titles =
+                {ts with appearance=Theme.dark.scaled; size=Dpi.scaleSize(Sz(630,28))
+                         tabs=Map2(List2([
+                             1,tagged "资料" [tags.Head]
+                             2,tagged "项目笔记" tags.Tail
+                             3,tagged "WindowTabs — Build Release" [tags.Head]]))
+                         lorder=List2([1;2;3]); zorder=List2([1;2;3])}
+            use measureSurface = new Bitmap(1,1)
+            use measure = Graphics.FromImage(measureSurface)
+            let iconLeft (tab:TabSprite<int>) =
+                (tab :> ISprite).children.list |> List.pick(fun (at,child) ->
+                    match child with :? IconSprite as icon -> Some(at.x+icon.padding) | _ -> None)
+            let firstX (tab:TabSprite<int>) = (fst tab.tagDots.Head).Left
+            for _,tab in titles.tabSprites.list do
+                let plain = {tab with displayInfo={tab.displayInfo with tagDots=[]}}
+                check (firstX tab>0 && (fst (List.last tab.tagDots)).Right < iconLeft plain)
+                    "Tags did not fit in the original margin before the app icon"
+                check (iconLeft tab=iconLeft plain && tab.textLocation=plain.textLocation &&
+                       tab.textSize=plain.textSize && tab.titleCut=plain.titleCut)
+                    "Adding the first tag moved the icon or reduced title space"
+                let width = measure.MeasureString(tab.displayInfo.text,titleFont).Width |> ceil |> int
+                check (tab.titleCut=(width>tab.textSize.width)) "The title tooltip disagrees with the space left by the tags"
+                for stack in [None; Some(DropdownHead(2,false))] do
+                    let idle = {tab with isTop=false; displayInfo={tab.displayInfo with stack=stack}}
+                    let hover = {idle with hover=Some TabBackground}
+                    check (hover.showCloseButton && idle.tagDots=hover.tagDots) "Showing Close shifted a dot under the pointer"
+            let _,short = titles.tabSprites.head
+            let idle = {short with isTop=false}
+            let dotColor (tab:TabSprite<int>) =
+                let rect,_ = tab.tagDots.Head
+                use image = (tab :> ISprite).image.bitmap
+                image.GetPixel(rect.Left+rect.Width/2,rect.Top+rect.Height/2).ToArgb()
+            let highContrast = System.Windows.Forms.SystemInformation.HighContrast
+            let full = (if highContrast then SystemColors.WindowText else tags.Head).ToArgb()
+            let light = {idle with appearance=Theme.light.scaled}
+            let lightness c = let l,_,_ = Theme.OkLab.ofColor c in l
+            for tab in [light;{light with onlyIcon=true;displayInfo=marked}
+                        {idle with displayInfo={marked with tint=Some Color.RoyalBlue; colorStyle="Fill"}}] do
+                let active = {tab with isTop=true}
+                let expected = if highContrast then 0.0 else lightness active.fillColor - lightness tab.fillColor
+                let actual = lightness (Color.FromArgb(full)) - lightness (Color.FromArgb(dotColor tab))
+                check (abs (expected-actual)<0.004) (sprintf "Tag dimmed by %.3f while its background dimmed by %.3f" actual expected)
+            for tab in [short;idle;{idle with appearance={idle.appearance with tabActiveBgColor=idle.fillColor}}
+                        {light with hover=Some TabBackground};{light with captured=Some TabBackground}] do
+                check (dotColor tab=full) "A selected, hovered or pressed tag stayed dim"
+            if not highContrast then
+                // The same rose tag used to turn pale pink on the gold wood grain.
+                let rose = Color.FromArgb(214,73,113)
+                let muted = Color.FromArgb(123,38,62)
+                let palette,effects = (ThemeRegistry.resolveVariant true "wood-grain").Value
+                let wood = Theme.resolveWith true false true Theme.defaultGeometry palette effects
+                let wood = {wood with tabActiveBgColor=Color.FromArgb(122,99,34); tabStyle=JoinedTabs; tabHeight=24}
+                let fixture =
+                    {titles with appearance=wood.scaled;size=Dpi.scaleSize(Sz(600,24));zorder=List2([2;1;3])
+                                 tabs=Map2(List2([for i in 1..3 -> i,tagged "bash.exe" [rose]]))}
+                for _,tab in fixture.tabSprites.list do
+                    let expected = if tab.isTop then rose else muted
+                    check (dotColor tab=expected.ToArgb()) (sprintf "Wood grain changed the tag at %d DPI on %A" dpi tab.fillColor)
+                    check (dotColor {tab with hover=Some TabBackground}=rose.ToArgb()) "A hover recoloured the tag"
+                if dpi=120 then
+                    use sample = fixture.render.bitmap
+                    sample.Save(IO.Path.Combine(__SOURCE_DIRECTORY__,"Debug","window-tags-wood.png"))
+            // The active side indicator can occupy part of the usual left margin.
+            for style in [JoinedTabs;FolderTabs;FloatingTabs] do
+                for width in [28;50;210] do
+                    let tab =
+                        {short with onlyIcon=width<90; size=Dpi.scaleSize(Sz(width,28))
+                                    appearance={short.appearance with tabStyle=style}
+                                    displayInfo={marked with activeIndicator="Side"}}
+                    let plain = {tab with displayInfo={tab.displayInfo with tagDots=[]}}
+                    let off = {plain with displayInfo={plain.displayInfo with activeIndicator="Off"}}
+                    use side = (plain :> ISprite).image.bitmap
+                    use without = (off :> ISprite).image.bitmap
+                    let label = sprintf "Side indicator on %A at %d DPI, %dpx" style dpi width
+                    check (tab.tagDots.Length=tags.Length && iconLeft tab=iconLeft plain) (label+" displaced the icon or dots")
+                    if dpi=120 then
+                        use tagged = (tab :> ISprite).image.bitmap
+                        let name = sprintf "window-tags-side-%A-%d.png" style width
+                        tagged.Save(IO.Path.Combine(__SOURCE_DIRECTORY__,"Debug",name))
+                    for rect,_ in tab.tagDots do
+                        let x,y = rect.X+rect.Width/2,rect.Y+rect.Height/2
+                        check (side.GetPixel(x,y)=without.GetPixel(x,y)) (sprintf "%s ran under a dot at %d,%d" label x y)
+            let renamed = {short with displayInfo=tagged "📌 Notes" [tags.Head]}
+            let long = {short with displayInfo=tagged (String.replicate 12 "👩🏽‍💻 Notes ") [tags.Head]}
+            check (not renamed.titleCut && firstX renamed=firstX short) "Renaming an emoji title shifted its tag"
+            check (long.titleCut && firstX long=firstX short) "A truncated title moved its tag"
+            if dpi=120 then
+                use image = titles.render.bitmap
+                image.Save(IO.Path.Combine(__SOURCE_DIRECTORY__,"Debug","window-tags-title-layout.png"))
+                let states =
+                    {titles with hover=Some(3,TabBackground)
+                                 tabs=Map2(List2([1,tagged "当前标签" tags;2,tagged "未激活" tags;3,tagged "鼠标悬停" tags]))}
+                use sample = states.render.bitmap
+                sample.Save(IO.Path.Combine(__SOURCE_DIRECTORY__,"Debug","window-tags-states.png"))
+                let examples = [
+                    1,tagged "一个标记" [tags.Head]
+                    2,tagged "两个标记" (List.take 2 tags)
+                    3,tagged "三个标记" tags ]
+                let counts = {titles with tabs=Map2(List2 examples)}
+                use columns = counts.render.bitmap
+                columns.Save(IO.Path.Combine(__SOURCE_DIRECTORY__,"Debug","window-tags-columns.png"))
+                let examples = [
+                    1,tagged "没有标记" []
+                    2,tagged "一个标记" [tags.Head]
+                    3,tagged "三个标记" tags ]
+                for theme,name in [Theme.dark,"dark"; Theme.light,"light"] do
+                    let row = {titles with appearance=theme.scaled; tabs=Map2(List2 examples)}
+                    use sample = row.render.bitmap
+                    sample.Save(IO.Path.Combine(__SOURCE_DIRECTORY__,"Debug","window-tags-padding-"+name+".png"))
+            for dock,width in [TabDockTop,28;TabDockTop,50;TabDockLeft,48;TabDockBottom,90;TabDockTop,210;TabDockRight,190] do
+                let column = dock=TabDockLeft || dock=TabDockRight
+                for stack in [None;Some(DropdownHead(2,false))] do
+                    let row =
+                        {ts with dock=dock; onlyIcons=width<90; appearance=Theme.dark.scaled; hover=Some(1,TabBackground)
+                                 size=Dpi.scaleSize(if column then Sz(width,70) else Sz(width*2,28))
+                                 tabs=Map2(List2([1,{marked with stack=stack};2,{info "Research" with tagDots=[tags.Head]}]))}
+                    let origin,tab = row.tabSprites.head
+                    let slots = tab.tagDots
+                    let label = sprintf "Tag dots at %d DPI on %A, %dpx, %A" dpi dock width stack
+                    check (List.map snd slots=tags) (label+" dropped or reordered a colour")
+                    let icon = iconLeft tab
+                    let plain = {tab with displayInfo={tab.displayInfo with tagDots=[]}}
+                    check (iconLeft plain=icon && plain.textLocation=tab.textLocation &&
+                           plain.textSize=tab.textSize && plain.showCloseButton=tab.showCloseButton)
+                        (label+" moved the icon, title or close button")
+                    for bounds,_ in slots do
+                        check (bounds.Width=bounds.Height && bounds.X>=0 && bounds.Right<=icon &&
+                               bounds.Y>=0 && bounds.Bottom<=tab.size.height) (sprintf "%s misplaced a dot %A" label bounds)
+                        check (slots |> List.filter(fun (other,_) -> bounds.IntersectsWith(other)) |> List.length = 1)
+                            (label+" merged two dots")
+                        let pt = origin.add(Pt(bounds.X+bounds.Width/2,bounds.Y+bounds.Height/2))
+                        check (row.tryHit(pt)=Some(1,TabBackground)) (sprintf "%s intercepted the tab click at %A" label pt)
+                    if width=50 && stack.IsNone then check tab.showCloseButton "Adding tags removed the icon-only close button"
+                    let first = fst slots.Head
+                    let last = fst (List.last slots)
+                    check (first.Width<=Dpi.scale 6 && last.Bottom>first.Bottom &&
+                           List.forall(fun (rect:Rectangle,_) -> rect.X=first.X && rect.Width=first.Width) slots)
+                        (label+" did not fit in a single column of small dots")
+                    for count in [1;2;3] do
+                        let fewer = {tab with displayInfo={tab.displayInfo with tagDots=List.take count tags}}
+                        let top = fst fewer.tagDots.Head
+                        let bottom = fst (List.last fewer.tagDots)
+                        check (top.X=first.X && top.Width=first.Width && iconLeft fewer=icon &&
+                               abs ((top.Top+bottom.Bottom)-(first.Top+last.Bottom))<=1 &&
+                               fewer.textLocation=tab.textLocation) (label+" shifted when changing the number of tags")
+                    if dpi=120 && (dock=TabDockTop || dock=TabDockBottom) then
+                        use image = row.render.bitmap
+                        let file = sprintf "window-tags-strip-%d%s.png" width (if stack.IsSome then "-stack" else "")
+                        image.Save(IO.Path.Combine(__SOURCE_DIRECTORY__,"Debug",file))
             // Icon-only rows and scrolled sidebars must leave both the icon and the count clickable.
             for dock,width in [TabDockTop,28;TabDockTop,50;TabDockLeft,48;TabDockRight,48;TabDockBottom,90;TabDockTop,210;TabDockRight,190] do
                 let vertical = dock=TabDockLeft || dock=TabDockRight
@@ -1253,7 +1406,7 @@ let main () =
     for h in [12;18;26] do
         use font = TabMetrics.font h FontStyle.Regular
         check (font.Height <= max h (SystemFonts.MenuFont.Height)) (sprintf "Text line does not fit a %dpx tab" h)
-        let info text : TabDisplayInfo = { tint=None; colorStyle="Stripe"; selected=false; stack=None; pinnedStack=false; numberBadge=None; bgColor=None; text=text; icon=SystemIcons.Application; textFont=font; textBrush=Brushes.Black; splitOwner=System.IntPtr.Zero; splitTrail=None; isPinned=false; activeIndicator="Off"; closeButton="ActiveAndHover" }
+        let info text : TabDisplayInfo = { tint=None; colorStyle="Stripe"; selected=false; stack=None; pinnedStack=false; numberBadge=None; bgColor=None; text=text; icon=SystemIcons.Application; textFont=font; textBrush=Brushes.Black; tagDots=[]; splitOwner=System.IntPtr.Zero; splitTrail=None; isPinned=false; activeIndicator="Off"; closeButton="ActiveAndHover" }
         let strip = { ts with appearance={ appearance with tabHeight=h }; size=Sz(420,h+1)
                               tabs=Map2(List2([1,info "Active tab"; 2,info "Another window"])) }
         for _,tab in strip.sprite.children.list do
@@ -1265,7 +1418,7 @@ let main () =
     // edge; a stripe leaves the bar as it was, so its icons need none.
     do
         let rims style =
-            let info : TabDisplayInfo = { tint=Some Color.Red; colorStyle=style; selected=false; stack=None; pinnedStack=false; numberBadge=None; bgColor=None; text="Tab"; icon=SystemIcons.Application; textFont=SystemFonts.MenuFont; textBrush=Brushes.White; splitOwner=System.IntPtr.Zero; splitTrail=None; isPinned=false; activeIndicator="Off"; closeButton="ActiveAndHover" }
+            let info : TabDisplayInfo = { tint=Some Color.Red; colorStyle=style; selected=false; stack=None; pinnedStack=false; numberBadge=None; bgColor=None; text="Tab"; icon=SystemIcons.Application; textFont=SystemFonts.MenuFont; textBrush=Brushes.White; tagDots=[]; splitOwner=System.IntPtr.Zero; splitTrail=None; isPinned=false; activeIndicator="Off"; closeButton="ActiveAndHover" }
             let strip = { ts with size=Sz(420,28); tabs=Map2(List2([1,info; 2,info])) }
             strip.sprite.children.list |> List.collect(fun (_,tab) ->
                 tab.children.list |> List.choose(fun (_,child) -> match child with :? IconSprite as icon -> Some icon.rim | _ -> None))

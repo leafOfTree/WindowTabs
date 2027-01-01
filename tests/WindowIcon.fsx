@@ -216,6 +216,41 @@ let main () =
             let xs,ys = occupied |> List.unzip
             check (List.max xs - List.min xs + 1 >= side-3 &&
                    List.max ys - List.min ys + 1 >= side-3) "Small application icon has excessive transparent padding"
+        let rose = Color.FromArgb(214,73,113)
+        for width in [5;6;7;8;12;16;24;32;48] do
+            for drop in [0.0;0.10] do
+                let expected =
+                    if SystemInformation.HighContrast then SystemColors.WindowText
+                    elif drop>0.0 then Color.FromArgb(168,56,88)
+                    else rose
+                for surface in [Color.Black;Color.White;Color.FromArgb(50,28,20);Color.FromArgb(122,99,34)] do
+                    use marked = new Bitmap(width+4,width+4)
+                    use g = Graphics.FromImage(marked)
+                    let smoothing = g.SmoothingMode
+                    TagDot.draw g surface drop (Rectangle(2,2,width,width)) rose
+                    let center = marked.GetPixel(2+width/2,2+width/2)
+                    check (center.ToArgb()=expected.ToArgb())
+                        (sprintf "The %dpx tag dot changed on %A: %A" width surface center)
+                    check (marked.GetPixel(0,0).A=0uy && g.SmoothingMode=smoothing) "The tag dot changed surrounding artwork"
+                    for y in 0..marked.Height-1 do
+                        for x in 0..marked.Width-1 do
+                            let pixel = marked.GetPixel(x,y)
+                            if pixel.A>128uy then
+                                let same a b = abs (int a-int b)<=2
+                                check (same pixel.R expected.R && same pixel.G expected.G && same pixel.B expected.B)
+                                    "A distinct tag dot acquired a contrasting rim"
+        if not SystemInformation.HighContrast then
+            for surface in [Color.White;Color.Black;Color.FromArgb(40,72,130);Color.FromArgb(198,155,80);rose] do
+                for width in [5;6;7;8;12] do
+                    use marked = new Bitmap(width,width)
+                    use g = Graphics.FromImage(marked)
+                    g.Clear(surface)
+                    TagDot.draw g surface 0.0 (Rectangle(0,0,width,width)) surface
+                    let mid,last = width/2,width-1
+                    check (marked.GetPixel(mid,mid).ToArgb()=surface.ToArgb()) "A matching background replaced the tag colour"
+                    for x,y in [mid,0;mid,last;0,mid;last,mid] do
+                        let contrast = TextContrast.ratio (marked.GetPixel(x,y)) surface
+                        check (contrast>=3.0) (sprintf "A %dpx matching tag disappeared on %A at %d,%d: %.2f" width surface x y contrast)
         // A large icon with colour only in its bottom-right quadrant used to
         // render blank because IconSprite cropped the top-left 20x20 pixels.
         for side in [16;32;40;48;64;256] do

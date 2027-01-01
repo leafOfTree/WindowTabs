@@ -752,7 +752,7 @@ Commands.rememberTabColor.description	ใช้สีของแท็บปั
 Commands.rememberGroupColor.caption	จดจำสีแท็บสำหรับกลุ่มนี้
 Commands.rememberGroupColor.description	ใช้สีของแท็บปัจจุบันเป็นสีเริ่มต้นของกลุ่มที่มีหลายแอปหรือกลุ่มที่สร้างเอง เรียกใช้คำสั่งอีกครั้งเพื่อลบสีที่บันทึกไว้สำหรับกลุ่ม
 Commands.clearTabColor.caption	ล้างสีแท็บ
-Commands.clearTabColor.description	ล้างสีของแท็บปัจจุบัน รวมถึงสีที่บันทึกไว้สำหรับแอปและกลุ่มของแท็บนี้
+Commands.clearTabColor.description	ล้างสีของแท็บปัจจุบัน รวมถึงสีที่บันทึกไว้สำหรับแอป ชื่อแท็บ และกลุ่มของแท็บนี้
 Commands.moveTabLeft.caption	ย้ายแท็บไปทางซ้าย
 Commands.moveTabLeft.description	ย้ายแท็บไปทางซ้ายหนึ่งตำแหน่ง หรือขึ้นหนึ่งตำแหน่งเมื่อแถบแท็บอยู่ด้านข้าง
 Commands.moveTabLeft.keywords	จัดลำดับใหม่ ขึ้น
@@ -1599,3 +1599,82 @@ Themes.limeGradient	ไล่สีมะนาว
 Themes.moonlightGradient	ไล่สีแสงจันทร์
 Themes.highContrastMono	ขาวดำความคมชัดสูง
 Themes.retroTerminal	เทอร์มินัลย้อนยุค
+FocusTimer.command	ตัวจับเวลาโฟกัส…
+FocusTimer.timer	ตัวจับเวลา
+FocusTimer.minutes	ตัวจับเวลา (นาที)
+FocusTimer.start	เริ่ม
+FocusTimer.range	ป้อนจำนวนเต็มตั้งแต่ 1 ถึง 1440
+FocusTimer.pomodoro	โพโมโดโร
+FocusTimer.cycle	25 + 5 นาที
+FocusTimer.rest	พัก
+FocusTimer.takeBreak	ได้เวลาพัก 5 นาทีแล้ว
+FocusTimer.finished	หมดเวลาแล้ว
+FocusTimer.pause	หยุดชั่วคราว
+FocusTimer.resume	ทำต่อ
+FocusTimer.stop	หยุดจับเวลา
+Tags.section	แท็กและโฟกัส
+Tags.titleMenu	แท็ก
+Tags.keywords	แท็กหน้าต่าง กลุ่มเสมือน
+Tags.focus	โหมดโฟกัส
+Tags.focusMenu	โฟกัส
+Tags.dots	แสดงสีแท็กบนแท็บ
+Tags.dotsHelp	จุดสีจะปรากฏทางซ้ายของไอคอนแอป คลิกขวาที่แท็บเพื่อเปลี่ยนแท็ก
+Tags.minimizeOnFocus	ย่อหน้าต่างอื่น
+Tags.minimizeHelp	ตามค่าเริ่มต้น ฉากบังจะทำให้พื้นหลังมืดลงและหน้าต่างอื่นจะอยู่ที่เดิม
+Tags.edit	แก้ไขแท็ก…
+Tags.assign	กำหนดแท็ก…
+Tags.manage	จัดการแท็ก…
+Tags.search	ค้นหาตามแท็ก…
+Tags.altTab	ขอบเขต Alt+Tab…
+Tags.altTabHelp	สลับระหว่างหน้าต่างที่อยู่ในแท็กหรือกลุ่มใดก็ได้ที่เลือก เลือก “ทุกหน้าต่าง” หรือเริ่ม WindowTabs ใหม่เพื่อรีเซ็ต
+Tags.followScope	ตามขอบเขต Alt+Tab
+Tags.followScopeHelp	โหมดโฟกัสจะปรับตามแท็กและกลุ่มที่เลือก การเลือก “ทุกหน้าต่าง” จะสิ้นสุดการโฟกัสครั้งนี้
+Tags.tagHelp	ใช้แท็กเพื่อจัดกลุ่มและค้นหาหน้าต่างโดยไม่เปลี่ยนกลุ่มแท็บ
+Tags.toggleFocus	สลับโหมดโฟกัส
+Tags.toggleHelp	โฟกัสที่หน้าต่างปัจจุบันและแท็บในกลุ่มเดียวกัน กดอีกครั้งเพื่อออก
+Tags.addCurrent	เพิ่มหน้าต่างปัจจุบันในโหมดโฟกัส
+Tags.addCurrentHelp	สลับไปที่หน้าต่างอื่นแล้วเพิ่มหน้าต่างนั้นพร้อมแท็บในกลุ่มเดียวกันลงในเซสชันปัจจุบัน
+Tags.peek	ดูพื้นหลังชั่วคราว
+Tags.peekHelp	กดค้างไว้เพื่อดูพื้นหลัง ปล่อยเพื่อคืนหน้ากาก
+Tags.focusWindow	โฟกัสที่หน้าต่างนี้
+Tags.focusGroup	โฟกัสที่กลุ่มนี้
+Tags.focusTag	โฟกัสตามแท็ก…
+Tags.thisGroup	กลุ่มนี้
+Tags.byTag	ตามแท็ก…
+Tags.extendWindow	เพิ่มหน้าต่างในโหมดโฟกัส
+Tags.extendGroup	เพิ่มกลุ่มในโหมดโฟกัส
+Tags.extendTag	เพิ่มแท็กในโหมดโฟกัส…
+Tags.stop	ออกจากโหมดโฟกัส
+Tags.exitHint	คลิกพื้นที่มืดแล้วเลือก “ออกจากโหมดโฟกัส”
+Tags.create	แท็กใหม่…
+Tags.rename	เปลี่ยนชื่อแท็ก…
+Tags.color	สีแท็ก…
+Tags.delete	ลบแท็ก
+Tags.nameHint	ป้อนชื่อที่ยาว 1–48 อักขระ เช่น “โครงการ A”
+Tags.duplicate	มีแท็กนี้แล้ว
+Tags.empty	ยังไม่มีแท็ก
+Tags.cannotEdit	ไม่สามารถอัปเดตบางหน้าต่างได้
+Tags.noWindows	ไม่มีหน้าต่างที่ตรงกันบนเดสก์ท็อปนี้
+Tags.needTwo	เลือกแท็กที่มีอย่างน้อยสองหน้าต่างบนเดสก์ท็อปนี้
+Tags.find	ค้นหาหน้าต่าง
+Tags.cycle	สลับไปยังหน้าต่างถัดไปที่มีแท็กนี้
+Tags.show	แสดงกลุ่มและหน้าต่างที่ตรงกัน
+Tags.minimize	ย่อกลุ่มและหน้าต่างที่ตรงกัน
+Tags.merge	ย้ายหน้าต่างที่ติดแท็กไปยังกลุ่มใหม่
+Tags.rules	ติดแท็กอัตโนมัติ…
+Tags.app	ชื่อไฟล์แอป
+Tags.title	ชื่อหน้าต่างมีคำว่า
+Tags.path	เส้นทางโปรแกรมมีข้อความ
+Tags.document	จดจำแอปและชื่อหน้าต่างนี้
+Tags.removeRule	ลบกฎ
+Tags.ruleHint	ป้อนข้อความที่ต้องการค้นหา ระบบจะเพิ่มแท็กเมื่อตรงกับกฎข้อใดข้อหนึ่ง
+Tags.removeWindow	นำแท็กออกจากหน้าต่างนี้
+Tags.maskOpacity	ความทึบของฉากบัง (%)
+Tags.maskHelp	ที่ 100% พื้นหลังจะเป็นสีดำ คลิกพื้นที่มืดเพื่อแสดงตัวเลือกออกจากโหมดโฟกัส
+Tags.addFocus	เพิ่มไปยังโฟกัส
+Tags.removeFocus	เอาออกจากโฟกัส
+Tags.exit	ออก
+Tags.add	เพิ่ม
+Tags.window	หน้าต่าง
+Tags.background	พื้นหลังโหมดโฟกัส
+Tags.mask	ฉากบัง

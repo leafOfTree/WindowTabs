@@ -32,16 +32,26 @@ module SettingsCatalog =
     /// Percent, solid at 100: below 30 the tabs would be hard to find.
     let opacityRange = 30,100
     let opacityDefault = 100
+    let maskOpacityRange = 10,100
+    let maskOpacityDefault = 75
     let hotCornerDelayRange = 0,1000
     let hotCornerDelayDefault = 200
     let freehandSimilarityRange = 0,100
     let freehandSimilarityDefault = 80
     let leaderKeyPresets = List.zip ["123456789";"QWERTYUIOP";"ASDFGHJKL;"] (Array.toList Strings.Settings.leaderKeyPresets)
+    let focusShortcuts =
+        [ for id,text,code in ["focus-mode",Strings.Tags.toggleFocus,0x0646
+                               "peek-focus",Strings.Tags.peek,0x0620
+                               "add-to-focus",Strings.Tags.addCurrent,0x0746] do
+              yield { id=id; page=HotKeySettings; text=text; binding=Shortcut(id,code) } ]
     let all = [
         { id="automatic-updates"; page=GeneralSettings; text={caption=Strings.Updates.automatic; description=Strings.Updates.description; keywords=Strings.Updates.title}; binding=Toggle("automaticUpdates",true,true) }
         { id="prerelease-updates"; page=GeneralSettings; text={caption=Strings.Updates.prereleases; description=Strings.Updates.prereleaseHint; keywords=Strings.Updates.title}; binding=Toggle("prereleaseUpdates",false,false) }
         { id="workspace-include-independent"; page=LayoutSettings; text={caption=Strings.Workspaces.includeIndependent; description=Strings.Workspaces.independentDescription; keywords=Strings.Pages.workspaces}; binding=Toggle("workspaceIncludeIndependent",true,true) }
         { id="workspace-launch-missing"; page=LayoutSettings; text={caption=Strings.Workspaces.launchMissing; description=Strings.Workspaces.launchMissingDescription; keywords=Strings.Pages.workspaces}; binding=Toggle("workspaceLaunchMissing",true,true) }
+        { id="show-tag-dots"; page=GeneralSettings; text=Strings.Tags.dots; binding=Toggle("showTagDots",true,true) }
+        { id="focus-background"; page=GeneralSettings; text=Strings.Tags.background; binding=Choice("focusBackground",["Mask";"Minimize"],"Mask") }
+        { id="focusMaskOpacity"; page=GeneralSettings; text=Strings.Tags.maskOpacity; binding=Number(maskOpacityRange) }
         { id="group-editor-previews"; page=GeneralSettings; text=Strings.GroupEditor.previewSetting; binding=Toggle("groupEditorPreviews",false,false) }
         { id="tab-color-mode"; page=AppearanceSettings; text=Strings.Settings.tabColorMode; binding=Choice("tabColorMode",["Off";"ByWindow";"ByApp"],"Off") }
         { id="tab-color-style"; page=AppearanceSettings; text=Strings.Settings.tabColorStyle; binding=Choice("tabColorStyle",["Fill";"Stripe"],"Fill") }
@@ -81,6 +91,7 @@ module SettingsCatalog =
         { id="switch-groups"; page=HotKeySettings; text=Strings.Settings.switchGroups; binding=Shortcut("switchGroups",1607) }
         // Ctrl+Alt+P, beside the window search's Ctrl+Alt+T.
         { id="command-palette"; page=HotKeySettings; text=Strings.Settings.commandPalette; binding=Shortcut("commandPalette",1616) }
+        yield! focusShortcuts
         // Keys inside the palette and the window search, never registered for the whole desktop.
         { id="list-next"; page=HotKeySettings; text=Strings.Settings.listNext; binding=Shortcut("listNext",0) }
         { id="list-previous"; page=HotKeySettings; text=Strings.Settings.listPrevious; binding=Shortcut("listPrevious",0) }
@@ -195,6 +206,7 @@ module SettingsCatalog =
         | "tab-alignment" -> alignmentLabels false
         | "tab-position" -> [Strings.TabMenu.top;Strings.TabMenu.bottom;Strings.Common.left;Strings.Common.right]
         | "auto-hide-tabs" -> [Strings.Common.never;Strings.Common.whenMaximized;Strings.Common.always]
+        | "focus-background" -> [Strings.Tags.mask;Strings.Tags.minimizeOnFocus]
         | "auto-hide-style" -> [Strings.Settings.keepStrip;Strings.Settings.hideFully]
         | "hide-single-tab" -> [Strings.Settings.followAutoHide;Strings.Settings.keepStrip;Strings.Settings.hideFully]
         | "title-bar-drop" -> [Strings.Common.always;Strings.TitleBarDrop.holdShift;Strings.TitleBarDrop.holdCtrl;Strings.TitleBarDrop.off]
@@ -229,6 +241,7 @@ module SettingsCatalog =
         | "auto-hide-style" | "show-tabs-on-switch" -> Some "auto-hide-tabs"
         | "wheel-tab-layout" | "translucent-wheel" -> Some "switcher-style"
         | "switcher-style" | "group-windows-in-the-switcher" | "switcher-shortcuts" -> Some "use-windowtabs-for-alt-tab"
+        | "focusMaskOpacity" -> Some "focus-background"
         | "freehandSimilarity" | "hotCornerDelay" -> Some "add-gesture"
         | _ -> None
     let toggleKey id = match (find id).binding with Toggle(key,_,_) -> key | _ -> invalidArg "id" "Not a toggle"
@@ -241,7 +254,7 @@ module SettingsCatalog =
     let appRulePathKeys = ["includedPaths";"excludedPaths";"autoGroupingPaths"]
     let appGroupingMatchTypes = [-1]
     let appGroupingMatchDefault = -1
-    let appRuleKeys = appRulePathKeys @ ["disabledNumberShortcutPaths";"enabledNumberShortcutPaths";"disabledShortcutPaths";"appTabColors";"tabTitleColors";"appTabPositions";"appGroupingRules";"appGroupingTargets";"mouseGestures";"mouseTriggers";"globalGestureOrder";"customCommands"]
+    let appRuleKeys = appRulePathKeys @ ["disabledNumberShortcutPaths";"enabledNumberShortcutPaths";"disabledShortcutPaths";"appTabColors";"tabTitleColors";"appTabPositions";"appGroupingRules";"appGroupingTargets";"mouseGestures";"mouseTriggers";"globalGestureOrder";"customCommands";"windowTags";"windowTagBindings"]
     let workspaceKeys = ["workspaces";"workspaceSchemaVersion";"workspaceRecovery";"session";"groupTemplates"]
     /// The settings a reset leaves: fresh-install toggles, the version (so the next start does
     /// not take the reset for an upgrade) and, unless cleared, app rules and saved workspaces.

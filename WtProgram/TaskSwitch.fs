@@ -365,7 +365,7 @@ module SwitcherArea =
 
 /// The vertical switcher: windows listed by title. When more than fit in most of the screen's
 /// height, they fill further columns side by side (column by column), so all stay in view.
-type TaskSwitchListControl(windows:List2<TaskWindowItem>, ?workArea:Rectangle) =
+type TaskSwitchListControl(windows:List2<TaskWindowItem>, ?workArea:Rectangle, ?tagBar:SwitchTagBar) =
     let rowHeight = 52
     let area = SwitcherArea.resolve workArea
     // The form's padding on each side.
@@ -376,6 +376,8 @@ type TaskSwitchListControl(windows:List2<TaskWindowItem>, ?workArea:Rectangle) =
         | true,item -> item
         | _ ->
             let item = TaskWindowItems.create window
+            let (TaskWindowItem(hwnd,_)) = window
+            item.Tag <- hwnd
             cache.Add(window,item)
             item
     let mutable items = windows.list |> List.map itemFor |> Array.ofList
@@ -427,6 +429,15 @@ type TaskSwitchListControl(windows:List2<TaskWindowItem>, ?workArea:Rectangle) =
                     indexIn column e.Location |> Option.iter(fun index ->
                         let _,row = place index
                         if not (obj.ReferenceEquals(list.SelectedItem,list.Roots.[row])) then hovered.Trigger(index)))
+            tagBar |> Option.iter(fun bar ->
+                list.PaintIconMargin <- Some(fun g box item active ->
+                    TagDot.besideIcon g box (Dpi.scale 5) active (bar.Dots(unbox<IntPtr> item.Tag)))
+                bar.DotsChanged.Add(fun () -> list.Invalidate())
+                list.MouseDown.Add(fun e -> if e.Button=MouseButtons.Right then bar.Hold())
+                list.MouseClick.Add(fun e ->
+                    if e.Button=MouseButtons.Right then
+                        list.ItemAt e.Location |> Option.iter(fun item ->
+                            bar.Context(list.FindForm(),list.PointToScreen e.Location,unbox<IntPtr> item.Tag,None))))
             list.MouseClick.Add(fun e -> if e.Button=MouseButtons.Left then indexIn column e.Location |> Option.iter clicked.Trigger)
     do control.Disposed.Add(fun _ -> transition.Stop(); ImgHelper.disposeItems cache.Values)
     member internal _.ChangeScope entering = transition.Start(control,entering)
@@ -652,25 +663,11 @@ module private SwitchSearchField =
                 popup.Hide()
                 popup.Dispose()
 
-module private SwitchGroupIndicator =
-    let size() = Dpi.scale 18
-    let draw (g:Graphics) right top height =
-        let side = size()
-        let state = g.Save()
-        try
-            g.SmoothingMode <- Drawing2D.SmoothingMode.AntiAlias
-            g.TranslateTransform(float32 (right-side),float32 (top+(height-side)/2))
-            g.ScaleTransform(float32 side/16.0f,float32 side/16.0f)
-            use pen = new Pen((SettingsColors.current()).muted,1.1f)
-            use outline = SettingsShapes.rounded (RectangleF(1.5f,2.5f,13.0f,11.0f)) 2.0f
-            g.DrawPath(pen,outline)
-            g.DrawLine(pen,1.5f,6.5f,14.5f,6.5f)
-            g.DrawLine(pen,8.0f,2.5f,8.0f,6.5f)
-        finally
-            g.Restore(state)
+/// The list owns its rows and the containing form owns the scope controls.
 
-type TaskSwitchForm(control:ITaskSwitchListControl, ?search:unit -> unit, ?workArea:Rectangle, ?frosted:bool) =
+type TaskSwitchForm(control:ITaskSwitchListControl, ?search:unit -> unit, ?workArea:Rectangle, ?frosted:bool, ?tagBar:SwitchTagBar) =
     let background = SwitchPanelBackground(defaultArg frosted false)
+    let hasScope() = tagBar |> Option.exists(fun bar -> bar.HasScope)
     let area = SwitcherArea.resolve workArea
     let mutable shadow : TaskSwitchShadow option = None
     let mutable startInput : (string -> unit) -> (KeyEventArgs -> unit) -> (unit -> unit) = fun _ _ -> ignore
@@ -698,7 +695,7 @@ type TaskSwitchForm(control:ITaskSwitchListControl, ?search:unit -> unit, ?workA
         let padding = Dpi.scale 12
         // Tall enough for every window, so each is one glance away; only more windows than
         // most of the screen can hold scroll.
-        let height = max (Dpi.scale 120) (control.contentHeight+padding*2)
+        let height = max (Dpi.scale 120) (control.contentHeight+padding*2+(if hasScope() then Dpi.scale 24 else 0))
         let formSize = Size(min (control.contentWidth+padding*2) (area.Width-Dpi.scale 32),min height (area.Height*85/100))
         f.AutoScaleMode <- AutoScaleMode.None
         // The list reserves a scroll bar column. Let it occupy the right padding.
@@ -734,11 +731,14 @@ type TaskSwitchForm(control:ITaskSwitchListControl, ?search:unit -> unit, ?workA
             { new Label() with
                 override this.OnPaint(e) =
                     base.OnPaint(e)
-                    SwitchGroupIndicator.draw e.Graphics (this.ClientSize.Width-Dpi.scale 12) 0 this.ClientSize.Height }
-        indicator.AccessibleName <- tr Strings.SwitchScope.group
-        indicator.AccessibleRole <- AccessibleRole.Graphic
+                    if groupScope then SwitchGroupIndicator.draw e.Graphics (this.ClientSize.Width-Dpi.scale 12) 0 this.ClientSize.Height
+                    tagBar |> Option.iter(fun bar ->
+                        if bar.HasScope then bar.Draw(e.Graphics,Rectangle(0,0,this.Width-Dpi.scale 12,this.Height))) }
         indicator.BackColor <- Color.Transparent
-        indicator.Dock <- DockStyle.Bottom
+        tagBar |> Option.iter(fun bar ->
+            indicator.MouseMove.Add(fun e -> indicator.Cursor <- if bar.Hit e.Location then Cursors.Hand else Cursors.Default)
+            indicator.MouseDown.Add(fun e -> if bar.Hit e.Location then bar.Hold())
+            indicator.MouseClick.Add(fun e -> if e.Button=MouseButtons.Left && bar.Hit e.Location then bar.Open indicator))
         indicator.Height <- Dpi.scale 24
         indicator.Visible <- false
         form.Controls.Add indicator
@@ -784,7 +784,7 @@ type TaskSwitchForm(control:ITaskSwitchListControl, ?search:unit -> unit, ?workA
     let resize() =
         if not searching then
             let limit = area.Height*85/100
-            let height = min limit (max (Dpi.scale 120) (control.contentHeight+Dpi.scale 24+(if groupScope then Dpi.scale 24 else 0)))
+            let height = min limit (max (Dpi.scale 120) (control.contentHeight+Dpi.scale 24+(if groupScope || hasScope() then Dpi.scale 24 else 0)))
             let target = Rectangle(form.Left,area.Top+(area.Height-height)/2,form.Width,height)
             if target<>resizeTo || (not resizeTimer.Enabled && form.Bounds<>target) then
                 resizeTimer.Stop()
@@ -837,7 +837,12 @@ type TaskSwitchForm(control:ITaskSwitchListControl, ?search:unit -> unit, ?workA
             | :? TaskSwitchListControl as list when groupScope<>enabled -> list.ChangeScope enabled
             | _ -> ()
             groupScope <- enabled
-            scopeIndicator.Visible <- enabled
+            let header = tagBar |> Option.filter(fun bar -> bar.HasScope)
+            scopeIndicator.AccessibleName <- header |> Option.map(fun bar -> bar.Caption) |> Option.defaultValue (tr Strings.SwitchScope.group)
+            scopeIndicator.AccessibleRole <- if header.IsSome then AccessibleRole.PushButton else AccessibleRole.Graphic
+            scopeIndicator.Dock <- if header.IsSome then DockStyle.Top else DockStyle.Bottom
+            scopeIndicator.Visible <- enabled || header.IsSome
+            scopeIndicator.Invalidate()
             resize()
         member _.beginSearch(changed,keys) =
             stopTransition()
@@ -1327,7 +1332,7 @@ type private CardPointer =
     | Dragging of CardPress * MagicCardPlay.Drag
     | Returning of MagicCardPlay.Drag * Point * float
 
-type TaskSwitchIconView(windows:List2<TaskWindowItem>, ?workArea:Rectangle, ?search:unit -> unit, ?magic:bool, ?highlight:(string -> string -> (int*int) list), ?frosted:bool) =
+type TaskSwitchIconView(windows:List2<TaskWindowItem>, ?workArea:Rectangle, ?search:unit -> unit, ?magic:bool, ?highlight:(string -> string -> (int*int) list), ?frosted:bool, ?tagBar:SwitchTagBar) =
     let background = SwitchPanelBackground(defaultArg frosted false && not (defaultArg magic false))
     let highlight = defaultArg highlight (fun _ _ -> [])
     let mutable query = ""
@@ -1347,6 +1352,14 @@ type TaskSwitchIconView(windows:List2<TaskWindowItem>, ?workArea:Rectangle, ?sea
     let mutable lastCards : struct(float32 * float32 * float32 * bool * Bitmap) array = [||]
     let mutable lastActiveTier = -1
     let mutable lastExpanding = false
+    let discardSprite index =
+        match sprites.TryGetValue index with
+        | true,sprite ->
+            paired.Remove(index:int) |> ignore
+            disposeSprite sprite
+            sprites.Remove index |> ignore
+            lastCanvas <- null
+        | _ -> ()
     let clearSprites() =
         deferred <- false
         lastCanvas <- null
@@ -1432,7 +1445,8 @@ type TaskSwitchIconView(windows:List2<TaskWindowItem>, ?workArea:Rectangle, ?sea
     let magicWidth count = min (area.Width*9/10) (max (Dpi.scale 360) (count*cell+max 0 (count-1)*gap+padding*2))
     let mutable width = if magic then magicWidth items.Length else max (Dpi.scale 360) (columns*cell+(columns-1)*gap+padding*2)
     let mutable searchFieldHeight = 0
-    let gridTop = padding
+    let topInset() = padding+(if (tagBar |> Option.exists(fun bar -> bar.HasScope)) && not magic then Dpi.scale 22 else 0)
+    let mutable gridTop = topInset()
     let mutable rows = if magic then 1 else max 1 ((items.Length+columns-1)/columns)
     let mutable height = gridTop+rows*cardHeight+(rows-1)*gap+titleHeight+padding/2+(if magic then Dpi.scale 100 else 0)
     let singleHeight = height
@@ -1448,6 +1462,10 @@ type TaskSwitchIconView(windows:List2<TaskWindowItem>, ?workArea:Rectangle, ?sea
     let caretInterval = MagicSearchCaret.GetCaretBlinkTime()
     let titleFont = SettingsUi.font (SettingsUi.defaultFamily()) 11.0f FontStyle.Regular
     let mutable selected = 0
+    let drawDots g bounds index =
+        tagBar |> Option.iter(fun bar ->
+            let (TaskWindowItem(hwnd,_)) = sourceWindows.[index]
+            TagDot.besideIcon g bounds (Dpi.scale (if magic then 4 else 5)) (index=selected) (bar.Dots hwnd))
     let mutable closed = false
     let mutable shadow : TaskSwitchShadow option = None
     let mutable pointer = Idle
@@ -1700,6 +1718,7 @@ type TaskSwitchIconView(windows:List2<TaskWindowItem>, ?workArea:Rectangle, ?sea
     let drawLabels (cg:Graphics) index =
         let title,titleRuns,_ = items.[index]
         let icon = cardIconBounds index
+        drawDots cg icon index
         iconFor sourceWindows.[index] |> Option.iter(fun picture ->
             cg.InterpolationMode <- Drawing2D.InterpolationMode.HighQualityBicubic
             cg.DrawImage(picture,icon))
@@ -1972,12 +1991,7 @@ type TaskSwitchIconView(windows:List2<TaskWindowItem>, ?workArea:Rectangle, ?sea
                 for i in 0..sourceWindows.Length-1 do
                     let (TaskWindowItem(window,_)) = sourceWindows.[i]
                     if window=hwnd then
-                        match sprites.TryGetValue i with
-                        | true,sprite ->
-                            paired.Remove(i) |> ignore
-                            disposeSprite sprite
-                            sprites.Remove i |> ignore
-                        | _ -> ()
+                        discardSprite i
                         changed <- true
             requestCaptures()
             let nextCaret = caretInterval=0u || caretInterval=UInt32.MaxValue || (caretClock.ElapsedMilliseconds/int64 caretInterval)%2L=0L
@@ -2197,6 +2211,7 @@ type TaskSwitchIconView(windows:List2<TaskWindowItem>, ?workArea:Rectangle, ?sea
                     use highlight = new SolidBrush(fill)
                     g.FillPath(highlight,shape)
                 let iconBounds = Rectangle(bounds.X+(cell-iconSize)/2,bounds.Y+(bounds.Height-iconSize)/2,iconSize,iconSize)
+                drawDots g iconBounds index
                 match icon with
                 | Some image -> g.DrawImage(image,iconBounds)
                 | None ->
@@ -2217,8 +2232,26 @@ type TaskSwitchIconView(windows:List2<TaskWindowItem>, ?workArea:Rectangle, ?sea
                                         (if highContrast then SystemColors.WindowText else p.text),p)
         if groupScope && not magic then
             SwitchGroupIndicator.draw g (width-padding) (height-padding/2-titleHeight) titleHeight
+        // Leave the raised card's glow clear when the opening animation finishes.
+        tagBar |> Option.iter(fun bar ->
+            if not bar.HasScope || (magic && searchFieldHeight>0) then bar.ClearBounds()
+            else bar.Draw(g,Rectangle(padding,Dpi.scale 10,width-2*padding,Dpi.scale 22)))
         bitmap
     member private this.wirePointer() =
+        tagBar |> Option.iter(fun bar ->
+            bar.DotsChanged.Add(fun () ->
+                clearSprites()
+                if not closed then this.present())
+            form.MouseMove.Add(fun e -> form.Cursor <- if bar.Hit e.Location then Cursors.Hand else Cursors.Default)
+            form.MouseDown.Add(fun e ->
+                if bar.Hit e.Location || (e.Button=MouseButtons.Right && this.IndexAt(e.Location).IsSome) then bar.Hold())
+            form.MouseClick.Add(fun e ->
+                if e.Button=MouseButtons.Left && bar.Hit e.Location then bar.Open form
+                elif e.Button=MouseButtons.Right && not this.PointerHeld then
+                    this.FlushSearch()
+                    this.IndexAt(e.Location) |> Option.iter(fun index ->
+                        let (TaskWindowItem(hwnd,_)) = sourceWindows.[index]
+                        bar.Context(form,form.PointToScreen e.Location,hwnd,None))))
         // The pointer may already rest over an icon when Alt+Tab opens; only moving it chooses.
         let mutable start = Cursor.Position
         form.Shown.Add(fun _ -> start <- Cursor.Position)
@@ -2264,7 +2297,7 @@ type TaskSwitchIconView(windows:List2<TaskWindowItem>, ?workArea:Rectangle, ?sea
             | _ -> ()
         if magic then
             form.MouseDown.Add(fun e ->
-                if e.Button=MouseButtons.Left && not closed then
+                if e.Button=MouseButtons.Left && not closed && not (tagBar |> Option.exists(fun bar -> bar.Hit e.Location)) then
                     if pointer<>Idle then restore()
                     this.FlushSearch()
                     this.IndexAt(e.Location) |> Option.iter(fun index ->
@@ -2296,10 +2329,11 @@ type TaskSwitchIconView(windows:List2<TaskWindowItem>, ?workArea:Rectangle, ?sea
                     closed
         else
             form.MouseClick.Add(fun e ->
-                if e.Button=MouseButtons.Left then this.IndexAt(e.Location) |> Option.iter clicked.Trigger)
+                if e.Button=MouseButtons.Left && not closed && not (tagBar |> Option.exists(fun bar -> bar.Hit e.Location)) then
+                    this.IndexAt(e.Location) |> Option.iter clicked.Trigger)
         form.MouseMove.Add(fun e ->
             if this.PointerHeld then move e.Location
-            elif pointer=Idle && Cursor.Position<>start then
+            elif pointer=Idle && Cursor.Position<>start && not (tagBar |> Option.exists(fun bar -> bar.Busy)) then
                 if magic then start <- Cursor.Position
                 let hit = this.IndexAt(e.Location)
                 hit |> Option.iter(fun index -> if index<>selected then hovered.Trigger(index))
@@ -2450,6 +2484,7 @@ type TaskSwitchIconView(windows:List2<TaskWindowItem>, ?workArea:Rectangle, ?sea
                     if searchFieldHeight>0 then
                         for header in form.Controls do header.Left <- (width-header.Width)/2
             if searchFieldHeight=0 && not magic then
+                gridTop <- topInset()
                 let maxColumns = max 1 ((area.Width*9/10-padding*2+gap)/(cell+gap))
                 columns <- max 1 (min items.Length maxColumns)
                 width <- max (Dpi.scale 360) (columns*cell+(columns-1)*gap+padding*2)
@@ -2521,6 +2556,11 @@ type TaskSwitchIconView(windows:List2<TaskWindowItem>, ?workArea:Rectangle, ?sea
             for icon in cache.Values do icon |> Option.iter(fun image -> image.Dispose())
         member this.select index =
             if magic && index<>selected then
+                tagBar |> Option.iter(fun bar ->
+                    for i in [selected;index] do
+                        if i>=0 && i<sourceWindows.Length then
+                            let (TaskWindowItem(hwnd,_)) = sourceWindows.[i]
+                            if not (bar.Dots hwnd).IsEmpty then discardSprite i)
                 resetPointer()
                 targetTilt <- PointF.Empty
                 tilt <- PointF.Empty
@@ -2551,7 +2591,7 @@ type TaskSwitchIconView(windows:List2<TaskWindowItem>, ?workArea:Rectangle, ?sea
 
 /// Keep the application ring in place when the keyboard starts cycling its tabs.
 type TaskSwitchWheelView(windows:List2<TaskWindowItem>, ?workArea:Rectangle, ?groupWindows:IntPtr -> TaskWindowItem list,
-                         ?translucent:bool, ?cards:bool, ?mouseAnchor:Point, ?pointerPosition:unit -> Point, ?highlight:string -> string -> (int*int) list) as this =
+                         ?translucent:bool, ?cards:bool, ?mouseAnchor:Point, ?pointerPosition:unit -> Point, ?highlight:string -> string -> (int*int) list, ?tagBar:SwitchTagBar) as this =
     let highlightName = defaultArg highlight (fun _ _ -> [])
     let mutable queryText = ""
     let pointerPosition = defaultArg pointerPosition (fun () -> Cursor.Position)
@@ -2578,9 +2618,10 @@ type TaskSwitchWheelView(windows:List2<TaskWindowItem>, ?workArea:Rectangle, ?gr
     let mutable closeMenu : ThemedContextMenu option = None
     // ThemedContextMenu closes before its timer runs the selected command.
     let mutable closeQueued = false
-    let menuBusy() = closeMenu.IsSome || closeQueued
+    let menuBusy() = closeMenu.IsSome || closeQueued || (tagBar |> Option.exists(fun bar -> bar.Busy))
     let appHovered = Event<int>()
     let holdRequested = Event<unit>()
+    let mutable observePointer = ignore<Point>
     let outsidePressed = Event<unit>()
     let mutable shortcutsEnabled = true
     let mutable pointerSelection = false
@@ -2822,12 +2863,27 @@ type TaskSwitchWheelView(windows:List2<TaskWindowItem>, ?workArea:Rectangle, ?gr
               inFan=inFan(); tabFocus=focus; previousMember=previousMember
               icon=(fun i -> icon icons.[i].window); hints=hints; memberTitle=(fun i -> title (fst tabs.[i]))
               memberIcon=(fun i -> icon (TaskWindowItem(fst tabs.[i],None)))
+              dots=(fun memberRow i ->
+                  match tagBar with
+                  | None -> []
+                  | Some bar ->
+                      if memberRow then bar.Dots(fst tabs.[i])
+                      else
+                          let (TaskWindowItem(app,_)) = icons.[i].window
+                          bar.Dots app)
               layerShortcut=shortcutsEnabled && (inGroup || fan.Length>0) && not (Array.exists ((<>) "") hints)
               name=app; title=caption; highlights=marks
               nameHighlights=(if filtering then highlightName queryText app else []) }
         if inGroup && not searching && not (inFan()) then
             let side = SwitchGroupIndicator.size()
             SwitchGroupIndicator.draw g ((layout.width+side)/2) (layout.size/2-int(layout.hub*layout.scale*0.9)) side
+        tagBar |> Option.iter(fun bar ->
+            if not bar.HasScope || searching || inGroup then bar.ClearBounds()
+            else
+                let radius = int(layout.hub*layout.scale)
+                let width = radius*3/2
+                let bounds = Rectangle((layout.width-width)/2,layout.size/2-radius*3/4,width,min (Dpi.scale 22) (radius/3))
+                bar.Draw(g,bounds))
         g.Restore(state)
         if searching then
             g.SmoothingMode <- Drawing2D.SmoothingMode.AntiAlias
@@ -3062,12 +3118,15 @@ type TaskSwitchWheelView(windows:List2<TaskWindowItem>, ?workArea:Rectangle, ?gr
             let execute() =
                 try close()
                 finally closeQueued <- false
-            let item = CmiRegular({text=label; image=None; flags=List2(); click=execute})
-            let menu = new ThemedContextMenu(List2([item]),fun () -> closeMenu <- None)
-            menu.ItemClicked.Add(fun _ -> closeQueued <- true)
-            closeMenu <- Some menu
             let at = form.PointToScreen point
-            menu.Show(form.Handle,at.X,at.Y)
+            match tagBar with
+            | Some bar -> bar.Context(form,at,hwnd,Some(label,close))
+            | None ->
+                let item = CmiRegular({text=label; image=None; flags=List2(); click=execute})
+                let menu = new ThemedContextMenu(List2([item]),fun () -> closeMenu <- None)
+                menu.ItemClicked.Add(fun _ -> closeQueued <- true)
+                closeMenu <- Some menu
+                menu.Show(form.Handle,at.X,at.Y)
         | _ -> ()
     // SC_CLOSE is asynchronous and the application can refuse it.
     let checkClosed() =
@@ -3096,6 +3155,10 @@ type TaskSwitchWheelView(windows:List2<TaskWindowItem>, ?workArea:Rectangle, ?gr
         let handled =
             if code<0 || closed || menuBusy() then false else
             match int message with
+            | WindowMessages.WM_MOUSEMOVE ->
+                let pt = Marshal.PtrToStructure<MSLLHOOKSTRUCT>(data).pt
+                observePointer (Point(pt.X,pt.Y))
+                false
             | WindowMessages.WM_MOUSEWHEEL when rows.Length>0 ->
                 // A non-activating wheel may never receive WM_MOUSEWHEEL from Windows.
                 // Queue it exactly once, leaving transparent gaps and the editor alone.
@@ -3113,6 +3176,9 @@ type TaskSwitchWheelView(windows:List2<TaskWindowItem>, ?workArea:Rectangle, ?gr
         if handled then 1 else WinUserApi.CallNextHookEx(IntPtr.Zero,code,message,data))
     do
         resize()
+        tagBar |> Option.iter(fun bar ->
+            bar.DotsChanged.Add present
+            form.MouseMove.Add(fun e -> form.Cursor <- if bar.Hit e.Location then Cursors.Hand else Cursors.Default))
         animate.Tick.Add(fun _ -> present())
         caret.Tick.Add(fun _ -> caretVisible <- not caretVisible; present())
         crossing.Tick.Add(fun _ ->
@@ -3126,9 +3192,11 @@ type TaskSwitchWheelView(windows:List2<TaskWindowItem>, ?workArea:Rectangle, ?gr
             if not closed then checkPointer())
         form.MouseLeave.Add(fun _ -> crossing.Stop(); pending <- None)
         form.MouseDown.Add(fun e ->
-            if e.Button=MouseButtons.Right && (hit e.Location).IsSome then menuOpening.Trigger())
+            if (e.Button=MouseButtons.Right && (hit e.Location).IsSome) ||
+               (tagBar |> Option.exists(fun bar -> bar.Hit e.Location)) then menuOpening.Trigger())
         form.MouseClick.Add(fun e ->
-            if e.Button=MouseButtons.Right then showCloseMenu e.Location
+            if e.Button=MouseButtons.Left && (tagBar |> Option.exists(fun bar -> bar.Hit e.Location)) then tagBar.Value.Open form
+            elif e.Button=MouseButtons.Right then showCloseMenu e.Location
             elif e.Button=MouseButtons.Left && not (menuBusy()) then
                 match hit e.Location with
                 | Some(SwitchWheel.Icon index) when inFan() ->
@@ -3166,6 +3234,16 @@ type TaskSwitchWheelView(windows:List2<TaskWindowItem>, ?workArea:Rectangle, ?gr
         let bitmap = newFrame()
         paint bitmap 1.f (focusTarget()) true
         bitmap
+    member internal _.ReplaceApps items =
+        groups.Clear()
+        matchingTabs.Clear()
+        anchor <- None
+        searchAnchor <- None
+        searchParent <- None
+        filtering <- false
+        hints <- [||]
+        apps <- rowsOf items
+        searchGroups <- indexGroups()
     member internal _.Restore(items,index,parentIndex) = restore items index parentIndex
     member internal _.TabsClosed = tabsClosed.Publish
     /// Closing the foreground app transfers focus even if the pointer never left the wheel.
@@ -3249,6 +3327,7 @@ type TaskSwitchWheelView(windows:List2<TaskWindowItem>, ?workArea:Rectangle, ?gr
     member internal _.MenuOpening = menuOpening.Publish
     member internal _.MemberClicked = memberClicked.Publish
     member internal _.AppHovered = appHovered.Publish
+    member internal _.ObservePointer with set value = observePointer <- value
     member internal _.HoldRequested = holdRequested.Publish
     member internal _.ShortcutsEnabled with set value = shortcutsEnabled <- value
     member internal _.OutsidePressed = outsidePressed.Publish
@@ -3271,7 +3350,7 @@ type TaskSwitchWheelView(windows:List2<TaskWindowItem>, ?workArea:Rectangle, ?gr
     interface ITaskSwitchView with
         member _.showGroupScope enabled =
             inGroup <- enabled
-            form.AccessibleDescription <- if enabled then tr Strings.SwitchScope.group else null
+            if tagBar.IsNone then form.AccessibleDescription <- if enabled then tr Strings.SwitchScope.group else null
         member _.show() =
             form.Handle |> ignore
             if translucent && not SystemInformation.HighContrast then
@@ -3382,17 +3461,36 @@ type TaskSwitchAction(windows:List2<TaskWindowItem>, style:string, ?backward:boo
                       ?activate:IntPtr -> unit, ?search:unit -> (string -> SwitchSearchResult list),
                       ?groupWindows:IntPtr -> TaskWindowItem list, ?origin:IntPtr, ?workArea:Rectangle, ?startInGroup:bool,
                       ?scopeChanged:bool -> unit, ?highlight:(string -> string -> (int*int) list),
-                      ?shortcutsEnabled:bool, ?groupMembers:Set<IntPtr>, ?translucentWheel:bool, ?wheelCards:bool, ?mouseAnchor:Point) as this =
+                      ?shortcutsEnabled:bool, ?groupMembers:Set<IntPtr>, ?translucentWheel:bool, ?wheelCards:bool, ?mouseAnchor:Point,
+                      ?tag:WindowTag, ?tagBar:SwitchTagBar, ?pointerPosition:unit -> Point, ?browse:bool) as this =
     let origin = origin |> Option.defaultWith WinUserApi.GetForegroundWindow
     let area = workArea |> Option.defaultWith(fun () -> SwitcherArea.forWindow origin)
+    let tagBar =
+        match tagBar with
+        | Some _ -> tagBar
+        | None -> tag |> Option.map(fun t -> SwitchTagBar(None,Some t))
     let shortcutsEnabled = defaultArg shortcutsEnabled true
     // Ring focus belongs to this popup. Leave the other styles' remembered scope untouched.
+    let restricted() = tagBar |> Option.exists(fun bar -> bar.HasScope)
     let rememberScope = style<>"Wheel"
-    let startInGroup = rememberScope && defaultArg startInGroup false
-    let search = if shortcutsEnabled then search else None
-    let allWindows = windows
+    let startInGroup = rememberScope && not (restricted()) && defaultArg startInGroup false
+    // Restricted rows are flat. Neither A/G nor a search for a sibling
+    // should reintroduce the rest of a physical group.
     let wheelGroups = groupWindows
-    let groupWindows = if shortcutsEnabled then groupWindows else None
+    let allowedGroups() = if shortcutsEnabled && not (restricted()) then wheelGroups else None
+    let mutable groupWindows = allowedGroups()
+    let mutable groupMembers = groupMembers
+    let searchFor (items:List2<TaskWindowItem>) =
+        match shortcutsEnabled,search,restricted() with
+        | false,_,_ -> None
+        | true,Some load,true ->
+            Some(fun () ->
+                let allowed = items.list |> List.map(fun (TaskWindowItem(hwnd,_)) -> hwnd) |> Set.ofList
+                let find = load()
+                fun query -> find query |> List.filter(fun {window=TaskWindowItem(hwnd,_)} -> allowed.Contains hwnd))
+        | _ -> search
+    let mutable search = searchFor windows
+    let allWindows = windows
     let initialGroup =
         if startInGroup then
             groupWindows |> Option.map(fun load -> load origin) |> Option.filter(fun items -> items.Length>1)
@@ -3408,10 +3506,10 @@ type TaskSwitchAction(windows:List2<TaskWindowItem>, style:string, ?backward:boo
     let form : ITaskSwitchView =
         match view with
         | Some view -> view
-        | None when style="List" -> TaskSwitchForm(TaskSwitchListControl(windows,workArea=area),workArea=area,?search=requestSearch,?frosted=translucentWheel) :> ITaskSwitchView
+        | None when style="List" -> TaskSwitchForm(TaskSwitchListControl(windows,workArea=area,?tagBar=tagBar),workArea=area,?search=requestSearch,?frosted=translucentWheel,?tagBar=tagBar) :> ITaskSwitchView
         | None when style="Wheel" ->
-            TaskSwitchWheelView(allWindows,workArea=area,?mouseAnchor=mouseAnchor,?groupWindows=wheelGroups,?translucent=translucentWheel,?cards=wheelCards,?highlight=highlight) :> ITaskSwitchView
-        | None -> TaskSwitchIconView(windows,workArea=area,?search=requestSearch,magic=(style="Magic"),?highlight=highlight,?frosted=translucentWheel) :> ITaskSwitchView
+            TaskSwitchWheelView(allWindows,workArea=area,?mouseAnchor=mouseAnchor,?groupWindows=wheelGroups,?translucent=translucentWheel,?cards=wheelCards,?highlight=highlight,?tagBar=tagBar) :> ITaskSwitchView
+        | None -> TaskSwitchIconView(windows,workArea=area,?search=requestSearch,magic=(style="Magic"),?highlight=highlight,?frosted=translucentWheel,?tagBar=tagBar) :> ITaskSwitchView
     let endedEvent = Event<_>()
     let mutable finished = false
 
@@ -3419,7 +3517,16 @@ type TaskSwitchAction(windows:List2<TaskWindowItem>, style:string, ?backward:boo
     let mutable labels : string array = [||]
     let mutable alphabet = ""
     let mutable prefix = ""
-    let mutable stayOpen = mouseAnchor.IsSome
+    let mutable stayOpen = mouseAnchor.IsSome || defaultArg browse false
+    let pointer = defaultArg pointerPosition (fun () -> Cursor.Position)
+    let startPoint = pointer()
+    let threshold = Dpi.scaleAt (Dpi.forPoint (area.Left+area.Width/2) (area.Top+area.Height/2)) 5
+    let mutable mouseMoved = false
+    let mouseBrowse = Event<unit>()
+    let observePointer (point:Point) =
+        if not mouseMoved && not searching && labels.Length=0 &&
+           (abs(point.X-startPoint.X)>=threshold || abs(point.Y-startPoint.Y)>=threshold) then
+            mouseMoved <- true
     let mutable popupChord = false
     let mutable altReleasedDuringDrag = false
     let mutable cancelledDrag = false
@@ -3459,7 +3566,7 @@ type TaskSwitchAction(windows:List2<TaskWindowItem>, style:string, ?backward:boo
     let wheelMenuBusy() =
         match form with
         | :? TaskSwitchWheelView as wheel -> wheel.MenuBusy
-        | _ -> false
+        | _ -> tagBar |> Option.exists(fun bar -> bar.Busy)
     let rowsOf (items:List2<TaskWindowItem>) =
         items.list |> List.map(fun (TaskWindowItem(hwnd,_) as item) ->
             {window=item; title=os.windowFromHwnd(hwnd).text; highlights=[]})
@@ -3469,10 +3576,13 @@ type TaskSwitchAction(windows:List2<TaskWindowItem>, style:string, ?backward:boo
         match form with
         | :? TaskSwitchIconView as cards -> cards.ReplaceSelected(rowsOf items,index)
         | :? TaskSwitchWheelView as wheel -> wheel.Restore(items,index,parent |> Option.map snd)
-        | _ -> form.replaceRows (rowsOf items); form.select index
+        | _ ->
+            form.replaceRows (rowsOf items)
+            if not items.isEmpty then form.select index
     let mutable matches : SwitchSearchResult[] = [||]
     // The wheel pages its own icons and needs all matches to filter the outer tabs.
-    let pageSize = if form :? TaskSwitchWheelView then Int32.MaxValue else max 1 windows.length
+    let pageCapacity() = if form :? TaskSwitchWheelView then Int32.MaxValue else max 1 windows.length
+    let mutable pageSize = pageCapacity()
     let mutable pageStart = 0
     let count() = if searching then matches.Length else windows.length
     // Changing rows or selection releases mouse capture. Keep the grabbed
@@ -3526,11 +3636,16 @@ type TaskSwitchAction(windows:List2<TaskWindowItem>, style:string, ?backward:boo
         | :? TaskSwitchWheelView as wheel -> wheel.ShortcutsEnabled <- shortcutsEnabled
         | _ -> ()
         form.showGroupScope initialGroup.IsSome
+        tagBar |> Option.iter(fun bar -> form.inputControl.AccessibleDescription <- bar.Caption)
         if windows.length > 0 then
-            // The opening chord already advances the choice, before either view paints.
-            if initialGroup.IsSome then
-                switchIndex.set(windows.list |> List.tryFindIndex(fun (TaskWindowItem(hwnd,_)) -> hwnd=origin) |> Option.defaultValue 0)
-            doSwitch (defaultArg backward false)
+            // From outside a tag the first window is already the most recent target.
+            let reverse = defaultArg backward false
+            if initialGroup.IsSome || restricted() then
+                match windows.list |> List.tryFindIndex(fun (TaskWindowItem(hwnd,_)) -> hwnd=origin) with
+                | Some index -> switchIndex.set index; doSwitch reverse
+                | None when restricted() -> setIndex (if reverse then windows.length-1 else 0)
+                | None -> doSwitch reverse
+            else doSwitch reverse
         form.show()
         
         // Clicking another column moves focus inside the switcher; only another window taking
@@ -3557,29 +3672,43 @@ type TaskSwitchAction(windows:List2<TaskWindowItem>, style:string, ?backward:boo
 
         // Non-activating popups receive no Deactivate when the user clicks
         // their original window. The wheel already checks its transparent gaps.
-        if stayOpen && not (form :? TaskSwitchWheelView) then
-            let host = form.inputControl.FindForm()
-            let proc = HOOKPROC(fun code message data ->
-                if code>=0 && not finished then
-                    match int message with
-                    | WindowMessages.WM_LBUTTONDOWN | WindowMessages.WM_RBUTTONDOWN
-                    | WindowMessages.WM_MBUTTONDOWN | WindowMessages.WM_XBUTTONDOWN ->
-                        let pt = Marshal.PtrToStructure<MSLLHOOKSTRUCT>(data).pt
-                        let point = Point(pt.X,pt.Y)
-                        let outside =
-                            if style="Magic" then
-                                not (SwitcherArea.ownsWindow host.Handle (WinUserApi.WindowFromPoint pt))
-                            else
-                                match host with
-                                | :? TaskSwitchPopup as popup -> not (popup.OwnsPoint point)
-                                | _ -> not (host.Bounds.Contains point)
-                        if outside then host.BeginInvoke(Action(fun () -> this.switchEnd(true))) |> ignore
-                    | _ -> ()
-                WinUserApi.CallNextHookEx(IntPtr.Zero,code,message,data))
-            let handle = WinUserApi.SetWindowsHookEx(WindowHookTypes.WH_MOUSE_LL,proc,IntPtr.Zero,0)
-            endedEvent.Publish.Add(fun () ->
-                if handle<>IntPtr.Zero then WinUserApi.UnhookWindowsHookEx(handle) |> ignore
-                GC.KeepAlive(proc))
+        let mutable installed = false
+        let watchOutside() =
+            if not installed && not (form :? TaskSwitchWheelView) then
+                installed <- true
+                let host = form.inputControl.FindForm()
+                let proc = HOOKPROC(fun code message data ->
+                    if code>=0 && not finished && not (wheelMenuBusy()) then
+                        match int message with
+                        | WindowMessages.WM_MOUSEMOVE when not mouseMoved ->
+                            let pt = Marshal.PtrToStructure<MSLLHOOKSTRUCT>(data).pt
+                            observePointer (Point(pt.X,pt.Y))
+                        | WindowMessages.WM_LBUTTONDOWN | WindowMessages.WM_RBUTTONDOWN
+                        | WindowMessages.WM_MBUTTONDOWN | WindowMessages.WM_XBUTTONDOWN ->
+                            let pt = Marshal.PtrToStructure<MSLLHOOKSTRUCT>(data).pt
+                            let point = Point(pt.X,pt.Y)
+                            let outside =
+                                if style="Magic" then
+                                    not (SwitcherArea.ownsWindow host.Handle (WinUserApi.WindowFromPoint pt))
+                                else
+                                    match host with
+                                    | :? TaskSwitchPopup as popup -> not (popup.OwnsPoint point)
+                                    | _ -> not (host.Bounds.Contains point)
+                            if outside then host.BeginInvoke(Action(fun () -> this.switchEnd(true))) |> ignore
+                        | _ -> ()
+                    WinUserApi.CallNextHookEx(IntPtr.Zero,code,message,data))
+                let handle = WinUserApi.SetWindowsHookEx(WindowHookTypes.WH_MOUSE_LL,proc,IntPtr.Zero,0)
+                endedEvent.Publish.Add(fun () ->
+                    if handle<>IntPtr.Zero then WinUserApi.UnhookWindowsHookEx(handle) |> ignore
+                    GC.KeepAlive(proc))
+        if view.IsNone || stayOpen then watchOutside()
+        tagBar |> Option.iter(fun bar ->
+            bar.Opening.Add(fun () ->
+                if not finished then
+                    stayOpen <- true
+                    popupChord <- false
+                    watchOutside()
+                    publishKeys()))
 
         form.hovered.Add(fun index -> if not finished then setIndex (pageStart+index))
         form.clicked.Add <| fun index ->
@@ -3637,6 +3766,7 @@ type TaskSwitchAction(windows:List2<TaskWindowItem>, style:string, ?backward:boo
                         refreshSearch (wheel.RefreshSearch(parent |> Option.map snd))
                     else restoreRows windows next)
             wheel.MemberClicked.Add(fun () -> this.switchEnd(false))
+            wheel.ObservePointer <- observePointer
             wheel.HoldRequested.Add(fun () -> this.holdOpen())
             wheel.OutsidePressed.Add(fun () -> this.switchEnd(true))
             wheel.AppHovered.Add(fun index ->
@@ -3767,12 +3897,45 @@ type TaskSwitchAction(windows:List2<TaskWindowItem>, style:string, ?backward:boo
 
     member this.switchNext() = if not finished then doSwitch true
     member this.switchPrev() = if not finished then doSwitch false
+    /// The menu, window, keyboard hook and held keys survive a scope change.
+    member internal _.RefreshScope(items:List2<TaskWindowItem>,members:Set<IntPtr>) =
+        if not finished then
+            let previous = if count()>0 && switchIndex.value<count() then Some(targetHwnd()) else None
+            let index = items.list |> List.tryFindIndex(fun (TaskWindowItem(hwnd,_)) -> Some hwnd=previous) |> Option.defaultValue 0
+            if searching then
+                searching <- false
+                refreshSearch <- ignore
+                matches <- [||]
+                form.endSearch()
+            labels <- [||]
+            prefix <- ""
+            stayOpen <- true
+            popupChord <- false
+            parent <- None
+            groupMembers <- Some members
+            groupWindows <- allowedGroups()
+            windows <- items
+            search <- searchFor items
+            pageStart <- 0
+            pageSize <- pageCapacity()
+            form.showGroupScope false
+            tagBar |> Option.iter(fun bar -> form.inputControl.AccessibleDescription <- bar.Caption)
+            match form with
+            | :? TaskSwitchWheelView as wheel -> wheel.ReplaceApps items
+            | _ -> ()
+            restoreRows items index
+
+    member internal _.TagBar = tagBar
+    member internal _.TagMenuOpen = tagBar |> Option.exists(fun bar -> bar.MenuOpen)
+    member internal _.EditingTag = tagBar |> Option.exists(fun bar -> bar.Editing)
+    member internal _.TagMenuKey key = tagBar |> Option.iter(fun bar -> bar.MenuKey key)
     member this.switchEnd(cancel:bool) =
         // Switching away makes the panel lose focus, which asks to end again: once is enough.
         if not finished then
             if DebugLog.enabled then
                 DebugLog.writef "Switcher end style=%s cancel=%b searching=%b altHeld=%b" style cancel searching (Win32Helper.IsKeyPressed VirtualKeyCodes.VK_MENU)
             finished <- true
+            tagBar |> Option.iter(fun bar -> bar.Close())
             let target =
                 if cancel.not && count()>0 then Some(targetHwnd())
                 else None
@@ -3830,6 +3993,7 @@ type TaskSwitchAction(windows:List2<TaskWindowItem>, style:string, ?backward:boo
         if shortcutsEnabled && not finished && not searching && labels.Length=0 then
             stayOpen <- true
             publishKeys()
+    member internal _.MouseBrowse = mouseBrowse.Publish
     member _.releaseAlt() =
         let held = cardHeld()
         let commitSearch = searching && popupChord && navigationCount()>0
@@ -3852,7 +4016,12 @@ type TaskSwitchAction(windows:List2<TaskWindowItem>, style:string, ?backward:boo
             match form with
             | :? TaskSwitchWheelView as wheel when shortcutsEnabled -> wheel.CheckPointer()
             | _ -> ()
-            if not stayOpen then this.switchEnd(false)
+            observePointer (pointer())
+            if mouseMoved then
+                stayOpen <- true
+                publishKeys()
+                mouseBrowse.Trigger()
+            elif not stayOpen then this.switchEnd(false)
     member this.RecoverSearch() =
         popupChord <- false
         if searching && not (Win32Helper.IsKeyPressed VirtualKeyCodes.VK_MENU) then this.releaseAlt()
@@ -3921,6 +4090,7 @@ type TaskSwitchAction(windows:List2<TaskWindowItem>, style:string, ?backward:boo
 
     member internal _.escape() =
         match form with
+        | _ when this.TagMenuOpen -> this.TagMenuKey Keys.Escape
         | :? TaskSwitchWheelView as wheel when wheel.CloseMenu.IsSome -> wheel.CloseMenu.Value.Close()
         | :? TaskSwitchIconView as cards when cards.PointerHeld -> this.switchEnd(true)
         | _ when searching -> this.leaveSearch()
@@ -4005,8 +4175,8 @@ module SwitchModifiers =
 
 /// Decide ownership immediately but draw, query groups and activate on the UI queue.
 /// A fast hint can arrive before the queued F has drawn the labels.
-type SwitchShortcutKeys(switcher:TaskSwitchAction, hintKeys:unit -> string, queue:SwitchInputQueue) =
-    let held = KeyGestureSources()
+type SwitchShortcutKeys(switcher:TaskSwitchAction, hintKeys:unit -> string, queue:SwitchInputQueue, ?heldKeys:KeyGestureSources) =
+    let held = heldKeys |> Option.defaultWith KeyGestureSources
     let mutable ended = false
     // Only the most recent prediction can be retired by its UI completion.
     let mutable pending : (SwitchKeyMode * bool option) option = None
@@ -4026,7 +4196,14 @@ type SwitchShortcutKeys(switcher:TaskSwitchAction, hintKeys:unit -> string, queu
             schedule next (fun () -> if not (switcher.HandleCardKey key) then work())
         let enqueue mode work = schedule (mode,group) work
         let browse = mode=SwitchKeyMode.Browse
-        if mode=SwitchKeyMode.Hints then
+        if switcher.TagMenuOpen then
+            match key with
+            | _ when switcher.EditingTag && key<>Keys.Escape -> false
+            | Keys.Up | Keys.Down | Keys.Left | Keys.Right | Keys.Space | Keys.Escape | Keys.Enter | Keys.Tab ->
+                let menuKey = if key=Keys.Tab && Win32Helper.IsKeyPressed VirtualKeyCodes.VK_SHIFT then Keys.Up else key
+                enqueue mode (fun () -> switcher.TagMenuKey menuKey)
+            | _ -> false
+        elif mode=SwitchKeyMode.Hints then
             let next = if key<>Keys.Escape then mode elif alt then SwitchKeyMode.Switching else SwitchKeyMode.Browse
             key<>Keys.CapsLock && enqueue next (fun () -> switcher.hintKey vk |> ignore)
         elif not (alt || browse) then false
@@ -4062,6 +4239,7 @@ type SwitchShortcutKeys(switcher:TaskSwitchAction, hintKeys:unit -> string, queu
     member _.ResetPending() =
         Threading.Volatile.Write(&pending,None)
         held.reset()
+    member internal _.HeldKeys = held
     member _.Finished = Threading.Volatile.Read(&ended) && not held.hasTaken
     member _.Handle(message,vk,flags) =
         if SettingsShortcut.isModifier (enum<Keys> vk) then None
@@ -4074,7 +4252,47 @@ type SwitchShortcutKeys(switcher:TaskSwitchAction, hintKeys:unit -> string, queu
                 claim (Threading.Volatile.Read(&pending)) enqueue vk (flags &&& LlKeyboardHookFlags.LLKHF_ALTDOWN<>0)
             if (held.capture flags).take(vk,down,up,firstPress) then Some 1 else None
 
-type TaskSwitcher(settings:Settings, desktop:ITaskSwitchDesktop, ?popupOrigin:PopupOrigin, ?search:IntPtr * List2<TaskWindowItem> -> (string -> SwitchSearchResult list), ?highlight:(string -> string -> (int*int) list)) as this=
+module SwitchCandidates =
+    let windows() =
+        OS().windowsInZorder.where(fun w ->
+            // WindowTabs' own windows, such as Settings, are listed like any other, but not the
+            // hidden ones that stand in for groups on the taskbar.
+            // Discovery retains other desktops' windows; Alt+Tab only lists windows
+            // DWM shows here. Check before the ownership bypass and without COM in the hook.
+            not(WindowCloaking.IsCloaked w.hwnd)
+            && not(WindowCloaking.IsEmptyAppFrame w.hwnd)
+            && (w.isAltTabWindow || (TaskbarProxies.ownsWindow w.hwnd && w.isVisible))
+            && not(TaskbarProxies.contains w.hwnd)
+            && not(String.IsNullOrEmpty w.text)
+            && w.text <> "Microsoft Text Input Application"
+            && w.className <> "Windows.UI.Core.CoreWindow"
+        )
+    /// Automatic rules use the same eligible windows as Manage tags. A manual
+    /// tag or a selected group can still admit a window on its own.
+    let private matching load (state:WindowTagState) =
+        let eligible = lazy (load |> Option.map(fun (read:unit -> Set<IntPtr>) -> read()))
+        fun hwnd ->
+            WindowTags.onWindow state hwnd
+            |> List.filter(fun tag -> tag.rules.IsEmpty || (eligible.Value |> Option.forall(Set.contains hwnd)))
+
+    let includes load (scope:SwitchSelection) =
+        let matches = matching load scope.tagged
+        fun hwnd ->
+            WinUserApi.IsWindowEnabled hwnd &&
+            (scope.grouped.Contains hwnd || not (matches hwnd).IsEmpty)
+
+    /// Count switchable members before collapsing physical groups.
+    let counts load state groups =
+        let windows = windows()
+        let matches = matching (Some load) state
+        let enabled = windows.list |> List.choose(fun w -> if WinUserApi.IsWindowEnabled w.hwnd then Some w.hwnd else None) |> Set.ofList
+        let counts =
+            enabled |> Set.toList |> List.collect matches |> List.countBy(fun tag -> tag.tagId) |> Map.ofList
+        let groups = groups |> List.map(fun group -> group,group.groupWindows |> List.filter enabled.Contains |> List.length)
+        state,windows.length,counts,groups
+
+type TaskSwitcher(settings:Settings, desktop:ITaskSwitchDesktop, ?popupOrigin:PopupOrigin, ?search:IntPtr * List2<TaskWindowItem> -> (string -> SwitchSearchResult list), ?highlight:(string -> string -> (int*int) list),
+                  ?tags:IWindowTags, ?tagCandidates:unit -> Set<IntPtr>) as this=
     let popupOrigin = popupOrigin |> Option.defaultWith PopupOrigin
     let os = OS()
     let Cell = CellScope()
@@ -4083,9 +4301,22 @@ type TaskSwitcher(settings:Settings, desktop:ITaskSwitchDesktop, ?popupOrigin:Po
     let mutable disposed = false
     let switcherCell = Cell.create(None:TaskSwitchAction option)
     let mutable active : TaskSwitchAction option = None
+    let dismissed = Event<unit>()
     let mutable replaceAltTab = settings.settings.replaceAltTab
     let replacement = (settings :> ISettings).notifyValue "replaceAltTab" (fun value ->
         Threading.Volatile.Write(&replaceAltTab,unbox value))
+    // The hook reads only the published selection. Resolve membership on the UI queue.
+    let mutable refreshing = false
+    let tagScope() = tags |> Option.bind WindowTags.resolveScope
+    let activateInScope scope hwnd =
+        match scope with
+        | None -> desktop.activate hwnd
+        | Some selected ->
+            // Rules, group membership and even window identities may have changed since drawing.
+            match tagScope() with
+            | Some current when current.sources=selected.sources && not (WindowCloaking.IsCloaked hwnd) &&
+                                SwitchCandidates.includes tagCandidates current hwnd -> desktop.activate hwnd
+            | _ -> ()
     let mutable groupScope = false
     let mutable popupKeys : SwitchShortcutKeys option = None
     let mutable searchHook : IDisposable option = None
@@ -4120,45 +4351,91 @@ type TaskSwitcher(settings:Settings, desktop:ITaskSwitchDesktop, ?popupOrigin:Po
             finishRetirement()
     // Install when the switcher opens, ahead of shortcut hooks already running.
     let watchSearchChord (switcher:TaskSwitchAction) =
-        removeSearchHook()
-        let keys = SwitchShortcutKeys(switcher,(fun () -> settings.settings.numberLeaderKeys),inputQueue)
+        // A held Enter that chose a menu item belongs to that press until key-up.
+        let held = popupKeys |> Option.map(fun keys -> keys.HeldKeys)
+        let keys = SwitchShortcutKeys(switcher,(fun () -> settings.settings.numberLeaderKeys),inputQueue,?heldKeys=held)
         Threading.Volatile.Write(&popupKeys,Some keys)
-        searchHook <- Some(os.registerKeyboardLLHook(fun (message,key) -> this.HandlePopup(int message,key)))
+        if searchHook.IsNone then
+            searchHook <- Some(os.registerKeyboardLLHook(fun (message,key) -> this.HandlePopup(int message,key)))
         switcher.ended.Add releaseHook
+
+    let showPopup (switcher:TaskSwitchAction) watch =
+        switcher.ended.Add(fun () ->
+            if switcherCell.value=Some switcher then
+                Threading.Volatile.Write(&active,None)
+                switcherCell.set None
+                dismissed.Trigger())
+        switcherCell.set(Some switcher)
+        if watch then watchSearchChord switcher
+        else
+            let mutable watching = false
+            let watchOnce() =
+                if not watching && switcherCell.value=Some switcher then
+                    watching <- true
+                    watchSearchChord switcher
+            switcher.MouseBrowse.Add watchOnce
+            switcher.TagBar |> Option.iter(fun bar -> bar.Opening.Add watchOnce)
+        // Until the popup hook is installed, the first hook must keep replaying fast chords.
+        Threading.Volatile.Write(&active,Some switcher)
+
     let doTaskSwitch forward mouseMode =
         match switcherCell.value with
+        | None when retiring -> ()
         | None ->
             let original,screen = popupOrigin.Current()
             let mouseAnchor = if mouseMode then Some Cursor.Position else None
             let screen = mouseAnchor |> Option.map Screen.FromPoint |> Option.defaultValue screen
             let area = SwitcherArea.choose screen.Bounds screen.WorkingArea
-            let windows = this.windows
-            let shortcuts = settings.settings.switcherShortcuts
-            // The hook only needs membership. Resolve current tab order on the UI queue.
-            let groupMembers =
-                if not shortcuts then Set.empty
-                else
-                    desktop.groups.list
-                    |> List.collect(fun group ->
-                        match group.orderedWindows.list with
-                        | _::_::_ as members -> members
-                        | _ -> [])
-                    |> Set.ofList
-            let openSearch = search |> Option.map(fun load -> fun () -> load(original,windows))
-            let switcher = TaskSwitchAction(windows,settings.settings.switcherStyle,backward=not forward,?mouseAnchor=mouseAnchor,activate=desktop.activate,
-                ?search=openSearch,?highlight=highlight,origin=original,workArea=area,shortcutsEnabled=shortcuts,translucentWheel=settings.settings.translucentWheel,wheelCards=(settings.settings.wheelTabLayout="Cards"),
-                startInGroup=groupScope,scopeChanged=(fun value -> groupScope <- value),groupMembers=groupMembers,
-                groupWindows=(fun hwnd ->
-                    desktop.groups.tryFind(fun group -> group.windows.contains hwnd)
-                    |> Option.map(fun group -> group.orderedWindows.list |> List.filter WinUserApi.IsWindow |> List.map(fun memberHwnd -> TaskWindowItem(memberHwnd,None)))
-                    |> Option.defaultValue []))
-            switcher.ended.Add <| fun() ->
-                Threading.Volatile.Write(&active,None)
-                switcherCell.set(None)
-            switcherCell.set(Some(switcher))
-            if shortcuts || mouseMode then watchSearchChord switcher
-            // Until the popup hook is installed, the first hook must keep replaying fast chords.
-            Threading.Volatile.Write(&active,Some switcher)
+            let mutable scope = if mouseMode then None else tagScope()
+            let mutable windows = this.windowsFor scope
+            if windows.isEmpty && scope.IsSome then
+                let reset = tr Strings.Tags.altTab.caption+" → "+tr Strings.AppRules.allWindows
+                Notice.remind scope.Value.title (tr Strings.Tags.noWindows+Environment.NewLine+reset)
+            else
+                let shortcuts = settings.settings.switcherShortcuts
+                let groupMembers() =
+                    if not shortcuts || scope.IsSome then Set.empty
+                    else
+                        desktop.groups.list
+                        |> List.collect(fun group ->
+                            match group.orderedWindows.list with
+                            | _::_::_ as members -> members
+                            | _ -> [])
+                        |> Set.ofList
+                let openSearch = search |> Option.map(fun load -> fun () -> load(original,windows))
+                let bar = tags |> Option.map(fun _ -> SwitchTagBar(tags,None))
+                bar |> Option.iter(fun control -> control.SetScope scope)
+                let switcher = TaskSwitchAction(windows,settings.settings.switcherStyle,backward=not forward,?mouseAnchor=mouseAnchor,
+                    activate=(fun hwnd -> activateInScope scope hwnd),?tagBar=bar,
+                    ?search=openSearch,?highlight=highlight,origin=original,workArea=area,shortcutsEnabled=shortcuts,translucentWheel=settings.settings.translucentWheel,wheelCards=(settings.settings.wheelTabLayout="Cards"),
+                    startInGroup=groupScope,scopeChanged=(fun value -> groupScope <- value),groupMembers=groupMembers(),
+                    groupWindows=(fun hwnd ->
+                        desktop.groups.tryFind(fun group -> group.windows.contains hwnd)
+                        |> Option.map(fun group -> group.orderedWindows.list |> List.filter WinUserApi.IsWindow |> List.map(fun memberHwnd -> TaskWindowItem(memberHwnd,None)))
+                        |> Option.defaultValue []))
+                bar |> Option.iter(fun control ->
+                    let refresh() =
+                        let next = tagScope()
+                        let items = this.windowsFor next
+                        if next<>scope || windows.list<>items.list then
+                            scope <- next
+                            windows <- items
+                            control.SetScope scope
+                            switcher.RefreshScope(items,groupMembers())
+                    control.ScopeRequested.Add(fun source ->
+                        if not disposed && switcherCell.value=Some switcher then
+                            refreshing <- true
+                            try
+                                tags.Value.Run(ToggleAltTabSource source)
+                                refresh()
+                            finally refreshing <- false)
+                    control.DotsChanged.Add(fun () ->
+                        if not disposed && switcherCell.value=Some switcher && scope.IsSome then refresh())
+                    control.Requested.Add(fun run ->
+                        if not disposed && switcherCell.value=Some switcher then
+                            switcher.switchEnd(true)
+                            run()))
+                showPopup switcher (shortcuts || mouseMode)
         | Some switcher when switcher.browsingWithoutAlt || switcher.keyMode=SwitchKeyMode.Search -> switcher.resumeBrowse forward
         | Some switcher ->
             if forward then switcher.switchPrev() else switcher.switchNext()
@@ -4190,7 +4467,9 @@ type TaskSwitcher(settings:Settings, desktop:ITaskSwitchDesktop, ?popupOrigin:Po
         let key = enum<Keys> data.vkCode
         match key with
         | Keys.Tab | Keys.Left | Keys.Right | Keys.Up | Keys.Down | Keys.Escape ->
-            let eligible = altDown && (if key=Keys.Tab then Threading.Volatile.Read(&replaceAltTab) else current.IsSome || inputQueue.AwaitingRelease)
+            let eligible =
+                altDown && (if key=Keys.Tab then Threading.Volatile.Read(&replaceAltTab) || (tags |> Option.exists(fun service -> not service.AltTabScope.IsEmpty))
+                            else current.IsSome || inputQueue.AwaitingRelease)
             let taken = inputQueue.TakeNavigation(message,data,eligible,editorTab)
             if editorTab && DebugLog.enabled then
                 inputQueue.Post(fun () -> DebugLog.write (sprintf "Switcher editor Tab msg=%d flags=%d eligible=%b taken=%b" message data.flags eligible taken))
@@ -4229,9 +4508,14 @@ type TaskSwitcher(settings:Settings, desktop:ITaskSwitchDesktop, ?popupOrigin:Po
     member _.foregroundChanged hwnd =
         switcherCell.value.iter(fun switcher -> switcher.foregroundChanged hwnd)
 
-    /// A mouse-only controller can outlive the popup until captured keys come up.
+    member _.Cancel() = switcherCell.value.iter(fun switcher -> switcher.switchEnd(true))
+    member _.RefreshingScope = refreshing
+    member _.Dismissed = dismissed.Publish
+
+    /// Leaving a tag or a mouse-only popup must still capture repeats and key-up.
     member _.Retire() =
         Threading.Volatile.Write(&retiring,true)
+        this.Cancel()
         finishRetirement()
 
     member internal _.HandlePopup(message:int, data:KBDLLHOOKSTRUCT) =
@@ -4244,23 +4528,15 @@ type TaskSwitcher(settings:Settings, desktop:ITaskSwitchDesktop, ?popupOrigin:Po
 
     member _.Handle(message,data) = handle(message,data)
 
-    member this.windows =
-        let windowsInZorder = os.windowsInZorder.where(fun w -> 
-            // WindowTabs' own windows, such as Settings, are listed like any other, but not the
-            // hidden ones that stand in for groups on the taskbar. The switcher is not shown yet
-            // when this runs, so it does not list itself.
-            // Discovery retains other desktops' windows; Alt+Tab only lists windows
-            // DWM shows here. Check before the ownership bypass and without COM in the hook.
-            not(WindowCloaking.IsCloaked w.hwnd)
-            && not(WindowCloaking.IsEmptyAppFrame w.hwnd)
-            && (w.isAltTabWindow || (TaskbarProxies.ownsWindow w.hwnd && w.isVisible))
-            && not(TaskbarProxies.contains w.hwnd)
-            && not(String.IsNullOrEmpty w.text)
-            && w.text <> "Microsoft Text Input Application"
-            && w.className <> "Windows.UI.Core.CoreWindow"
-        )
-        let groupWindowsInSwitcher = settings.settings.groupWindowsInSwitcher
-        if groupWindowsInSwitcher then
+    member this.windows = this.windowsFor(tagScope())
+
+    member private _.windowsFor (scope:SwitchSelection option) : List2<TaskWindowItem> =
+        let windowsInZorder = SwitchCandidates.windows()
+        match scope with
+        | Some selected ->
+            let matches = SwitchCandidates.includes tagCandidates selected
+            windowsInZorder.where(fun w -> matches w.hwnd).map(fun w -> TaskWindowItem(w.hwnd,None))
+        | None when settings.settings.groupWindowsInSwitcher ->
             let zorder =
                 let zorders = Map2(windowsInZorder.enumerate.map(fun(i,w) -> w.hwnd,i))
                 fun hwnd -> zorders.tryFind(hwnd).def(Int32.MaxValue)
@@ -4286,7 +4562,7 @@ type TaskSwitcher(settings:Settings, desktop:ITaskSwitchDesktop, ?popupOrigin:Po
                 | None when behind.Contains w.hwnd -> None
                 | None -> Some(TaskWindowItem(w.hwnd,None))
             ).choose(id)
-        else
+        | None ->
             windowsInZorder.map(fun w -> TaskWindowItem(w.hwnd,None))
 
     interface IDisposable with

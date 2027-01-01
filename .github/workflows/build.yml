@@ -36,6 +36,8 @@ jobs:
 
       - name: Smoke test isolated Release assembly
         shell: powershell
+        env:
+          WINDOWTABS_EXPECT_ARCH: X64
         run: ./tests/Run-ReleaseSmoke.ps1
 
       # Real input runs separately on an unlocked interactive desktop.
@@ -60,12 +62,48 @@ jobs:
             WtProgram/bin/Release/WindowTabs.exe
           if-no-files-found: error
 
+  arm64-smoke:
+    needs: release
+    runs-on: windows-11-arm
+
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Download Release executable
+        uses: actions/download-artifact@v7
+        with:
+          name: WindowTabs
+          path: release-bin
+
+      - name: Smoke test Release assembly natively on Arm64
+        shell: powershell
+        env:
+          WINDOWTABS_EXPECT_ARCH: Arm64
+        run: ./tests/Run-ReleaseSmoke.ps1 -ReleaseExecutable ./release-bin/WindowTabs.exe
+
+      - name: Check --commands natively on Arm64
+        shell: powershell
+        run: |
+          $output = & ./release-bin/WindowTabs.exe --commands | Out-String
+          if ($LASTEXITCODE -ne 0 -or [string]::IsNullOrWhiteSpace($output)) {
+            throw "WindowTabs.exe --commands failed (exit $LASTEXITCODE)"
+          }
+
+      - name: Upload Arm64 smoke diagnostics
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: arm64-smoke-diagnostics
+          path: |
+            tests/Debug/*.log
+          if-no-files-found: ignore
+
   regressions:
     uses: ./.github/workflows/regressions.yml
 
-  # Preserve the required check and require Release plus every regression group to pass.
+  # Preserve the required check and require Release, Arm64 smoke and every regression group to pass.
   build:
-    needs: [release, regressions]
+    needs: [release, arm64-smoke, regressions]
     if: always()
     runs-on: ubuntu-latest
 
@@ -73,6 +111,7 @@ jobs:
       - name: Check parallel job results
         env:
           RELEASE_RESULT: ${{ needs.release.result }}
+          ARM64_SMOKE_RESULT: ${{ needs.arm64-smoke.result }}
           REGRESSIONS_RESULT: ${{ needs.regressions.result }}
         run: |
-          test "$RELEASE_RESULT" = success && test "$REGRESSIONS_RESULT" = success
+          test "$RELEASE_RESULT" = success && test "$ARM64_SMOKE_RESULT" = success && test "$REGRESSIONS_RESULT" = success

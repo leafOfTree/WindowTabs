@@ -1136,9 +1136,10 @@ let main() =
         check (current.["tabThemeMode"].ToString()="dark") "Reset changed the settings it read"
     check (report.["settings"].["workspaceCount"].Value<int>()=1) "Diagnostic summary missing workspace count"
     // Most telling first; crashes (none here) would sit before the developer figures at the end.
-    let order = ["version";"os";"dotNet";"settings";"otherTools";"environment";"monitors";"groups";"groupedWindows";"uptimeMinutes";"resources";"resourceHistory";"inputDelay";"scans"]
+    let order = ["version";"os";"dotNet";"architecture";"settings";"otherTools";"environment";"monitors";"groups";"groupedWindows";"uptimeMinutes";"resources";"resourceHistory";"inputDelay";"scans"]
     let keys = report.Properties() |> Seq.map(fun property -> property.Name) |> Seq.toList
     check (keys=order) (sprintf "Diagnostic report fields are missing or out of order: %A" keys)
+    check (report.["architecture"].Value<string>()=RuntimeDiagnostics.processArchitecture()) "Diagnostic report omitted or misreported process architecture"
     check (["eventHooks";"desktopHooks";"tabPicturesKB"] |> List.forall(fun key -> not(isNull report.["resources"].[key])))
           (sprintf "The report's resources leave out hooks or tab pictures: %O" report.["resources"])
     check ((report.["monitors"] :?> JArray).Count >= 1) "Diagnostic report lists no displays"
@@ -1160,7 +1161,9 @@ let main() =
         check (not (IO.File.Exists(crashLog))) "Crash log was created before any error"
         handler.log "Test" (box (InvalidOperationException("probe")))
         (handler :> IDisposable).Dispose()
-        check (IO.File.Exists(crashLog) && IO.File.ReadAllText(crashLog).Contains("probe")) "A logged error was not written to the crash log"
+        let writtenLog = IO.File.ReadAllText(crashLog)
+        check (IO.File.Exists(crashLog) && writtenLog.Contains("probe")) "A logged error was not written to the crash log"
+        check (writtenLog.Contains("(" + RuntimeDiagnostics.processArchitecture() + ")")) "Crash log omitted process architecture"
         let entry time kind =
             String.concat "\r\n" ["---------------------------------------------";"Time    : "+time;"Source  : Application.ThreadException"
                                   "Version : 1.2.3";"OS      : Windows 11 Pro 24H2 (26100.1) / .NET 4.8.1"

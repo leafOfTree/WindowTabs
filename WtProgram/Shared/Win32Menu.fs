@@ -4,12 +4,26 @@ open System.Drawing
 
 type ContextMenuItem =
     | CmiRegular of CmiRegular
+    /// Re-read checks and availability in place when several rows can be selected.
+    | CmiLive of (unit -> CmiRegular)
     | CmiSeparator
     | CmiSection of string
     /// A note about the item above it, inset under it so it does not read as one more command.
     | CmiNote of string
+    /// A single-line editor in a themed menu. Win32 menus use the fallback command.
+    | CmiInput of CmiInput
+    /// An add command that turns into an inline editor when chosen.
+    | CmiAdd of CmiInput
     | CmiPopUp of CmiPopUp
     | CmiDeferred of text:string * load:(ResizeArray<Img> -> ContextMenuItem list)
+    /// A submenu with an on/off indicator in its existing image gutter.
+    | CmiMarkedSubmenu of text:string * active:(unit -> bool) * load:(ResizeArray<Img> -> ContextMenuItem list)
+
+and CmiInput = {
+    prompt: string
+    submit: string
+    accept: string -> string option
+    fallback: unit -> unit }
 
 and CmiRegular = {
     text: string
@@ -24,7 +38,28 @@ and CmiPopUp = {
     items: List2<ContextMenuItem>
     }
 
+module ContextMenuItem =
+    let current = function
+        | CmiLive read -> CmiRegular(read())
+        | CmiMarkedSubmenu(text,_,load) -> CmiDeferred(text,load)
+        | item -> item
+
 module MenuImages =
+    /// Keep the rounded stroke inside the central two thirds of the dot.
+    let drawTick (g:Graphics) (box:RectangleF) (ink:Color) =
+        let state = g.Save()
+        try
+            g.SmoothingMode <- Drawing2D.SmoothingMode.AntiAlias
+            g.PixelOffsetMode <- Drawing2D.PixelOffsetMode.HighQuality
+            let side = min box.Width box.Height
+            let at x y = PointF(box.X+box.Width/2.f+x*side,box.Y+box.Height/2.f+y*side)
+            use pen = new Pen(ink,max 1.f (side*0.144f))
+            pen.StartCap <- Drawing2D.LineCap.Round
+            pen.EndCap <- Drawing2D.LineCap.Round
+            pen.LineJoin <- Drawing2D.LineJoin.Round
+            g.DrawLines(pen,[|at -0.26f 0.f;at -0.08f 0.177f;at 0.26f -0.177f|])
+        finally g.Restore(state)
+
     let private composeStrip (owned:ResizeArray<Img>) (icons:Image list) =
         if icons.IsEmpty then None
         else
@@ -36,13 +71,13 @@ module MenuImages =
             Some image
 
     /// Compare the rendered pixels, including custom badges. The sequence hands over owned copies.
-    let distinctIcons size (icons:seq<Image>) =
+    let private distinctUpTo limit size (icons:seq<Image>) =
         use tile = new Bitmap(size,size)
         let seen = Collections.Generic.HashSet<int[]>(HashIdentity.Structural)
         let unique = ResizeArray<Image>()
         try
             use it = icons.GetEnumerator()
-            while unique.Count<6 && it.MoveNext() do
+            while unique.Count<limit && it.MoveNext() do
                 use icon = it.Current
                 do
                     use g = Graphics.FromImage tile
@@ -58,11 +93,28 @@ module MenuImages =
             for image in unique do image.Dispose()
             reraise()
 
-    let groupStrip owned icons =
-        let unique = distinctIcons (Dpi.scale 16) icons
+    let distinctIcons size icons = distinctUpTo 6 size icons
+
+    let groupStripLimit limit owned icons =
+        let unique = distinctUpTo limit (Dpi.scale 16) icons
         try composeStrip owned unique
         finally
             for image in unique do image.Dispose()
+
+    let groupStrip owned icons = groupStripLimit 6 owned icons
+
+    /// A small status dot centred in the same gutter as a tag.
+    let statusDot (color:Color) =
+        let side = Dpi.scale 16
+        let bitmap = new Bitmap(side,side)
+        use g = Graphics.FromImage bitmap
+        g.SmoothingMode <- Drawing2D.SmoothingMode.AntiAlias
+        g.PixelOffsetMode <- Drawing2D.PixelOffsetMode.HighQuality
+        let diameter = float32 (Dpi.scale 9)
+        let inset = (float32 side-diameter)/2.f
+        use brush = new SolidBrush(color)
+        g.FillEllipse(brush,inset,inset,diameter,diameter)
+        bitmap
 
     /// Leave transparent space around the colour so native menus show a clean round dot.
     let colorDot side (color:Color) =
@@ -93,13 +145,14 @@ module MenuImages =
         path.CloseFigure()
         use brush = new SolidBrush(color)
         g.FillPath(brush,path)
-        // Grey-scale smoothing: ClearType fringes on a transparent bitmap.
-        g.TextRenderingHint <- Text.TextRenderingHint.AntiAliasGridFit
-        // Bold: at this size a regular stroke falls between pixels and smooths to a faint grey.
-        use font = new Font(SystemFonts.MenuFont.FontFamily,h*0.62f,FontStyle.Bold,GraphicsUnit.Pixel)
-        use format = new StringFormat(Alignment=StringAlignment.Center,LineAlignment=StringAlignment.Center)
-        let ink = if color.GetBrightness()>0.9f then Brushes.Black else Brushes.White
-        g.DrawString(text,font,ink,RectangleF(0.0f,h*0.06f,w,h),format)
+        if not (String.IsNullOrEmpty text) then
+            // Grey-scale smoothing: ClearType fringes on a transparent bitmap.
+            g.TextRenderingHint <- Text.TextRenderingHint.AntiAliasGridFit
+            // Bold: at this size a regular stroke falls between pixels and smooths to a faint grey.
+            use font = new Font(SystemFonts.MenuFont.FontFamily,h*0.62f,FontStyle.Bold,GraphicsUnit.Pixel)
+            use format = new StringFormat(Alignment=StringAlignment.Center,LineAlignment=StringAlignment.Center)
+            let ink = if color.GetBrightness()>0.9f then Brushes.Black else Brushes.White
+            g.DrawString(text,font,ink,RectangleF(0.0f,h*0.06f,w,h),format)
         bitmap
 
     /// A chosen tab colour: the swatch with its sample, inside a contrasting ring, so the mark sits in
@@ -131,11 +184,7 @@ module MenuImages =
         let ink = if color.GetBrightness()>0.9f then Color.Black else Color.White
         use pen = new Pen(ink,ring)
         g.DrawPath(pen,outline)
-        use tick = new Pen(ink,max 1.5f (h/8.0f))
-        tick.StartCap <- Drawing2D.LineCap.Round
-        tick.EndCap <- Drawing2D.LineCap.Round
-        tick.LineJoin <- Drawing2D.LineJoin.Round
-        g.DrawLines(tick,[|PointF(w*0.32f,h*0.52f);PointF(w*0.45f,h*0.70f);PointF(w*0.68f,h*0.30f)|])
+        drawTick g (RectangleF(0.f,0.f,w,h)) ink
         bitmap
 
     /// A menu item's image takes the place of its check mark, so a checked item needs a mark
@@ -147,8 +196,8 @@ module MenuImages =
         let w,h = float32 copy.Width,float32 copy.Height
         let centre = source.GetPixel(copy.Width/2,copy.Height/2)
         let dark = 0.299*float centre.R+0.587*float centre.G+0.114*float centre.B < 140.0
-        use pen = new Pen((if dark then Color.White else Color.Black),max 1.5f (w/7.0f))
-        g.DrawLines(pen,[|PointF(w*0.24f,h*0.52f);PointF(w*0.42f,h*0.70f);PointF(w*0.76f,h*0.32f)|])
+        let inset = min w h / 8.f
+        drawTick g (RectangleF(inset,inset,w-2.f*inset,h-2.f*inset)) (if dark then Color.White else Color.Black)
         copy
 
 /// Flags of the menus here, beside Windows' MF_ ones, outside the bits those use.
@@ -158,7 +207,9 @@ module MenuItemFlags =
     let staysOpen = 0x20000000
     /// A preview beside the label, leaving the usual check column free.
     let inlineImage = 0x10000000
-    let native (flags:List2<int>) = flags.where(fun flag -> flag<>staysOpen && flag<>inlineImage)
+    /// A live command can become available when another submenu changes the session.
+    let hidden = 0x08000000
+    let native (flags:List2<int>) = flags.where(fun flag -> flag<>staysOpen && flag<>inlineImage && flag<>hidden)
 
 /// Owns native menus and their copied bitmaps; source images remain the caller's.
 type NativeContextMenu(items:List2<ContextMenuItem>) =
@@ -192,8 +243,13 @@ type NativeContextMenu(items:List2<ContextMenuItem>) =
                         handleOf copy
                     else plain
                 WinUserApi.SetMenuItemBitmaps(menu,position,MenuFlags.MF_BYPOSITION,plain,marked) |> ignore)
-        items |> List.iteri(fun position item ->
-            match item with
+        items |> List.choose(fun item ->
+            match ContextMenuItem.current item with
+            | CmiRegular row when List.contains MenuItemFlags.hidden row.flags.list -> None
+            | resolved -> Some(item,resolved))
+        |> List.iteri(fun position (item,resolved) ->
+            match resolved with
+            | CmiLive _ | CmiMarkedSubmenu _ -> invalidArg "item" "Unresolved menu item"
             | CmiRegular item ->
                 nextId <- nextId+1
                 WinUserApi.AppendMenu(menu,(MenuItemFlags.native item.flags).append(MenuFlags.MF_STRING).reduce((|||)),nextId,item.text) |> ignore
@@ -203,11 +259,20 @@ type NativeContextMenu(items:List2<ContextMenuItem>) =
             | CmiSection text -> WinUserApi.AppendMenu(menu,MenuFlags.MF_STRING ||| MenuFlags.MF_GRAYED,0,text) |> ignore
             // A native menu draws no inset of its own.
             | CmiNote text -> WinUserApi.AppendMenu(menu,MenuFlags.MF_STRING ||| MenuFlags.MF_GRAYED,0," "+text) |> ignore
+            | CmiInput input | CmiAdd input ->
+                nextId <- nextId+1
+                WinUserApi.AppendMenu(menu,MenuFlags.MF_STRING,nextId,input.prompt) |> ignore
+                handlers.Add(nextId,input.fallback)
             | CmiDeferred(text,load) ->
                 let sources = ResizeArray<Img>()
                 try
                     let child = create (load sources)
                     if WinUserApi.AppendMenu(menu,MenuFlags.MF_POPUP,int child,text) then roots.Remove(child) |> ignore
+                    match item with
+                    | CmiMarkedSubmenu(_,active,_) when active() ->
+                        use mark = MenuImages.statusDot SystemColors.MenuText
+                        imageAt position false (Some(Img mark))
+                    | _ -> ()
                 finally
                     for image in sources do image.bitmap.Dispose()
             | CmiPopUp item ->

@@ -54,6 +54,8 @@ jobs:
 
       - name: Smoke test isolated Release assembly
         shell: powershell
+        env:
+          WINDOWTABS_EXPECT_ARCH: X64
         run: ./tests/Run-ReleaseSmoke.ps1
 
       - name: Upload WindowTabs.exe
@@ -73,6 +75,42 @@ jobs:
             tests/Debug/*.log
           if-no-files-found: ignore
 
+  arm64-smoke:
+    needs: build
+    runs-on: windows-11-arm
+
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Download Release executable
+        uses: actions/download-artifact@v7
+        with:
+          name: release-executable
+          path: release-bin
+
+      - name: Smoke test Release assembly natively on Arm64
+        shell: powershell
+        env:
+          WINDOWTABS_EXPECT_ARCH: Arm64
+        run: ./tests/Run-ReleaseSmoke.ps1 -ReleaseExecutable ./release-bin/WindowTabs.exe
+
+      - name: Check --commands natively on Arm64
+        shell: powershell
+        run: |
+          $output = & ./release-bin/WindowTabs.exe --commands | Out-String
+          if ($LASTEXITCODE -ne 0 -or [string]::IsNullOrWhiteSpace($output)) {
+            throw "WindowTabs.exe --commands failed (exit $LASTEXITCODE)"
+          }
+
+      - name: Upload Arm64 smoke diagnostics
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: arm64-smoke-diagnostics
+          path: |
+            tests/Debug/*.log
+          if-no-files-found: ignore
+
   regressions:
     uses: ./.github/workflows/regressions.yml
 
@@ -87,7 +125,7 @@ jobs:
   # SignPath signs the tested exe once a maintainer approves the request. Until the
   # SIGNPATH_ORGANIZATION_ID variable is set, releases are drafted unsigned.
   sign:
-    needs: [build, regressions, desktop-e2e]
+    needs: [build, arm64-smoke, regressions, desktop-e2e]
     if: vars.SIGNPATH_ORGANIZATION_ID != ''
     runs-on: windows-latest
     permissions:
@@ -132,8 +170,8 @@ jobs:
           if-no-files-found: error
 
   draft:
-    needs: [build, regressions, desktop-e2e, sign]
-    if: ${{ !cancelled() && needs.build.result == 'success' && needs.regressions.result == 'success' && needs.desktop-e2e.result == 'success' && (needs.sign.result == 'success' || needs.sign.result == 'skipped') }}
+    needs: [build, arm64-smoke, regressions, desktop-e2e, sign]
+    if: ${{ !cancelled() && needs.build.result == 'success' && needs.arm64-smoke.result == 'success' && needs.regressions.result == 'success' && needs.desktop-e2e.result == 'success' && (needs.sign.result == 'success' || needs.sign.result == 'skipped') }}
     runs-on: ubuntu-latest
     permissions:
       contents: write

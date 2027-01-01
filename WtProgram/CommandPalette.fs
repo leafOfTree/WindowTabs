@@ -39,8 +39,8 @@ module CommandPalette =
         | ANumberKeys of SettingDefinition
     /// The commands in their categories, then the settings by page: a setting that is on or off
     /// as a switch, turned in place; the settings catalog's shortcut entries are commands already.
-    let private actions() =
-        let commands = Commands.all |> List.filter(fun command -> command.listed) |> List.map ACommand
+    let private actions active =
+        let commands = Commands.forPalette active |> List.map ACommand
         let customs =
             match Services.tryGet<IProgram>() with
             | Some program -> program.customCommands() |> List.map ACustom
@@ -75,7 +75,7 @@ module CommandPalette =
         root.["recentActions"] <- Bemo.Json.JArray(next |> List.map box |> Array.ofList)
         Services.settings.root <- root
     let actionsPage (active:IntPtr) =
-        let listed = actions() |> Array.ofList
+        let listed = actions active |> Array.ofList
         // The recent ones first while nothing is typed, and ahead of equal matches after.
         let recents = recent()
         let rank action = match List.tryFindIndex ((=) (recentKey action)) recents with Some index -> index | None -> recentLimit
@@ -123,6 +123,7 @@ module CommandPalette =
             | AChoice(item,_,_) | ASetting item | ANumberKeys item -> settingKey item
         let extra action =
             (match action with
+             | ACommand {id="manage-tags"} -> "manage-tags"::"edit-tags"::Localization.all Strings.Tags.edit.caption
              | ACommand command -> [command.id]
              | ACustom command -> [command.target;command.args]
              | ASwitch(item,_,_) | AChoice(item,_,_) | ASetting item | ANumberKeys item -> [SettingsCatalog.storageKey item])

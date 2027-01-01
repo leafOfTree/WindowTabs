@@ -386,7 +386,7 @@ let main() =
     let makeStrip owner sides : TabStripSprite<int> =
         { tabs=Map2(List2([1..3] |> List.map(fun id -> id, {
               tint=None; colorStyle="Stripe"; selected=false; stack=None; pinnedStack=false; numberBadge=None; bgColor=None; text=sprintf "Window %d" id; icon=SystemIcons.Application
-              textFont=font; textBrush=Brushes.Black; splitOwner=owner id; splitTrail=Map.tryFind id sides; isPinned=false; activeIndicator="Off"; closeButton="ActiveAndHover" })))
+              textFont=font; textBrush=Brushes.Black; tagDots=[]; splitOwner=owner id; splitTrail=Map.tryFind id sides; isPinned=false; activeIndicator="Off"; closeButton="ActiveAndHover" })))
           lorder=List2([1;2;3]); zorder=List2([1;2;3]); size=Sz(630,Dpi.scale 28)
           slide=None; direction=TabUp; alignment=TabLeft; onlyIcons=false
           transparent=true; held=None; expandedRow=None; columnReveal=None; position=None; rowSlide=None; showAddButton=false; reserveAddButton=false; buttonScreen=None; windowRight=None; visibleSpan=None; centerShift=0.0; blocked=[]; dock=TabDockTop; scrollOffset=0; scrollExpansion=0.0f; appearance=appearance; hover=None; captured=None }

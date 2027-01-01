@@ -91,6 +91,26 @@ type DispatchedDesktop(inner:IDesktop, dispatcher:IDispatcher) =
         member _.addExistingWindow(group,hwnd) = dispatcher.Post(fun () -> inner.addExistingWindow(group,hwnd))
         member _.adoptBeside(group,hwnd,drop,partner) = dispatcher.Post(fun () -> inner.adoptBeside(group,hwnd,drop,partner))
 
+/// Painting reads immutable snapshots. Commands run on the main STA.
+type DispatchedWindowTags(inner:IWindowTags, dispatcher:IDispatcher) =
+    interface IWindowTags with
+        member _.Snapshot = inner.Snapshot
+        member _.ScopeSnapshot() = dispatcher.Send(fun () -> inner.ScopeSnapshot())
+        member _.DesktopSnapshot() = dispatcher.Send(fun () -> inner.DesktopSnapshot())
+        member _.Dots = inner.Dots
+        member _.Focusing = inner.Focusing
+        member _.FollowingScope = inner.FollowingScope
+        member _.AltTabScope = inner.AltTabScope
+        member _.ScopeGroups() = dispatcher.Send(fun () -> inner.ScopeGroups())
+        member _.FocusGroups hwnd = dispatcher.Send(fun () -> inner.FocusGroups hwnd)
+        member _.CreateAndAssign(text,windows) = dispatcher.Send(fun () -> inner.CreateAndAssign(text,windows))
+        member _.Run action =
+            // The open submenu rebuilds its checks as soon as the click returns.
+            match action with
+            | ToggleTag _ | ToggleAltTabSource _ | SetAltTabScope _ | ToggleFocusGroup _ -> dispatcher.Send(fun () -> inner.Run action)
+            | _ -> dispatcher.Post(fun () -> inner.Run action)
+        member _.FocusChanged = inner.FocusChanged
+
 type DispatchedProgram(inner:IProgram, dispatcher:IDispatcher) =
     interface IProgram with
         member _.version = dispatcher.Send(fun () -> inner.version)

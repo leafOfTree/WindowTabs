@@ -324,6 +324,62 @@ module TabSearch =
                     match read false hwnd with Some row -> yield [row] | None -> () ]
         arrange (fun hwnd -> zorder.tryFind(hwnd).def(Int32.MaxValue)) active (members @ ungrouped)
 
+/// A leading hash temporarily searches across groups. Other hashes remain literal title text.
+module TagSearch =
+    type Query = Ordinary | Browse of string | Filter of Set<string> * string
+
+    let parse state (text:string) =
+        let rec read ids (rest:string) =
+            if not(rest.StartsWith("#",StringComparison.Ordinal)) then
+                if Set.isEmpty ids then Ordinary else Filter(ids,rest)
+            else
+                let value = rest.Substring(1)
+                let quoted = value.StartsWith("\"",StringComparison.Ordinal)
+                let value = if quoted then value.Substring(1) else value
+                let stop = if quoted then value.IndexOf('"') else value.IndexOfAny([|' ';'\t'|])
+                let word = if stop<0 then value else value.Substring(0,stop)
+                match WindowTags.byName word state with
+                | Some tag when not quoted || stop>=0 ->
+                    let tail = if stop<0 then "" else value.Substring(stop+1).TrimStart()
+                    read (Set.add tag.tagId ids) tail
+                | _ when ids.IsEmpty -> Browse word
+                | _ -> Filter(ids,rest)
+        read Set.empty (text.TrimStart())
+
+/// In the tag browser the search box contains only what the user typed.
+type private TagScope = WindowSearch | TagNames | WithinTag of string
+
+/// Look up the selected tag by ID again after a live edit.
+type TagEditorPage = {
+    listTags:unit -> (string * CommandChoice) list
+    createTag:CommandChoice
+    deleteTag:string -> unit
+    properties:string -> (string * CommandChoice list) option
+    members:string -> bool -> CommandChoice list
+    removeMember:string -> IntPtr -> unit }
+
+type private TagSection = Overview | Properties of string | Members of id:string * swatch:Color option
+
+/// Read rules and window titles once per search, never on each keystroke.
+type WindowTagSearch(state:WindowTagState, entries:TabSearchEntry list) =
+    let assigned =
+        if state.tags.IsEmpty then Map.empty else
+        entries |> List.map(fun entry -> entry.hwnd,WindowTags.onWindow state entry.hwnd) |> Map.ofList
+    let byTag =
+        entries |> List.collect(fun entry ->
+            assigned.TryFind entry.hwnd |> Option.defaultValue []
+            |> List.map(fun tag -> tag.tagId,entry))
+        |> List.groupBy fst |> List.map(fun (id,rows) -> id,List.map snd rows) |> Map.ofList
+    member _.Parse text = TagSearch.parse state text
+    member _.Names ids =
+        state.tags |> List.choose(fun tag -> if Set.contains tag.tagId ids then Some tag.tagName else None)
+    member _.On hwnd = assigned.TryFind hwnd |> Option.defaultValue []
+    member _.Entries =
+        state.tags |> List.mapi(fun i tag ->
+            let members = byTag.TryFind tag.tagId |> Option.defaultValue []
+            let entry = TabSearch.create (IntPtr(-1-i)) (WindowTags.label tag) tag.tagName ""
+            {entry with recency=i},tag.tintColor,members)
+
 /// How a row's shortcut is set from the palette: the one it has now; what holds a key already,
 /// by name, if anything; and setting one, false when another program holds the key.
 /// A row's shortcut: the key it has, what has a key besides it, and setting one. inList: a key
@@ -443,6 +499,7 @@ module private PaletteThemes =
 type TabSearchForm(tabs:TabSearchEntry list, group:IntPtr list, ?settings:ISettings,
                    ?pick:IntPtr -> unit, ?pickMany:IntPtr list -> unit, ?confirmText:int -> string, ?blocked:IntPtr -> bool, ?within:Rectangle, ?prompt:string, ?rows:int, ?width:int,
                    ?pages:PalettePage list, ?scope:PaletteScope, ?windows:bool, ?screen:Screen, ?fixedGroup:IntPtr,
+                   ?tagSearch:WindowTagSearch, ?tagEditor:TagEditorPage,
                    ?windowShortcut:TabSearchEntry -> ShortcutAssignment option, ?windowShortcutText:TabSearchEntry -> string) =
     let rowHeight = TabSearchMetrics.rowHeight
     let visibleRows = defaultArg rows TabSearchMetrics.visibleRows
@@ -474,8 +531,20 @@ type TabSearchForm(tabs:TabSearchEntry list, group:IntPtr list, ?settings:ISetti
     /// Out of sight while a command runs, see-through and still in front (see conceal): not closed.
     let mutable hiding = false
     let mutable shadow : TaskSwitchShadow option = None
+    let onWindow hwnd = tagSearch |> Option.map(fun index -> index.On hwnd) |> Option.defaultValue []
+    let tagItems = tagSearch |> Option.map(fun index -> index.Entries) |> Option.defaultValue []
+    let mutable tagRows : (TreeListItem * TabSearchEntry)[] = [||]
+    let mutable tagScope = WindowSearch
+    let mutable tagQuery = TagSearch.Ordinary
+    let mutable matchingCount = 0
+    let filteringTags() = match tagQuery with TagSearch.Filter _ -> true | _ -> false
     let items =
         tabs |> List.map(fun entry ->
+            let tags = onWindow entry.hwnd
+            let entry =
+                if tags.IsEmpty then entry else
+                let labels = tags |> List.map WindowTags.label
+                {entry with keywords=entry.keywords @ List.map SearchText.key labels}
             let item = TreeListItem(entry.title,Values=[|"";TabSearch.source entry|])
             item.Dimmed <- blocked entry.hwnd
             match ImgHelper.knownWindowIcon (OS().windowFromHwnd entry.hwnd) with
@@ -483,6 +552,38 @@ type TabSearchForm(tabs:TabSearchEntry list, group:IntPtr list, ?settings:ISetti
             | None -> item.Glyph <- WindowGlyph
             item,entry) |> Array.ofList
     let pickIds = lazy (items |> Array.map(fun (row,entry) -> row,entry.hwnd) |> dict)
+    let byWindow = lazy (items |> Array.map(fun (row,entry) -> entry.hwnd,(row,entry)) |> Map.ofArray)
+    // A match on the tag shows the entire group. A match on a window shows just
+    // matching children. Each occurrence borrows its icon from the window row.
+    let expandedTags query =
+        let score = TabSearch.order query
+        let groups =
+            tagItems |> List.choose(fun (header,color,members) ->
+                let matched = score header
+                let found =
+                    match matched with
+                    | Some rank -> members |> List.map(fun entry -> entry,rank)
+                    | None ->
+                        members |> List.choose(fun entry -> score entry |> Option.map(fun rank -> entry,rank))
+                        |> List.sortBy snd
+                match matched,found with
+                | None,[] -> None
+                | _ ->
+                    let count = tr (Strings.TabSearch.windows found.Length)
+                    let root = TreeListItem(header.title,Values=[|"";count|],Swatch=Some color,Expanded=not found.IsEmpty)
+                    let children =
+                        found |> List.map(fun (entry,_) ->
+                            let source,_ = byWindow.Value.[entry.hwnd]
+                            let row = TreeListItem(entry.title,Values=[|"";""|],Icon=source.Icon,Glyph=source.Glyph,Dimmed=source.Dimmed)
+                            root.Add(row),entry)
+                    let priority,first =
+                        match matched with
+                        | Some rank -> rank,root
+                        | None -> snd found.Head,fst children.Head
+                    Some(priority,first,(root,{header with program=count})::children))
+            |> List.sortBy(fun (rank,_,_) -> rank)
+        tagRows <- groups |> List.collect(fun (_,_,rows) -> rows) |> Array.ofList
+        tagRows,groups |> List.tryHead |> Option.map(fun (_,first,_) -> first)
     // An icon changed since shows the next time.
     do if not tabs.IsEmpty then ImgHelper.refreshWindowIcons (tabs |> List.map(fun entry -> entry.hwnd))
     let groupItems = items |> Array.filter(fun (_,entry) -> List.contains entry.hwnd group)
@@ -521,23 +622,36 @@ type TabSearchForm(tabs:TabSearchEntry list, group:IntPtr list, ?settings:ISetti
     /// The choices a command left, over the scope's rows while they are up: the command's name,
     /// the rows, what choosing one does, and the search typed before, for the way back.
     let mutable choices : (string * (TreeListItem * TabSearchEntry)[] * (TabSearchEntry -> CommandChoice) * string) list = []
+    let initialTags = tagEditor |> Option.map(fun editor -> editor.listTags())
+    let mutable tagSection = Overview
+    let editingTag() =
+        tagEditor.IsSome && choices.Length>1 && (match tagSection with Members _ -> false | _ -> true)
     /// A value asked for, on top of the choices with no rows of its own, with why the last one
     /// typed was not taken.
     let mutable asking : (CommandQuestion * string option) option = None
     let rowsOf target = match target with GroupTabs -> groupItems | AllTabs -> items | other -> pageItems.[other]
-    let scoped() = match choices with (_,rows,_,_)::_ -> rows | [] -> rowsOf scope
+    let scoped() =
+        match choices,tagQuery with
+        | (_,rows,_,_)::_,_ -> rows
+        | [],TagSearch.Browse _ -> tagRows
+        | [],TagSearch.Filter _ -> items
+        | [],TagSearch.Ordinary -> rowsOf scope
     let page() = pages |> List.tryFind(fun page -> page.scope=scope)
     let currentPrompt() =
         match asking,choices,page() with
         | Some(question,_),_,_ -> question.prompt
         | None,_::_,_ -> tr Strings.TabSearch.choicePrompt
         | None,[],Some page -> page.prompt
+        | None,[],None when tagScope=TagNames -> tr Strings.Tags.search.caption
         | None,[],None -> windowPrompt
     let currentEmpty (query:string) =
         match asking,choices,page() with
         | Some(question,error),_,_ -> error |> Option.defaultValue question.hint
+        | None,[_],_ when tagEditor.IsSome && String.IsNullOrWhiteSpace query -> tr Strings.Tags.empty
+        | None,[_;_],_ when tagEditor.IsSome && not (editingTag()) && String.IsNullOrWhiteSpace query -> tr Strings.Tags.noWindows
         | None,_::_,_ -> tr Strings.TabSearch.noChoices
         | None,[],Some page -> if page.entries.IsEmpty && String.IsNullOrWhiteSpace query then page.noEntries else page.noMatches
+        | None,[],None when tagItems.Length=0 && tagQuery=TagSearch.Browse "" -> tr Strings.Tags.empty
         | None,[],None -> tr Strings.TabSearch.noMatches
     let input = new TextBox(Font=SettingsUi.defaultBodyFont(),BorderStyle=BorderStyle.None,Tag="search-input",
                             BackColor=palette.surface,ForeColor=palette.text,
@@ -571,15 +685,31 @@ type TabSearchForm(tabs:TabSearchEntry list, group:IntPtr list, ?settings:ISetti
         let outline = Rectangle(0,top,right+inset,height)
         let key = keyCap (outline.Right+Dpi.scale 12) "Tab"
         placed,outline,(if scopes.Length>1 then Some key else None)
-    /// The way back from a command's choices: its name, and the key that returns.
-    /// Where the listed rows' names start, once the list is made.
-    let mutable rowNameLeft = fun () -> Dpi.scale 10
-    /// The caption where the rows' names start, the arrow back in the room before it, and the key.
-    let breadcrumb() =
-        let text = match choices with (caption,_,_,_)::_ -> caption | [] -> ""
-        let left = rowNameLeft()
-        let width = TextRenderer.MeasureText(text,SettingsUi.defaultBodyFont(),Size.Empty,TextFormatFlags.SingleLine).Width
-        Rectangle(left,0,width,scopeHeight),keyCap (left+width+Dpi.scale 8) "Esc"
+    let backButton =
+        let size = Dpi.scale 28
+        { new SettingsActionButton(Name="palette-back",Kind=SettingsButtonKind.Subtle,
+                                   AccessibleName=tr Strings.MouseGestures.back,AccessibleDescription="Esc",
+                                   TabStop=false,Visible=false,Cursor=Cursors.Hand,
+                                   Bounds=Rectangle(0,(scopeHeight-size)/2,size,size)) with
+            override this.OnPaint(e) =
+                base.OnPaint(e)
+                let g = e.Graphics
+                KeyCaps.outline g this.ClientRectangle palette
+                let ink = if SystemInformation.HighContrast && this.IsPressed then SystemColors.HighlightText else palette.text
+                let cx,cy = float32 this.Width/2.0f,float32 this.Height/2.0f
+                let em = float32(Dpi.scale 12)
+                if not (UiFace.glyph g 0xE76B (RectangleF(cx-em/2.0f,cy-em/2.0f,em,em)) ink) then
+                    let s = float32(Dpi.scaleF 3.5)
+                    use pen = new Pen(ink,float32(Dpi.scaleF 1.4),StartCap=Drawing2D.LineCap.Round,EndCap=Drawing2D.LineCap.Round,LineJoin=Drawing2D.LineJoin.Round)
+                    g.DrawLines(pen,[|PointF(cx+s/2.0f,cy-s);PointF(cx-s/2.0f,cy);PointF(cx+s/2.0f,cy+s)|]) }
+    let escapeButton =
+        { new SettingsActionButton(Name="palette-escape",Kind=SettingsButtonKind.Subtle,Text="Esc",Font=keyFont,
+                                   AccessibleName=tr Strings.MouseGestures.back,AccessibleDescription="Esc",
+                                   TabStop=false,Visible=false,Cursor=Cursors.Hand,Bounds=keyCap 0 "Esc",
+                                   Anchor=(AnchorStyles.Top ||| AnchorStyles.Right)) with
+            override this.OnPaint(e) =
+                base.OnPaint(e)
+                KeyCaps.outline e.Graphics this.ClientRectangle palette }
     /// The chosen row, once the list below is made.
     let mutable chosenRow : unit -> obj = fun () -> null
     /// Choice row numbers start at one again. Never pass them to the underlying page.
@@ -589,6 +719,7 @@ type TabSearchForm(tabs:TabSearchEntry list, group:IntPtr list, ?settings:ISetti
         | _,(_,_,choice,_)::_,_ ->
             (choice entry).shortcutKey |> Option.map ShortcutAssignment.forKey
         | _,[],Some page -> page.shortcut entry
+        | _,[],None when tagQuery<>TagSearch.Ordinary -> None
         | _,[],None -> windowShortcut entry
     let canAssign() =
         let chosen = chosenRow()
@@ -597,9 +728,13 @@ type TabSearchForm(tabs:TabSearchEntry list, group:IntPtr list, ?settings:ISetti
         option.shortcutKey |> Option.map(fun key -> SettingsShortcut.text (Services.program.getHotKey key)) |> Option.defaultValue ""
     /// The shortcut editor over the chosen row while one is being set, with its row.
     let mutable assigning : (TreeListItem * SettingsShortcutInput) option = None
+    let tagAdd =
+        tagEditor |> Option.map(fun _ ->
+            new SettingsActionButton(Name="tag-add",Kind=SettingsButtonKind.Subtle,TabStop=false,
+                                     AccessibleDescription="Ctrl+N",Visible=false,Cursor=Cursors.Hand))
     let mutable hovered : PaletteScope option = None
     let scopeLine =
-        { new Panel(Dock=DockStyle.Top,Height=scopeHeight,BackColor=palette.surface) with
+        { new Panel(Name="palette-scope",Dock=DockStyle.Top,Height=scopeHeight,BackColor=palette.surface) with
             override this.OnPaint(e) =
                 base.OnPaint(e)
                 let p = palette
@@ -610,20 +745,29 @@ type TabSearchForm(tabs:TabSearchEntry list, group:IntPtr list, ?settings:ISetti
                 let centred = TextFormatFlags.NoPrefix ||| TextFormatFlags.SingleLine ||| TextFormatFlags.HorizontalCenter ||| TextFormatFlags.VerticalCenter
                 // A key, not another segment: its outline alone, as keys are shown everywhere.
                 let drawKey (cap:Rectangle) (label:string) = KeyCaps.draw g keyFont cap.X cap.Y cap.Height label p |> ignore
-                match choices with
-                | (caption,_,_,_)::_ ->
-                    let bounds,key = breadcrumb()
+                let drawBack caption =
+                    // Window icon counts can vary widely. Keep both ends fixed as the list changes.
+                    let gap = Dpi.scale 8
+                    let left = backButton.Right+Dpi.scale 10
+                    let left =
+                        match tagSection with
+                        | Members(_,Some color) ->
+                            let size = Dpi.scale 12
+                            TagDot.draw g p.surface 0.0 (Rectangle(left,(scopeHeight-size)/2,size,size)) color
+                            left+size+gap
+                        | _ -> left
+                    let edge = match tagAdd with Some button when button.Visible -> button.Left | _ -> escapeButton.Left
+                    let bounds = Rectangle(left,0,max 0 (edge-gap-left),scopeHeight)
                     TextRenderer.DrawText(g,caption,SettingsUi.defaultBodyFont(),bounds,p.text,
-                                          TextFormatFlags.NoPrefix ||| TextFormatFlags.VerticalCenter ||| (if explicitSelection then TextFormatFlags.WordBreak else TextFormatFlags.SingleLine ||| TextFormatFlags.EndEllipsis))
-                    // A chevron a little shorter than the text's capitals, in the margin before the names.
-                    let s = float32(Dpi.scaleF 3.5)
-                    let cx,cy = float32(Dpi.scale 3)+s/2.0f,float32 scopeHeight/2.0f
-                    let em = float32(Dpi.scale 12)
-                    if not (UiFace.glyph g 0xE76B (RectangleF(cx-em/2.0f,cy-em/2.0f,em,em)) p.text) then
-                        use pen = new Pen(p.text,float32(Dpi.scaleF 1.4),StartCap=Drawing2D.LineCap.Round,EndCap=Drawing2D.LineCap.Round,LineJoin=Drawing2D.LineJoin.Round)
-                        g.DrawLines(pen,[|PointF(cx+s/2.0f,cy-s);PointF(cx-s/2.0f,cy);PointF(cx+s/2.0f,cy+s)|])
-                    drawKey key "Esc"
-                | [] ->
+                                          TextFormatFlags.NoPrefix ||| TextFormatFlags.VerticalCenter ||| TextFormatFlags.SingleLine ||| TextFormatFlags.EndEllipsis)
+                match tagSection,choices,tagQuery,tagSearch with
+                | Members _,[(caption,rows,_,_);_],_,_ ->
+                    drawBack (sprintf "%s (%d)" caption rows.Length)
+                | _,(caption,_,_,_)::_,_,_ -> drawBack caption
+                | _,[],TagSearch.Filter(ids,_),Some index ->
+                    let names = index.Names ids |> String.concat " + "
+                    drawBack (names+"   ·   "+tr (Strings.TabSearch.windows matchingCount))
+                | _,[],TagSearch.Ordinary,_ ->
                     let placed,outline,key = segments()
                     use frame = rounded outline 8
                     use border = new Pen(p.border)
@@ -639,7 +783,8 @@ type TabSearchForm(tabs:TabSearchEntry list, group:IntPtr list, ?settings:ISetti
                             elif current || hovered=Some target then p.text
                             else p.muted
                         TextRenderer.DrawText(g,caption target,SettingsUi.defaultBodyFont(),bounds,color,centred)
-                    key |> Option.iter(fun cap -> drawKey cap "Tab") }
+                    key |> Option.iter(fun cap -> drawKey cap "Tab")
+                | _ -> () }
     let pickerHints multiSelect =
         let click = tr Strings.TabMenu.click
         if explicitSelection then
@@ -747,17 +892,24 @@ type TabSearchForm(tabs:TabSearchEntry list, group:IntPtr list, ?settings:ISetti
     let programColumn = TreeListColumn("",160,(if pickMany.IsSome then SelectionMarkColumn else TextColumn),RightAligned=true,RightPadding=12)
     /// Each right-end text's width, measured once: the rows are measured again at every keystroke.
     let asideWidths = Collections.Generic.Dictionary<string,int>()
-    let columns = [TreeListColumn("",0,TextColumn);programColumn]
+    let tagButtons = [EditGlyph;DeleteGlyph]
+    let columns =
+        [ yield TreeListColumn("",0,TextColumn)
+          yield programColumn
+          if tagEditor.IsSome then yield TreeListColumn("",60,ActionColumn,Overlay=true) ]
     let list = new SettingsTreeList(columns,
-                                    ShowHeader=false,ShowExpanders=false,ExpandOnDoubleClick=false,
+                                    ShowHeader=false,ShowExpanders=false,ClickableRows=true,ExpandOnDoubleClick=tagEditor.IsSome,
                                     RowHeight=rowHeight,IconSize=TabSearchMetrics.iconSize,TabStop=false,KeepScrollRoom=true,
                                     ScrollBarWidth=padding-1,ShowTruncatedNameTip=(scope<>GroupScope),
                                     BackColor=palette.surface,ForeColor=palette.text,
                                     // The look it opened with, as the rest of the box keeps: a theme
                                     // tried from its choices showed rows in the new theme on the old.
                                     FixedColors=Some palette)
-    do rowNameLeft <- fun () -> match Seq.tryHead list.Roots with Some item -> list.NameLeft item | None -> Dpi.scale 10
-    do chosenRow <- fun () -> box list.SelectedItem
+    do
+        chosenRow <- fun () -> box list.SelectedItem
+        if tagEditor.IsSome then
+            list.ActionIconSize <- Some 16
+            list.GlyphTips <- Map.ofList [RemoveGlyph,tr Strings.Tags.removeWindow;AddGlyph,tr Strings.Tags.add]
     let empty = new Label(Dock=DockStyle.Fill,TextAlign=ContentAlignment.MiddleCenter,Visible=false,
                           Font=SettingsUi.defaultBodyFont(),BackColor=palette.surface,ForeColor=palette.muted,
                           Text=tr Strings.TabSearch.noMatches)
@@ -788,14 +940,18 @@ type TabSearchForm(tabs:TabSearchEntry list, group:IntPtr list, ?settings:ISetti
                         use border = new Pen(palette.border)
                         e.Graphics.DrawPath(border,outline) }
         // One size whatever is typed or listed, so the box does not jump about while filtering.
-        let longest = scopes |> List.map(fun target -> (rowsOf target).Length) |> List.max
-        let rows = max 1 (min visibleRows longest)
+        let tagHeight = tagItems |> List.sumBy(fun (_,_,members) -> members.Length+1)
+        // The expanded tag list uses the scope line's row for its first result.
+        let longest = max (tagHeight-1) (scopes |> List.map(fun target -> (rowsOf target).Length) |> List.max)
+        let results = match initialTags with Some tags -> max 6 tags.Length | None -> longest
+        let rows = max 1 (min visibleRows results)
         // Wide enough for every scope's segment and the key beside them.
         let _,outline,key = segments()
         let segmentsWidth = (match key with Some cap -> cap.Right | None -> outline.Right)+padding*2
         let footerGap = if footerHeight>0 then Dpi.scale 5 else 0
         let bottomPadding = if footerHeight>0 then footerGap else padding
-        let size = Size(min (max (Dpi.scale (defaultArg width 640)) segmentsWidth) (area.Width-Dpi.scale 32),padding+bottomPadding+boxHeight+underGap+scopeHeight+rows*Dpi.scale rowHeight+footerGap+footerHeight)
+        let resultsHeight = scopeHeight+rows*Dpi.scale rowHeight
+        let size = Size(min (max (Dpi.scale (defaultArg width 640)) segmentsWidth) (area.Width-Dpi.scale 32),padding+bottomPadding+boxHeight+underGap+resultsHeight+footerGap+footerHeight)
         f.AutoScaleMode <- AutoScaleMode.None
         f.FormBorderStyle <- FormBorderStyle.None
         f.ShowInTaskbar <- false
@@ -826,7 +982,8 @@ type TabSearchForm(tabs:TabSearchEntry list, group:IntPtr list, ?settings:ISetti
         // wide as that padding: a row's highlight then stands as far from the right edge as from
         // the left, rather than the padding and the column both.
         let placeList() =
-            let top = padding+searchBox.Height+underGap+scopeLine.Height
+            let topBox = if editingTag() then 0 else boxHeight
+            let top = padding+topBox+underGap+scopeLine.Height
             let bottom = f.ClientSize.Height-bottomPadding-footer.Height-footerGap
             list.Bounds <- Rectangle(padding,top,max 1 (f.ClientSize.Width-padding-1),max 0 (bottom-top))
         f.Layout.Add(fun _ -> placeList())
@@ -843,7 +1000,7 @@ type TabSearchForm(tabs:TabSearchEntry list, group:IntPtr list, ?settings:ISetti
     let setPrompt() =
         let prompt = currentPrompt()
         input.AccessibleName <- prompt
-        form.AccessibleName <- prompt
+        form.AccessibleName <- if tagEditor.IsSome then tr Strings.Tags.manage.caption else prompt
         if input.IsHandleCreated then
             TabSearchNative.SendMessage(input.Handle,TabSearchNative.EM_SETCUEBANNER,IntPtr(1),prompt) |> ignore
     /// Lists the rows again for a value that changed, the chosen row kept.
@@ -853,7 +1010,10 @@ type TabSearchForm(tabs:TabSearchEntry list, group:IntPtr list, ?settings:ISetti
     /// on the way back rather than the first.
     let mutable backRows : IntPtr option list = []
     /// Every row a command's choices have had while the box was up, their icons let go with it.
-    let choiceItems = ResizeArray<TreeListItem>()
+    let choiceItems = Collections.Generic.HashSet<TreeListItem>()
+    let releaseChoices rows =
+        rows |> Seq.choose(fun (item,_) -> if choiceItems.Remove item then Some item else None)
+        |> ImgHelper.disposeItems
     let themeRows = Collections.Generic.Dictionary<TreeListItem,PaletteThemes.Sample>()
     let samples = Collections.Generic.Dictionary<TreeListItem,Bitmap>()
     let paintTheme item (theme:PaletteThemes.Sample) (g:Graphics) (box:Rectangle) =
@@ -887,14 +1047,63 @@ type TabSearchForm(tabs:TabSearchEntry list, group:IntPtr list, ?settings:ISetti
                 button.Text <- confirmText.Value selected.Count
                 button.Enabled <- not selected.IsEmpty)
     let apply() =
-        // The line under the box: the scopes to go round, or the way back from a command's
-        // choices. The palette's one page has neither until a command leaves a choice.
-        let lineHeight = if windows || scopes.Length>1 || not choices.IsEmpty || asking.IsSome then scopeHeight else 0
+        let previousQuery = tagQuery
+        tagQuery <-
+            match tagSearch with
+            | Some index when choices.IsEmpty && (scope=GroupTabs || scope=AllTabs) ->
+                match tagScope with
+                | WindowSearch -> index.Parse input.Text
+                | TagNames ->
+                    match index.Parse input.Text with
+                    | TagSearch.Ordinary -> TagSearch.Browse input.Text
+                    | query -> query
+                | WithinTag id ->
+                    match index.Parse input.Text with
+                    | TagSearch.Filter(ids,word) -> TagSearch.Filter(ids.Add id,word)
+                    | _ -> TagSearch.Filter(Set.singleton id,input.Text)
+            | _ -> TagSearch.Ordinary
+        if tagEditor.IsSome then
+            searchBox.Visible <- not (editingTag())
+            let button = tagAdd.Value
+            let label =
+                match tagSection,choices with
+                | _,[_] -> Some(tr Strings.Tags.create)
+                | Members _,[_;_] -> Some(tr Strings.TabMenu.addExisting)
+                | _ -> None
+            button.Visible <- label.IsSome
+            label |> Option.iter(fun text ->
+                button.Text <- "+  "+text.TrimEnd('…')
+                button.AccessibleName <- text
+                let right = escapeButton.Left-Dpi.scale 10
+                let size = Dpi.scale 28
+                let width = min (max size (right/2)) (TextRenderer.MeasureText(button.Text,button.Font).Width+Dpi.scale 20)
+                button.SetBounds(right-width,(scopeHeight-size)/2,width,size))
+        // Only show the line for scope controls or a way back.
+        let lineHeight =
+            match tagQuery with
+            | TagSearch.Browse _ -> 0
+            | TagSearch.Filter _ -> scopeHeight
+            | TagSearch.Ordinary -> if windows || scopes.Length>1 || not choices.IsEmpty || asking.IsSome then scopeHeight else 0
         if scopeLine.Height<>lineHeight then scopeLine.Height <- lineHeight
+        let showBack = lineHeight>0 && (not choices.IsEmpty || filteringTags())
+        backButton.Visible <- showBack
+        escapeButton.Visible <- showBack
+        if tagQuery<>previousQuery then scopeLine.Invalidate()
+        let query =
+            match tagQuery with
+            | TagSearch.Ordinary -> input.Text
+            | TagSearch.Browse word | TagSearch.Filter(_,word) -> word
         // In their groups while nothing is typed; then the best matches first, those that can do
         // nothing for the window in front after the rest, unless named just as typed.
-        let shown =
+        let rankedRows() =
             let rows = List.ofArray (scoped())
+            let rows =
+                match tagQuery with
+                | TagSearch.Filter(ids,_) ->
+                    rows |> List.filter(fun (_,entry) ->
+                        let here = onWindow entry.hwnd |> List.map(fun tag -> tag.tagId) |> Set.ofList
+                        Set.isSubset ids here)
+                | _ -> rows
             let searchable =
                 match choices with
                 | (_,_,choice,_)::_ when TabSearch.looksLikeKey input.Text ->
@@ -913,7 +1122,7 @@ type TabSearchForm(tabs:TabSearchEntry list, group:IntPtr list, ?settings:ISetti
                         | None -> theme.preferred || (entry.keys |> List.exists(fun key -> key.StartsWith(SearchText.key input.Text))))
                     |> List.sortBy(fun (item,_) -> themeRows.[item].order)
                 | _ -> searchable
-            let ranked = TabSearch.ranked input.Text searchable
+            let ranked = TabSearch.ranked query searchable
             if String.IsNullOrWhiteSpace input.Text then Array.ofList ranked
             else
                 let typed = input.Text.Trim()
@@ -921,25 +1130,35 @@ type TabSearchForm(tabs:TabSearchEntry list, group:IntPtr list, ?settings:ISetti
                     item.Dimmed && not (entry.title.Equals(typed,StringComparison.CurrentCultureIgnoreCase))
                 let dimmed,live = ranked |> List.partition later
                 Array.ofList (live @ dimmed)
-        let shown =
-            match promotedRow with
-            | Some(query,hwnd) when query=input.Text && choices.IsEmpty ->
-                let first,others = shown |> Array.partition(fun ((_,entry),_) -> entry.hwnd=hwnd)
-                Array.append first others
-            | _ -> shown
-        // Preserve display order for equal scores, including promoted and disabled rows.
-        let preferred = if shown.Length=0 then None else Some(fst (Array.minBy snd shown))
-        let shown = Array.map fst shown
+        let shown,preferred =
+            match tagQuery with
+            | TagSearch.Browse _ -> expandedTags query
+            | _ ->
+                let ranked = rankedRows()
+                let ordered =
+                    match promotedRow with
+                    | Some(query,hwnd) when query=input.Text && choices.IsEmpty ->
+                        let first,others = ranked |> Array.partition(fun ((_,entry),_) -> entry.hwnd=hwnd)
+                        Array.append first others
+                    | _ -> ranked
+                // Preserve display order for equal scores, including promoted and disabled rows.
+                let first = if ordered.Length=0 then None else Some(fst (fst (Array.minBy snd ordered)))
+                Array.map fst ordered,first
+        if filteringTags() && matchingCount<>shown.Length then
+            matchingCount <- shown.Length
+            scopeLine.Invalidate()
         // At the right: the row's own detail (the program, a shortcut) or its switch.
         let aside (entry:TabSearchEntry) : PaletteAside =
             match choices,page() with
             | [],Some page -> page.aside input.Text entry
+            | [],None when tagQuery<>TagSearch.Ordinary ->
+                { detail=TabSearch.source entry; switch=None; swatch=None; shortcut=""; dropdown=false; small=false }
             | [],None ->
-                // A window's key before its program.
-                match windowShortcutText entry,TabSearch.source entry with
-                | "",detail -> { detail=detail; switch=None; swatch=None; shortcut=""; dropdown=false; small=false }
-                | key,"" -> { detail=""; switch=None; swatch=None; shortcut=key; dropdown=false; small=false }
-                | key,detail -> { detail=detail; switch=None; swatch=None; shortcut=key; dropdown=false; small=false }
+                let tags = onWindow entry.hwnd
+                let labels = tags |> List.map WindowTags.label |> String.concat "  ·  "
+                let detail = [labels; TabSearch.source entry] |> List.filter((<>) "") |> String.concat " · "
+                { detail=detail; switch=None; swatch=tags |> List.tryHead |> Option.map(fun t -> t.tintColor)
+                  shortcut=windowShortcutText entry; dropdown=false; small=false }
             | (_,_,choice,_)::_,_ -> { detail=TabSearch.source entry; switch=None; swatch=None; shortcut=choiceKeyText (choice entry); dropdown=false; small=false }
         let text (aside:PaletteAside) = aside.detail
         let asides = shown |> Array.map(fun (_,entry) ->
@@ -972,9 +1191,18 @@ type TabSearchForm(tabs:TabSearchEntry list, group:IntPtr list, ?settings:ISetti
         list.CellGap <- if templates then 8 else 16
         columns.Head.Width <- if templates then 166 else 0
         programColumn.RightAligned <- not templates
+        if tagEditor.IsSome then
+            list.RowActions <-
+                match tagSection,choices with
+                | _,[_] -> tagButtons
+                | Members _,[_;_] -> [RemoveGlyph]
+                | Members _,[_;_;_] -> [AddGlyph]
+                | _ -> []
+            programColumn.RightPadding <- if list.RowActions.IsEmpty then 12 else SettingsTreeList.OverlayReach list.RowActions.Length
         programColumn.Width <- if templates then 0 else max 48 (min 300 (int(Math.Ceiling(float programWidth/Dpi.currentFactor()))+list.CellGap/2+programColumn.RightPadding))
         shown |> Array.iteri(fun index (item,entry) ->
             let aside = asides.[index]
+            if tagEditor.IsSome then item.AlwaysShowActions <- not list.RowActions.IsEmpty
             item.Values.[1] <- text aside
             item.Switch <- aside.switch
             item.Suffix <- aside.shortcut
@@ -982,18 +1210,20 @@ type TabSearchForm(tabs:TabSearchEntry list, group:IntPtr list, ?settings:ISetti
             item.SmallValue <- aside.small
             // A colour setting's value: its dot before its code at the right, as the settings pages show it.
             item.ValueSwatch <- aside.swatch
-            item.Highlights <- [| TabSearch.highlights input.Text entry.title; TabSearch.highlights input.Text item.Values.[1] |]
+            item.Highlights <- [| TabSearch.highlights query entry.title; TabSearch.highlights query item.Values.[1] |]
             // A key typed lights up in the shortcut beside the name, as a word does in the name.
             item.SuffixHighlights <- if TabSearch.looksLikeKey input.Text then TabSearch.highlights input.Text aside.shortcut else [])
         list.Roots.Clear()
-        list.Roots.AddRange(Array.map fst shown)
+        list.ReserveIconSpace <- not choices.IsEmpty && not (editingTag())
+        list.ShowExpanders <- match tagQuery with TagSearch.Browse _ -> true | _ -> false
+        for row,_ in shown do if isNull row.Parent then list.Roots.Add row
         list.Rebuild()
         updateSelectionNote()
         let chosen =
             // The row chosen before, while the same rows are listed again for a value that changed.
             keptRow |> Option.bind(fun hwnd -> shown |> Array.tryFind(fun (_,candidate) -> candidate.hwnd=hwnd))
-            |> Option.orElse preferred
             |> Option.map fst
+            |> Option.orElse preferred
         selecting <- true
         try list.SelectedItem <- Option.toObj chosen finally selecting <- false
         chosen |> Option.iter list.EnsureVisible
@@ -1105,7 +1335,8 @@ type TabSearchForm(tabs:TabSearchEntry list, group:IntPtr list, ?settings:ISetti
                 | [] -> if not option.windows.IsEmpty then item.Glyph <- GroupGlyph
                 item,entry)
             |> Array.ofList
-        choiceItems.AddRange(Array.map fst rows)
+        for item,_ in rows do
+            if not (isNull item.Icon) || not item.MoreIcons.IsEmpty then choiceItems.Add item |> ignore
         // An icon changed since shows the next time.
         match options |> List.collect(fun option -> option.windows) with
         | [] -> ()
@@ -1113,6 +1344,14 @@ type TabSearchForm(tabs:TabSearchEntry list, group:IntPtr list, ?settings:ISetti
         let indexed = Array.ofList options
         let chosen (entry:TabSearchEntry) = indexed.[int entry.hwnd-1]
         rows,chosen
+    /// Bind actions to the tag ID, independent of filtering and result order.
+    let tagList (tags:(string * CommandChoice) list) =
+        let rows,chosen = choiceRows (List.map snd tags)
+        tags |> List.iteri(fun index (id,_) ->
+            let item,_ = rows.[index]
+            item.Tag <- id
+            item.AlwaysShowActions <- true)
+        [(tr Strings.Tags.manage.caption).TrimEnd('…'),rows,chosen,""]
     let push (caption:string) (options:CommandChoice list) =
         endAssign()
         backRows <- selectedRow()::backRows
@@ -1139,9 +1378,9 @@ type TabSearchForm(tabs:TabSearchEntry list, group:IntPtr list, ?settings:ISetti
         | None -> ()
     /// Takes the value's box away and gives the keys back to the search.
     let endAsk() =
-        askBox |> Option.iter(fun (box,_) ->
-            askPanel.Controls.Remove(box)
-            box.Dispose())
+        // Detaching a focused field first can activate the WinForms parking
+        // window and dismiss the palette on Esc. Dispose it while still owned.
+        askBox |> Option.iter(fun (box,_) -> box.Dispose())
         askBox <- None
         colorBox <- None
         input.ReadOnly <- false
@@ -1152,8 +1391,27 @@ type TabSearchForm(tabs:TabSearchEntry list, group:IntPtr list, ?settings:ISetti
         restorePreview()
         if not closed then input.Focus() |> ignore
         match choices with
-        | (_,_,_,query)::rest ->
-            choices <- rest
+        | [_] when tagEditor.IsSome -> finish None
+        | (_,previous,_,query)::rest ->
+            // Refresh both the colour on the action page and its dot in the list.
+            let mutable discard = []
+            if tagEditor.IsSome then discard <- [previous]
+            choices <-
+                match tagEditor,tagSection,rest with
+                | Some editor,_,[_] ->
+                    tagSection <- Overview
+                    tagList (editor.listTags())
+                | Some editor,Members(id,_),(caption,old,_,before)::[root] ->
+                    discard <- old::discard
+                    let rows,chosen = choiceRows (editor.members id false)
+                    [caption,rows,chosen,before;root]
+                | Some editor,Properties id,(_,_,_,before)::[root] ->
+                    match editor.properties id with
+                    | Some(caption,options) ->
+                        let rows,chosen = choiceRows options
+                        [caption,rows,chosen,before;root]
+                    | None -> [root]
+                | _ -> rest
             let back = match backRows with row::more -> backRows <- more; row | [] -> None
             input.Text <- query
             // Back at the end of what was typed, to carry on typing.
@@ -1163,6 +1421,9 @@ type TabSearchForm(tabs:TabSearchEntry list, group:IntPtr list, ?settings:ISetti
             footer.Invalidate()
             keptRow <- back
             try apply() finally keptRow <- None
+            discard |> List.iter releaseChoices
+            if tagEditor.IsSome && not closed then
+                if editingTag() then list.Focus() |> ignore else input.Focus() |> ignore
         | [] -> ()
     /// The choices listed again in place of those shown, the way back unchanged and the row
     /// where the chosen one was chosen; with none left, back to where they came from.
@@ -1175,13 +1436,74 @@ type TabSearchForm(tabs:TabSearchEntry list, group:IntPtr list, ?settings:ISetti
             keptRow <- at |> Option.map(fun hwnd -> IntPtr(min (int hwnd) options.Length))
             try apply() finally keptRow <- None
         | _ -> pop()
-    /// Enter while a value is asked for: taken, the palette closes; refused, it says why.
+    let deleteTag (item:TreeListItem) =
+        match tagEditor,choices,item.Tag with
+        | Some editor,[_],(:? string as id) ->
+            let at = list.Roots.IndexOf item
+            let next = if at+1<list.Roots.Count then at+1 else at-1
+            let neighbor = if next>=0 then Some list.Roots.[next].Tag else None
+            editor.deleteTag id
+            choices <- tagList (editor.listTags())
+            keptRow <- scoped() |> Array.tryPick(fun (row,entry) ->
+                if Some row.Tag=neighbor then Some entry.hwnd else None)
+            try apply() finally keptRow <- None
+            input.Focus() |> ignore
+        | _ -> ()
+    let openMembers (item:TreeListItem) =
+        match tagEditor,item.Tag with
+        | Some editor,(:? string as id) ->
+            tagSection <- Members(id,item.Swatch)
+            push item.Text (editor.members id false)
+            input.Focus() |> ignore
+        | _ -> ()
+    let editTag (item:TreeListItem) =
+        if not (isNull item) then
+            match tagEditor,choices,item.Tag with
+            | Some editor,[_],(:? string as id) ->
+                editor.properties id |> Option.iter(fun (caption,options) ->
+                    tagSection <- Properties id
+                    list.SelectedItem <- item
+                    push caption options
+                    list.Focus() |> ignore)
+            | _ -> ()
+    let updateMember (item:TreeListItem) =
+        match tagEditor,tagSection,choices with
+        | Some editor,Members(id,_),(caption,rows,chosen,query)::rest ->
+            rows |> Array.tryFind(fun (row,_) -> row=item) |> Option.iter(fun (_,entry) ->
+                let adding = rest.Length=2
+                let option = chosen entry
+                let at = list.Roots.IndexOf item
+                if adding then option.run() |> ignore
+                else option.windows |> List.iter (editor.removeMember id)
+                let next,pick = choiceRows (editor.members id adding)
+                choices <- (caption,next,pick,query)::rest
+                scopeLine.Invalidate()
+                apply()
+                releaseChoices rows
+                if list.Roots.Count>0 && at>=0 then
+                    list.SelectedItem <- list.Roots.[min at (list.Roots.Count-1)]
+                    list.EnsureVisible list.SelectedItem
+                input.Focus() |> ignore)
+        | _ -> ()
+    // Keep the same tag open across renaming, color changes and rule edits.
+    let finishEdit() =
+        match tagSection with
+        | Properties _ when choices.Length>2 ->
+            while not closed && choices.Length>2 do pop()
+        | _ -> finish None
     let answer() =
         match asking,askBox with
         | Some(question,_),Some(_,text) ->
             let value = match colorBox with Some color -> color.Code | None -> text.Text.Trim()
             match question.accept value with
-            | None -> finish None
+            | None when tagEditor.IsSome && tagSection=Overview ->
+                pop()
+                input.Clear()
+                let name = WindowTags.name value
+                list.Roots |> Seq.tryFind(fun row -> Some row.Text=name) |> Option.iter(fun row ->
+                    list.SelectedItem <- row
+                    openMembers row)
+            | None -> finishEdit()
             | Some reason ->
                 asking <- Some(question,Some reason)
                 showNote()
@@ -1209,8 +1531,15 @@ type TabSearchForm(tabs:TabSearchEntry list, group:IntPtr list, ?settings:ISetti
                     color.FitSource()
                     if question.live then token |> Option.iter(fun value -> question.accept (Theme.formatColorToken value) |> ignore))
                 colorBox <- Some color
-                // Back to the palette once a colour is picked, so a click elsewhere still closes it.
-                color.PickerClosed.Add(fun _ -> if not closed && form.Visible then form.Activate())
+                // Leaving the live tag picker for another window must not reclaim focus.
+                color.PickerClosed.Add(fun e ->
+                    if not closed && form.Visible then
+                        let outside =
+                            e.CloseReason=ToolStripDropDownCloseReason.AppFocusChange ||
+                            (e.CloseReason=ToolStripDropDownCloseReason.AppClicked && not (form.Bounds.Contains(Control.MousePosition)))
+                        if tagEditor.IsSome && outside then
+                            form.BeginInvoke(Action(fun () -> if not closed && colorBox.IsSome then finish None)) |> ignore
+                        else form.Activate())
                 // One Esc goes back and one Enter takes the colour, as in the box, rather than the
                 // first only closing the picker.
                 // On the next turn: the box and its picker go with the value, not inside the
@@ -1249,7 +1578,8 @@ type TabSearchForm(tabs:TabSearchEntry list, group:IntPtr list, ?settings:ISetti
             // one is left alone, and Enter says why.
             match asking with
             | Some(question,_) when question.live && not (colorBox |> Option.exists(fun c -> c.Binding || c.SourceLabel<>"")) ->
-                question.accept (text.Text.Trim()) |> ignore
+                if (question.accept (text.Text.Trim())).IsNone && tagEditor.IsSome then
+                    colorBox |> Option.iter(fun color -> color.RememberAcceptedCode())
             | _ -> ())
         input.ReadOnly <- true
         setPrompt()
@@ -1270,7 +1600,7 @@ type TabSearchForm(tabs:TabSearchEntry list, group:IntPtr list, ?settings:ISetti
         shadow |> Option.iter(fun item -> item.Show())
         OS().windowFromHwnd(form.Handle).setForegroundOrRestore(true)
         form.Activate()
-        input.Focus() |> ignore
+        if editingTag() then list.Focus() |> ignore else input.Focus() |> ignore
     /// Out of sight while a command runs: one that puts up a box of its own, such as renaming a
     /// tab, would lose it to the palette going away after, so the palette goes only once the
     /// foreground has left it, see finish.
@@ -1287,6 +1617,7 @@ type TabSearchForm(tabs:TabSearchEntry list, group:IntPtr list, ?settings:ISetti
         if concealed then conceal()
         let back() = if concealed then hiding <- false; present()
         match (try run() with error -> back(); raise error) with
+        | Done when editingTag() && choices.Length>2 -> back(); finishEdit()
         | Done -> finish None
         | Choose options ->
             back()
@@ -1302,6 +1633,15 @@ type TabSearchForm(tabs:TabSearchEntry list, group:IntPtr list, ?settings:ISetti
             relist options
     /// Records a key for the chosen row; set once that is defined, below.
     let mutable assignChosen = fun () -> ()
+    let addTagOrWindow() =
+        match tagEditor,tagSection,choices with
+        | Some editor,Overview,[_] ->
+            let create = editor.createTag
+            outcome create.label false create.run
+        | Some editor,Members(id,_),[(caption,_,_,_);_] ->
+            push (caption+"   ·   "+tr Strings.TabMenu.addExisting) (editor.members id true)
+            input.Focus() |> ignore
+        | _ -> ()
     /// Enter or a click on a row: switches to the window, or runs the command and shows what it
     /// leaves to choose. A dimmed row does nothing.
     let selectWindow (target:TreeListItem) (keys:Keys) toggleFullRange =
@@ -1333,9 +1673,19 @@ type TabSearchForm(tabs:TabSearchEntry list, group:IntPtr list, ?settings:ISetti
         setFooterNote (Some(hint,false))
         updateSelectionNote()
         list.Invalidate()
+    let browseTags (tag:WindowTag option) =
+        tagScope <- match tag with Some tag -> WithinTag tag.tagId | None -> TagNames
+        promotedRow <- None
+        setPrompt()
+        if input.TextLength=0 then apply() else input.Clear()
+        if form.Visible then input.Focus() |> ignore
     let activate (target:TreeListItem) =
         if not closed && pickMany.IsSome && marked.IsSome then
             marked.Value |> Seq.tryHead |> Option.iter(fun hwnd -> finish (Some hwnd))
+        elif not closed && not (isNull target) && not target.Dimmed && tagEditor.IsSome && choices.Length=1 then
+            openMembers target
+        elif not closed && not (isNull target) && not target.Dimmed && tagEditor.IsSome && choices.Length=3 && not (editingTag()) then
+            updateMember target
         elif not closed && not (isNull target) && not target.Dimmed then
             scoped() |> Array.tryFind(fun (row,_) -> obj.ReferenceEquals(row,target)) |> Option.iter(fun (_,entry) ->
                 match choices,page() with
@@ -1345,12 +1695,16 @@ type TabSearchForm(tabs:TabSearchEntry list, group:IntPtr list, ?settings:ISetti
                     previewOptions <- []
                     let option = chosen entry
                     outcome entry.title option.concealed option.run
+                    if editingTag() && not closed && asking.IsNone then list.Focus() |> ignore
                 | [],Some page when page.assignOnEnter entry ->
                     list.SelectedItem <- target
                     assignChosen()
                 | [],Some page when page.hideOnChoose -> finishWith None (Some(fun () -> page.choose entry |> ignore))
                 | [],Some page -> outcome entry.title (page.concealed entry) (fun () -> page.choose entry)
-                | [],None -> finish (Some entry.hwnd))
+                | [],None ->
+                    match tagQuery with
+                    | TagSearch.Browse _ when isNull target.Parent -> list.SetExpanded(target,not target.Expanded)
+                    | _ -> finish (Some entry.hwnd))
     /// Alt+Enter: the chosen row's shortcut is recorded in a box over the row, as on the
     /// Shortcuts page, taking a key another has; Esc or a click elsewhere leaves it as it was.
     let beginAssign() =
@@ -1457,6 +1811,7 @@ type TabSearchForm(tabs:TabSearchEntry list, group:IntPtr list, ?settings:ISetti
         if target<>scope && List.contains target scopes then
             endAssign()
             scope <- target
+            tagScope <- WindowSearch
             if canSwitchScope && (target=GroupTabs || target=AllTabs) then
                 settings |> Option.iter(fun api -> api.setValue("tabSearchScope",box(if target=AllTabs then "All" else "Group")))
             scopeLine.Invalidate()
@@ -1465,15 +1820,11 @@ type TabSearchForm(tabs:TabSearchEntry list, group:IntPtr list, ?settings:ISetti
             apply()
     /// Tab goes round the scopes; Shift+Tab the other way. Not while a command's choices are up.
     let cycle delta =
-        if choices.IsEmpty && scopes.Length>1 then
+        if choices.IsEmpty && scopes.Length>1 && tagQuery=TagSearch.Ordinary then
             let index = List.findIndex ((=) scope) scopes
             setScope scopes.[(index+delta+scopes.Length)%scopes.Length]
     let switchScope() = cycle 1
-    let move delta =
-        let shown = list.Roots
-        if shown.Count>0 then
-            let current = shown.IndexOf(list.SelectedItem)
-            list.SelectedItem <- shown.[max 0 (min (shown.Count-1) (current+delta))]
+    let move delta = list.MoveSelection delta
     /// The lists' own keys, set in the palette, beside the arrows: which way one moves the choice.
     /// Checked before Tab goes round the scopes, as one may be Tab.
     let listStep (keyData:Keys) =
@@ -1497,7 +1848,15 @@ type TabSearchForm(tabs:TabSearchEntry list, group:IntPtr list, ?settings:ISetti
             | Keys.Up -> moveSelection -1; true
             | Keys.PageDown -> move visibleRows; true
             | Keys.PageUp -> move -visibleRows; true
+            | Keys.N when e.Control && tagEditor.IsSome && tagAdd.Value.Visible -> addTagOrWindow(); true
+            | Keys.F2 when tagEditor.IsSome && choices.Length=1 -> editTag list.SelectedItem; true
             | Keys.Enter when e.Alt -> beginAssign(); true
+            | Keys.Back when input.TextLength=0 && filteringTags() ->
+                browseTags None
+                true
+            | Keys.Escape when filteringTags() ->
+                browseTags None
+                true
             | Keys.Enter when asking.IsSome -> answer(); true
             | Keys.Enter when explicitSelection && e.Control -> activate list.SelectedItem; true
             | Keys.Enter when explicitSelection && not e.Shift ->
@@ -1528,9 +1887,9 @@ type TabSearchForm(tabs:TabSearchEntry list, group:IntPtr list, ?settings:ISetti
         input.TextChanged.Add(fun _ -> apply())
         // Tab would otherwise move the focus; here it goes round the scopes.
         input.PreviewKeyDown.Add(fun e -> if e.KeyCode=Keys.Tab then e.IsInputKey <- true)
-        // A segment picks its scope; the key cap switches, as the key does. Under a command's
-        // choices the line is the way back.
+        // Titles and blank space are passive. Only a scope or its Tab hint can switch pages.
         let pointed (point:Point) =
+            if not choices.IsEmpty || scopes.Length<2 || tagQuery<>TagSearch.Ordinary then None else
             let placed,_,key = segments()
             match placed |> List.tryFind(fun (_,bounds) -> bounds.Contains point) with
             | Some(target,_) -> Some target
@@ -1539,22 +1898,36 @@ type TabSearchForm(tabs:TabSearchEntry list, group:IntPtr list, ?settings:ISetti
                 Some scopes.[(index+1)%scopes.Length]
             | None -> None
         scopeLine.MouseMove.Add(fun e ->
-            let target = if choices.IsEmpty && scopes.Length>1 then pointed e.Location else None
-            scopeLine.Cursor <- if target.IsSome || not choices.IsEmpty then Cursors.Hand else Cursors.Default
+            let target = pointed e.Location
+            scopeLine.Cursor <- if target.IsSome then Cursors.Hand else Cursors.Default
             if target<>hovered then
                 hovered <- target
                 scopeLine.Invalidate())
-        scopeLine.MouseLeave.Add(fun _ -> if hovered.IsSome then hovered <- None; scopeLine.Invalidate())
+        scopeLine.MouseLeave.Add(fun _ ->
+            scopeLine.Cursor <- Cursors.Default
+            if hovered.IsSome then hovered <- None; scopeLine.Invalidate())
+        let goBack() =
+            if filteringTags() then keyDown (KeyEventArgs(Keys.Escape))
+            elif not choices.IsEmpty then pop()
+        scopeLine.Controls.Add backButton
+        escapeButton.Left <- scopeLine.ClientSize.Width-escapeButton.Width-Dpi.scale 4
+        scopeLine.Controls.Add escapeButton
+        tagAdd |> Option.iter(fun button ->
+            scopeLine.Controls.Add button
+            button.Click.Add(fun _ -> addTagOrWindow()))
+        backButton.Click.Add(fun _ -> goBack())
+        escapeButton.Click.Add(fun _ -> goBack())
         scopeLine.MouseClick.Add(fun e ->
             if e.Button=MouseButtons.Left then
-                if choices.IsEmpty then pointed e.Location |> Option.iter setScope else pop()
-                input.Focus() |> ignore)
+                pointed e.Location |> Option.iter(fun target ->
+                    setScope target
+                    input.Focus() |> ignore))
         input.KeyDown.Add(fun e -> keyDown e)
         // Clicking a row focuses the list; keep the keys working there and go back to typing.
         list.KeyDown.Add(fun e ->
-            if pickMany.IsSome && (e.KeyCode=Keys.Down || e.KeyCode=Keys.Up || e.KeyCode=Keys.Enter) then keyDown e
-            elif e.KeyCode=Keys.Escape then (if choices.IsEmpty then finish None else pop())
-            elif e.KeyCode=Keys.Enter && e.Alt then beginAssign())
+            if tagEditor.IsSome && (e.KeyCode=Keys.F2 || (e.Control && e.KeyCode=Keys.N)) then keyDown e
+            elif pickMany.IsSome && (e.KeyCode=Keys.Down || e.KeyCode=Keys.Up || e.KeyCode=Keys.Enter) then keyDown e
+            elif e.KeyCode=Keys.Escape || (e.KeyCode=Keys.Enter && e.Alt) || (editingTag() && e.KeyCode=Keys.Back) then keyDown e)
         list.PreviewKeyDown.Add(fun e ->
             if e.KeyCode=Keys.Tab then
                 e.IsInputKey <- true
@@ -1562,7 +1935,7 @@ type TabSearchForm(tabs:TabSearchEntry list, group:IntPtr list, ?settings:ISetti
                 | Some step -> move step
                 | None -> cycle (if e.Shift then -1 else 1))
         list.KeyPress.Add(fun e ->
-            if not (Char.IsControl e.KeyChar) then
+            if not (editingTag()) && not (Char.IsControl e.KeyChar) then
                 input.Focus() |> ignore
                 input.AppendText(string e.KeyChar)
                 e.Handled <- true)
@@ -1579,14 +1952,29 @@ type TabSearchForm(tabs:TabSearchEntry list, group:IntPtr list, ?settings:ISetti
                     |> Option.bind(fun hwnd -> List.tryItem (int hwnd-1) previewOptions)
                     |> Option.bind(fun option -> option.preview)
                     |> Option.iter(fun show -> show(); previewed <- true))
+        // Only commit a button on release over the same row and glyph. A double
+        // click must not also act on the row that just moved into its place.
+        let mutable pressedAction = None
+        if tagEditor.IsSome then
+            list.MouseDown.Add(fun e -> pressedAction <- list.ActionAt e.Location)
         let clickRow (e:MouseEventArgs) =
-            if e.Button=MouseButtons.Left && not closed then
-                list.ItemAt(e.Location) |> Option.iter(fun row ->
-                    let keys = Control.ModifierKeys
-                    if row.Dimmed then ()
-                    elif pickMany.IsSome && (keys &&& (Keys.Control ||| Keys.Shift))<>Keys.None then selectWindow row keys true
-                    elif marked.IsSome then selectWindow row Keys.Control true
-                    else activate row)
+            if e.Button=MouseButtons.Left && not closed && not(list.ExpanderAt e.Location) then
+                let released = if tagEditor.IsSome then list.ActionAt e.Location else None
+                match pressedAction,released with
+                | Some pressed,Some(row,index) when pressed=(row,index) ->
+                    match list.RowActions |> List.tryItem index with
+                    | Some EditGlyph -> editTag row
+                    | Some DeleteGlyph -> deleteTag row
+                    | Some AddGlyph | Some RemoveGlyph -> updateMember row
+                    | _ -> ()
+                | None,None ->
+                    list.ItemAt(e.Location) |> Option.iter(fun row ->
+                        let keys = Control.ModifierKeys
+                        if row.Dimmed then ()
+                        elif pickMany.IsSome && (keys &&& (Keys.Control ||| Keys.Shift))<>Keys.None then selectWindow row keys true
+                        elif marked.IsSome then selectWindow row Keys.Control true
+                        else activate row)
+                | _ -> ()
         list.MouseClick.Add clickRow
         // WinForms delivers the second rapid click through MouseDoubleClick.
         if pickMany.IsSome then list.MouseDoubleClick.Add clickRow
@@ -1595,12 +1983,21 @@ type TabSearchForm(tabs:TabSearchEntry list, group:IntPtr list, ?settings:ISetti
         form.Deactivate.Add(fun _ ->
             let picking = colorBox |> Option.exists(fun color -> color.PickerOpen)
             if not hiding && not picking then finish None)
-        apply()
+        match initialTags with
+        | None -> apply()
+        | Some tags ->
+            choices <- tagList tags
+            setPrompt()
+            apply()
 
     /// Shown with its search, if one was set, all selected, so typing starts a new one.
     member _.Show() =
         present()
         input.SelectAll()
+    member _.ShowTags(tag) =
+        browseTags tag
+        present()
+    member _.IsTagSearch = tagQuery<>TagSearch.Ordinary
     /// Closes without switching.
     member _.Close() = finish None
     member _.Ended = ended.Publish
@@ -1616,13 +2013,13 @@ type TabSearchForm(tabs:TabSearchEntry list, group:IntPtr list, ?settings:ISetti
     /// Goes round the scopes, as Tab does.
     member _.SwitchScope() = switchScope()
     /// The rows the search shows, in order.
-    member _.Results = list.Roots |> Seq.map entryOf |> List.ofSeq
+    member _.Results = list.VisibleItems |> Seq.map entryOf |> List.ofSeq
     /// The note at the footer's left on a key being set.
     member _.FooterNote = footerNote |> Option.map fst
     /// What each shown row has beside its name, and at its right end.
-    member _.RowNotes = list.Roots |> Seq.map(fun item -> item.Suffix,item.value 1) |> List.ofSeq
+    member _.RowNotes = list.VisibleItems |> Seq.map(fun item -> item.Suffix,item.value 1) |> List.ofSeq
     /// How many icons precede each name, including a fallback glyph.
-    member _.RowIcons = list.Roots |> Seq.map(fun item -> if not (isNull item.Icon) then 1+item.MoreIcons.Length elif item.Glyph<>NoGlyph then 1 else 0) |> List.ofSeq
+    member _.RowIcons = list.VisibleItems |> Seq.map(fun item -> if not (isNull item.Icon) then 1+item.MoreIcons.Length elif item.Glyph<>NoGlyph then 1 else 0) |> List.ofSeq
     /// Where each shown row's name starts.
     member _.RowNameLefts = list.Roots |> Seq.map list.NameLeft |> List.ofSeq
     member _.Selected =
@@ -1657,7 +2054,7 @@ type TabSearchForm(tabs:TabSearchEntry list, group:IntPtr list, ?settings:ISetti
     member _.Depth = choices.Length
     /// Whether the windows are among its scopes: the window search, rather than the command palette.
     member _.FixedGroup = fixedGroup
-    member _.HasWindows = windows
+    member _.HasWindows = windows && tagEditor.IsNone
     /// The line under the box, with the scopes or the way back, takes room.
     member _.ScopeLineShown = scopeLine.Height>0
     /// Lists the rows again, for what came in after they were listed.

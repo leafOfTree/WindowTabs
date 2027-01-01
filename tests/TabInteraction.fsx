@@ -849,6 +849,17 @@ let main() =
                 let rows = [for y in 0..tick.Height-1 -> [for x in 0..tick.Width-1 do if tick.GetPixel(x,y).R<128uy then yield x]]
                 let thickest = rows |> List.map List.length |> List.max
                 check (thickest>=Dpi.scale 2) "The menu tick is a hairline"
+            for side in [16;20;24;32] do
+                use source = new Bitmap(side,side)
+                using (Graphics.FromImage(source)) (fun g -> g.Clear(Color.Black))
+                use marked = MenuImages.checkedCopy source
+                let ink = [for x in 0..side-1 do for y in 0..side-1 do if marked.GetPixel(x,y).R>128uy then yield x,y]
+                let centered axis =
+                    let coords = ink |> List.map axis
+                    abs (List.min coords + List.max coords - (side-1))<=1
+                check (marked.Size=source.Size && not ink.IsEmpty && centered fst && centered snd &&
+                       ink |> List.forall(fun (x,y) -> x>=side/5 && x<side-side/5 && y>=side/5 && y<side-side/5))
+                    "A checked menu dot lost its centered tick or padding"
             dot.Dispose()
             menu.Show(Point(40,40))
             Application.DoEvents()
@@ -1884,7 +1895,50 @@ let main() =
                 reject (StackSelected [a])
                 reject (StackSelected [b;b])
                 reject (AddToStack([a],d))
+                TabReveal.forced <- Some true
+                try
+                    for dock in [TabDockTop;TabDockLeft;TabDockRight] do
+                        stacked.dock <- dock
+                        let side = stacked.isVertical
+                        if side then
+                            stacked.setPlacement({bounds=Rect(Pt(-20000,-20000),Sz(Dpi.scale 210,stacked.columnContentHeight));showInside=false})
+                        else placeStack false
+                        let size (box:Rectangle) = if side then box.Height else box.Width
+                        let original = painted()
+                        stacked.toggleStackByApp()
+                        let hidden = order |> List.filter(fun tab -> not (List.contains tab stacked.visibleTabs))
+                        check (moving.Enabled && hidden.Length=2 && order |> List.forall(fun tab -> (painted()).tabBounds tab=original.tabBounds tab))
+                            "Stack by app jumped to the folded slots"
+                        step 36.
+                        let frame = painted()
+                        check (hidden |> List.forall(fun tab ->
+                            let part = size (frame.tabBounds tab)
+                            part>0 && part<size (original.tabBounds tab))) "Interleaved app stacks did not fold together"
+                        if not side then
+                            let slots = order |> List.map frame.tabBounds |> List.sortBy(fun box -> box.Left)
+                            check (slots |> List.pairwise |> List.forall(fun (a,b) -> b.Left<=a.Right+1))
+                                "Interleaved app stacks left a hole between tabs"
+                        use image = frame.render.bitmap
+                        image.Save(Path.Combine(__SOURCE_DIRECTORY__,"Debug",sprintf "stack-by-app-%A.png" dock),Imaging.ImageFormat.Png)
+                        stacked.toggleStackByApp()
+                        check (moving.Enabled && order |> List.forall(fun tab -> (painted()).tabBounds tab=frame.tabBounds tab))
+                            "Reversing Stack by app jumped to an endpoint"
+                        step 160.
+                        check (not moving.Enabled && stacked.visibleTabs=order) "Unstacking did not stop on the full order"
+                        edit (StackApp a)
+                        step 40.
+                        check (moving.Enabled && stacked.stackGroups=[[a;c]]) "The current-app switch missed its own animation"
+                        step 160.
+                        edit (UnstackApp c)
+                        step 35.
+                        check (moving.Enabled && stacked.visibleTabs=order) "Unstacking the current app jumped open"
+                        step 160.
+                finally
+                    TabReveal.forced <- Some false
+                    stacked.dock <- TabDockTop
+                    placeStack false
                 edit (StackApp a)
+                check (not moving.Enabled) "The app switch ignored reduced motion"
                 check (stacked.stackGroups=[[a;c]] && not stacked.stackByApp) "Local stacking affected another app"
                 edit (UnstackApp c)
                 check (stacked.stackGroups=[]) "Local stack survived its toggle"
@@ -2110,6 +2164,12 @@ let main() =
                     for i in 1..1000 do hover (61+i%30)
                     printfn "PERF 1000 caption moves: %.1f ms elapsed, %.1f ms CPU" elapsed.Elapsed.TotalMilliseconds (self.TotalProcessorTime-before).TotalMilliseconds
                 check (frames strip=count) "Moving inside one tab repainted unchanged pixels"
+                let icon =
+                    [0..Dpi.scale 60] |> List.map(fun x -> Pt(x,Dpi.scale 14))
+                    |> List.find(fun pt -> strip.tryHit pt=Some(strip.lorder.head,TabIcon))
+                send WindowMessages.WM_MOUSEMOVE icon
+                hover 60
+                check (frames strip=count) "Crossing the icon repainted the same tab highlight"
                 // Below full opacity the tabs are see-through, solid again under the pointer, without
                 // painting more as it moves over them.
                 let alphaProperty = typeof<TabStrip>.GetProperty("shownAlpha",BindingFlags.Instance ||| BindingFlags.NonPublic ||| BindingFlags.Public)
@@ -2144,6 +2204,13 @@ let main() =
                 check (clicks.Count=2) "Background click callbacks were lost"
                 let button,_,part,action,point,_ = clicks.[0]
                 check (button=MouseLeft && part=TabBackground && action=MouseDown && point=background) "Drag-start callback changed"
+                send WindowMessages.WM_LBUTTONDOWN icon
+                send WindowMessages.WM_LBUTTONUP icon
+                let iconClick = clicks |> Seq.skip 2 |> Seq.map(fun (_,_,part,action,_,_) -> part,action) |> Seq.toList
+                check (iconClick=[TabIcon,MouseDown;TabIcon,MouseUp]) "Icon click callbacks changed"
+                let count = frames strip
+                hover 60
+                check (frames strip=count) "Leaving a clicked icon repainted the same tab highlight"
                 let active = strip.zorder.head
                 let rect = strip.rowTab active
                 let point = Pt(rect.left+rect.width/2,rect.top+rect.height/2).sub(strip.toScreen Pt.empty)
@@ -2729,6 +2796,22 @@ let main() =
                               "The title tip followed the pointer instead of staying centered under its tab"
                         hover 460
                         check (tip.Visible && centeredOn (Tab(IntPtr 103))) "The title tip did not move under the next tab"
+                        let wrapped = typeof<TabTitleTip>.GetField("wrapped",flags)
+                        let text() = wrapped.GetValue(tip) :?> string
+                        let meeting = text()
+                        for x,id,prefix in [60,101,"Quarterly";460,103,"Meeting"] do
+                            hover x
+                            check (tip.Visible && not (waiting()) && centeredOn (Tab(IntPtr id)) && (text()).StartsWith(prefix))
+                                  "A text-only tip lagged behind the pointer when crossing tabs"
+                        check (obj.ReferenceEquals(meeting,text())) "Revisiting a tab rewrapped its unchanged title"
+                        let oldHeight = tip.Height
+                        use large = new Font(tip.Font.FontFamily,tip.Font.Size*2.0f)
+                        tip.show((strip.tabInfo (Tab(IntPtr 103))).text,large,(strip.rowTab (Tab(IntPtr 103))).Rectangle)
+                        check (tip.Height>oldHeight) "A font change reused the previous title measurements"
+                        hover 260
+                        check (not tip.Visible && not (waiting())) "A short title kept the previous tab's tip"
+                        hover 460
+                        rest()
                         // In a column the tip stands beside its tab, level with it, clear of the tabs below.
                         strip.dock <- TabDockLeft
                         strip.setPlacement(placement start (Dpi.scaleSize(Sz(220,400))) false)

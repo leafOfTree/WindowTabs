@@ -326,9 +326,45 @@ desktops, but the switcher lists those shown on the current desktop. Its cloak
 check precedes the ownership bypass and does not query COM desktop membership
 inside the low-level keyboard hook. Empty UWP frames are also excluded.
 
-The opening Alt+Tab chord selects its target before the switcher is shown: the
-second candidate for forward switching or the last for Alt+Shift+Tab. It is not
-processed again after showing, so the first paint already contains that choice.
+The main STA publishes the ordered list of selected tag IDs and live group
+tokens for this session. An empty list means All windows. The keyboard hook
+only tests whether the list is empty. The UI queue resolves groups and rules
+when the switcher opens, filters the native Z-order once and validates the
+target again on activation. A matching window appears once even when several
+sources include it. Restricted views bypass group collapsing and group
+navigation. Search intersects its results with these handles because the
+shared index can include other tabs. An empty tag leaves the foreground
+alone and stays selected. Exiting a group removes its token while retaining
+other choices. Mouse gestures can open the unrestricted switcher.
+
+The tray, tab strip, switcher context menu and scope header use
+`TagMenu.scopes`. `ScopeSnapshot` counts eligible windows on the main STA
+before group collapsing. The menus and command palette use
+`WindowTags.scopeChoices` to omit groups without eligible windows while
+keeping existing selections available to uncheck. Scope rows reserve bold
+label widths, so changing the selection only repaints the text and marks.
+`SwitchTagBar` holds the popup through Alt release. Changing the selection
+refreshes the existing view, its search filter and keyboard navigation.
+The controller retains the monitor and held keys until dismissal, even
+when switching back to All windows with keyboard replacement disabled.
+The scope header uses the same ordered snapshot as filtering. It builds
+group icon strips with the menu helper and caches them until the selection
+or DPI changes. Each group symbol stays with its icons. The header keeps
+group names in its accessible description. Only the All windows and tag rows
+in the scope menu display counts. The header caches its row on an opaque
+background so the layered views preserve native menu text rendering.
+The switcher caches up to three dot colors per window and hides the
+redundant dot for a single selected tag. Editing membership clears this
+cache and repaints the view, including cached Magic card faces.
+The context menu uses the tab strip's `TagMenu.membership` to apply each
+change immediately after checking the target window's identity. The menu
+refreshes in place. The hook passes typing through to the inline name editor.
+Commands that open another surface run after the switcher closes.
+
+The opening Alt+Tab chord normally selects the second candidate for forward
+switching or the last for Alt+Shift+Tab. In a restricted scope it advances from the
+original window when present, otherwise it selects the first or last member.
+The first paint already contains that choice.
 Subsequent chords advance the existing selection in either direction. The hook
 queues one Alt release per run of Tab presses, even when the popup has yet to
 open. The popup hook queues hint drawing, group lookup, navigation, search and
@@ -369,10 +405,11 @@ is down. If the switcher hook times out and Alt is already up with no release
 queued, it cancels stale navigation and keeps inline search open.
 A foreground event
 for a different window cancels the switch. Esc cancels without also running
-Windows' Alt+Esc. With switcher shortcuts enabled, Space, moving onto the
-wheel, scrolling over it or clicking its hub keeps the wheel open after
-Alt release without opening search. Initial pointer jitter under five
-logical pixels on both axes is ignored.
+Windows' Alt+Esc. All four views keep the popup open on Alt release if the
+pointer moved at least five logical pixels on either axis since opening.
+The mouse hook records movement, and Alt release samples the cursor again
+in case the move event is still queued. With switcher shortcuts enabled,
+Space, scrolling over the wheel or clicking its hub also keeps it open.
 While visible, the wheel observes mouse button presses with a low-level
 hook. It passes each press through and posts a screen point to the UI
 queue. Presses outside both the disk and the visible tabs cancel the
@@ -660,6 +697,12 @@ while the command is `enabled` for the window in front, one with tabs, and more 
 Next tab, since the command could do nothing with it elsewhere and the key would only be kept
 from the application (Ctrl+Tab from a browser, say); the search, the palette, the group
 editor, the workspace commands, the app switches and the window shortcuts are held everywhere.
+The `WhileEnabled` scope supports commands that work with independent windows or depend
+on a running focus session. The toggle can always end an active session.
+Leaving focus releases its peek, exit and extension shortcuts. Peek requires
+a mask. A new focus default yields to a chord already saved for a command,
+list, window, group or tag. Explicit assignments always take precedence.
+Adding the first tag or removing the last one also updates shortcut availability.
 `HotKeyBindings.Hold` takes a predicate over registration names and registers or releases each
 key to match; `Program.holdHotKeys` recomputes it on every foreground change, group change and
 rule change, on top of the recording and full-screen suspension. An application can keep its
@@ -678,6 +721,155 @@ An explicit search scope change is persisted as `tabSearchScope`. Missing or inv
 values retain the group default, while a saved global choice opens globally even
 inside a group. Falling back to global when no searchable group exists does not
 overwrite the preferred scope.
+
+The tag browser keeps its scope separate from the user's query. It derives
+member rows and counts from the same set of windows on the current desktop.
+The expanded tree starts directly under the search box. Filtering within a tag
+adds a row for its name, matching count and way back to the full tree.
+This row and the palette's choice pages share an outlined back button. The
+caption fits between the button and a right-aligned Esc hint regardless of
+the number of window icons in a result.
+Each tag has its own member rows, which borrow icons from the window list.
+Matching a tag shows the whole branch,
+while matching a window shows it under each of its tags. Neither view
+overwrites the last ordinary search. `WindowTagSearch` indexes the open
+windows from a read-only tag snapshot. The tag browser only filters,
+expands and activates results. Tag editing, shortcut assignment and focus
+remain available through menus and the command palette. Explicit `#` queries and command-line
+tag arguments with that prefix remain supported. For `alt-tab-scope`, the prefix
+distinguishes a tag named after the localized All windows action from the action itself.
+The search parser accepts quoted names and intersects consecutive tags. Tag choices use synthetic row IDs that
+never reach window activation. A tag shortcut is registered under its stable
+`tag:<id>` key and shares the regular shortcut conflict checks.
+The palette lists `manage-tags` once and indexes the former Edit tags caption.
+The old `edit-tags` command remains an alias for saved gestures and command lines.
+On reading settings, a lone editor shortcut moves to the manager. Two distinct
+shortcuts continue to work.
+
+`WindowTagActions` owns tag edits and the focus session on the main STA.
+Group menus use `DispatchedWindowTags`. Opening the tag submenu requests the
+same desktop counts as Manage tags. Painting tab dots only reads the saved snapshot.
+Tag toggles and inline creation complete on the main STA before the open submenu
+refreshes its checks and counts. Choosing New tag replaces the command with an
+editor. Rebuilding the rows around that editor preserves the caret and draft.
+Menus with an editor track the pointer independently of keyboard focus so
+the row under it stays highlighted through a toggle.
+The native menu falls back to the palette editor. Other actions are posted.
+Only the clicked tab or an explicit selection can receive tags from the strip.
+The background menu opens tag search. Manage tags opens the same searchable
+list from the tab menu, tray, settings and palette. A row opens its members
+and the pencil opens its properties. The member list can activate a window
+or remove its tag. The add picker filters out ineligible windows and stays
+open for successive additions. Both paths recheck membership before writing.
+Returning refreshes the color and count while preserving the filter and selection.
+The editor pairs each row with its tag ID so the pencil and trash can act on
+the correct tag even after filtering. A click must start and end on the
+same button. Both the trash can and the delete action in the details remove
+the tag immediately, release its shortcut and remove it from focus.
+The list stays open with New tag available when the last tag is deleted.
+Painting reads an immutable tag snapshot. `windowTags` holds persistent IDs, names, colors,
+rules and cycle shortcuts. `windowTagBindings` holds per-window inclusions
+and exclusions guarded by PID, process start time and the window property
+shared with tab customizations. A rule matches the native title or process,
+independently of a renamed tab.
+
+A tab carries up to three tag colors. `TabSprite` paints them as small dots
+in one vertical column to the left of the app icon, including on icon-only
+tabs. Their bounds use existing padding, so the first tag leaves icon,
+stack and title positions unchanged. Active, hovered and pressed tabs use the
+same tag color as the menu. When the tab background gets darker, its dots
+lose the same amount of OKLab lightness, up to a third of their own lightness.
+They keep their hue and stay opaque. A background that stays the same or
+gets lighter leaves them unchanged. A close match in both luminance and
+OKLab color gets extra contrast along the inside edge only. High contrast
+uses the system text color. The menu draws
+the check on a copy of the dot for assigned tags. Dots have no input handlers
+or hit targets. Mouse input goes to the tab itself.
+A switchable, standalone always-on-top app can be a virtual member. The
+normal application filter still governs automatic grouping, and an explicit
+merge checks the physical eligibility of every member again on confirmation.
+
+The tab menu starts focus on the entire group, including for a multiselection.
+The Groups submenu shares its icons and title measurement with the
+Alt+Tab scope menu. Both show group names without a count column. The main
+STA checks the strip token and membership on each selection. Changes present
+the selected frames without activating them so the menu can keep input.
+Live rows update the checks and switch between start and exit actions in
+place. The command palette and shortcuts use the same toggle and quick-add
+actions for a group or an independent window. Existing start-only, exit-only
+and group-specific IDs still work in scripts and saved bindings. During
+focus the menu and floating bar share a picker with one row per frame.
+Opening the picker from a tab puts its group first. Choosing that group
+presents the clicked tab.
+
+`FocusMode` snapshots each added frame or tag as a separate selection
+with stamped HWNDs. Its effective set is their union. Removing one selection
+retains shared windows. Selecting a regrouped strip consolidates its previous
+group selections. Detached members keep their own remove action and tag
+selections stay intact. A close notification prunes the corresponding
+handle and ends focus when the last target disappears. Each physical group presents
+one matching tab and keeps its split panes together. The owning STA verifies
+membership and defers presentation during a restore.
+
+Following the Alt+Tab scope is opt-in for the current focus session.
+Changes to the selected sources or their live members reconcile the whole
+union in one pass. A window name-change hook is active only while following a
+title or document rule, including windows without a strip. Unchanged stamped
+members and frames skip presentation.
+Unlinking or editing a focus selection keeps the other sources as snapshots.
+Clearing the scope while linked ends focus. Ending focus leaves the scope intact.
+
+`FocusOverlay` owns a nonactivating floating bar and one nonactivating black
+layer per monitor working area on the main STA. On changes to the selection,
+the layers rise and only the selected frames are presented. A short
+[placement check](background-timers.md) puts the layers behind the selected
+windows as asynchronous requests finish. The mask consumes both halves of a
+click before opening a single exit command beside the release point. All
+layers share one menu. A second press on any layer dismisses it. The exit
+action checks its session before running on the next UI turn. There is no
+persistent Z-order enforcement. Settings can change opacity in place or
+switch between masking and minimizing.
+
+The mask uses one elapsed-time fade for all screens, respecting Windows
+animation effects and high contrast. A reversal reuses the current opacity.
+Peek keeps the layers in place at zero opacity with click-through enabled,
+so returning needs no foreground request or group presentation. A hotkey
+captures the assigned chord and checks for release only during the peek.
+Other entry points use a short timeout. Shutdown clears layers synchronously.
+The bar and handle share the bottom edge of the first target's work area by
+default. The handle fits inside the bar's padding, away from its buttons.
+The bar draws its controls into an opaque layered surface before expanding
+the window region. Only the clip changes during the animation. Hover and
+timer changes update the image. The native buttons keep their hit targets
+and accessibility names. A reversal uses the current extent. High contrast,
+reduced motion and a failed layered transfer skip the transition.
+The handle waits briefly on hover so a press can start a drag immediately.
+The six dots also start a drag. Once the pointer crosses the drag threshold,
+the handle takes capture before the bar hides. It follows the original
+grab point or centers on the pointer for a drag from the dots. A fallback
+samples the pointer only during a physical press. A drop saves the monitor
+and the handle's relative position. The handle stays compact until the
+pointer leaves, including after a rebuild at a different DPI. Losing
+capture cancels an unfinished drag. If the saved screen is unavailable,
+the controls use the target's screen. A notice moves up if it would cover
+the focus controls.
+
+`FocusOverlay` owns a `FocusTimer` independently of the bar's lifetime.
+The collapsed handle shows progress for the current phase. The expanded
+bar uses the same track width and adds the remaining time beside it. The
+timer menu only starts a countdown or a Pomodoro. During a session the
+bar exposes separate pause/resume and stop buttons. The command palette
+reveals those controls without changing the timer or opening a menu.
+A pause keeps the precise remaining duration and original phase length.
+The countdown uses a monotonic deadline even if a late tick crosses from
+Pomodoro work into the break. Finishing raises a nonactivating notice
+and clears only the timer. Exiting focus cancels it without notification.
+
+`FocusMode` remembers the original minimized state of windows it changes,
+guarded by a property stamp against handle reuse. One minimize-start hook
+distinguishes a real manual restore from a delayed foreground event. On
+shutdown, each group restores surviving windows during exit preparation, after
+its placement queue has been released and native owners detached.
 
 The same form is the command palette (`Ctrl+Alt+P` by default), opened with the actions page
 in place of the window scopes (`windows=false`); saved workspaces are restored through Restore
@@ -822,7 +1014,11 @@ exclusions. It reads the stacks independently of the temporary drop slots.
 A horizontal expansion starts at the folded slot and shares the space to its right.
 `StackMotion` interpolates those edges without keeping icons alive. Hit testing follows
 the painted geometry and ignores moving close buttons. The final layout is available
-immediately to previews and commands. The open stack and horizontal colour stripes
+immediately to previews and commands. Toggling stacking by app for a group
+or a single application interpolates the union of the old and new slots.
+A second click starts from the current painted bounds. Disappearing slots
+collapse at the nearest edge, including in vertical columns.
+The open stack and horizontal colour stripes
 share one two-logical-pixel line on the window-facing edge. The line leaves three
 logical pixels free at each end of the stack. Each coloured member paints its own
 segment and the line bridges seams between members.
@@ -832,6 +1028,9 @@ selection clears. The check mark floats over the icon without taking clicks. The
 multi-selection menu targets visible selected windows
 in strip order. Its colour operations leave remembered title, group and application colours
 alone. Cancelling a preview restores each window's individual override.
+Clear color is available for individual overrides and, on a single tab, for
+saved app, exact title and group colors. Substring rules remain in the title
+color manager.
 
 Resting on a tab, the tip shows a title cut short in full (`TabTitleTip`). With the hover
 preview on, a tab behind also shows its window under the title: printed off the strip's

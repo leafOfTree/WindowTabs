@@ -10,6 +10,7 @@ type Tab = Tab of IntPtr
 
 and TabInfo = {
     text: string
+    tagDots: Color list
     iconSmall: Icon
     iconBig: Icon
     preview: unit -> Img

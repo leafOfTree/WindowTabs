@@ -752,7 +752,7 @@ Commands.rememberTabColor.description	將目前分頁的顏色設為此應用程
 Commands.rememberGroupColor.caption	記住此群組的分頁顏色
 Commands.rememberGroupColor.description	將目前分頁的顏色設為群組的預設顏色，適用於跨應用程式群組及手動建立的群組。再次執行可清除儲存的群組顏色。
 Commands.clearTabColor.caption	清除分頁顏色
-Commands.clearTabColor.description	清除目前分頁的顏色，以及為其所屬應用程式和群組儲存的顏色。
+Commands.clearTabColor.description	清除目前分頁的顏色，以及為其應用程式、標題和群組儲存的顏色。
 Commands.moveTabLeft.caption	向左移動分頁
 Commands.moveTabLeft.description	將目前分頁向左移一格。分頁列在側邊時，則向上移一格。
 Commands.moveTabLeft.keywords	排序 上移
@@ -1599,3 +1599,82 @@ Themes.limeGradient	青檸漸層
 Themes.moonlightGradient	月光漸層
 Themes.highContrastMono	高對比黑白
 Themes.retroTerminal	復古終端機
+FocusTimer.command	專注計時…
+FocusTimer.timer	計時器
+FocusTimer.minutes	計時器（分鐘）
+FocusTimer.start	開始
+FocusTimer.range	請輸入 1 到 1440 之間的整數。
+FocusTimer.pomodoro	番茄鐘
+FocusTimer.cycle	25 + 5 分鐘
+FocusTimer.rest	休息
+FocusTimer.takeBreak	專注完成，休息 5 分鐘吧。
+FocusTimer.finished	時間到。
+FocusTimer.pause	暫停
+FocusTimer.resume	繼續
+FocusTimer.stop	停止計時
+Tags.section	標記與專注
+Tags.titleMenu	標記
+Tags.keywords	視窗標記 虛擬群組
+Tags.focus	專注模式
+Tags.focusMenu	專注
+Tags.dots	在分頁上顯示標記色點
+Tags.dotsHelp	彩色圓點顯示在應用程式圖示左側。右鍵點選分頁即可變更標記。
+Tags.minimizeOnFocus	最小化其他視窗
+Tags.minimizeHelp	預設使用遮罩調暗背景，其他視窗維持原狀。
+Tags.edit	編輯標記…
+Tags.assign	新增或移除標記…
+Tags.manage	管理標記…
+Tags.search	依標記搜尋…
+Tags.altTab	Alt+Tab 範圍…
+Tags.altTabHelp	在符合任一所選標記或群組的視窗間切換。選回「全部視窗」或重新啟動 WindowTabs 即可重設。
+Tags.followScope	跟隨 Alt+Tab 範圍
+Tags.followScopeHelp	專注模式會隨所選標記和群組同步更新。選回「全部視窗」會結束本次專注。
+Tags.tagHelp	使用標記將視窗分組和搜尋，保留原有的分頁群組。
+Tags.toggleFocus	切換專注模式
+Tags.toggleHelp	專注於目前視窗及同組分頁，再按一次即可退出。
+Tags.addCurrent	將目前視窗加入專注範圍
+Tags.addCurrentHelp	切換到其他視窗後，按下快速鍵即可連同整組分頁一起加入。
+Tags.peek	暫時查看背景
+Tags.peekHelp	按住快速鍵暫時移除遮罩，放開後恢復。
+Tags.focusWindow	專注於此視窗
+Tags.focusGroup	專注於此群組
+Tags.focusTag	依標記專注…
+Tags.thisGroup	此群組
+Tags.byTag	依標記…
+Tags.extendWindow	將視窗加入專注範圍
+Tags.extendGroup	將群組加入專注範圍
+Tags.extendTag	將標記加入專注範圍…
+Tags.stop	結束專注模式
+Tags.exitHint	點選遮罩，再選擇「結束專注模式」。
+Tags.create	新增標記…
+Tags.rename	重新命名標記…
+Tags.color	標記色彩…
+Tags.delete	刪除標記
+Tags.nameHint	請輸入 1–48 個字元，例如「專案 A」。
+Tags.duplicate	此標記已存在。
+Tags.empty	尚無標記。
+Tags.cannotEdit	無法更新某些視窗。
+Tags.noWindows	目前桌面沒有相符的視窗。
+Tags.needTwo	請選取目前桌面上至少有兩個視窗的標記。
+Tags.find	尋找視窗
+Tags.cycle	切換至有此標記的下一個視窗
+Tags.show	顯示相符的群組和視窗
+Tags.minimize	最小化相符的群組和視窗
+Tags.merge	將有標記的視窗移至新群組
+Tags.rules	自動標記規則…
+Tags.app	應用程式檔名
+Tags.title	視窗標題包含
+Tags.path	程式路徑包含
+Tags.document	記住此應用程式和視窗標題
+Tags.removeRule	移除規則
+Tags.ruleHint	輸入要比對的文字。符合任一規則即自動加上標記。
+Tags.removeWindow	從此視窗移除標記
+Tags.maskOpacity	遮罩深度 (%)
+Tags.maskHelp	設為 100% 時背景全黑。點選遮罩可顯示結束專注的選項。
+Tags.addFocus	加入專注範圍
+Tags.removeFocus	移出專注範圍
+Tags.exit	結束
+Tags.add	新增
+Tags.window	視窗
+Tags.background	專注時的背景
+Tags.mask	遮罩

@@ -752,7 +752,7 @@ Commands.rememberTabColor.description	Legt die Farbe des aktiven Tabs als Standa
 Commands.rememberGroupColor.caption	Tabfarbe für diese Gruppe merken
 Commands.rememberGroupColor.description	Legt die Farbe des aktiven Tabs als Standard für eine appübergreifende oder manuell erstellte Gruppe fest. Führen Sie den Befehl erneut aus, um die gespeicherte Gruppenfarbe zu entfernen.
 Commands.clearTabColor.caption	Tabfarbe entfernen
-Commands.clearTabColor.description	Entfernt die Farbe des aktiven Tabs und die für seine App und seine Gruppe gespeicherten Farben.
+Commands.clearTabColor.description	Entfernt die Farbe des aktiven Tabs und die für seine App, seinen Titel und seine Gruppe gespeicherten Farben.
 Commands.moveTabLeft.caption	Tab nach links verschieben
 Commands.moveTabLeft.description	Verschiebt den Tab um eine Position nach links, bei seitlicher Tableiste nach oben.
 Commands.moveTabLeft.keywords	umsortieren aufwärts
@@ -1599,3 +1599,82 @@ Themes.limeGradient	Limette
 Themes.moonlightGradient	Mondlicht
 Themes.highContrastMono	Kontrastreiches Schwarzweiß
 Themes.retroTerminal	Retro-Terminal
+FocusTimer.command	Fokus-Timer…
+FocusTimer.timer	Timer
+FocusTimer.minutes	Timer (Minuten)
+FocusTimer.start	Start
+FocusTimer.range	Ganze Minuten von 1 bis 1440 eingeben.
+FocusTimer.pomodoro	Pomodoro
+FocusTimer.cycle	25 + 5 Min.
+FocusTimer.rest	Pause
+FocusTimer.takeBreak	Zeit für fünf Minuten Pause.
+FocusTimer.finished	Die Zeit ist um.
+FocusTimer.pause	Anhalten
+FocusTimer.resume	Fortsetzen
+FocusTimer.stop	Timer beenden
+Tags.section	Tags und Fokus
+Tags.titleMenu	Tags
+Tags.keywords	Fenster-Tags Virtuelle Gruppen
+Tags.focus	Fokusmodus
+Tags.focusMenu	Fokus
+Tags.dots	Tag-Farben auf Tabs anzeigen
+Tags.dotsHelp	Farbpunkte links vom App-Symbol zeigen die Tags. Ein Rechtsklick auf den Tab öffnet das Menü.
+Tags.minimizeOnFocus	Andere Fenster minimieren
+Tags.minimizeHelp	Standardmäßig dunkelt eine Maske den Hintergrund ab. Andere Fenster bleiben unverändert.
+Tags.edit	Tags bearbeiten…
+Tags.assign	Tags zuweisen…
+Tags.manage	Tags verwalten…
+Tags.search	Nach Tag suchen…
+Tags.altTab	Alt+Tab-Bereich…
+Tags.altTabHelp	Zwischen Fenstern mit einem ausgewählten Tag oder in einer ausgewählten Gruppe wechseln. Zum Zurücksetzen „Alle Fenster“ wählen oder WindowTabs neu starten.
+Tags.followScope	Alt+Tab-Bereich folgen
+Tags.followScopeHelp	Der Fokusmodus folgt den ausgewählten Tags und Gruppen. „Alle Fenster“ beendet diese Fokussitzung.
+Tags.tagHelp	Mit Tags lassen sich Fenster gruppieren und finden, ohne ihre Tabgruppen zu ändern.
+Tags.toggleFocus	Fokusmodus umschalten
+Tags.toggleHelp	Das aktuelle Fenster und seine Tabs in den Fokus nehmen. Zum Beenden erneut drücken.
+Tags.addCurrent	Aktuelles Fenster zum Fokus hinzufügen
+Tags.addCurrentHelp	Zu einem anderen Fenster wechseln und es mit seinen Tabs zum Fokus hinzufügen.
+Tags.peek	Hintergrund kurz einblenden
+Tags.peekHelp	Gedrückt halten, um den Hintergrund zu sehen. Beim Loslassen kehrt die Abdunklung zurück.
+Tags.focusWindow	Dieses Fenster fokussieren
+Tags.focusGroup	Diese Gruppe fokussieren
+Tags.focusTag	Tag fokussieren…
+Tags.thisGroup	Diese Gruppe
+Tags.byTag	Nach Tag…
+Tags.extendWindow	Fenster zum Fokus hinzufügen
+Tags.extendGroup	Gruppe zum Fokus hinzufügen
+Tags.extendTag	Tag zum Fokus hinzufügen…
+Tags.stop	Fokusmodus beenden
+Tags.exitHint	Klicken Sie auf die abgedunkelte Fläche und wählen Sie „Fokusmodus beenden“.
+Tags.create	Neuer Tag…
+Tags.rename	Tag umbenennen…
+Tags.color	Tag-Farbe…
+Tags.delete	Tag löschen
+Tags.nameHint	Gib einen Namen mit 1 bis 48 Zeichen ein, z. B. „Projekt A“.
+Tags.duplicate	Dieser Tag ist bereits vorhanden.
+Tags.empty	Noch keine Tags.
+Tags.cannotEdit	Einige Fenster konnten nicht aktualisiert werden.
+Tags.noWindows	Keine passenden Fenster auf diesem Desktop.
+Tags.needTwo	Einen Tag mit mindestens zwei Fenstern auf diesem Desktop auswählen.
+Tags.find	Fenster suchen
+Tags.cycle	Zum nächsten Fenster mit diesem Tag wechseln
+Tags.show	Passende Gruppen und Fenster anzeigen
+Tags.minimize	Passende Gruppen und Fenster minimieren
+Tags.merge	Fenster mit diesem Tag in eine neue Gruppe verschieben
+Tags.rules	Automatische Tags…
+Tags.app	Dateiname der Anwendung
+Tags.title	Fenstertitel enthält
+Tags.path	Programmpfad enthält
+Tags.document	Diese App und diesen Titel merken
+Tags.removeRule	Regel entfernen
+Tags.ruleHint	Suchtext eingeben. Sobald eine Regel zutrifft, wird der Tag hinzugefügt.
+Tags.removeWindow	Tag von diesem Fenster entfernen
+Tags.maskOpacity	Deckkraft der Maske (%)
+Tags.maskHelp	Bei 100 % ist der Hintergrund schwarz. Ein Klick auf die abgedunkelte Fläche zeigt die Option zum Beenden des Fokusmodus.
+Tags.addFocus	Zum Fokus hinzufügen
+Tags.removeFocus	Aus Fokus entfernen
+Tags.exit	Beenden
+Tags.add	Hinzufügen
+Tags.window	Fenster
+Tags.background	Hintergrund im Fokusmodus
+Tags.mask	Maske
