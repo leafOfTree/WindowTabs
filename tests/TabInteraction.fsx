@@ -2110,6 +2110,12 @@ let main() =
                     for i in 1..1000 do hover (61+i%30)
                     printfn "PERF 1000 caption moves: %.1f ms elapsed, %.1f ms CPU" elapsed.Elapsed.TotalMilliseconds (self.TotalProcessorTime-before).TotalMilliseconds
                 check (frames strip=count) "Moving inside one tab repainted unchanged pixels"
+                let icon =
+                    [0..Dpi.scale 60] |> List.map(fun x -> Pt(x,Dpi.scale 14))
+                    |> List.find(fun pt -> strip.tryHit pt=Some(strip.lorder.head,TabIcon))
+                send WindowMessages.WM_MOUSEMOVE icon
+                hover 60
+                check (frames strip=count) "Crossing the icon repainted the same tab highlight"
                 // Below full opacity the tabs are see-through, solid again under the pointer, without
                 // painting more as it moves over them.
                 let alphaProperty = typeof<TabStrip>.GetProperty("shownAlpha",BindingFlags.Instance ||| BindingFlags.NonPublic ||| BindingFlags.Public)
@@ -2144,6 +2150,13 @@ let main() =
                 check (clicks.Count=2) "Background click callbacks were lost"
                 let button,_,part,action,point,_ = clicks.[0]
                 check (button=MouseLeft && part=TabBackground && action=MouseDown && point=background) "Drag-start callback changed"
+                send WindowMessages.WM_LBUTTONDOWN icon
+                send WindowMessages.WM_LBUTTONUP icon
+                let iconClick = clicks |> Seq.skip 2 |> Seq.map(fun (_,_,part,action,_,_) -> part,action) |> Seq.toList
+                check (iconClick=[TabIcon,MouseDown;TabIcon,MouseUp]) "Icon click callbacks changed"
+                let count = frames strip
+                hover 60
+                check (frames strip=count) "Leaving a clicked icon repainted the same tab highlight"
                 let active = strip.zorder.head
                 let rect = strip.rowTab active
                 let point = Pt(rect.left+rect.width/2,rect.top+rect.height/2).sub(strip.toScreen Pt.empty)
@@ -2729,6 +2742,22 @@ let main() =
                               "The title tip followed the pointer instead of staying centered under its tab"
                         hover 460
                         check (tip.Visible && centeredOn (Tab(IntPtr 103))) "The title tip did not move under the next tab"
+                        let wrapped = typeof<TabTitleTip>.GetField("wrapped",flags)
+                        let text() = wrapped.GetValue(tip) :?> string
+                        let meeting = text()
+                        for x,id,prefix in [60,101,"Quarterly";460,103,"Meeting"] do
+                            hover x
+                            check (tip.Visible && not (waiting()) && centeredOn (Tab(IntPtr id)) && (text()).StartsWith(prefix))
+                                  "A text-only tip lagged behind the pointer when crossing tabs"
+                        check (obj.ReferenceEquals(meeting,text())) "Revisiting a tab rewrapped its unchanged title"
+                        let oldHeight = tip.Height
+                        use large = new Font(tip.Font.FontFamily,tip.Font.Size*2.0f)
+                        tip.show((strip.tabInfo (Tab(IntPtr 103))).text,large,(strip.rowTab (Tab(IntPtr 103))).Rectangle)
+                        check (tip.Height>oldHeight) "A font change reused the previous title measurements"
+                        hover 260
+                        check (not tip.Visible && not (waiting())) "A short title kept the previous tab's tip"
+                        hover 460
+                        rest()
                         // In a column the tip stands beside its tab, level with it, clear of the tabs below.
                         strip.dock <- TabDockLeft
                         strip.setPlacement(placement start (Dpi.scaleSize(Sz(220,400))) false)

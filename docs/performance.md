@@ -157,6 +157,15 @@ off-screen windows. It excludes input delivery and final display presentation.
 Native reports contain no pixel hashes. Use `-CommonScenarios` on the comparison
 only when the native reports have different sets of scenarios.
 
+The `native-cross-tab-title-tip` case jumps between five long titles at 96 and
+144 DPI with window previews off. The `native-cross-tab-title-tip-sweep` case
+sends ten mouse moves per crossing to include the icon and other parts of the
+tab along the way. Both check that the tip follows each tab before timing.
+One iteration crosses to the next tab and paints its tip. Compare CPU time
+per crossing (`cpuMs / iterations`), median and p95 against the same case on
+the other build. The short-title `native-cross-tab-mousemove` case is a
+control for the strip redraw.
+
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File tests/Run-RenderingPerf.ps1 -Label interaction-before -Native
 powershell -NoProfile -ExecutionPolicy Bypass -File tests/Run-RenderingPerf.ps1 -Label interaction-after -Native

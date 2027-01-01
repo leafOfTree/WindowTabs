@@ -3,6 +3,7 @@ module NativeRenderingPerf
 open System
 open System.Drawing
 open System.IO
+open System.Reflection
 open Bemo
 open Bemo.Json
 
@@ -107,6 +108,40 @@ let run (measure:string -> int -> (int -> unit) -> JObject) iterations (wallpape
                     TaskSwitchShadowCache.get dpi (popup.width+i%6) popup.height |> ignore))
                 results.Add(measure (sprintf "switcher-%ddpi-shadow-cache-hit" dpi) iterations (fun _ ->
                     TaskSwitchShadowCache.get dpi popup.width popup.height |> ignore))
+                // Once open, a text-only tip follows the pointer without another hover delay.
+                (settings :> ISettings).setValue("tabHoverPreview",box false)
+                strip.setPlacement(placement 0)
+                for tab in order do
+                    let title = sprintf "Window %A - %s" tab (String.replicate 4 "Quarterly report draft and meeting notes ")
+                    strip.setTabInfo(tab,{strip.tabInfo tab with text=title})
+                movePointer 60
+                // Stepping the first timer avoids pumping a real mouse leave on the off-screen strip.
+                let flags = BindingFlags.Instance ||| BindingFlags.NonPublic ||| BindingFlags.Public
+                typeof<TabStrip>.GetMethod("showTitle",flags).Invoke(strip,[||]) |> ignore
+                let tip = (typeof<TabStrip>.GetField("titleTip",flags).GetValue(strip) :?> TabTitleTip option).Value
+                let sweep = [|0;1;2;3;4;3;2;1|]
+                let mutable index = 0
+                let cross move steps _ =
+                    let start = sweep.[index]*210
+                    index <- (index+1)%sweep.Length
+                    let distance = sweep.[index]*210-start
+                    for step in 1..steps do move (60+start+distance*step/steps)
+                    tip.Update()
+                // A direct jump misses the icon and other hit targets along the way.
+                for name,steps in ["title-tip",1; "title-tip-sweep",10] do
+                    let mutable hitIcon = false
+                    let verify x =
+                        movePointer x
+                        match strip.tryHit(Pt(Dpi.scale x,Dpi.scale 14)) with
+                        | Some(_,TabIcon) -> hitIcon <- true
+                        | _ -> ()
+                    for i in 1..sweep.Length do
+                        cross verify steps i
+                        let bounds = strip.rowTab order.[sweep.[index]]
+                        if not tip.Visible || abs(tip.Left+tip.Width/2-bounds.x-bounds.width/2)>1 then
+                            failwithf "The title tip did not follow tab %d at %d DPI" sweep.[index] dpi
+                    if steps>1 && not hitIcon then failwithf "The sweep missed the tab icons at %d DPI" dpi
+                    results.Add(measure (sprintf "5tabs-%ddpi-native-cross-tab-%s" dpi name) iterations (cross movePointer steps))
             finally strip.destroy()
     finally
         Environment.CurrentDirectory <- originalDirectory
