@@ -143,6 +143,11 @@ type TabStrip(monitor:ITabStripMonitor, ?appKey:Tab -> string) as this =
     let mutable scrollHover = false
     let mutable scrollCollapseAt = DateTime.MinValue
     let scrollAnimation = new Timer(Interval=15)
+    let resetScrollAnimation() =
+        scrollAnimation.Stop()
+        scrollHover <- false
+        scrollCollapseAt <- DateTime.MinValue
+        if scrollExpansionCell.value<>0.0f then scrollExpansionCell.set(0.0f)
     let dockChangedEvent = Event<unit>()
     let layoutChangedEvent = Event<bool>()
     let mutable defaultWidth = Services.settings.getValue("tabColumnWidth") :?> int
@@ -894,6 +899,12 @@ type TabStrip(monitor:ITabStripMonitor, ?appKey:Tab -> string) as this =
     member private _.overStackButton =
         hoverCell.value |> Option.exists(fun (_,part) -> part=TabStack)
 
+    /// Check the final column height. A closing row can still show a temporary scrollbar.
+    member private this.delayScrollCollapse() =
+        if this.isVertical && not this.isEmpty && this.columnContentHeight>this.size.height then
+            scrollCollapseAt <- DateTime.UtcNow.AddMilliseconds(600.0)
+            scrollAnimation.Start()
+
     member private this.processMouse(mouse,?trackLeave:bool) =
         // Hover/capture changes share one render. Equal hover values leave the
         // render listener untouched, while pointer/click callbacks still run.
@@ -907,8 +918,8 @@ type TabStrip(monitor:ITabStripMonitor, ?appKey:Tab -> string) as this =
                     strip.scrollTrack.containsPoint(Pt(pt.x,pt.y-this.columnShift strip)) && strip.scrollThumb.IsSome
                 if over<>scrollHover then
                     scrollHover <- over
-                    if not over then scrollCollapseAt <- DateTime.UtcNow.AddMilliseconds(600.0)
-                    scrollAnimation.Start()
+                    if over then scrollAnimation.Start()
+                    else this.delayScrollCollapse()
                 pointerOverCell.set(true)
                 if this.window.hasCapture.not && defaultArg trackLeave true then
                     this.window.trackMouseLeave()
@@ -981,8 +992,7 @@ type TabStrip(monitor:ITabStripMonitor, ?appKey:Tab -> string) as this =
                 addClick.Reset()
                 stackHotSpot <- None
                 scrollHover <- false
-                scrollCollapseAt <- DateTime.UtcNow.AddMilliseconds(600.0)
-                scrollAnimation.Start()
+                this.delayScrollCollapse()
                 tipTarget <- None
                 this.hideTitle()
                 pointerOverCell.set(false)
@@ -1201,8 +1211,7 @@ type TabStrip(monitor:ITabStripMonitor, ?appKey:Tab -> string) as this =
             if btn=MouseLeft && (columnResize.IsSome || columnScroll.IsSome) then
                 columnResize <- None
                 columnScroll <- None
-                scrollCollapseAt <- DateTime.UtcNow.AddMilliseconds(600.0)
-                scrollAnimation.Start()
+                this.delayScrollCollapse()
                 this.window.releaseCapture()
                 this.refreshHover()
             elif btn=MouseRight && (this.moveRowDrag(mousePt()) |> ignore; this.endRowDrag()) then this.refreshHover()
@@ -1763,6 +1772,7 @@ type TabStrip(monitor:ITabStripMonitor, ?appKey:Tab -> string) as this =
                 slideCell.set(None)
                 heldLayoutCell.set(None)
                 scrollOffsetCell.set(0)
+                if value<>dockCell.value then resetScrollAnimation()
                 dockPendingCell.set(value<>dockCell.value)
                 dockCell.set(value)
                 this.ensureSelectedVisible())
@@ -1956,6 +1966,7 @@ type TabStrip(monitor:ITabStripMonitor, ?appKey:Tab -> string) as this =
             let top = index*this.ts.rowStep+Dpi.scale 4
             let bottom = top+this.ts.rowHeight
             let maximum = this.ts.scrollMaximum
+            if maximum=0 then resetScrollAnimation()
             let desired =
                 if keepColumnScroll then scrollOffsetCell.value
                 elif top<scrollOffsetCell.value then top
